@@ -57,9 +57,9 @@ permissions described in `shell/appbroker.js`.
 
 - **Microphone and camera** inside a frame without an origin: to be checked per browser. An app
   that needs them cannot ship on the channel until the broker covers them.
-- **Migration**: an app that moves from same-origin to the channel starts with an empty `kv` (its old
-  `localStorage` cannot be read from the sandbox). Fine for the scoreboard; an app with valuable
-  data needs a one-time copy made by its trusted version.
+- **Migration**: an app that moves from same-origin to the channel cannot read its old `localStorage`
+  from the sandbox. The shell, which shares that origin, copies it into the app's `kv` once
+  (`shell/migrations.js`, `scoreboard-kv`; rule in `docs/migrations.md`). Every such app needs its own entry.
 - **Every backend** must serve `/nucleo-app.js` (it ships with the shell) and keep `/api/fs/mkdir`
   and `/api/fs/write` working for `/data/apps/<id>/`. Part of the `/api` contract (phase 3).
 - Hosting pages should send `frame-ancestors 'self'` for `/apps/`, so another site cannot frame a

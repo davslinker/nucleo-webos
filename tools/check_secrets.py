@@ -3,6 +3,7 @@
 
     python tools/check_secrets.py            every tracked file (CI)
     python tools/check_secrets.py --staged   what is about to be committed (the pre-commit hook)
+    python tools/check_secrets.py --dir DIR  every file of a tree, e.g. a build output (tools/build.py)
 
 What it refuses:
   - private keys and access tokens (GitHub, AWS, Anthropic, OpenAI, Groq, Google, xAI, Slack, Telegram bots);
@@ -47,16 +48,19 @@ def sensitive_words():
         return [w.strip() for w in f if w.strip() and not w.startswith("#")]
 
 
-def files(staged):
+def files(staged, tree=None):
+    if tree:
+        return sorted(os.path.relpath(os.path.join(d, n), tree).replace(os.sep, "/")
+                      for d, _, names in os.walk(tree) for n in names)
     args = ["diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z"] if staged else ["ls-files", "-z"]
     out = subprocess.run(["git", "-C", ROOT, *args], capture_output=True).stdout.decode("utf-8", "replace")
     return [f for f in out.split("\0") if f]
 
 
-def content(path, staged):
+def content(path, staged, tree=None):
     if staged:
         return subprocess.run(["git", "-C", ROOT, "show", ":" + path], capture_output=True).stdout
-    full = os.path.join(ROOT, path)
+    full = os.path.join(tree or ROOT, path)
     if not os.path.isfile(full) or os.path.getsize(full) > MAX_BYTES:
         return b""
     with open(full, "rb") as f:
@@ -65,13 +69,19 @@ def content(path, staged):
 
 def main():
     staged = "--staged" in sys.argv
+    tree = os.path.abspath(sys.argv[sys.argv.index("--dir") + 1]) if "--dir" in sys.argv else None
     words = [(w, re.compile(re.escape(w.encode("utf-8")), re.I)) for w in sensitive_words()]
     problems = []
-    for path in files(staged):
-        data = content(path, staged)[:MAX_BYTES]
+    for path in files(staged, tree):
+        data = content(path, staged, tree)[:MAX_BYTES]
         if not data:
             continue
+        third_party = bool(THIRD_PARTY & set(path.split("/")))
         for name, rx in SECRETS:
+            # Upstream binaries carry their builders' paths (a compiler's debug info): not our data, already
+            # public. Keys and tokens are refused everywhere.
+            if name == "home folder path" and third_party:
+                continue
             m = rx.search(data)
             if m:
                 problems.append(f"{path}: {name}")

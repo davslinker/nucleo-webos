@@ -1,5 +1,5 @@
 {
-  "_doc": "The capability vocabulary (docs/capabilities.md). 'markers': the capability is present on a backend that registers ANY of these routes (from contract/routes.json). 'not_on': editions where a marker route exists but does not provide the capability (a stub that answers 'unavailable', or a different meaning), with the reason. 'only': editions that have it without a route to show it. tools/contract/gen_caps.py turns this into shell/caps-fallback.json, used when a device does not answer /api/system/caps yet.",
+  "_doc": "The capability vocabulary (docs/capabilities.md). 'markers': present on a backend that registers ANY of these routes. 'not_on': editions where a marker route exists but does not provide it, with the reason. 'only': editions that have it without a route to show it. 'code': for such editions, a regex that must be found in that edition's backend source at a given version (tools/contract/versions.py checks every release), so a capability added later is never claimed for older firmware. tools/contract/gen_caps.py turns this, contract/routes.json and contract/versions.json into shell/caps-fallback.json.",
   "caps": {
     "ai.relay": {
       "what": "the device relays AI calls (and adds the key when it holds it)",
@@ -159,7 +159,10 @@
       "markers": [],
       "only": [
         "cardputer"
-      ]
+      ],
+      "code": {
+        "cardputer": "httpd_query_key_value\\(q, \"append\""
+      }
     },
     "fs.copy": {
       "what": "server-side copy",
@@ -234,7 +237,10 @@
       "markers": [],
       "only": [
         "cardputer"
-      ]
+      ],
+      "code": {
+        "cardputer": "cJSON_AddNumberToObject\\(aj, \"sessions\""
+      }
     },
     "pairing.speak": {
       "what": "the device reads the PIN aloud",
@@ -265,14 +271,20 @@
       "markers": [],
       "only": [
         "cardputer"
-      ]
+      ],
+      "code": {
+        "cardputer": "nucleo_guest"
+      }
     },
     "seat.single": {
       "what": "one live browser session at a time",
       "markers": [],
       "only": [
         "cardputer"
-      ]
+      ],
+      "code": {
+        "cardputer": "cJSON_AddNumberToObject\\(net, \"clients\""
+      }
     },
     "settings.boot": {
       "what": "settings the firmware applies at boot (brightness, volume, connectivity, IPv6, identity)",
@@ -311,7 +323,7 @@
     "wallpaper.device": {
       "what": "built-in device wallpapers",
       "markers": [
-        "/api/wallpaper/builtin"
+        "/api/wallpaper/builtin*"
       ]
     },
     "wifi.manage": {

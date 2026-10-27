@@ -1,0 +1,13 @@
+{
+ "_doc": "Build profile, read by tools/build.py (docs/build.md). Paths are relative to the web root /sdcard/web: the shell sits at the root, apps/<id>/www/<f> ships as apps/<id>/<f>.",
+ "edition": "p4",
+ "base": "/",
+ "shell_dir": "",
+ "apps_dir": "apps",
+ "app_layout": "flat",
+ "gzip": {
+  "ext": [".html", ".js", ".mjs", ".css", ".json", ".svg", ".webmanifest", ".txt", ".md", ".wasm"],
+  "why": "nv_web keeps the .gz twin in its PSRAM cache and serves it first, raw to gzip-less clients (nv_web.cpp h_static). Same extensions as tools/ci/check_web_gz.py, plus .wasm as sd/web ships today."
+ },
+ "exclude": []
+}

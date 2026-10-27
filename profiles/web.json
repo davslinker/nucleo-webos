@@ -1,0 +1,10 @@
+{
+ "_doc": "Build profile, read by tools/build.py (docs/build.md). The output is the source tree NucleoOS-Web's tools/costruisci.py reads (shell/, apps/<id>/www/): that step moves URLs under the base, swaps the service worker and makes its own .gz twins for nginx.",
+ "edition": "web",
+ "base": "/nucleo/",
+ "shell_dir": "shell",
+ "apps_dir": "apps",
+ "app_layout": "www",
+ "gzip": null,
+ "exclude": []
+}

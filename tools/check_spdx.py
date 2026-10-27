@@ -3,6 +3,9 @@
 
 The identifier must appear in the first five lines, so a shebang or an HTML doctype may come first.
 JSON, images, fonts and other data files are exempt: they cannot carry comments.
+
+    python tools/check_spdx.py              this repository
+    python tools/check_spdx.py --dir DIR    any tree, e.g. a build output (tools/build.py)
 """
 import pathlib
 import sys
@@ -14,10 +17,10 @@ SKIPPED_DIRS = {".git", "node_modules", "dist", "build", "__pycache__",
                 "vendor", "emulatorjs", "vosk"}   # third-party code keeps its own license (THIRD_PARTY.md)
 
 
-def needs_header(path: pathlib.Path) -> bool:
+def needs_header(path: pathlib.Path, root: pathlib.Path = ROOT) -> bool:
     if path.suffix.lower() not in CHECKED:
         return False
-    return not any(part in SKIPPED_DIRS for part in path.relative_to(ROOT).parts)
+    return not any(part in SKIPPED_DIRS for part in path.relative_to(root).parts)
 
 
 def has_header(path: pathlib.Path) -> bool:
@@ -27,9 +30,10 @@ def has_header(path: pathlib.Path) -> bool:
 
 
 def main() -> int:
-    missing = [p for p in sorted(ROOT.rglob("*")) if p.is_file() and needs_header(p) and not has_header(p)]
+    root = pathlib.Path(sys.argv[sys.argv.index("--dir") + 1]).resolve() if "--dir" in sys.argv else ROOT
+    missing = [p for p in sorted(root.rglob("*")) if p.is_file() and needs_header(p, root) and not has_header(p)]
     for p in missing:
-        print(f"missing SPDX header: {p.relative_to(ROOT).as_posix()}")
+        print(f"missing SPDX header: {p.relative_to(root).as_posix()}")
     if missing:
         print(f"{len(missing)} file(s) without '{TAG}'")
         return 1

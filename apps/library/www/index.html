@@ -209,7 +209,8 @@ const STR = {
       sent:'Auf der Konsole gestartet',fail:'Die Konsole hat das Spiel nicht gestartet',running:'Auf der Konsole läuft schon ein Spiel',pad:'Controller verbunden',
       none:'Noch keine Partien: wähle unten ein Spiel.',nolib:'Die Spielebibliothek ist auf diesem Gerät nicht verfügbar.',today:'heute',yday:'gestern',daysago:'vor {n} Tagen',results:'Ergebnisse'},
 };
-const LANG = (() => { try { const l = (localStorage.getItem('nucleo.lang') || navigator.language || 'it').slice(0, 2); return STR[l] ? l : 'en'; } catch { return 'it'; } })();
+// The OS language is 'anima.lang' (nucleo-i18n.js); 'nucleo.lang' was never written by any edition.
+const LANG = (() => { try { const l = (localStorage.getItem('anima.lang') || navigator.language || 'it').slice(0, 2); return STR[l] ? l : 'en'; } catch { return 'it'; } })();
 const T = (k, v) => { let s = (STR[LANG] || STR.en)[k] || STR.it[k] || k; if (v) for (const [a, b] of Object.entries(v)) s = s.replace('{' + a + '}', b); return s; };
 document.documentElement.lang = LANG;
 document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = T(e.dataset.t); });

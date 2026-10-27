@@ -285,6 +285,27 @@ export function createBroker({ fetchFn, findApp, notify, onFsChange, getLang, ge
     }
   }
 
+  // The shell's own one-time copy of an app's OLD state into its kv (shell/migrations.js). Never reachable from
+  // a frame. Same chain, cache and limits as kv.set, so it cannot race the app's own writes, and it never
+  // replaces a key the app already has. The check and the set happen in one step, with no await between them.
+  async function kvSeed(id, key, value) {
+    if (typeof id !== 'string' || !APP_ID.test(id) || typeof key !== 'string' || !KV_KEY.test(key)) throw new Error('bad app id or key');
+    await kvLoad(id);                                   // throws when the device cannot be read: retried later
+    const e = kvEntry(id);
+    const data = e.data || {};
+    if (Object.prototype.hasOwnProperty.call(data, key)) return 'exists';
+    let json;
+    try { json = JSON.stringify(value); } catch { json = undefined; }
+    if (json === undefined) throw new Error('value must be JSON');
+    const next = { ...data, [key]: JSON.parse(json) };
+    if (Object.keys(next).length > KV_MAX_KEYS || JSON.stringify(next).length > KV_MAX_BYTES) return 'too-large';
+    const before = e.data;
+    e.data = next;
+    try { await kvFlush(id); }
+    catch (err) { if (e.data === next) e.data = before; throw err; }
+    return 'written';
+  }
+
   async function exec(app, method, args) {
     const perms = (app && app.permissions) || [];
     if (!methodAllowed(method, perms)) return { ok: false, error: 'denied: ' + method };
@@ -413,7 +434,7 @@ export function createBroker({ fetchFn, findApp, notify, onFsChange, getLang, ge
   // The message handler the shell installs. IDENTITY IS BY SOURCE, never by origin: a sandboxed frame
   // has an opaque origin that arrives as the string "null", so e.origin proves nothing. findApp maps
   // e.source back to the window WE created — the only frames that exist.
-  return async function onMessage(e) {
+  const onMessage = async function onMessage(e) {
     const d = e && e.data;
     if (!d || d.type !== 'nucleo.broker' || typeof d.method !== 'string') return;
     const app = findApp ? findApp(e.source) : null;
@@ -421,4 +442,6 @@ export function createBroker({ fetchFn, findApp, notify, onFsChange, getLang, ge
     if (!app) { reply({ ok: false, error: 'unknown caller' }); return; }
     reply(await exec(app, d.method, d.args || {}));
   };
+  onMessage.kvSeed = kvSeed;          // for the shell only (a property of the handler, not a broker method)
+  return onMessage;
 }

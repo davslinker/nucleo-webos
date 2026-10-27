@@ -10,9 +10,9 @@
 //
 // and the answer comes from, in order:
 //   1. GET /api/system/caps — the device says it (contract/api.yaml). Cached for the browser session.
-//   2. a device that predates that route: recognise the edition from /api/status, then read
-//      /caps-fallback.json, generated from the backends' own source (tools/contract/gen_caps.py). Exact for
-//      firmware already shipped, because shipped firmware never changes its routes.
+//   2. a device that predates that route: recognise the edition from /api/status, then read the row of
+//      /caps-fallback.json for the version it reports. The table is generated from every released version of
+//      the backends (tools/contract/versions.py): exact for any shipped firmware, however old.
 //   3. neither: no capability at all. Fail closed — a hidden feature is a lesser evil than a broken one.
 //
 // Capabilities say what EXISTS, not its live state: "the console has a joypad" is a capability, "the native
@@ -32,6 +32,33 @@ export function editionFromStatus(s) {
   if (s.ota && typeof s.ota === 'object' && 'running' in s.ota) return 'cardputer';
   if (s.ota && typeof s.ota === 'object' && 'active' in s.ota) return 'p4';
   return null;
+}
+
+// Versions as the devices report them ("0.7.5", "v1.2.189", "0.7.6-dev+12"): the leading numbers decide.
+export function versionKey(v) {
+  const m = /^v?(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?/.exec(String(v == null ? '' : v).trim());
+  return m ? [m[1], m[2], m[3], m[4] || 0].map(Number) : null;
+}
+function cmpVersion(a, b) {
+  for (let i = 0; i < 4; i++) if (a[i] !== b[i]) return a[i] < b[i] ? -1 : 1;
+  return 0;
+}
+// The fallback row for a device (shell/caps-fallback.json, format 2): the last row whose `since` is not above
+// its version, or the `after` row when it runs firmware newer than the last release. A version that cannot be
+// read, or one older than every release, gets only what EVERY release had: never a feature it may lack.
+export function capsForVersion(rows, version) {
+  if (!Array.isArray(rows) || !rows.length) return [];
+  if (typeof rows[0] === 'string') return rows;                               // format 1: one list per edition
+  const all = rows.map((r) => (Array.isArray(r.caps) ? r.caps : []));
+  const common = all.reduce((acc, c) => acc.filter((x) => c.includes(x)));
+  const k = versionKey(version);
+  if (!k) return common;
+  let pick = null;
+  for (const r of rows) {
+    const s = r.since != null ? versionKey(r.since) : null, a = r.after != null ? versionKey(r.after) : null;
+    if ((s && cmpVersion(k, s) >= 0) || (a && cmpVersion(k, a) > 0)) pick = r;
+  }
+  return pick && Array.isArray(pick.caps) ? pick.caps : common;
 }
 
 function normalise(d, source) {
@@ -64,8 +91,9 @@ export async function resolveCaps({ fetchFn = (...a) => fetch(...a) } = {}) {
     const edition = editionFromStatus(st.json);
     if (edition) {
       const table = await getJSON(fetchFn, '/caps-fallback.json');
-      const caps = table.json && table.json.editions && table.json.editions[edition];
-      if (Array.isArray(caps)) return normalise({ edition, version: (st.json && st.json.version) || '', caps }, 'fallback');
+      const rows = table.json && table.json.editions && table.json.editions[edition];
+      const version = (st.json && st.json.version) || '';
+      if (Array.isArray(rows)) return normalise({ edition, version, caps: capsForVersion(rows, version) }, 'fallback');
     }
   } catch {}
   return normalise(null, 'none');

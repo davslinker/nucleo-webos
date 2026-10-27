@@ -1,0 +1,25 @@
+{
+ "_doc": "Build profile, read by tools/build.py (docs/build.md). Paths are relative to the SD card root.",
+ "edition": "cardputer",
+ "base": "/",
+ "shell_dir": "www/shell",
+ "apps_dir": "apps",
+ "app_layout": "www",
+ "gzip": {
+  "ext": [".html", ".js", ".mjs", ".css", ".json", ".webmanifest", ".svg", ".wasm"],
+  "why": "firmware webfs (nucleo_webfs.c) serves <file>.gz first when the browser accepts gzip, raw for Range requests: twins are what makes large files transfer on its low heap (tools/gzip-assets.mjs, tools/check-gz.mjs)"
+ },
+ "exclude": [
+  {"glob": "apps/*/www/**/models/**", "why": "heavy optional assets, installable in-app (NucleoOs sd_deploy.py RELEASE_HEAVY)"},
+  {"glob": "apps/*/www/**/vendor/onnxruntime-web/**", "why": "heavy optional asset, installable in-app (RELEASE_HEAVY)"},
+  {"glob": "apps/*/www/**/vendor/ffmpeg/**", "why": "heavy optional asset, installable in-app (RELEASE_HEAVY)"},
+  {"glob": "apps/*/www/**/vendor/wllama/**", "why": "heavy optional asset, installable in-app (RELEASE_HEAVY)"},
+  {"glob": "apps/*/www/**/forge/vendor/**", "why": "heavy optional asset, installable in-app (RELEASE_HEAVY)"},
+  {"glob": "**/*.{pcm,gguf,npy,onnx}", "why": "heavy optional asset, installable in-app (RELEASE_HEAVY_EXT)"}
+ ],
+ "budget": {
+  "bytes": 75497472,
+  "exempt": ["apps/arcade/www/emulatorjs/**"],
+  "why": "72 MiB: the core SD pack ceiling (NucleoOs tools/sd-payload.test.mjs CORE_BUDGET); the web OS is only part of that pack, so this is an upper bound. The Arcade cores are an optional pack."
+ }
+}

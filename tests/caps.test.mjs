@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { resolveCaps, editionFromStatus } from '../shell/nucleo-caps.js';
+import { resolveCaps, editionFromStatus, capsForVersion, versionKey } from '../shell/nucleo-caps.js';
 import { createBroker } from '../shell/appbroker.js';
 
 const TABLE = JSON.parse(readFileSync(new URL('../shell/caps-fallback.json', import.meta.url), 'utf8'));
@@ -54,7 +54,7 @@ test('without /api/system/caps: the fallback table for the recognised edition', 
     const c = await resolveCaps({ fetchFn: device({ status }).fetchFn });
     assert.equal(c.source, 'fallback', ed);
     assert.equal(c.edition, ed);
-    assert.deepEqual(c.caps, TABLE.editions[ed], ed);
+    assert.deepEqual(c.caps, capsForVersion(TABLE.editions[ed], status.version), ed);
   }
 });
 
@@ -96,7 +96,7 @@ test('a newer contract version is still read: names never change meaning', async
 
 test('the fallback table only names capabilities of the vocabulary, and covers the four editions', () => {
   assert.deepEqual(Object.keys(TABLE.editions).sort(), ['cardputer', 'handheld', 'p4', 'web']);
-  for (const [ed, caps] of Object.entries(TABLE.editions)) for (const c of caps) assert.ok(c in VOCAB, `${ed}: ${c}`);
+  for (const [ed, rows] of Object.entries(TABLE.editions)) for (const r of rows) for (const c of r.caps) assert.ok(c in VOCAB, `${ed}: ${c}`);
 });
 
 test('sys.caps hands the same list to a sandboxed app, and only the list', async () => {
@@ -109,4 +109,43 @@ test('sys.caps hands the same list to a sandboxed app, and only the list', async
   const h2 = createBroker({ findApp: (s) => (s === src ? { id: 'x', permissions: [] } : null) });
   await h2({ data: { type: 'nucleo.broker', id: 2, method: 'sys.caps', args: {} }, source: src });
   assert.deepEqual(sent[1].caps, [], 'no caps source: an empty list, not an error');
+});
+
+// ── per version: devices run old firmware, and many never update ─────────────────────────────────────
+test('versions are read the way devices report them', () => {
+  assert.deepEqual(versionKey('0.7.5'), [0, 7, 5, 0]);
+  assert.deepEqual(versionKey('v1.2.189'), [1, 2, 189, 0]);
+  assert.deepEqual(versionKey('0.2.6.1'), [0, 2, 6, 1]);
+  assert.deepEqual(versionKey('0.7.6-dev+12'), [0, 7, 6, 0]);
+  for (const bad of ['web-1feec3c875d5', '', null, 'x.y.z', '7']) assert.equal(versionKey(bad), null, String(bad));
+});
+
+test('an old firmware is never told about a feature its release did not have', () => {
+  const p4 = TABLE.editions.p4, cp = TABLE.editions.cardputer;
+  assert.ok(!capsForVersion(p4, '1.1.60').includes('vault.sealed'), 'the sealed vault arrived in 1.2.118');
+  assert.ok(!capsForVersion(p4, '1.1.60').includes('anima.device'), 'device ANIMA arrived in 1.1.119');
+  assert.ok(capsForVersion(p4, '1.2.189').includes('vault.sealed'));
+  assert.ok(!capsForVersion(cp, '0.7.5').includes('fs.append'), 'no released Cardputer has resumable writes');
+  assert.ok(capsForVersion(cp, '0.7.6').includes('fs.append'), 'firmware newer than the last release has them');
+  assert.ok(!capsForVersion(cp, '0.7.1').includes('pairing.sessions') && capsForVersion(cp, '0.7.2').includes('pairing.sessions'));
+});
+
+test('an unreadable or pre-history version gets only what every release had', () => {
+  const p4 = TABLE.editions.p4;
+  const common = p4.map((r) => r.caps).reduce((a, c) => a.filter((x) => c.includes(x)));
+  assert.deepEqual(capsForVersion(p4, 'garbage'), common);
+  assert.deepEqual(capsForVersion(p4, '0.1.0'), common);
+  assert.ok(!common.includes('vault.sealed'));
+});
+
+test('a format 1 table (one list per edition) still works', () => {
+  assert.deepEqual(capsForVersion(['a', 'b'], '9.9.9'), ['a', 'b']);
+  assert.deepEqual(capsForVersion([], '1.0.0'), []);
+});
+
+test('end to end: a P4 still on 1.1.120 gets its own row, not the newest one', async () => {
+  const c = await resolveCaps({ fetchFn: device({ status: { ...STATUS.p4, version: '1.1.120' } }).fetchFn });
+  assert.equal(c.source, 'fallback');
+  assert.deepEqual(c.caps, capsForVersion(TABLE.editions.p4, '1.1.120'));
+  assert.ok(!c.caps.includes('vault.sealed'));
 });

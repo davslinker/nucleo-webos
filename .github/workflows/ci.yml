@@ -12,9 +12,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # check_compat compares the contract with the previous commit
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - run: pip install "pyyaml>=6,<7"
       - name: Legal files present
         run: |
           for f in LICENSE COMMERCIAL.md CLA.md CONTRIBUTING.md TRADEMARKS.md; do
@@ -25,10 +28,15 @@ jobs:
         run: python tools/check_secrets.py
       - name: SPDX headers
         run: python tools/check_spdx.py
+      - name: Edition builds and app-version rule (tools/build.py, tools/app_versions.py on a fake history)
+        run: python -m unittest discover -s tests -p "*_test.py" -v
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Broker and sandboxed apps
-        run: node --test tests/appbroker.test.mjs tests/sandboxed-apps.test.mjs tests/caps.test.mjs
+      - name: Broker, sandboxed apps, capabilities, migrations
+        run: node --test tests/appbroker.test.mjs tests/sandboxed-apps.test.mjs tests/caps.test.mjs tests/migrations.test.mjs
       - name: Capability table and docs are current, apps name known capabilities
         run: python tools/contract/gen_caps.py --check
+      - name: No contract change breaks devices already in users' hands (docs/compatibility.md)
+        run: |
+          if git rev-parse -q --verify HEAD~1 >/dev/null; then python tools/contract/check_compat.py --base HEAD~1; fi

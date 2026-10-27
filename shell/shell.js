@@ -859,6 +859,10 @@ const fmtSize = (b) => (!b ? '—' : b >= 1e9 ? (b / 1e9).toFixed(1) + ' GB' : (
 
 const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 const _bootT0 = Date.now();
+// The OS language as this browser had it BEFORE any app window opened: the Settings app rewrites 'anima.lang'
+// when it opens, and the settings-language migration (migrations.js) needs what the user actually had.
+const bootLang = (() => { try { return localStorage.getItem('anima.lang') || ''; } catch { return ''; } })();
+let pairedOk = false;            // ensurePaired() really reached the device (paired, or pairing not required)
 function bootLog(...a) { try { console.info('[boot +' + (Date.now() - _bootT0) + 'ms]', ...a); } catch {} }
 
 // Resilient boot/data fetch — policy lives in ./boot-fetch.js (unit-tested in tools/shell-boot-fetch.test.mjs):
@@ -906,11 +910,12 @@ async function ensurePaired() {
   // overlay reliably appears; only fall through unpaired (degraded, no /ws) if the device is genuinely
   // unreachable after several attempts.
   try { st = await fetchJSON('/api/auth/status', { tries: 5, timeout: 4000 }); }
-  catch { bootLog('auth/status unreachable after retries — booting unpaired (degraded, no /ws)'); return; }
+  catch { bootLog('auth/status unreachable after retries — booting unpaired (degraded, no /ws)'); return false; }
   pairCanSpeak = await Caps.has('pairing.speak').catch(() => false);
-  if (!pairingRequired(st) || st.paired) { bootLog('pairing: required=' + pairingRequired(st) + ' paired=' + !!st.paired); return; }
+  if (!pairingRequired(st) || st.paired) { bootLog('pairing: required=' + pairingRequired(st) + ' paired=' + !!st.paired); return true; }
   bootLog('pairing required → showing PIN overlay');
   await showPairing();
+  return true;
 }
 // showPairing is called from boot AND from onWsClosed on a 401/403 (or recheckPairing). Bind the form
 // ONCE and only swap the pending resolver: re-binding submit on the second call fired two POST /api/pair
@@ -1099,6 +1104,7 @@ async function startDesktopServices() {
   if (desktopStarted) return;
   desktopStarted = true;
   await beginLoadAppPermissions();         // MUST precede the first window: `allow` is fixed at navigation
+  if (!restartedOnce) startMigrations();   // not awaited: browser-only steps now, device requests after a pause
   if (!restartedOnce) {
     ensureOnboarding().catch(() => {});    // first paired boot with no AI key → curated welcome/setup
     await restoreSession();                // bring back the windows that were open last time
@@ -1125,6 +1131,27 @@ async function startDesktopServices() {
   FsIndex.onUpdate(() => { if (searchActive()) refreshSearchView(); });
   FsIndex.init({ live: () => searchActive() });   // no crawl at boot: the first search warms it (fsindex.js)
   doRefreshStatus(); scheduleStatus();   // adaptive: pause-when-hidden + 15s→60s error backoff (see runStatus)
+}
+// Stored-state migrations (migrations.js, docs/migrations.md): once per page load, only after pairing really
+// succeeded, never on the boot's critical path. The module is imported lazily (no request in the boot burst);
+// localStorage-only steps run as soon as it arrives (the apps they serve only WRITE those keys on a user action,
+// so an app opened a moment earlier loses nothing; the broker's kvSeed covers the kv side); the first device request
+// (one read of migrations.json, then only what is pending) waits a few seconds, after the session restore.
+let migrationsStarted = false;
+const MIGRATIONS_DEVICE_DELAY_MS = 6000;
+function startMigrations() {
+  if (migrationsStarted || !pairedOk) return;
+  migrationsStarted = true;
+  import('./migrations.js').then((M) => M.runMigrations({
+    isPaired: () => pairedOk,
+    ctx: M.createContext({
+      bootLang,
+      kvSeed: appBroker && appBroker.kvSeed,
+      beforeDevice: () => sleep(MIGRATIONS_DEVICE_DELAY_MS),
+      onChange: (path) => { if (path.endsWith('/settings.json')) applySettingsFromDevice(); },
+    }),
+  })).then((r) => { if (r && (r.ran.length || r.failed.length)) bootLog('migrations:', JSON.stringify(r)); })
+    .catch((e) => console.warn('[migrations] not run:', (e && e.message) || e));
 }
 // ---- "update available" taskbar pill + Start badge + What's-new sheet (state from update-check.js) ----
 function renderUpdatePill(st) {
@@ -1245,7 +1272,7 @@ async function boot() {
     try { renderLinkBanner(); if (lastStatusSnap) refreshStatus(); } catch {}   // banner + tray texts follow the language live
   });
   bootLog('boot start — checking pairing…');
-  await ensurePaired();                          // block until this browser is paired with the device
+  pairedOk = await ensurePaired();               // block until this browser is paired with the device
   bootLog('pairing ok — loading /api/apps…');
   try {
     const d = await fetchJSON('/api/apps');
@@ -1664,11 +1691,12 @@ function closeInstallBlock() {
 // Safety net: if the installer window is gone (closed/crashed) and never sent 'close', unblock the OS.
 function checkInstallGone() { if (installWinId && !WM.list().some((x) => x.app.id === installWinId)) closeInstallBlock(); }
 
+let appBroker = null;            // the broker handler; migrations.js seeds an app's kv through it (kvSeed)
 // Apps (e.g. File Commander) ask the shell to open a file with its associated app.
 function wireMessages() {
   // The broker for sandboxed apps. Identity is resolved from the message SOURCE — an opaque-origin
   // frame reports origin "null", so only matching e.source against the frames we created is sound.
-  const brokerHandler = createBroker({
+  const brokerHandler = appBroker = createBroker({
     findApp: (src) => {
       for (const w of WM.list()) {
         const f = w.el.querySelector('iframe');

@@ -12,6 +12,9 @@ says a feature exists; its live state is still read from the feature's own endpo
 Each app declares what it `requires` (left out of a build where missing) and what it `uses` (optional
 features that switch themselves on) in `apps/<id>/caps.json`.
 
+The edition columns show the newest firmware; older releases are in `shell/caps-fallback.json`
+(per version, from `contract/versions.json`).
+
 ## Vocabulary
 
 | Capability | What | Marked by | Cardputer | Handheld | P4 | Web | Required by | Used by |
@@ -62,7 +65,7 @@ features that switch themselves on) in `apps/<id>/caps.json`.
 | `time.set` | set the clock | `/api/time/set` | x | x | x |  | - | clock, terminal |
 | `usbnet` | internet from the PC over USB | `/api/usbnet/state` |  | x |  |  | - | - |
 | `vault.sealed` | AI keys never leave the device | `/api/anima/teacher` |  |  | x |  | - | settings |
-| `wallpaper.device` | built-in device wallpapers | `/api/wallpaper/builtin` |  | x |  |  | - | settings |
+| `wallpaper.device` | built-in device wallpapers | `/api/wallpaper/builtin*` |  | x |  |  | - | settings |
 | `wifi.manage` | Wi-Fi scan and saved networks | `/api/wifi/scan` | x | x | x |  | wifi-scanner | agent, anima, code-runner, settings, terminal |
 
 Exceptions (a marker route exists but does not provide the capability):

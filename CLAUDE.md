@@ -48,5 +48,11 @@ le correzioni alla web OS si fanno **qui**, mai nelle copie dei prodotti.
   `catchup.py <edizione>` lo porta qui a tre vie, `drift.py --record <edizione>` sposta il segno. Il lavoro
   non committato non si prende mai. **Nessuna edizione passa alla base comune finché drift.py segnala
   modifiche committate di una qualsiasi edizione.**
+- Fondamenta degli aggiornamenti fatte il 27/10/2026 (regole complete nella skill `.claude/skills/nucleo-webos`):
+  capacità per versione da ogni release (`tools/contract/versions.py` → `contract/versions.json` →
+  `shell/caps-fallback.json` formato 2), matrice dei backend vecchi (`tests/compat/matrix.py`), politica
+  `docs/compatibility.md` + `tools/contract/check_compat.py` in CI, build per edizione (`tools/build.py`,
+  `profiles/`, `docs/build.md`), versioni delle app (`tools/app_versions.py`: 53 app da alzare al primo
+  rilascio, `bump` solo al rilascio), migrazioni dei dati (`shell/migrations.js`, `docs/migrations.md`).
 - Prossimo: fase 4 (passaggio dei prodotti, uno alla volta, con `/api/system/caps` nei backend). Le fix alla web OS fatte nei prodotti nel frattempo vanno annotate in
   PENDING.md per non perderle.

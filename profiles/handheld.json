@@ -1,0 +1,13 @@
+{
+ "_doc": "Build profile, read by tools/build.py (docs/build.md). shell/ goes to the rootfs (/home/ark/nucleos-webos/shell), apps/ to the SD (/roms/nucleos-webos-apps).",
+ "edition": "handheld",
+ "base": "/",
+ "shell_dir": "shell",
+ "apps_dir": "apps",
+ "app_layout": "www",
+ "gzip": {
+  "ext": [".html", ".css", ".js", ".mjs", ".json", ".svg", ".webmanifest", ".txt", ".map", ".xml"],
+  "why": "server.py _static serves <file>.gz when the browser accepts gzip, no Range, and the twin is not older than the file (_gz_fresh): deploy must keep mtimes. Same extensions as tools/regen-gz.py."
+ },
+ "exclude": []
+}
