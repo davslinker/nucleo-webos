@@ -34,6 +34,9 @@ RELEASE_TAGS = {"cardputer": r"^v\d+\.\d+\.\d+(\.\d+)?$", "p4": r"^v\d+\.\d+\.\d
 CHANNELS = [
     {"name": "cardputer-store", "repo": "nucleoos-cardputer-store", "apps": "public/apps", "layout": "www",
      "versioned": True, "refs": "commits"},
+    # the same store since it split into a native and a web channel (2026-10-27): web apps moved here
+    {"name": "cardputer-store-web", "repo": "nucleoos-cardputer-store", "apps": "public/web/apps", "layout": "www",
+     "versioned": True, "refs": "commits"},
     {"name": "webapps-store", "repo": "nucleoos-webapps-store", "apps": "public/apps", "layout": "www",
      "versioned": True, "refs": "commits"},
 ]
@@ -43,8 +46,15 @@ def default_sources(webos=WEBOS):
     cfg = build.read_json(os.path.join(webos, "tools", "migration", "sources.json"))["editions"]
     out = []
     for ed, c in cfg.items():
+        if c.get("switched"):          # its copy is now a build of this repository: what it shipped on its own
+            out.append({"name": ed, "repo": c["repo"], "apps": c["apps"], "layout": c["apps_layout"],
+                        "versioned": False, "ref": c["merged"], "refs": "head"})   # is its last own copy
+            continue
+        # an edition's own copy is read at its `ref` (sources.json: "main" while its switch waits on a branch,
+        # whose copy is a build of THIS repository and not something else it shipped)
         out.append({"name": ed, "repo": c["repo"], "apps": c["apps"], "layout": c["apps_layout"],
-                    "versioned": False, "refs": ("tags:" + RELEASE_TAGS[ed]) if ed in RELEASE_TAGS else "head"})
+                    "versioned": False, "ref": c.get("ref", "HEAD"),
+                    "refs": ("tags:" + RELEASE_TAGS[ed]) if ed in RELEASE_TAGS else "head"})
     return out + CHANNELS
 
 
@@ -120,14 +130,15 @@ class Blobs:
 
 # ---------------------------------------------------------------- what was shipped
 def refs_of(repo, spec):
+    head = spec.get("ref", "HEAD")
     if spec["refs"] == "head":
-        return [("HEAD", "HEAD")]
+        return [(head, head)]
     if spec["refs"] == "commits":
         out = git(repo, "rev-list", "HEAD", "--", spec["apps"]).split()
         return [(c[:8], c) for c in out]
     rx = re.compile(spec["refs"][len("tags:"):])
     tags = sorted((t for t in git(repo, "tag").split() if rx.match(t)), key=build.vkey)
-    return [(t, t) for t in tags] + [("HEAD", "HEAD")]
+    return [(t, t) for t in tags] + [(head, head)]
 
 
 def scan(repo, spec, ext, apps=None):

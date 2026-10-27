@@ -6,7 +6,7 @@
 For every file drift.py lists for that edition:
   base   = the edition's file at the commit already merged (tools/migration/sources.json)
   ours   = nucleo-webos' file now (it carries every other edition's work and the later phases)
-  theirs = the edition's file at its HEAD
+  theirs = the edition's file at its ref (HEAD, or the branch named in sources.json)
 so only what the edition changed since is applied, and nothing nucleo-webos added is lost. Conflicts are
 left as diff3 markers for a person to resolve. Files the edition deleted are reported, never deleted here.
 Uncommitted work in the edition is never read. Nothing is committed. When the result is verified:
@@ -68,7 +68,7 @@ def main():
               "deleted_upstream": [], "external": [], "binary_conflicts": [], "missing_here": []}
     for status, path, rel, old in d["committed"]:
         dst = os.path.join(drift.WEBOS, *rel.split("/"))
-        theirs = blob(ed["repo"], "HEAD", path)
+        theirs = blob(ed["repo"], d["ref"], path)
         if status == "D":
             report["deleted_upstream"].append(rel)
             continue

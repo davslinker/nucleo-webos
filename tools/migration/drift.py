@@ -8,6 +8,11 @@
 Until an edition consumes nucleo-webos (phase 4), it keeps a copy that other sessions still edit. Anything
 they commit there must come here, or it is lost when the edition switches. This tool says what; catchup.py
 brings it in. Uncommitted work is listed but never taken: it is half done, and not ours.
+
+An edition is read at its `ref` (default HEAD; "main" while a switch waits on a branch, so the copy other
+sessions still edit is the one checked). `switch` names the branch that consumes nucleo-webos: its
+webos.lock is reported (pinned commit, how far behind). Once `switched` is true the copy is a pinned build,
+checked by the edition's own CI against its lock, and nothing is brought in from it any more.
 """
 import json, os, subprocess, sys
 
@@ -15,6 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 WEBOS = os.path.normpath(os.path.join(HERE, "..", ".."))
 ROOT = os.path.normpath(os.path.join(WEBOS, ".."))
 SOURCES = os.path.join(HERE, "sources.json")
+WEBOS_REPO = os.path.basename(WEBOS)
 
 
 def load():
@@ -48,10 +54,23 @@ def scope(ed):
     return [ed["apps"], ed["shell"]]
 
 
+def lock_report(ed):
+    sw = ed.get("switch") or {}
+    branch = sw.get("branch", "HEAD")
+    raw = git(ed["repo"], "show", f"{branch}:{sw.get('lock', 'webos.lock')}")
+    try:
+        commit = json.loads(raw)["commit"]
+    except (ValueError, KeyError):
+        return f"  {branch}: no readable webos.lock"
+    behind = git(WEBOS_REPO, "rev-list", "--count", f"{commit}..HEAD").strip()
+    return f"  {branch}: pinned to nucleo-webos {commit[:8]} ({behind or '?'} commit(s) behind nucleo-webos HEAD)"
+
+
 def drift(name, ed):
-    head = git(ed["repo"], "rev-parse", "--short=8", "HEAD").strip()
+    ref = ed.get("ref", "HEAD")
+    head = git(ed["repo"], "rev-parse", "--short=8", ref).strip()
     committed = []
-    out = git(ed["repo"], "diff", "--name-status", "-M", ed["merged"], "HEAD", "--", *scope(ed))
+    out = git(ed["repo"], "diff", "--name-status", "-M", ed["merged"], ref, "--", *scope(ed))
     for line in filter(None, out.split("\n")):
         parts = line.split("\t")
         status, path = parts[0][0], parts[-1]
@@ -65,8 +84,10 @@ def drift(name, ed):
         path = line[3:].strip().strip('"')
         if not path.endswith(".gz") and canonical(ed, path):
             pending.append((line[:2].strip(), path))
-    commits = [l for l in git(ed["repo"], "log", "--oneline", f"{ed['merged']}..HEAD", "--", *scope(ed)).split("\n") if l]
-    return {"edition": name, "merged": ed["merged"], "head": head, "commits": commits, "committed": committed, "pending": pending}
+    if ref != "HEAD":          # the working tree belongs to another branch: its uncommitted files are not this ref's
+        pending = []
+    commits = [l for l in git(ed["repo"], "log", "--oneline", f"{ed['merged']}..{ref}", "--", *scope(ed)).split("\n") if l]
+    return {"edition": name, "merged": ed["merged"], "head": head, "ref": ref, "commits": commits, "committed": committed, "pending": pending}
 
 
 def main():
@@ -74,7 +95,7 @@ def main():
     if "--record" in sys.argv:
         name = sys.argv[sys.argv.index("--record") + 1]
         ed = src["editions"][name]
-        ed["merged"] = git(ed["repo"], "rev-parse", "--short=8", "HEAD").strip()
+        ed["merged"] = git(ed["repo"], "rev-parse", "--short=8", ed.get("ref", "HEAD")).strip()
         with open(SOURCES, "w", encoding="utf-8", newline="\n") as f:
             json.dump(src, f, indent=2)
             f.write("\n")
@@ -82,8 +103,14 @@ def main():
         return
     behind = False
     for name, ed in src["editions"].items():
+        if ed.get("switched"):
+            print(f"{name}: switched to nucleo-webos (its copy is a pinned build, nothing to bring in)")
+            print(lock_report(ed))
+            continue
         d = drift(name, ed)
-        print(f"{name}: merged {d['merged']}, HEAD {d['head']}")
+        print(f"{name}: merged {d['merged']}, {d['ref']} {d['head']}")
+        if ed.get("switch"):
+            print(lock_report(ed))
         if d["commits"]:
             behind = True
             print(f"  {len(d['commits'])} commit(s) to bring in:")

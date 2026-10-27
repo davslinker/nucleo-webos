@@ -13,7 +13,9 @@
       "shell": "nucleos-webos/shell",
       "apps": "nucleos-webos/apps",
       "apps_layout": "www",
-      "merged": "373d36c"
+      "merged": "373d36c",
+      "ref": "main",
+      "switch": {"branch": "switch-to-nucleo-webos", "lock": "webos.lock"}
     },
     "p4": {
       "repo": "NucleoOS-P4",
