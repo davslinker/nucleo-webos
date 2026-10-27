@@ -285,6 +285,9 @@ html[data-theme="light"] .icon:focus-visible .label { background: rgba(20,40,80,
   background: #0a1020aa; border-top: 1px solid #ffffff14; backdrop-filter: blur(30px) saturate(2);
 }
 .tb-center { display: flex; align-items: center; gap: 5px; justify-self: center; min-width: 0; }
+/* The left corner holds more than one pill at times (the running game + widgets; a host's own button):
+   as a block they stacked, the corner grew taller than the taskbar and pushed the bar under the screen edge */
+.tb-left { display: flex; align-items: center; min-width: 0; }
 .tb-divider { width: 1px; height: 22px; background: var(--line); margin: 0 3px; flex: none; }
 .tb-divider.hidden { display: none; }
 
@@ -396,7 +399,7 @@ html[data-theme="light"] .task-btn .label { background: #ffffff; }
 #clock .ck-time { font-size: 12px; }
 #clock .ck-date { font-size: 10px; color: var(--muted); }
 /* Far-right "show desktop" sliver (click to minimize/restore everything) */
-#show-desktop { width: 9px; height: var(--taskbar-h); margin-left: 2px; padding: 0; border: 0;
+#show-desktop { width: 9px; height: calc(var(--taskbar-h) - 1px); margin-left: 2px; padding: 0; border: 0;   /* the bar's 1px top border */
   border-left: 1px solid var(--line); background: transparent; cursor: pointer; flex: none; }
 #show-desktop:hover { background: var(--glass-2); }
 
