@@ -1,0 +1,1938 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8">
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+  <script>/* NucleoOS resource guard: a lost same-origin script/stylesheet makes the shell reload this window once (wm.js retryFrame) */addEventListener('error',function(e){var t=e.target,u;if(!t||t===window||parent===window||(t.tagName!=='SCRIPT'&&t.tagName!=='LINK'))return;try{u=new URL(t.src||t.href,location.href);if(u.origin===location.origin)parent.postMessage({type:'app-resource-failed',src:u.pathname},location.origin)}catch(_){}},true)</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Console</title><style>
+/* The device's own display face, from the device's own file - the native wheel
+   draws its names in this and nothing else would read as the same product. */
+@font-face{font-family:Bebas;src:url('/api/fs/read?path=roms/_wheel/fonts/BebasNeueBold.otf') format('opentype');font-display:swap}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+:root{--ac:#2dd4bf;--ink:#e8eaed;--dim:#8b93a1}
+html,body{height:100%;overflow:hidden}
+body{background:#06070b;color:var(--ink)}
+img{-webkit-user-drag:none;user-select:none}
+
+/* ---- stage: the wheel scene (mirrors Core's ui/wheel.c bands) ------------- */
+#stage{position:fixed;inset:0;overflow:hidden}
+#bd{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
+#scrim{position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(90deg,rgba(6,7,11,.62) 0%,rgba(6,7,11,.5) 42%,rgba(6,7,11,.93) 100%),
+            radial-gradient(60% 70% at 30% 50%,rgba(45,212,191,.07),transparent 70%)}
+#glow{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;
+ background:radial-gradient(closest-side,rgba(45,212,191,.16),transparent);opacity:0;transition:opacity .4s}
+
+/* left column: snap window on top, console art grounded under it (system view);
+   the game's boxart takes the whole column in the game view. */
+/* The column runs from the left margin to where the wheel's front logo starts -
+   the same band featR marks out in wheel.c. Its WIDTH follows the wheel, but the
+   snap inside it is bound by HEIGHT: the device panel is 4:3 and a browser is
+   16:9, so sizing the snap off the column width (as the device can) blew it up to
+   61% of the screen here and squashed the console art under it to nothing. */
+/* Snap, art and text are one column, in that order, so nothing can land on top of
+   anything else - the mascot's floor IS the top of the text block, by construction.
+   This started as an absolutely-positioned text block with the column's floor
+   measured from it into a CSS var: it worked, but only until the next thing that
+   resized the text (the game count arrives from the network and can wrap the meta
+   row), and then the mascot stood on the title for however long the re-measure took.
+   A layout that cannot express the overlap needs no measuring, no rAF, and no var. */
+#col{position:absolute;left:2.5%;top:64px;bottom:calc(var(--hint-h) + 10px);
+ width:min(calc(66% - 176px),52vw);
+ display:flex;flex-direction:column;gap:14px;pointer-events:none}
+/* align-self, or the flex column stretches it to the full column width and the
+   aspect-ratio never gets to decide anything - the 4:3 footage then sits in a
+   wide box and object-fit crops it */
+/* The snap box OPENS, it does not pop: height animates from 0, so the mascot
+   and the console below glide down instead of jumping when the footage lands.
+   Between two systems that both have clips the box never closes at all - only
+   the image inside cross-fades (see onSettle). */
+#snapbox{position:relative;height:0;opacity:0;width:auto;max-width:100%;aspect-ratio:4/3;flex:none;align-self:center;
+ border-radius:8px;overflow:hidden;
+ background:#04050a;box-shadow:0 6px 26px rgba(0,0,0,.6),0 0 0 2px rgba(45,212,191,.65);
+ transition:height .28s ease,max-height .28s ease,opacity .25s ease}
+.v-sys.hasnap #snapbox{height:42%;opacity:1}
+#snapimg{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .2s}
+/* Mascot and console STAND SIDE BY SIDE on the same floor, never on top of each
+   other. wheel.c overlaps them on purpose (the char is drawn after the console, in
+   front of it) and that composes well for a figure standing beside a big machine -
+   Sonic and a Mega Drive. It composes badly for the rest: Link ends up sprawled
+   across a Game Boy held at an angle. A flex row can't overlap, whatever the two
+   pieces of art happen to be, so the layout is right for all 34 instead of some. */
+/* Snap above, mascot+console below, ONE centred axis for the whole column: the
+   two blocks read as a single composition instead of opposite corners. The
+   anchor never switches with the clip's arrival (justify-content cannot
+   animate) - the pair only glides down as the box opens. */
+#featwrap{position:relative;flex:1;min-height:0;display:flex;align-items:flex-end;
+ justify-content:center;gap:10px}
+.v-rom #featwrap{align-items:center}
+/* the game's art is the hero of the column and gets the whole box, scaled up if
+   it's small - fit(), like wheel.c. Left at its natural size, a 256x224 scraped
+   screenshot sat in the corner of an empty column looking like a thumbnail. */
+.v-rom #feat{width:100%;height:100%}
+#feat{max-width:100%;max-height:100%;object-fit:contain;order:1;
+ transition:opacity .18s,max-width .28s ease;
+ filter:drop-shadow(0 10px 26px rgba(0,0,0,.55))}
+/* console = a corner badge under the snap, the way it stands on the floor line in
+   wheel.c once the snap owns the column */
+.v-sys.hasnap #feat{max-width:44%}
+/* side is per-system (CHAR_POS, ported from syswheel.c): some art reads better on
+   the console's left, some on its right. Here that's an `order`, not a coordinate. */
+#charart{max-height:88%;max-width:34%;object-fit:contain;pointer-events:none;order:0;
+ filter:drop-shadow(0 8px 18px rgba(0,0,0,.5))}
+#charart.right{order:2}
+.v-rom #charart,.v-rom #snapbox{display:none}
+#feat[hidden],#charart[hidden]{display:none}
+/* no featured art: the same cartridge placeholder the native wheel falls back to */
+#ph{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:150px;height:150px;border-radius:16px;
+ background:#12151d;border-bottom:4px solid var(--ac);display:none;align-items:center;justify-content:center;
+ font-size:64px;opacity:.5}
+.noart #ph{display:flex}
+
+/* ---- the wheel ----------------------------------------------------------- */
+#wheel{position:absolute;inset:0}
+#cursor{position:absolute;height:52px;border-radius:12px;background:rgba(45,212,191,.14);
+ pointer-events:none;animation:breathe 2.4s ease-in-out infinite}
+#cursor:before{content:'';position:absolute;left:-9px;top:50%;transform:translateY(-50%) rotate(45deg);
+ width:12px;height:12px;background:var(--ac);border-radius:2px}
+@keyframes breathe{50%{background:rgba(45,212,191,.30)}}
+/* box geometry from layout()'s CSS vars, never per-frame inline styles: width,
+   height and origin changing mid-spin forced a reflow per slot per frame */
+.wslot{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;
+ will-change:transform,opacity;cursor:pointer;padding:0 6px;
+ width:calc(var(--front-half,120px)*2);height:var(--wrowh,52px);transform-origin:center center}
+.wslot img{max-width:100%;max-height:100%;object-fit:contain}
+/* --wf / --wfc are set by wheel.js from the row height the geometry produced, so
+   the type scales with the screen the way it does on the device. */
+.wslot span{font-family:Bebas;font-size:var(--wf,26px);letter-spacing:.5px;color:#c4cad4;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;text-align:center;
+ text-shadow:0 2px 6px rgba(0,0,0,.85)}
+.wslot.cen span{font-size:var(--wfc,44px);color:var(--ac)}
+/* a name runs from the front box's left edge to the screen's right edge; one
+   shared width for every text row, clipped at the screen edge like wheel.c */
+.wslot.txt{justify-content:flex-start;padding:0;width:var(--wtxtw,60vw);transform-origin:left center}
+.wslot.txt span{text-align:left}
+
+/* ---- top bar / header badge ---------------------------------------------- */
+/* above the grid overlay too: the badge and the tools are the app's chrome, not
+   the wheel's - losing them the moment you switch to the grid is a dead end */
+.top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:10px 12px;z-index:30}
+#badge{display:flex;align-items:center;gap:12px;background:rgba(10,12,17,.78);border-radius:10px;padding:8px 13px;
+ backdrop-filter:blur(6px)}
+/* in a system, the badge is also the way out: the thing that tells you where you
+   are is the thing you press to leave - and it's already under the thumb */
+#badge.back{cursor:pointer;padding-left:8px}
+#badge.back:before{content:'←';color:var(--ac);font-size:15px;line-height:1}
+#badge.back:active{background:rgba(45,212,191,.18)}
+.pad.off{opacity:.35;pointer-events:none}
+#blogo{height:30px;max-width:30vw;object-fit:contain}
+#blogo[hidden]{display:none}
+#bcount{font-family:Bebas;font-size:19px;letter-spacing:1px;color:#d8dce4;white-space:nowrap}
+#bchip{font-size:11px;color:var(--ac);background:rgba(45,212,191,.16);border-radius:8px;padding:3px 8px;display:none;
+ max-width:32vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bchip.on{display:block}
+.tools{margin-left:auto;display:flex;gap:7px;align-items:center}
+
+/* ---- info block (bottom of the column, same grid as the native wheel) ------ */
+/* the last item in the column, so the art above can never reach it - but sized to
+   its content and allowed to run PAST the column's right edge (wheel.c lets the
+   name run to featR+selHalf, under the wheel's own left edge, and so does this) */
+#info{flex:none;width:max-content;max-width:62vw;z-index:10}
+/* the device's own meta row is 18px on a 480px panel (3.7% of its height); 12px on
+   a 720px browser is under 2% - the same line, half the size */
+#meta{display:flex;align-items:center;gap:9px;font-size:clamp(13px,2vh,17px);color:#b2b8c4;
+ margin-bottom:6px;flex-wrap:wrap}
+#meta .dots{display:flex;gap:5px}
+#meta .dots i{width:9px;height:9px;border-radius:50%;background:#3a404c;display:block}
+#meta .dots i.on{background:var(--ac)}
+/* the span too: the `*` reset sets font-family on every element, and a rule that
+   MATCHES the span beats the family it would have inherited from #nm - so the big
+   name was silently rendering in the UI face while the wheel above it was Bebas */
+#nm,#nm span{font-family:Bebas;letter-spacing:1px}
+/* the same size as the wheel's selected row, as on the device (both are the 46px
+   display face there) - clamped, because a very tall screen makes that row huge
+   and this name shares its corner with the meta row */
+#nm{font-size:clamp(30px,var(--wfc,40px),76px);line-height:1;color:var(--ink);
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:9px}
+#nm .fav{width:10px;height:10px;border-radius:3px;background:var(--ac);flex:none}
+/* The action bar. It has three jobs at once: it says what the verbs are, it
+   teaches the pad mapping, and on a touchscreen it IS the buttons. Everything
+   this app can do used to need a pad or a keyboard - on a phone that left search,
+   filters, favourites, details and even GOING BACK with no way to reach them. */
+#hint{position:absolute;left:0;right:0;bottom:0;height:var(--hint-h);display:flex;align-items:center;
+ justify-content:center;gap:6px;background:rgba(6,7,11,.82);z-index:30;padding:0 8px;
+ overflow-x:auto;scrollbar-width:none;backdrop-filter:blur(6px)}
+#hint::-webkit-scrollbar{display:none}
+.hb{display:flex;align-items:center;gap:6px;flex:none;height:30px;padding:0 11px;cursor:pointer;
+ background:rgba(20,24,32,.8);border:1px solid #232833;border-radius:16px;
+ color:#aeb3bd;font-size:11px;white-space:nowrap;font-family:inherit}
+.hb:active{background:var(--ac);color:#06231f;border-color:var(--ac)}
+.hb.on{border-color:rgba(45,212,191,.55);color:var(--ac)}
+.hb .g{font-size:13px;line-height:1}
+.hb .k{font-size:9px;font-weight:700;color:var(--ac);border:1px solid rgba(45,212,191,.45);
+ border-radius:5px;padding:1px 4px;line-height:1.2}
+#hint .txt{font-size:11px;color:#6b7180;padding:0 6px}
+#hint .txt b{color:var(--ac);font-weight:600}
+#hint .txt s{color:#3a3f4b;text-decoration:none;margin:0 5px}
+:root{--hint-h:42px}
+@media (max-width:430px){.hb .l{display:none}.hb .l.keep{display:inline}.hb{padding:0 9px}}
+/* A thumb is not a mouse pointer: on a touchscreen the chips grow into targets
+   you can hit without aiming, which the freed width now pays for. */
+body.touch{--hint-h:48px}
+body.touch .hb{height:36px;min-width:42px;justify-content:center;padding:0 10px}
+button:focus-visible,.pad:focus-visible,.card:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+/* Motion here is decoration - the pulse, the breathing cursor, the fades. Someone
+   who asked their OS for less of it must not have to argue with this app. */
+@media (prefers-reduced-motion:reduce){
+ *{animation:none!important;transition:none!important}
+}
+
+/* ---- grid view (the alternative layout, same selection) -------------------- */
+#gridv{position:fixed;inset:0;background:#06070b;overflow-y:auto;z-index:25;display:none;
+ padding:64px 14px calc(var(--hint-h) + 10px);overscroll-behavior:contain}
+body.gridon #gridv{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+.card{background:#12151d;border:1px solid #232833;border-radius:10px;overflow:hidden;cursor:pointer;
+ content-visibility:auto;contain-intrinsic-size:216px}
+.card:active{transform:scale(.96)}
+.card.sel{border-color:var(--ac);box-shadow:0 0 0 2px rgba(45,212,191,.45)}
+.card .art{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#0e1116}
+.card .ph{width:100%;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;text-align:center;
+ padding:8px;font-family:Bebas;font-size:15px;color:#cdd2db;background:linear-gradient(135deg,#1b2230,#12161e)}
+.card .nm{font-size:13px;color:#d2d7e0;padding:7px 8px 4px;line-height:1.3;height:44px;overflow:hidden}
+.card .bd{display:flex;gap:5px;padding:0 8px 8px;flex-wrap:wrap}
+.card .bd b{font-size:10px;font-weight:600;color:#8b929f;background:#1b2030;border-radius:5px;padding:2px 5px}
+.card .bd b.f{color:var(--ac);background:rgba(45,212,191,.14)}
+
+/* ---- overlays ------------------------------------------------------------ */
+.sheet{position:fixed;inset:0;background:rgba(6,7,10,.86);z-index:60;display:none;padding:18px;
+ backdrop-filter:blur(3px)}
+.sheet.on{display:flex}
+#details{align-items:center;justify-content:center}
+.dcard{background:#0f131b;border:1px solid #262c3a;border-radius:16px;padding:20px;max-width:820px;width:100%;
+ max-height:88vh;overflow-y:auto;display:flex;gap:20px}
+.dcard img.box{width:34%;max-height:60vh;object-fit:contain;border-radius:8px;flex:none}
+.dcard .txt{min-width:0;flex:1}
+.dcard h2{font-family:Bebas;font-size:32px;letter-spacing:1px;color:var(--ac);margin-bottom:8px;line-height:1.05}
+.dcard img.glogo{max-height:56px;max-width:100%;object-fit:contain;margin-bottom:10px}
+.dcard .r1{font-size:13px;color:#b2b8c4;margin-bottom:5px}
+.dcard .r2{font-size:13px;color:#9aa0ac;margin-bottom:12px;display:flex;align-items:center;gap:9px}
+.dcard p{font-size:13px;color:#d0d4de;line-height:1.55;white-space:pre-wrap}
+/* macchina del tempo dei salvataggi: vive dentro la scheda del gioco, dove serve */
+.tm{margin-top:16px;border-top:1px solid #232936;padding-top:12px}
+.tm h3{font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:#7c8494;margin:0 0 8px}
+.tm .row{display:flex;align-items:center;gap:10px;font-size:12.5px;padding:6px 0;border-bottom:1px solid #1a1f2a}
+.tm .row:last-child{border-bottom:none}
+.tm .when{flex:1;color:#d0d4de;min-width:0}
+.tm .when small{display:block;color:#6f7580;font-size:11px;margin-top:1px}
+/* la fotografia di quel momento: una versione si riconosce dalla foto prima che dalla data */
+.tm .shot{width:72px;height:54px;object-fit:cover;border-radius:6px;background:#10141c;flex:none;
+ image-rendering:pixelated;border:1px solid #232936}
+.tm .shot.none{display:flex;align-items:center;justify-content:center;color:#3a4152;font-size:18px}
+.tm .sz{color:#8a909c;font:11px var(--mono,monospace)}
+.tm .fname{font:11px var(--mono,monospace);color:#8a909c;margin:10px 0 2px}
+.tm .fname .kind{color:var(--ac)}
+.tm button{background:#1b2130;border:1px solid #2a3142;color:#d0d4de;border-radius:7px;
+ padding:4px 10px;font-size:12px;cursor:pointer}
+.tm button:hover{background:#233046}
+.tm button.pri{background:var(--ac);border-color:transparent;color:#08101f;font-weight:600}
+.tm .empty{color:#8a909c;font-size:12.5px}
+.tm .foot{margin-top:10px;display:flex;align-items:center;gap:10px}
+.tm .use{flex:1;color:#6f7580;font-size:11px}
+/* trucchi: le voci del database di libretro, accese qui e applicate da RetroArch */
+.chl{max-height:240px;overflow-y:auto;border:1px solid #1a1f2a;border-radius:8px;padding:2px 10px;margin-top:8px}
+.chr{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;padding:5px 0;color:#d0d4de;cursor:pointer;
+ border-bottom:1px solid #161b25;overflow-wrap:anywhere}
+.chr:last-child{border-bottom:none}
+.chr input{margin-top:2px;accent-color:var(--ac);flex:none}
+.tm select,.tm input[type=search]{width:100%;background:#141924;border:1px solid #2a3142;color:#d0d4de;
+ border-radius:7px;padding:5px 8px;font-size:12px;margin-top:6px}
+.tm .warn{color:#ffcf6a;font-size:12px;margin-top:6px}
+/* dove giocare: qui nel browser o sulla console (il gioco parte come dalla ruota) */
+.dact{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 2px}
+.dact button{background:#1b2130;border:1px solid #2a3142;color:#e6e9f0;border-radius:9px;
+ padding:8px 14px;font-size:13px;cursor:pointer}
+.dact button:hover{background:#233046}
+.dact button.pri{background:var(--ac);border-color:transparent;color:#08101f;font-weight:600}
+.dact button:disabled{opacity:.55;cursor:default}
+#search{align-items:flex-start;justify-content:center;padding-top:14vh}
+.scard{background:#0f131b;border:1px solid #262c3a;border-radius:14px;padding:16px;max-width:520px;width:100%}
+.scard input{width:100%;background:#161a22;border:1px solid #2a2f3b;border-radius:10px;color:var(--ink);
+ padding:12px 14px;font-size:16px}
+.scard .n{font-size:12px;color:var(--dim);margin-top:9px}
+
+/* player overlay */
+.ov{position:fixed;inset:0;background:#000;display:none;flex-direction:column;z-index:70}
+.ov.on{display:flex}
+.ovbar{display:flex;align-items:center;gap:12px;padding:8px 12px;background:#0b0c10;border-bottom:1px solid #1c2029}
+.ovbar b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ovbar .x{background:#20242e;color:var(--ink);border:none;border-radius:8px;padding:8px 14px;
+ font-size:14px;cursor:pointer;font-family:inherit}
+.ovbar #ovfs{margin-left:auto}          /* the pair sits right; the title keeps the left */
+.ovbar .x:active,.ovbar .x.on{background:var(--ac);color:#06231f}
+.ov iframe{flex:1;border:0;width:100%;background:#000}
+
+.toast{position:fixed;left:50%;bottom:calc(var(--hint-h) + 12px);transform:translateX(-50%);background:#1c2f2b;
+ border:1px solid rgba(45,212,191,.4);color:var(--ac);padding:10px 16px;border-radius:12px;font-size:13px;
+ opacity:0;transition:opacity .25s;pointer-events:none;z-index:80;max-width:88%;text-align:center}
+.toast.on{opacity:1}
+
+/* NucleoPad: the ask + the live pairing badge */
+.pad{display:flex;align-items:center;gap:7px;background:rgba(18,21,28,.8);border:1px solid #2a2f3b;
+ border-radius:20px;padding:7px 12px;font-size:12px;color:var(--dim);cursor:pointer;white-space:nowrap}
+.pad .d{width:7px;height:7px;border-radius:50%;background:#565c6b;flex:none}
+.pad.pending .d{background:#f5a524;animation:blink 1s infinite}
+.pad.active{border-color:rgba(45,212,191,.4);color:var(--ac)}.pad.active .d{background:var(--ac)}
+.pad.fs{font-size:15px;padding:5px 11px}.pad.fs.on{border-color:rgba(45,212,191,.4);color:var(--ac)}
+@keyframes blink{50%{opacity:.25}}
+.ask{position:fixed;inset:0;background:rgba(6,7,10,.82);display:none;align-items:center;justify-content:center;
+ z-index:90;padding:20px}
+.ask.on{display:flex}
+.askc{background:#161a22;border:1px solid #2a2f3b;border-radius:16px;padding:22px;max-width:400px}
+.askc h2{font-size:16px;margin-bottom:8px}
+.askc p{font-size:13px;color:#aeb3bd;line-height:1.5;margin-bottom:18px}
+.askb{display:flex;gap:10px;justify-content:flex-end}
+.askb button{border:none;border-radius:10px;padding:10px 18px;font-size:14px;cursor:pointer}
+.askb .no{background:#20242e;color:var(--ink)}.askb .yes{background:var(--ac);color:#06231f;font-weight:600}
+#spin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--dim);font-size:13px}
+/* A filter that matches nothing is a dead end you have to guess your way out of -
+   say what happened and put the way out right there. */
+#none{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);text-align:center;display:none;z-index:11}
+#none.on{display:block}
+#none b{display:block;font-family:Bebas;font-size:26px;letter-spacing:1px;color:#c3c9d4;margin-bottom:12px}
+#none button{background:var(--ac);color:#06231f;border:none;border-radius:10px;padding:9px 16px;font-size:13px;
+ font-weight:600;cursor:pointer;font-family:inherit}
+/* panels close by tapping outside, by Esc, by B - and now by an X you can see */
+.xbtn{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;border:1px solid #2a2f3b;
+ background:rgba(18,21,28,.9);color:var(--ink);font-size:15px;cursor:pointer;z-index:2;font-family:inherit}
+.xbtn:active{background:var(--ac);color:#06231f}
+
+@media (max-aspect-ratio:1/1){        /* phone upright: the column becomes a hero band */
+ #col{left:4%;width:44vw;top:58px;bottom:calc(var(--hint-h) + 10px)}
+ #info{max-width:92vw}
+ /* upright, height is the plentiful axis and width is the scarce one, so the snap
+    goes back to being width-driven - bound by height it kept the column's tall box
+    and cropped the 4:3 footage to a letterbox. height:auto cannot animate, so the
+    slide runs on max-height here (33vw = a 4:3 box at the column's full 44vw). */
+ #snapbox{height:auto;width:100%;max-height:0}
+ .v-sys.hasnap #snapbox{height:auto;max-height:33vw}
+ #info{max-width:92%}
+ #nm{font-size:clamp(26px,var(--wfc,30px),46px)}
+ .dcard{flex-direction:column}.dcard img.box{width:100%;max-height:34vh}
+}
+</style></head><body>
+
+<div id="stage" class="v-sys">
+  <img id="bd" alt="" decoding="async"><div id="scrim"></div><div id="glow"></div>
+
+  <div id="col">
+    <div id="snapbox"><img id="snapimg" alt="" decoding="async"></div>
+    <div id="featwrap"><img id="charart" alt="" decoding="async"><img id="feat" alt="" decoding="async"><div id="ph">🎮</div></div>
+    <div id="info"><div id="meta"></div><div id="nm"></div></div>
+  </div>
+
+  <div id="wheel"><div id="cursor"></div></div>
+
+  <div class="top">
+    <div id="badge"><img id="blogo" alt="" hidden><span id="bcount"></span><span id="bchip"></span></div>
+    <div class="tools">
+      <div class="pad" id="pad" data-tt="ttPad"><span class="d"></span><span id="padt">Joypad</span></div>
+      <div class="pad fs" id="sfxb" data-tt="ttSfx">♪</div>
+      <div class="pad fs" id="viewb" data-tt="ttGrid">▦</div>
+      <div class="pad fs" id="fs" data-tt="ttFs">⛶</div>
+    </div>
+  </div>
+
+  <div id="none"><b data-t="noResults">Nessun risultato</b><button id="noneb" data-t="clearAll">Pulisci ricerca e filtri</button></div>
+  <div id="hint"></div>
+  <div id="spin">Carico…</div>
+</div>
+
+<div id="gridv"><div class="grid" id="grid"></div></div>
+
+<div class="sheet" id="details"><button class="xbtn" id="dx">✕</button><div class="dcard" id="dcard"></div></div>
+<div class="sheet" id="search"><button class="xbtn" id="sx">✕</button><div class="scard">
+  <input id="q" placeholder="Cerca…" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <div class="n" id="qn"></div>
+</div></div>
+
+<div class="ask" id="ask"><div class="askc">
+  <h2 data-t="askT">Usare il dispositivo come joypad?</h2>
+  <p data-t="askB">Il tuo NucleoOS chiederà conferma sul suo schermo. Dopo che accetti, il pad fisico comanda i giochi qui nel browser.</p>
+  <div class="askb"><button class="no" id="askno" data-t="askNo">No, tastiera</button>
+    <button class="yes" id="askyes" data-t="askYes">Sì, usa il pad</button></div>
+</div></div>
+
+<div class="ov" id="ov"><div class="ovbar"><b id="ovname"></b>
+  <button class="x" id="ovfs" data-tt="ttFs">⛶</button><button class="x" id="ovx" data-t="close">✕ Chiudi</button></div>
+  <iframe id="ovf" allow="autoplay; gamepad; fullscreen"></iframe></div>
+<div class="toast" id="toast"></div>
+
+<script src="/nucleopad.js"></script>
+<script src="wheel.js"></script>
+<script>
+// system dir -> EmulatorJS core (WASM), or stream:1 (heavy -> NucleoLink)
+const SYS = {
+ nes:{core:'nes',name:'NES'}, snes:{core:'snes',name:'Super Nintendo'},
+ gb:{core:'gb',name:'Game Boy'}, gbc:{core:'gb',name:'Game Boy Color'}, gba:{core:'gba',name:'Game Boy Advance'},
+ megadrive:{core:'segaMD',name:'Mega Drive'}, mastersystem:{core:'segaMS',name:'Master System'},
+ gamegear:{core:'segaGG',name:'Game Gear'}, sega32x:{core:'sega32x',name:'Sega 32X'},
+ segacd:{core:'segaCD',name:'Sega CD'}, 'sg-1000':{core:'segaMS',name:'SG-1000'},
+ pcengine:{core:'pce',name:'PC Engine'}, ngp:{core:'ngp',name:'Neo Geo Pocket'}, ngpc:{core:'ngp',name:'NGP Color'},
+ wonderswan:{core:'ws',name:'WonderSwan'}, wonderswancolor:{core:'ws',name:'WonderSwan Color'},
+ virtualboy:{core:'vb',name:'Virtual Boy'},
+ atari2600:{core:'atari2600',name:'Atari 2600'}, atari7800:{core:'atari7800',name:'Atari 7800'},
+ atari5200:{core:'atari5200',name:'Atari 5200'}, atarilynx:{core:'lynx',name:'Atari Lynx'},
+ c64:{core:'c64',name:'Commodore 64'},
+ // core ids match the native es_systems.cfg first-choice core for each ROM folder (NOT EmulatorJS's
+ // own default) - the ROMs on device were curated/verified against THOSE cores, e.g. /roms/mame2003/
+ // runs mame2003_plus_libretro.so natively, not plain mame2003 (frozen at MAME 0.78 -> romset mismatch,
+ // core falls back to its own menu instead of booting the game). fbneo is explicit here to match that
+ // same native pick exactly (EmulatorJS's own 'arcade' alias also resolves to fbneo first, so this is
+ // equivalent either way - just spelled out for clarity).
+ neogeo:{core:'fbneo',name:'Neo Geo'}, cps1:{core:'fbneo',name:'CPS-1'}, cps2:{core:'fbneo',name:'CPS-2'},
+ cps3:{core:'fbneo',name:'CPS-3'}, mame2003:{core:'mame2003_plus',name:'Arcade'},
+ psx:{core:'psx',name:'PlayStation'}, zxspectrum:{core:'fuse',name:'ZX Spectrum'},
+ psp:{stream:1,name:'PSP'}, pspminis:{stream:1,name:'PSP Minis'}, nds:{stream:1,name:'Nintendo DS'},
+ dreamcast:{stream:1,name:'Dreamcast'}, saturn:{stream:1,name:'Saturn'}
+};
+// per-system mascot placement, ported from syswheel.c's CHAR_PLACEMENT: one rule
+// doesn't suit every piece of source art. dir -> [right?, scale, xshift]
+const CHAR_POS = {
+ pcengine:[0,1,-40], nds:[1,1,0], cps1:[1,1,0], cps2:[1,1,0], cps3:[1,1,0],
+ atari2600:[1,1,0], atari5200:[1,1,0], atari7800:[1,1.15,0], atari800:[0,1,0], atarilynx:[1,1,0],
+ wonderswan:[0,1,0], wonderswancolor:[0,1,0], gb:[1,1,0], gba:[0,1,-40], gamegear:[0,1,-40],
+ ngp:[0,1,-40], ngpc:[0,1,-40], mastersystem:[1,1,0], megadrive:[1,1,0]
+};
+const IMG_EXT=['.png','.jpg','.jpeg','.webp'];
+const SKIP=/\.(xml|txt|dat|cfg|srm|state|db|md)$/i;
+const $=id=>document.getElementById(id);
+// A bare touchscreen: no keyboard to name keys to, and no hover to reveal a title.
+const TOUCH = matchMedia('(hover:none) and (pointer:coarse)').matches;
+if(TOUCH) document.body.classList.add('touch');
+
+// ---- i18n ------------------------------------------------------------------
+// The DEVICE owns the language: /api/lang reads the same file Core and the shell
+// read, so the handheld, its wheel and this page always say the same thing. Never
+// navigator.language - that's the phone's setting, not NucleoOS's, and the two
+// disagree the moment you browse from someone else's browser.
+//
+// Column order is Core's i18n.c: en, it, es, fr, de. Same order on purpose - the
+// console facts in sysmeta.json have their `media` label generated straight out of
+// that C table, so one order for both keeps them from ever drifting apart.
+const LANGS=['en','it','es','fr','de'];
+let L=1;                                        // it, until /api/lang says otherwise
+const S={
+ systems:  ['systems','sistemi','sistemas','systèmes','Systeme'],
+ games:    ['games','giochi','juegos','jeux','Spiele'],
+ loading:  ['Loading…','Carico…','Cargando…','Chargement…','Lade…'],
+ loadingN: ['Loading %n games…','Carico %n giochi…','Cargando %n juegos…','Chargement de %n jeux…','Lade %n Spiele…'],
+ noSystems:['No known system in /roms.','Nessun sistema riconosciuto in /roms.','Ningún sistema reconocido en /roms.',
+            'Aucun système reconnu dans /roms.','Kein bekanntes System in /roms.'],
+ noLibrary:['The game library is not available on this device.','La libreria giochi non è disponibile su questo dispositivo.',
+            'La biblioteca de juegos no está disponible en este dispositivo.','La bibliothèque de jeux n’est pas disponible sur cet appareil.',
+            'Die Spielebibliothek ist auf diesem Gerät nicht verfügbar.'],
+ noResults:['No results','Nessun risultato','Sin resultados','Aucun résultat','Keine Ergebnisse'],
+ clearAll: ['Clear search and filters','Pulisci ricerca e filtri','Borrar búsqueda y filtros',
+            'Effacer la recherche et les filtres','Suche und Filter zurücksetzen'],
+ searchPh: ['Search…','Cerca…','Buscar…','Rechercher…','Suchen…'],
+ results:  ['results','risultati','resultados','résultats','Treffer'],
+ // action bar
+ card:     ['Details','Scheda','Ficha','Fiche','Infos'],
+ open:     ['Open','Apri','Abrir','Ouvrir','Öffnen'],
+ consoles: ['Consoles','Console','Consolas','Consoles','Konsolen'],
+ searchL:  ['Search','Cerca','Buscar','Chercher','Suche'],
+ filterL:  ['Filter','Filtro','Filtro','Filtre','Filter'],
+ letter:   ['Letter','Lettera','Letra','Lettre','Buchstabe'],
+ favL:     ['Favourite','Preferito','Favorito','Favori','Favorit'],
+ gridL:    ['Grid','Griglia','Cuadrícula','Grille','Raster'],
+ playL:    ['Play','Avvia','Jugar','Lancer','Starten'],
+ filtersL: ['Filters','Filtri','Filtros','Filtres','Filter'],
+ backTip:  ['Back to the consoles','Torna alle console','Volver a las consolas','Retour aux consoles','Zurück zu den Konsolen'],
+ filterTip:['Filter: %s','Filtro: %s','Filtro: %s','Filtre : %s','Filter: %s'],
+ fAll:     ['All','Tutti','Todos','Tous','Alle'],
+ fFav:     ['Favourites','Preferiti','Favoritos','Favoris','Favoriten'],
+ fRecent:  ['Recent','Recenti','Recientes','Récents','Zuletzt'],
+ hGame:    ['<b>SELECT+START</b> back to the library <s>│</s> <b>SELECT+R</b> save state <s>│</s> <b>SELECT+L</b> load state',
+            '<b>SELECT+START</b> torna alla libreria <s>│</s> <b>SELECT+R</b> salva stato <s>│</s> <b>SELECT+L</b> carica stato',
+            '<b>SELECT+START</b> volver a la biblioteca <s>│</s> <b>SELECT+R</b> guardar estado <s>│</s> <b>SELECT+L</b> cargar estado',
+            '<b>SELECT+START</b> retour à la bibliothèque <s>│</s> <b>SELECT+R</b> sauvegarder l\'état <s>│</s> <b>SELECT+L</b> charger l\'état',
+            '<b>SELECT+START</b> zurück zur Bibliothek <s>│</s> <b>SELECT+R</b> Stand speichern <s>│</s> <b>SELECT+L</b> Stand laden'],
+ // info / details
+ players:  ['players','giocatori','jugadores','joueurs','Spieler'],
+ plays:    ['plays','partite','partidas','parties','Durchgänge'],
+ noDesc:   ['No description.','Nessuna descrizione.','Sin descripción.','Aucune description.','Keine Beschreibung.'],
+ inBrowser:['browser emulation','emulazione nel browser','emulación en el navegador','émulation dans le navigateur','Emulation im Browser'],
+ inBrowserShort:['browser emulation','emulazione browser','emulación navegador','émulation navigateur','Browser-Emulation'],
+ streaming:['streaming','streaming','streaming','streaming','Streaming'],
+ heavy:    ['heavy system → streaming','sistema pesante → streaming','sistema pesado → streaming',
+            'système lourd → streaming','schweres System → Streaming'],
+ streamToast:['Heavy system → streaming. Start the game on the device, then open Remote.',
+              'Sistema pesante → streaming. Avvia il gioco sul device, poi apri Remote.',
+              'Sistema pesado → streaming. Inicia el juego en el dispositivo y abre Remote.',
+              'Système lourd → streaming. Lance le jeu sur l\'appareil, puis ouvre Remote.',
+              'Schweres System → Streaming. Starte das Spiel auf dem Gerät und öffne dann Remote.'],
+ // pad
+ padIdle:   ['Joypad','Joypad','Joypad','Joypad','Joypad'],
+ padActive: ['Joypad active','Joypad attivo','Joypad activo','Joypad actif','Joypad aktiv'],
+ padBusy:   ['Joypad in use elsewhere','Joypad in uso altrove','Joypad en uso en otra parte',
+             'Joypad utilisé ailleurs','Joypad anderswo in Gebrauch'],
+ padPending:['Confirm on the device…','Conferma sul device…','Confirma en el dispositivo…',
+             'Confirme sur l\'appareil…','Am Gerät bestätigen…'],
+ padRetry:  ['Reconnecting… (%n)','Riconnetto… (%n)','Reconectando… (%n)','Reconnexion… (%n)','Neuverbindung… (%n)'],
+ padReleased:['Joypad released','Joypad rilasciato','Joypad liberado','Joypad rendu','Joypad freigegeben'],
+ padConfirm:['Confirm on the device to use the pad','Conferma sul dispositivo per usare il pad',
+             'Confirma en el dispositivo para usar el mando','Confirme sur l\'appareil pour utiliser la manette',
+             'Bestätige am Gerät, um das Joypad zu nutzen'],
+ padFail:   ['Pairing failed','Pairing non riuscito','Emparejamiento fallido','Échec de l\'association','Kopplung fehlgeschlagen'],
+ padOnT:    ['Joypad connected — move it to navigate','Joypad collegato — muovi il pad per navigare',
+             'Mando conectado — muévelo para navegar','Manette connectée — bouge-la pour naviguer',
+             'Joypad verbunden — bewege es zum Navigieren'],
+ padReboot: ['The device restarted — reconnecting the joypad…','Il dispositivo si è riavviato — riconnetto il joypad…',
+             'El dispositivo se reinició — reconectando el mando…','L\'appareil a redémarré — reconnexion de la manette…',
+             'Das Gerät wurde neu gestartet — Joypad wird neu verbunden…'],
+ padMute:   ['Joypad silent — reconnecting…','Joypad muto — riconnetto…','Mando en silencio — reconectando…',
+             'Manette muette — reconnexion…','Joypad stumm — Neuverbindung…'],
+ padLost:   ['Joypad disconnected — tap «Joypad» above to reconnect','Joypad scollegato — tocca «Joypad» in alto per ricollegarlo',
+             'Mando desconectado — toca «Joypad» arriba para reconectar',
+             'Manette déconnectée — touche «Joypad» en haut pour la reconnecter',
+             'Joypad getrennt — tippe oben auf «Joypad», um es neu zu verbinden'],
+ padPc:     ['PC joypad connected','Joypad del PC collegato','Mando del PC conectado','Manette du PC connectée','PC-Joypad verbunden'],
+ askT:      ['Use the device as a joypad?','Usare il dispositivo come joypad?','¿Usar el dispositivo como mando?',
+             'Utiliser l\'appareil comme manette ?','Gerät als Joypad verwenden?'],
+ askB:      ['Your NucleoOS will ask for confirmation on its own screen. Once you accept, the physical pad drives the games here in the browser.',
+             'Il tuo NucleoOS chiederà conferma sul suo schermo. Dopo che accetti, il pad fisico comanda i giochi qui nel browser.',
+             'Tu NucleoOS pedirá confirmación en su pantalla. Cuando aceptes, el mando físico controlará los juegos aquí en el navegador.',
+             'Ton NucleoOS demandera confirmation sur son écran. Une fois accepté, la manette physique pilote les jeux ici dans le navigateur.',
+             'Dein NucleoOS fragt auf seinem eigenen Bildschirm nach. Nach der Zustimmung steuert das echte Joypad die Spiele hier im Browser.'],
+ askNo:     ['No, keyboard','No, tastiera','No, teclado','Non, clavier','Nein, Tastatur'],
+ askYes:    ['Yes, use the pad','Sì, usa il pad','Sí, usar el mando','Oui, utiliser la manette','Ja, Joypad nutzen'],
+ close:     ['✕ Close','✕ Chiudi','✕ Cerrar','✕ Fermer','✕ Schließen'],
+ sfxOn:     ['Sound on','Suoni attivi','Sonido activado','Son activé','Ton an'],
+ sfxOff:    ['Sound off','Suoni disattivati','Sonido desactivado','Son coupé','Ton aus'],
+ fsNo:      ['Fullscreen not available','Schermo intero non disponibile','Pantalla completa no disponible',
+             'Plein écran indisponible','Vollbild nicht verfügbar'],
+ favFail:   ['Favourite not saved on the device','Preferito non salvato sul device','Favorito no guardado en el dispositivo',
+             'Favori non enregistré sur l\'appareil','Favorit nicht auf dem Gerät gespeichert'],
+ ttPad:     ['Use the device\'s joypad','Usa il joypad del dispositivo','Usar el mando del dispositivo',
+             'Utiliser la manette de l\'appareil','Joypad des Geräts verwenden'],
+ ttSfx:     ['Sound','Suoni','Sonido','Son','Ton'],
+ ttGrid:    ['Grid / wheel','Griglia / ruota','Cuadrícula / rueda','Grille / roue','Raster / Rad'],
+ ttFs:      ['Fullscreen','Schermo intero','Pantalla completa','Plein écran','Vollbild'],
+ // Esc/Tab/PgUp/F/I/G are the same on every keyboard; Enter is not.
+ kEnter:    ['Enter','Invio','Intro','Entrée','Enter'],
+ // ---- macchina del tempo dei salvataggi ----
+ tmTitle:   ['Saves — time machine','Salvataggi — macchina del tempo','Partidas — máquina del tiempo',
+             'Sauvegardes — machine à remonter le temps','Spielstände — Zeitmaschine'],
+ tmNone:    ['No save yet for this game. One is kept automatically as soon as you save.',
+             'Nessun salvataggio per questo gioco. Ne viene conservato uno appena salvi.',
+             'Aún no hay partida guardada. Se conservará una en cuanto guardes.',
+             'Aucune sauvegarde pour l\'instant. Une copie sera gardée dès que vous sauvegarderez.',
+             'Noch kein Spielstand. Sobald du speicherst, wird eine Kopie aufbewahrt.'],
+ tmGone:    ['file missing — recoverable','file assente — recuperabile','archivo ausente — recuperable',
+             'fichier absent — récupérable','Datei fehlt — wiederherstellbar'],
+ tmRestore: ['Restore','Ripristina','Restaurar','Restaurer','Wiederherstellen'],
+ tmAsk:     ['Restore the save from %s?\n\nThe current one is kept too, so this can be undone.',
+             'Ripristinare il salvataggio del %s?\n\nQuello attuale viene conservato, quindi si può tornare indietro.',
+             '¿Restaurar la partida del %s?\n\nLa actual se conserva, así que se puede deshacer.',
+             'Restaurer la sauvegarde du %s ?\n\nL\'actuelle est conservée, donc c\'est réversible.',
+             'Spielstand vom %s wiederherstellen?\n\nDer aktuelle bleibt erhalten, das lässt sich rückgängig machen.'],
+ tmDone:    ['Save restored','Salvataggio ripristinato','Partida restaurada','Sauvegarde restaurée','Spielstand wiederhergestellt'],
+ tmFail:    ['Restore failed','Ripristino fallito','Fallo la restauración','Échec de la restauration','Wiederherstellung fehlgeschlagen'],
+ tmSnap:    ['Checkpoint now','Punto di ripristino','Punto de restauración','Point de restauration','Jetzt sichern'],
+ tmSnapOk:  ['Checkpoint kept','Punto di ripristino creato','Punto creado','Point créé','Sicherung erstellt'],
+ tmSnapNo:  ['Nothing changed since the last one','Nulla è cambiato dall\'ultimo','Nada cambió desde el último',
+             'Rien n\'a changé depuis le dernier','Seit dem letzten hat sich nichts geändert'],
+ tmUse:     ['%n versions · %s','%n versioni · %s','%n versiones · %s','%n versions · %s','%n Versionen · %s'],
+ needPair:  ['Pair this browser on the device first','Prima accoppia questo browser sul dispositivo',
+             'Empareja antes este navegador en el dispositivo','Appairez d\'abord ce navigateur sur l\'appareil',
+             'Kopple diesen Browser zuerst am Gerät'],
+ tmToday:   ['today','oggi','hoy','aujourd\'hui','heute'],
+ // velocita' misurata (nucleos-speed, gli stessi testi della scheda sulla console)
+ spT:       ['Measured speed','Velocità misurata','Velocidad medida','Vitesse mesurée','Gemessenes Tempo'],
+ spFull:    ['full','piena','completa','pleine','voll'],
+ spDips:    ['full, dips to %n%','piena, cala fino al %n%','completa, baja hasta el %n%','pleine, descend à %n%',
+             'voll, fällt bis %n%'],
+ spSlowLow: ['%n%, down to %s%','%n%, scende al %s%','%n%, baja al %s%','%n%, descend à %s%','%n%, fällt auf %s%'],
+ spCpu:     ['CPU %n%','CPU %n%','CPU %n%','CPU %n%','CPU %n%'],
+ spPlay:    ['while playing','giocando','jugando','en jeu','beim Spielen'],
+ spBench:   ['core test','prova dei core','prueba de núcleos','test des cœurs','Core-Test'],
+ spNone:    ['Not measured yet: play it, or on the console START › Test the cores',
+             'Non ancora misurata: giocaci, o sulla console START › Prova i core',
+             'Aún sin medir: juega, o en la consola START › Probar los núcleos',
+             'Pas encore mesurée : jouez-y, ou sur la console START › Tester les cœurs',
+             'Noch nicht gemessen: spiel es, oder an der Konsole START › Cores testen'],
+ // che cosa e' ciascun file, in parole di chi gioca (gli stessi nomi della console)
+ tmKBat:    ['Game save','Salvataggio del gioco','Partida del juego','Sauvegarde du jeu','Spielstand des Spiels'],
+ tmKNv:     ['Arcade board memory','Memoria della scheda arcade','Memoria de la placa arcade','Mémoire de la borne',
+             'Speicher der Arcade-Platine'],
+ tmKRtc:    ['Cartridge clock','Orologio della cartuccia','Reloj del cartucho','Horloge de la cartouche','Uhr des Moduls'],
+ tmKAuto:   ['Automatic resume point','Punto di ripresa automatico','Punto de reanudación automático',
+             'Point de reprise automatique','Automatischer Fortsetzungspunkt'],
+ tmKState:  ['Quick save','Salvataggio rapido','Guardado rápido','Sauvegarde rapide','Schnellspeicherung'],
+ tmKSlot:   ['Quick save, slot %n','Salvataggio rapido, slot %n','Guardado rápido, ranura %n',
+             'Sauvegarde rapide, emplacement %n','Schnellspeicherung, Platz %n'],
+ tmCopied:  ['copy kept %s','copia fatta %s','copia guardada %s','copie gardée %s','Kopie angelegt %s'],
+ tmNoShot:  ['no screenshot','nessuna schermata','sin captura','pas de capture','kein Bildschirmfoto'],
+ // ---- trucchi ----
+ chTitle:   ['Cheats','Trucchi','Trucos','Codes de triche','Cheats'],
+ chNoDb:    ['The cheat database is not on the console yet (the official libretro one, about 37 MB to download).',
+             'Il database dei trucchi non è ancora sulla console (quello ufficiale di libretro, circa 37 MB da scaricare).',
+             'La base de datos de trucos aún no está en la consola (la oficial de libretro, unos 37 MB).',
+             'La base de codes n\'est pas encore sur la console (celle de libretro, environ 37 Mo à télécharger).',
+             'Die Cheat-Datenbank ist noch nicht auf der Konsole (die offizielle von libretro, etwa 37 MB).'],
+ chGet:     ['Download database','Scarica il database','Descargar base de datos','Télécharger la base','Datenbank laden'],
+ chGetting: ['Downloading the cheat database…','Scarico il database dei trucchi…','Descargando la base de trucos…',
+             'Téléchargement de la base de codes…','Cheat-Datenbank wird geladen…'],
+ chNone:    ['No cheats for this game in the database.','Nessun trucco per questo gioco nel database.',
+             'No hay trucos para este juego en la base.','Aucun code pour ce jeu dans la base.',
+             'Keine Cheats für dieses Spiel in der Datenbank.'],
+ chNoRA:    ['Cheats are applied by RetroArch, and this system does not use it.',
+             'I trucchi li applica RetroArch, e questo sistema non lo usa.',
+             'Los trucos los aplica RetroArch, y este sistema no lo usa.',
+             'Les codes sont appliqués par RetroArch, que ce système n\'utilise pas.',
+             'Cheats wendet RetroArch an, und dieses System nutzt es nicht.'],
+ chFail:    ['Cheats unavailable right now','Trucchi non disponibili adesso','Trucos no disponibles ahora',
+             'Codes indisponibles pour le moment','Cheats gerade nicht verfügbar'],
+ chFind:    ['Search cheats…','Cerca un trucco…','Buscar truco…','Chercher un code…','Cheat suchen…'],
+ chNext:    ['Active from the next start of the game','Valgono dal prossimo avvio del gioco',
+             'Se aplican al próximo inicio del juego','Actifs au prochain lancement du jeu','Gelten ab dem nächsten Spielstart'],
+ chApply:   ['Apply','Applica','Aplicar','Appliquer','Anwenden'],
+ chSaved:   ['%n cheats on — from the next start','%n trucchi accesi — dal prossimo avvio',
+             '%n trucos activos — desde el próximo inicio','%n codes actifs — au prochain lancement',
+             '%n Cheats aktiv — ab dem nächsten Start'],
+ chOff:     ['Cheats off for this game','Trucchi spenti per questo gioco','Trucos desactivados para este juego',
+             'Codes désactivés pour ce jeu','Cheats für dieses Spiel aus'],
+ chHard:    ['RetroAchievements hardcore is on: RetroArch will not apply cheats.',
+             'RetroAchievements in modalità hardcore: RetroArch non applicherà i trucchi.',
+             'RetroAchievements en modo hardcore: RetroArch no aplicará trucos.',
+             'RetroAchievements en mode hardcore : RetroArch n\'appliquera pas les codes.',
+             'RetroAchievements Hardcore ist an: RetroArch wendet keine Cheats an.'],
+ tmYest:    ['yesterday','ieri','ayer','hier','gestern'],
+ // ---- library kept in step with the device ----
+ libSync:   ['Library updated on the device — %n games','Libreria aggiornata sul dispositivo — %n giochi',
+             'Biblioteca actualizada en el dispositivo — %n juegos','Bibliothèque mise à jour sur l\'appareil — %n jeux',
+             'Bibliothek auf dem Gerät aktualisiert — %n Spiele'],
+ libSyncSys:['Library updated on the device','Libreria aggiornata sul dispositivo','Biblioteca actualizada en el dispositivo',
+             'Bibliothèque mise à jour sur l\'appareil','Bibliothek auf dem Gerät aktualisiert'],
+ noScrape:  ['%n without artwork','%n senza copertina','%n sin carátula','%n sans jaquette','%n ohne Bild'],
+ // ---- carry on from the handheld ----
+ contName:  ['Carry on','Continua','Continuar','Reprendre','Weiterspielen'],
+ contSub:   ['what you were playing on the handheld','quello che stavi giocando sul palmare',
+             'lo que estabas jugando en la consola','ce que vous jouiez sur la console',
+             'was du auf dem Handheld gespielt hast'],
+ contEmpty: ['Nothing played yet','Non hai ancora giocato niente','Aún no has jugado nada',
+             'Rien joué pour l\'instant','Noch nichts gespielt'],
+ // ---- dove giocare ----
+ playHere:  ['Play here','Gioca qui','Jugar aquí','Jouer ici','Hier spielen'],
+ playDev:   ['Play on the console','Gioca sulla console','Jugar en la consola','Jouer sur la console','Auf der Konsole spielen'],
+ devOk:     ['Starting on the console…','Avvio sulla console…','Iniciando en la consola…','Lancement sur la console…','Startet auf der Konsole…'],
+ devBusy:   ['A game is already running on the console','Sulla console c\'è già un gioco aperto',
+             'Ya hay un juego abierto en la consola','Un jeu est déjà ouvert sur la console',
+             'Auf der Konsole läuft schon ein Spiel'],
+ devNoCore: ['The console is not on its home screen','La console non è sulla schermata di NucleoOS',
+             'La consola no está en la pantalla de NucleoOS','La console n\'est pas sur l\'écran de NucleoOS',
+             'Die Konsole ist nicht im NucleoOS-Menü'],
+ devFail:   ['Could not start it on the console','Non è stato possibile avviarlo sulla console',
+             'No se pudo iniciar en la consola','Impossible de le lancer sur la console',
+             'Start auf der Konsole fehlgeschlagen'],
+ dlMissing: ['That game is not in the library any more','Quel gioco non è più nella libreria',
+             'Ese juego ya no está en la biblioteca','Ce jeu n\'est plus dans la bibliothèque',
+             'Dieses Spiel ist nicht mehr in der Bibliothek'],
+ minutes:   ['%n min','%n min','%n min','%n min','%n Min.'],
+ hours:     ['%n h','%n h','%n h','%n h','%n Std.']
+};
+function t(k,a){
+ const v=S[k]; if(!v) return k;
+ let s = v[L] || v[0];
+ if(a!==undefined) s = s.replace('%n',a).replace('%s',a);
+ return s;
+}
+// Static text carries its key in the markup, so a language change is one pass and
+// nothing can be forgotten in a handler somewhere.
+function applyStatic(){
+ document.documentElement.lang=LANGS[L];
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+ document.querySelectorAll('[data-tt]').forEach(e=>e.title=t(e.dataset.tt));
+ $('q').placeholder=t('searchPh');
+}
+
+let view='sys';                 // 'sys' = console wheel, 'rom' = game wheel
+let present=[], cur=null;       // systems on device / current system id
+let games=[], vlist=[];         // full list / filtered+ordered slice actually shown
+let filter=0, query='';         // 0 all, 1 favourites, 2 recent   (SELECT cycles, like Core)
+let favs=new Set(), gameLogos=new Map(), unscraped=0;   // game name -> wheel-logo mtime (its v=)
+let gridOn=false;
+// Console facts (maker/year/medium/description) from the shared store. Maker, year
+// and medium are Core's own sysmeta.c table, exported to JSON by
+// tools/gen-sysmeta.py - the C table stays the source of truth, this is a build
+// artifact of it. Descriptions are the only field that starts life here.
+let SYSMETA={};
+// Games per system, and which wheel artwork actually exists for each - both from
+// ONE call to /api/library. This used to be a per-system HEAD plus a multi-MB
+// gamelist download, cached in localStorage against the file size; the device now
+// counts from the folder itself, which is also the only count that stays true when
+// a game is copied on or deleted.
+let counts={}, ASSETS={}, LIBREV='';
+// Version-stamped artwork URL, or '' when that piece of art does not exist. The
+// empty string is the point: there are 121 system logos but only 60 backdrops and
+// 74 mascots, so probing every slot for every system fired ~108 requests that
+// could only 404. Now nothing is asked for unless the device said it is there.
+const ART={logo:id=>id+'.png', art:id=>'art/'+id+'.png', con:id=>'con/'+id+'.png',
+           char:id=>'char/'+id+'.png', sil:id=>'sil/'+id+'.png', sound:id=>'sound/'+id+'.mp3'};
+function sysArt(id,kind){
+  const a=ASSETS[id]||{}, v=a[kind];
+  if(v) return wAsset(ART[kind](id), v);
+  // nessun render sulla scheda: la foto della console dal nostro archivio
+  if(kind==='con' && a.sys) return '/api/sysart?id='+encodeURIComponent(id)+'&v='+a.sys;
+  return '';
+}
+
+// Keep literal "/" in the query value (percent-encode only each segment) - EmulatorJS's
+// getBaseFileName() derives the ROM's filename+extension by splitting gameUrl on "/" and
+// taking the last piece before any "?"/"#". A fully-encoded path (%2F everywhere) collapses
+// to one opaque segment "read?path=...", so the game core "sees" a file literally named
+// "read" (no extension) instead of the real romset name -> arcade cores can't identify the
+// content and silently fall back to the frontend menu instead of booting the game.
+function fs(path){return fsPath(path);}          // wheel.js owns the encoding rule
+// Boxart URL with its version: per-game mtime when the route gave one (recent),
+// else the system-wide artwork version. Versioned = cached immutable = a re-visit
+// or a scroll-back costs zero requests instead of one revalidation per image.
+let IMGV=0;
+function imgFs(g){ return g.img ? fsPath(g.img, g.imgv!==undefined?g.imgv:IMGV) : ''; }
+// `el`, not `t`: t() is the translator, and a local named t here would shadow it
+// for anything added inside this function later.
+function toast(m){const el=$('toast');el.textContent=m;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),2600);}
+function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function unesc(s){return (s||'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>')
+ .replace(/&apos;/g,"'").replace(/&quot;/g,'"').replace(/&#x?([0-9a-fA-F]+);/g,(m,d)=>
+  String.fromCharCode(m[2]==='x'||m[2]==='X'?parseInt(d,16):parseInt(d,10)));}
+
+const wheel = new Wheel($('wheel'), {onChange, onSettle, onActivate});
+
+// ---- idle warm-up -----------------------------------------------------------
+// After the first paint, quietly pull the system wheel's artwork into the
+// browser cache: first every logo (they ARE the wheel), then the console
+// renders, then backdrops and mascots. One request at a time, paused while the
+// wheel is spinning or a game is open, so it never competes with what the user
+// is looking at. Every URL carries its v=, so a warmed file caches immutable:
+// scrolling - this visit and every next one - then costs zero network.
+const warm=(()=>{
+ let q=[], done=new Set(), busy=false, wT=null;
+ function pump(){
+  if(busy || !q.length) return;
+  if(wheel.settle()<1 || $('ov').classList.contains('on')){ clearTimeout(wT); wT=setTimeout(pump,500); return; }
+  busy=true;
+  const u=q.shift();
+  const im=new Image(); im.decoding='async';
+  const fin=()=>{ done.add(u); busy=false; pump(); };
+  im.onload=fin; im.onerror=fin;
+  im.src=u;
+ }
+ return { enq(urls){ for(const u of urls) if(u && !done.has(u) && !q.includes(u)) q.push(u); pump(); } };
+})();
+let warmT=null;
+function warmup(){
+ clearTimeout(warmT);
+ warmT=setTimeout(()=>{
+  const logos=[], cons=[], rest=[];
+  for(const s of present){
+   if(s.virtual) continue;
+   const l=sysArt(s.id,'logo'); if(l) logos.push(l);
+   const k=sysArt(s.id,'con');  if(k) cons.push(k);
+   const a=sysArt(s.id,'art'), m=sysArt(s.id,'char');
+   if(a) rest.push(a); if(m) rest.push(m);
+  }
+  warm.enq([...logos,...cons,...rest]);
+ },1200);   // let the first paint land before spending the link on the future
+}
+
+// What this device can do (nucleo-caps.js): the library needs games.library, the borrowed joypad device.pad.
+// If the module itself cannot be loaded, the device's own answers decide, as before.
+const capsP=import('/nucleo-caps.js').then(m=>m.default,()=>null);
+const hasCap=async n=>{ const C=await capsP; return !C || C.has(n); };
+
+// ---- systems ---------------------------------------------------------------
+async function init(){
+ // language before anything paints: a page that renders Italian and then swaps to
+ // German a beat later looks broken, and it's one localhost round-trip to be right.
+ try{
+  const r=await fetch('/api/lang',{cache:'no-store'});
+  if(r.ok){ const i=LANGS.indexOf((await r.json()).lang); if(i>=0) L=i; }
+ }catch(e){}
+ applyStatic();
+ if(!(await hasCap('games.library'))){ $('spin').style.display='none'; $('bcount').textContent=t('noLibrary'); return; }
+ try{ const r=await fetch(fs('roms/_wheel/sysmeta.json')); if(r.ok) SYSMETA=await r.json(); }catch(e){}
+ await syncLibrary();
+ $('spin').style.display='none';
+ // The socket watches for changes in EVERY case: a first sync that failed (device
+ // mid-reboot, server not up yet) used to leave this page dead until a manual
+ // reload - "no systems" forever on a console that was just waking up.
+ watchLibrary();
+ if(!present.length){
+  $('bcount').textContent=t('noSystems');
+  const again=async()=>{ if(present.length) return;          // the socket beat us to it
+                         if(await syncLibrary() && present.length) sysWheel();
+                         else setTimeout(again,5000); };
+  setTimeout(again,5000);
+  return;
+ }
+ sysWheel();
+ openDeepLink();
+}
+
+// THE DEVICE OWNS THE LIBRARY. One call returns which systems the console itself
+// declares (es_systems.cfg), how many games each folder really holds right now,
+// and which artwork exists. A folder is a system because the device says so - the
+// SD is exFAT and also carries FOUND.000 and "System Volume Information", which
+// are not consoles.
+async function syncLibrary(){
+ let lib=null;
+ try{ const r=await fetch('/api/library',{cache:'no-store'}); if(r.ok) lib=await r.json(); }catch(e){}
+ if(!lib) return false;
+ LIBREV=lib.rev; ASSETS=lib.assets||{};
+ counts={};
+ // "Carry on" rides at the front of the wheel as a system like any other. Making
+ // it a wheel entry rather than a new strip is deliberate: it reuses the game view
+ // whole, so there is no second layout to keep right on a phone, a TV and a
+ // handheld screen at once.
+ const recent = await loadRecent();
+ present=(lib.systems||[])
+   .filter(s=>s.count>0)                     // a declared system with no games is furniture
+   .map(s=>{
+     counts[s.id]=s.count;
+     const k=SYS[s.id]||{};
+     // Our name wins when we have one ("Super Nintendo" reads better than the
+     // config's "Nintendo - SuFami Turbo"), but a system we have never heard of
+     // still shows up under the device's own name instead of vanishing.
+     return {id:s.id, name:k.name||s.name, core:k.core, stream:k.stream||(!k.core?1:0)};
+   })
+   .sort((a,b)=>(a.stream?1:0)-(b.stream?1:0)||a.name.localeCompare(b.name));
+ if(recent.length){
+  counts[CONT]=recent.length;
+  present.unshift({id:CONT, name:t('contName'), virtual:1});
+ }
+ warmup();          // fresh manifest, fresh v= tokens: top up the cache in idle
+ return true;
+}
+
+// ---- carry on from the handheld --------------------------------------------
+// Core writes nucleos-playstats.txt when a game ends; the device serves it back
+// merged across every system. Same card, same history - the browser is not
+// keeping a second, disagreeing one.
+const CONT='@continua';
+let recentGames=[];
+async function loadRecent(){
+ try{
+  const r=await fetch('/api/library/recent?limit=40',{cache:'no-store'});
+  if(r.ok) recentGames=(await r.json()).games||[];
+ }catch(e){ recentGames=[]; }
+ return recentGames;
+}
+function playtime(sec){
+ if(!sec) return '';
+ return sec>=3600 ? t('hours', Math.round(sec/360)/10) : t('minutes', Math.max(1,Math.round(sec/60)));
+}
+
+// Games get added and removed ON THE CONSOLE - over USB, Samba, the file manager,
+// a scrape. The browser is never allowed to decide it is still current: the device
+// pushes `library.changed` and the view re-syncs within seconds. Reconnects on its
+// own, because a console that sleeps its WiFi will drop this socket.
+function watchLibrary(){
+ let ws=null, tries=0;
+ const open=()=>{
+  try{ ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws'); }
+  catch(e){ return; }
+  ws.onopen=()=>{ tries=0; };
+  ws.onmessage=ev=>{
+   let m; try{ m=JSON.parse(ev.data); }catch(e){ return; }
+   if(m.t!=='library.changed' || !m.d || m.d.rev===LIBREV) return;
+   onLibraryChanged();
+  };
+  ws.onclose=()=>{ tries++; setTimeout(open, Math.min(30000, 2000*tries)); };
+  ws.onerror=()=>{ try{ ws.close(); }catch(e){} };
+ };
+ open();
+}
+
+async function onLibraryChanged(){
+ const before=counts[cur];
+ if(!(await syncLibrary())) return;
+ if(view==='sys'){
+  const sel=present[wheel.sel] && present[wheel.sel].id;
+  sysWheel();
+  const i=present.findIndex(s=>s.id===sel);
+  if(i>=0){ wheel.sel=i; wheel.resettle(); onChange(i); }
+ } else if(cur){
+  // Inside a system: reload its games, keeping the cursor on the same title when
+  // it survived. Silently swapping the list under the player would be worse than
+  // a stale one.
+  const keep=vlist[wheel.sel] && vlist[wheel.sel].rom;
+  await loadGames(cur);
+  const i=vlist.findIndex(g=>g.rom===keep);
+  rebuild(false);
+  if(i>=0){ wheel.sel=i; wheel.resettle(); onChange(i); }
+  if(counts[cur]!==before) toast(t('libSync', counts[cur]));
+  return;
+ }
+ toast(t('libSyncSys'));
+}
+function sysWheel(){
+ view='sys';
+ $('stage').className='v-sys';
+ wheel.setItems(present.map(s=>({key:'s:'+s.id, label:s.name, logo:sysArt(s.id,'logo')})), false);
+ $('blogo').hidden=true; $('bchip').classList.remove('on');
+ $('bcount').textContent=present.length+' '+t('systems');
+ onChange(wheel.sel);        // setItems doesn't fire onChange - the info block would show the old system
+ wheel.resettle();
+ hintUI();
+}
+
+// ---- games -----------------------------------------------------------------
+// The list comes from /api/library/games, and the parsing that used to live here
+// moved into the device for one blunt reason: this console's gamelists total 6MB
+// (mame2003 alone is 1.9MB) and the browser was downloading and regexing them.
+// The device now reads the FOLDER and uses gamelist.xml only as decoration, so a
+// game copied on by hand appears and a deleted one disappears - no scrape needed.
+// Measured on this console: gba had 7 games missing from its xml and 3 entries
+// whose files were gone.
+async function loadGames(sysId){
+ games=[];
+ if(sysId===CONT){                       // already fetched with the library
+  await loadRecent();
+  games=recentGames.slice();
+  counts[CONT]=games.length; unscraped=0;
+  return games;
+ }
+ try{
+  const r=await fetch('/api/library/games?sys='+encodeURIComponent(sysId),{cache:'no-store'});
+  if(r.ok){
+   const d=await r.json();
+   games=d.games||[];
+   counts[sysId]=games.length;
+   unscraped=d.unscraped||0;
+   IMGV=d.imgv||0;
+  }
+ }catch(e){}
+ return games;
+}
+
+// The console's own facts, as one line: "Sega · 1988 · Cartuccia · 245 giochi".
+// Same shape the native system wheel puts under the logo.
+function sysMetaLine(id){
+ const m=SYSMETA[id]||{}, out=[];
+ if(m.maker) out.push(m.maker);
+ if(m.year)  out.push(m.year);
+ if(m.media) out.push(media(m));
+ if(counts[id]!=null) out.push(counts[id]+' '+t('games'));
+ return out.join('  ·  ');
+}
+// media/desc are per-language in sysmeta.json (media generated from Core's own
+// i18n.c table, so it says exactly what the handheld says). Fall back down the
+// chain rather than showing a blank: a missing French line is not a missing fact.
+function media(m){ return m.media ? (m.media[LANGS[L]] || m.media.en || '') : ''; }
+function sdesc(m){ return m.desc  ? (m.desc[LANGS[L]]  || m.desc.en  || '') : ''; }
+async function openSystem(sysId){
+ cur=sysId; const s=SYS[sysId]||{name:sysId===CONT?t('contName'):sysId};
+ view='rom'; gridOn=false; document.body.classList.remove('gridon');
+ // The system wheel's furniture belongs to the system wheel. Without this the snap
+ // kept swapping 12 frames a second onto an image nobody can see, for as long as the
+ // page stayed open, and the console's jingle played over the game list.
+ Snap.stop(); Sfx.stopTheme();
+ $('stage').className='v-rom';
+ $('none').classList.remove('on');
+ // Dress the room BEFORE the wait, not after: mame2003's gamelist is megabytes and
+ // the old order (fetch, then theme) meant seconds of bare black page between
+ // pressing A and the system appearing. The identity is free - we already have it.
+ setBackdrop(sysArt(sysId,'art'));
+ const logo=sysArt(sysId,'logo');
+ $('blogo').hidden=!logo; if(logo) $('blogo').src=logo;
+ $('bcount').textContent = counts[sysId]!=null ? counts[sysId]+' '+t('games') : s.name;
+ $('bchip').classList.remove('on');
+ $('spin').textContent = counts[sysId]!=null ? t('loadingN', counts[sysId]) : t('loading');
+ $('spin').style.display=''; wheel.setItems([],false);
+ hintUI();                                  // the bar's verbs are the game ones from now on
+ games=[]; unscraped=0; filter=0; query=''; $('q').value='';
+ // The list and the favourites in parallel: they are independent, and on a
+ // 1873-game system the wait is the one the player actually feels.
+ gameLogos=new Map();
+ if(sysId===CONT){
+  await loadGames(sysId);
+  favs=new Set();                        // favourites are per system; this list is not one
+ }else{
+  await Promise.all([
+    loadGames(sysId),
+    favLoad(sysId),
+    // Which games have their own wheel logo: one listing instead of a failed image
+    // load per game. A system without the folder falls back to text, like Core.
+    // The mtime rides along as each logo's v=, so they cache immutable.
+    fsDir('roms/'+sysId+'/wheel-logo').then(l=>{
+      gameLogos=new Map(l.filter(e=>/\.png$/i.test(e.name))
+                         .map(e=>[e.name.replace(/\.png$/i,''), e.mtime||0]));
+    }),
+  ]);
+ }
+ $('spin').style.display='none';
+ rebuild(false);
+}
+
+// ---- favourites: the device's own file, shared with Core --------------------
+// Core reads /roms/<sys>/nucleos-favorites.txt on entry and writes it whole on a
+// toggle. Same file, same format, so a game starred in the browser is starred on
+// the handheld. (Never the gamelist: ES rewrites it on exit, which is how scraped
+// art gets lost on a power cut - neither shell writes that file.)
+async function favLoad(sysId){
+ favs=new Set();
+ // /api/library reports which systems actually have a favourites file. Asking
+ // blindly meant a 404 in the console every time you opened a system that has none.
+ if(!(ASSETS[sysId]||{}).fav) return;
+ try{
+  const r=await fetch(fs('roms/'+sysId+'/nucleos-favorites.txt'),{cache:'no-store'});
+  if(r.ok) (await r.text()).split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>favs.add(l));
+ }catch(e){}
+}
+async function favSave(){
+ if(!cur) return;
+ const body=[...favs].join('\n')+(favs.size?'\n':'');
+ try{
+  const r=await fetch('/api/fs/write?path='+encodeURIComponent('roms/'+cur+'/nucleos-favorites.txt'),
+              {method:'POST',body});
+  // fs/write is pairing-gated: a 401 (or any failure) means the star in the UI
+  // would lie about what the handheld knows. Say so instead of pretending.
+  if(r.status===401) toast(t('needPair'));
+  else if(!r.ok)     toast(t('favFail'));
+ }catch(e){ toast(t('favFail')); }
+}
+
+// ---- view rebuild (filter + search + order), mirrors romwheel's rebuild_view -
+function rebuild(keepSel){
+ const q=query.toLowerCase();
+ vlist=games.filter(g=>{
+  if(filter===1 && !favs.has(g.cpath)) return false;
+  if(filter===2 && !g.last) return false;
+  if(q && !g.name.toLowerCase().includes(q)) return false;
+  return true;
+ });
+ if(filter===2) vlist.sort((a,b)=>(b.last||'').localeCompare(a.last||'')
+                                 ||(b.plays||0)-(a.plays||0)
+                                 ||a.name.localeCompare(b.name));
+ wheel.setItems(vlist.map(g=>({key:'g:'+g.rom, label:g.name,
+   logo: gameLogos.has(g.name) ? fsPath('roms/'+cur+'/wheel-logo/'+g.name+'.png', gameLogos.get(g.name)) : ''})), keepSel);
+ const s=SYS[cur]||{};
+ $('bcount').textContent = vlist.length+' '+t('games')
+   + (unscraped?' · '+t('noScrape',unscraped):'')
+   + (s.stream?' · STREAM':'');
+ const chip = query ? '«'+query+'»' : filter===1 ? t('fFav') : filter===2 ? t('fRecent') : '';
+ $('bchip').textContent=chip; $('bchip').classList.toggle('on',!!chip);
+ $('qn').textContent=vlist.length+' '+t('results');
+ if(gridOn) gridRender();
+ wheel.resettle();
+ $('none').classList.toggle('on', !vlist.length);
+ if(!vlist.length){ $('nm').textContent=''; $('meta').innerHTML=''; setFeat(''); barState(); }
+ else onChange(wheel.sel);   // setItems doesn't fire onChange - repaint for the new slice
+}
+$('noneb').onclick=()=>{ query=''; $('q').value=''; filter=0; rebuild(false); Sfx.play('tick'); };
+
+// ---- the scene reacts to the wheel -----------------------------------------
+function dots(n){ let h='<span class=dots>'; for(let i=0;i<5;i++) h+='<i class="'+(i<n?'on':'')+'"></i>'; return h+'</span>'; }
+
+let heavyT=null, snapT=null;     // media pesanti in attesa: annullati da qualsiasi movimento
+function onChange(i,item){
+ clearTimeout(heavyT); clearTimeout(snapT);
+ if(view==='sys'){
+  const s=present[i]; if(!s) return;
+  $('nm').textContent=s.name;
+  // hardware facts first (they're what you're browsing), then how WE run it
+  if(s.virtual){
+   $('meta').innerHTML=esc(t('contSub'))+(counts[CONT]?'&nbsp; · &nbsp;'+counts[CONT]+' '+t('games'):'');
+   setFeat('');
+  }else{
+   const line=sysMetaLine(s.id);
+   const how = s.stream ? '<span style="color:#f0a13a">'+esc(t('streaming'))+'</span>' : esc(t('inBrowser'));
+   $('meta').innerHTML=(line?esc(line)+'&nbsp; · &nbsp;':'')+how;
+   setFeat(sysArt(s.id,'con'));
+  }
+ }else{
+  const g=vlist[i]; if(!g) return;
+  const m=[];
+  if(g.genre)   m.push(esc(g.genre));
+  if(g.players) m.push(esc(g.players)+' '+t('players'));
+  if(g.year)    m.push(esc(g.year));
+  if(g.plays) m.push(g.plays+'x');
+  $('meta').innerHTML=m.join('&nbsp; · &nbsp;')+(g.rating>0?'&nbsp;&nbsp;'+dots(Math.min(5,Math.round(g.rating/20))):'');
+  $('nm').innerHTML=(favs.has(g.cpath)?'<i class=fav></i>':'')+'<span>'+esc(g.name)+'</span>';
+  setFeat(imgFs(g));
+ }
+ if(gridOn) gridSel();
+ barState();
+ pushCard();
+}
+
+// The heavy reactions - theme art, jingle, a 1.2MB snap clip - only for what you
+// SETTLE on. Spinning past ten systems must cost nothing.
+function onSettle(i,item){
+ if(view!=='sys') return;
+ const s=present[i]; if(!s) return;
+ // The game count arrived with /api/library, so settling costs no request at
+ // all now - it used to fetch (and sometimes download) a gamelist per system.
+ if(s.virtual){
+  setBackdrop(''); $('charart').hidden=true;
+  $('stage').classList.remove('hasnap'); Snap.stop(); Sfx.stopTheme();
+  return;
+ }
+ setBackdrop(sysArt(s.id,'art'));
+ // The jingle waits for the pictures. Identity artwork is ~80KB in WebP and
+ // lands in a blink; a jingle is up to 6.5MB and would hold the link for half a
+ // minute, which is exactly what made scrolling feel broken. Any movement cancels
+ // it before a byte is asked for (see onChange).
+ clearTimeout(heavyT);
+ heavyT=setTimeout(()=>{ if(view==='sys' && present[wheel.sel]===s) Sfx.theme(s.id, sysArt(s.id,'sound')); }, 1200);
+ // side + size per system, from syswheel.c's CHAR_PLACEMENT. The device's xshift is
+ // a nudge in its own 640px pixels and has no meaning once the two are laid out as
+ // a row that cannot overlap - the side is what it was really encoding.
+ const cp=CHAR_POS[s.id]||[0,1,0];
+ const ch=$('charart');
+ ch.classList.toggle('right', !!cp[0]);
+ ch.style.maxHeight=Math.min(100, 88*cp[1])+'%';
+ const cha=sysArt(s.id,'char');
+ ch.hidden=!cha;
+ if(cha) ch.src=cha;
+ // Only where the manifest says a clip exists (this used to list a folder per
+ // system just to discover there was nothing in it), and only after a real pause:
+ // a clip is ~1.2MB and must not compete with the artwork of the system you are
+ // still scrolling past.
+ //
+ // The box does NOT close between two systems that both have footage: collapsing
+ // and reopening made the mascot and console pump up and down on every settle.
+ // The old frame just fades, the box waits, the new clip fades in. It closes
+ // (animated) only for a system with no clip at all.
+ clearTimeout(snapT);
+ const snapv=(ASSETS[s.id]||{}).snap;
+ if(snapv){
+  $('snapimg').style.opacity=0;
+  snapT=setTimeout(()=>{ if(view!=='sys'||present[wheel.sel]!==s) return;
+   Snap.show($('snapimg'), s.id, snapv).then(ok=>{
+    if(view!=='sys' || present[wheel.sel]!==s) return;
+    $('stage').classList.toggle('hasnap', ok);
+    if(ok) $('snapimg').style.opacity=1;
+   }); }, 350);
+ } else { $('stage').classList.remove('hasnap'); Snap.stop(); }
+}
+function onActivate(i){
+ if(view==='sys'){ Sfx.play('enter'); openSystem(present[i].id); }
+ else { const g=vlist[i]; if(g) play(g); }
+}
+
+// Dropping the src is what cancels an in-flight <img> (same fact Snap relies
+// on): without it, every system you scrolled PAST kept its big render loading,
+// and those obsolete transfers were exactly the bandwidth the row logos and the
+// system you actually stopped on were starving for.
+let bdIm=null;
+function setBackdrop(url){
+ const bd=$('bd');
+ if(bd.dataset.src===url) return;
+ bd.dataset.src=url;
+ if(bdIm){ try{bdIm.src='';}catch(e){} bdIm=null; }
+ if(!url){ bd.removeAttribute('src'); bd.style.opacity=0; $('glow').style.opacity=.7; return; }
+ const im=bdIm=new Image();
+ im.decoding='async';
+ im.onload=()=>{ if(bd.dataset.src!==url) return; bdIm=null; bd.src=url; bd.style.opacity=.55; $('glow').style.opacity=1; };
+ im.onerror=()=>{ if(bd.dataset.src!==url) return; bdIm=null; bd.removeAttribute('src'); bd.style.opacity=0; $('glow').style.opacity=.7; };
+ im.src=url;
+}
+// The console render is fetched on every CHANGE (it is the column's identity),
+// but holding a direction crosses a system every ~90ms - each step used to
+// start a 100-300KB download that was obsolete before its first byte landed.
+// A short debounce means nothing is asked for until the cursor has stood still
+// for a beat; the delay is invisible when you actually stop.
+let featT=null, featIm=null;
+function setFeat(url){
+ const f=$('feat'), wrap=$('featwrap');
+ clearTimeout(featT); featT=null;
+ if(featIm){ try{featIm.src='';}catch(e){} featIm=null; }
+ if(!url){ f.hidden=true; wrap.classList.add('noart'); f.dataset.src=''; return; }
+ if(f.dataset.src===url) return;
+ featT=setTimeout(()=>{
+  featT=null;
+  f.dataset.src=url; f.style.opacity=0;
+  const im=featIm=new Image();
+  im.decoding='async';
+  im.onload=()=>{ if(featIm!==im || f.dataset.src!==url) return; featIm=null; f.src=url; f.hidden=false; wrap.classList.remove('noart'); f.style.opacity=1; };
+  im.onerror=()=>{ if(featIm!==im || f.dataset.src!==url) return; featIm=null; f.hidden=true; wrap.classList.add('noart'); };
+  im.src=url;
+ },120);
+}
+// the breathing cursor sits at the wheel's front row, like wheel_draw's highlight
+function cursorPos(){
+ const el=$('wheel'), c=$('cursor'), r=el.getBoundingClientRect();
+ const x=r.width*wheel.hub - wheel.selHalf - 14;
+ c.style.left=x+'px'; c.style.width=(r.width-x-8)+'px'; c.style.top=(r.height/2-26)+'px';
+}
+addEventListener('resize',cursorPos);
+
+// ---- hint bar / pad legend (one bar, context-aware) -------------------------
+// Every entry is a real verb of the app: a chip you can tap, the key that does it,
+// and the pad button that does it (shown only while a pad is actually driving, so
+// it teaches the mapping to the hand that's holding one instead of to everyone).
+const BAR = {
+ // `dup:1` = a touchscreen already has a bigger, better target for this verb - the
+ // wheel's front row is a ~200px logo you tap to open/launch, and the grid has its
+ // own button up in the chrome. Those chips are dropped on touch and their width
+ // goes to the verbs that have no other way in at all (search, filter, favourite,
+ // letter jump, back). With a pad driving they come back: there the bar is a legend
+ // and completeness matters more than width.
+ sys: [{a:'info', g:'ⓘ', l:'card',   k:'I',      p:'Y'},
+       {a:'ok',   g:'▶', l:'open',   k:'kEnter', p:'A', dup:1}],
+ rom: [{a:'back',   g:'←', l:'consoles', k:'Esc',    p:'B'},
+       {a:'search', g:'⌕', l:'searchL',  k:'/',      p:'START'},
+       {a:'filter', g:'⇅', l:'filterL',  k:'Tab',    p:'SELECT'},
+       {a:'prev',   g:'A↑',l:'letter',   k:'PgUp',   p:'L'},
+       {a:'next',   g:'A↓',l:'letter',   k:'PgDn',   p:'R'},
+       {a:'fav',    g:'★', l:'favL',     k:'F',      p:'X'},
+       {a:'info',   g:'ⓘ', l:'card',     k:'I',      p:'Y'},
+       {a:'grid',   g:'▦', l:'gridL',    k:'G',      p:'',     dup:1},
+       {a:'ok',     g:'▶', l:'playL',    k:'kEnter', p:'A',    dup:1}]
+};
+// While a game runs the pad belongs to the emulator, so this row is only a legend -
+// nothing here is ours to tap (the overlay's own ✕ is the touch way out).
+// (translated: see the hGame key)
+function hintUI(){
+ const bar=$('hint');
+ // the grid is a way of looking at games; in the console wheel it has nothing to
+ // show, so the button says so by being dim instead of by refusing afterwards
+ $('viewb').classList.toggle('off', view!=='rom');
+ $('badge').classList.toggle('back', view==='rom');
+ if($('ov').classList.contains('on')){ bar.innerHTML='<span class=txt>'+t('hGame')+'</span>'; return; }
+ const padOn = NucleoPad.state==='active' || localPad;
+ bar.innerHTML = (BAR[view]||[]).filter(it=>!(it.dup && TOUCH && !padOn)).map(it=>{
+  // Show the key that the hand actually has. A pad is driving -> its button. A
+  // keyboard is plausible -> the key. A bare touchscreen -> neither: "Esc" and
+  // "PgUp" on a phone are noise, and it was that noise, not the chips, that pushed
+  // the last two off the edge of a 375px screen.
+  const key = padOn ? it.p : (TOUCH ? '' : (S[it.k] ? t(it.k) : it.k));
+  const lab = t(it.l);
+  return '<button class="hb" data-a="'+it.a+'" title="'+esc(lab)+'" aria-label="'+esc(lab)+'">'+
+         '<span class=g>'+it.g+'</span><span class="l'+(it.a==='filter'?' keep':'')+'">'+esc(lab)+'</span>'+
+         (key?'<span class=k>'+esc(key)+'</span>':'')+'</button>';
+ }).join('');
+ chips=[...bar.querySelectorAll('.hb')];      // kept: barState runs on every step of a held direction
+ chips.forEach(b=>b.onclick=()=>{ Sfx.unlock(); act(b.dataset.a); });
+ barState();
+}
+let chips=[];
+// Which chips are lit - favourite, active filter, live search, grid. Split from the
+// build because the selection changes on every step of a held direction (~11/s) and
+// rebuilding nine buttons that often is churn for nothing.
+function barState(){
+ const g = view==='rom' ? vlist[wheel.sel] : null;
+ chips.forEach(b=>{
+  const a=b.dataset.a;
+  b.classList.toggle('on', !!((a==='grid'&&gridOn) || (a==='fav'&&g&&favs.has(g.cpath)) ||
+                              (a==='filter'&&filter) || (a==='search'&&query)));
+  // The pad's B is layered - it clears the search/filter first and only leaves the
+  // system on a second press. That's right for a pad, and it makes a chip labelled
+  // "Console" a liar exactly when something is filtered. Same key, honest label:
+  // it says which of the two things this press will actually do.
+  if(a==='back'){
+   const clearing = view==='rom' && (query||filter);
+   b.querySelector('.g').textContent = clearing ? '✕' : '←';
+   b.querySelector('.l').textContent = t(clearing ? 'filtersL' : 'consoles');
+   b.title = b.ariaLabel = t(clearing ? 'clearAll' : 'backTip');
+  }
+  // The filter chip carries the STATE, so it keeps its label even where the others
+  // drop theirs: an icon that cycles through three modes and never says which one
+  // it's in is a switch with no position marked on it.
+  if(a==='filter'){
+   const name=t(['fAll','fFav','fRecent'][filter]);
+   b.querySelector('.l').textContent=name;
+   b.title = b.ariaLabel = t('filterTip', name);
+  }
+ });
+}
+
+// ---- grid view (same list, same selection, different shape) -----------------
+function gridRender(){
+ $('grid').innerHTML=vlist.map((g,i)=>{
+  const art=g.img
+    ? '<img class=art loading=lazy decoding=async src="'+imgFs(g)+'" alt="'+esc(g.name)+'" onerror="this.replaceWith(Object.assign(document.createElement(\'div\'),{className:\'ph\',textContent:this.alt}))">'
+    : '<div class=ph>'+esc(g.name)+'</div>';
+  const bd=[];
+  if(favs.has(g.cpath)) bd.push('<b class=f>★</b>');
+  if(g.year) bd.push('<b>'+esc(g.year)+'</b>');
+  if(g.players) bd.push('<b>'+esc(g.players)+'P</b>');
+  if(g.plays) bd.push('<b>'+g.plays+'x</b>');
+  return '<div class="card" data-i="'+i+'">'+art+'<div class=nm>'+esc(g.name)+'</div><div class=bd>'+bd.join('')+'</div></div>';
+ }).join('');
+ document.querySelectorAll('#grid .card').forEach(c=>{
+  c.onclick=()=>{ const i=+c.dataset.i; wheel.select(i,true); play(vlist[i]); };
+ });
+ gridSel();
+}
+function gridSel(){
+ const cards=document.querySelectorAll('#grid .card');
+ cards.forEach((c,i)=>c.classList.toggle('sel', i===wheel.sel));
+ const el=cards[wheel.sel]; if(el && gridOn) el.scrollIntoView({block:'nearest'});
+}
+function gridToggle(){
+ if(view!=='rom') return;          // the button is disabled there; nothing to apologise for
+ gridOn=!gridOn;
+ document.body.classList.toggle('gridon',gridOn);
+ $('viewb').classList.toggle('on',gridOn);
+ if(gridOn) gridRender();
+ barState();
+ Sfx.play('toggle');
+}
+function gridCols(){
+ const g=$('grid'); const n=getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length;
+ return Math.max(1,n);
+}
+
+// ---- details panel (Y) ------------------------------------------------------
+// Consoles get one too, not just games: the wheel has room for a name and a facts
+// line, and everything else about the machine had nowhere to go.
+function detailsSystem(){
+ const s=present[wheel.sel]; if(!s) return;
+ const m=SYSMETA[s.id]||{};
+ const r1=[m.maker,m.year,media(m)].filter(Boolean).map(esc).join('&nbsp; · &nbsp;');
+ const r2=[counts[s.id]!=null?counts[s.id]+' '+t('games'):'',
+           s.stream?t('heavy'):t('inBrowser')+' · core '+s.core]
+          .filter(Boolean).map(esc).join('&nbsp; · &nbsp;');
+ $('dcard').innerHTML=
+  (sysArt(s.id,'con')?'<img class=box src="'+sysArt(s.id,'con')+'" alt="">':'')+
+  '<div class=txt><img class=glogo src="'+sysArt(s.id,'logo')+'" alt="'+esc(s.name)+'" '+
+   'onerror="this.replaceWith(Object.assign(document.createElement(\'h2\'),{textContent:this.alt}))">'+
+  (r1?'<div class=r1>'+r1+'</div>':'')+
+  (r2?'<div class=r2>'+r2+'</div>':'')+
+  '<p>'+esc(sdesc(m)||t('noDesc'))+'</p></div>';
+ $('details').classList.add('on');
+ Sfx.play('select');
+}
+function detailsOpen(){
+ if(view==='sys') return detailsSystem();
+ const g=vlist[wheel.sel]; if(!g) return;
+ const logo = gameLogos.has(g.name) ? '<img class=glogo src="'+fsPath('roms/'+cur+'/wheel-logo/'+g.name+'.png', gameLogos.get(g.name))+'" alt="">' : '';
+ const r1=[g.genre,g.dev||g.pub,g.year].filter(Boolean).map(esc).join('&nbsp; · &nbsp;');
+ const r2=[g.players?esc(g.players)+' '+t('players'):'',g.plays?g.plays+' '+t('plays'):''].filter(Boolean).join('&nbsp; · &nbsp;');
+ $('dcard').innerHTML=
+  (g.img?'<img class=box src="'+imgFs(g)+'" alt="">':'')+
+  '<div class=txt>'+(logo||'<h2>'+esc(g.name)+'</h2>')+
+  (r1?'<div class=r1>'+r1+'</div>':'')+
+  (r2||g.rating>0?'<div class=r2>'+r2+(g.rating>0?dots(Math.min(5,Math.round(g.rating/20))):'')+'</div>':'')+
+  '<p>'+esc(g.desc||t('noDesc'))+'</p>'+
+  '<div class=dact><button class=pri id=dplay>▶ '+esc(t('playHere'))+'</button>'+
+  '<button id=ddev>'+esc(t('playDev'))+'</button></div>'+
+  '<div class=tm id=sp hidden></div><div class=tm id=tm></div><div class=tm id=chs></div></div>';
+ $('details').classList.add('on');
+ $('dplay').onclick=()=>{ detailsClose(); play(g); };
+ $('ddev').onclick=()=>devicePlay(g, $('ddev'));
+ Sfx.play('select');
+ tmLoad(g);          // asincrono: la scheda si apre subito, la storia arriva dopo
+ spLoad(g);
+ chLoad(g);
+}
+function detailsClose(){ $('details').classList.remove('on'); }
+
+// "Gioca sulla console": il server lo passa a Core, che lo lancia come dalla ruota
+// (stesso core scelto per quel gioco, stesso salvataggio). Ogni rifiuto ha il suo
+// motivo: un gioco gia' aperto e "Core non e' sullo schermo" sono cose diverse
+// per chi tiene il telefono in mano.
+async function devicePlay(g, btn){
+ if(btn) btn.disabled=true;
+ try{
+  const r=await fetch('/api/library/launch',{method:'POST',body:JSON.stringify(
+    {sys:g.system||cur, file:g.file})});
+  if(r.status===401){ toast(t('needPair')); return; }
+  const j=await r.json().catch(()=>({}));
+  if(r.ok && j.ok){ toast(t('devOk')); Sfx.play('launch'); return; }
+  toast(j.error==='game_running' ? t('devBusy') : j.error==='core_not_listening' ? t('devNoCore') :
+        j.error==='not_found' ? t('dlMissing') : t('devFail'));
+ }catch(e){ toast(t('devFail')); }
+ finally{ if(btn) setTimeout(()=>{ btn.disabled=false; },4000); }   // il server rifiuta comunque un doppio avvio
+}
+
+// Aperta su un gioco preciso: ?game=<sistema>/<file> (ANIMA, un link condiviso).
+// Si apre la SCHEDA del gioco, non il gioco: decidere dove giocarlo - qui o sulla
+// console - resta di chi guarda lo schermo, e un emulatore che parte da solo dentro
+// una finestra appena aperta non e' quello che nessuno ha chiesto.
+async function openDeepLink(){
+ const want=new URLSearchParams(location.search).get('game');
+ if(!want) return;
+ const i=want.indexOf('/');
+ if(i<1) return;
+ const sys=want.slice(0,i), file=want.slice(i+1);
+ if(!present.some(s=>s.id===sys)){ toast(t('dlMissing')); return; }
+ await openSystem(sys);
+ const k=vlist.findIndex(g=>g.file===file);
+ if(k<0){ toast(t('dlMissing')); return; }
+ wheel.select(k,true);
+ detailsOpen();
+}
+
+// ---- velocita' misurata ----------------------------------------------------------
+// Quanto va davvero il gioco con ogni core, su QUESTA console: lo misura la
+// console stessa a ogni partita (fotogrammi emulati contati alla fonte, non i 60
+// che il pannello mostra sempre) e con "Prova i core". Stessa regola della
+// scheda di Core (nucleos-core/src/sys/speedlog.c, speedlog_fmt): piena da 970
+// millesimi, i cali sotto il 90%, il carico del thread piu' impegnato.
+function spText(m){
+ const pct=Math.round(m.speed/10), low=Math.round(m.low/10);
+ let sp;
+ if(m.speed>=970) sp = m.low<900 ? t('spDips',low) : t('spFull');
+ else if(low+3<pct) sp = t('spSlowLow').replace('%n',pct).replace('%s',low);
+ else sp = pct+'%';
+ return sp+' · '+t('spCpu',m.load);
+}
+async function spLoad(g){
+ const box=$('sp'); if(!box) return;
+ let j=null;
+ try{
+  const r=await fetch('/api/speed?sys='+encodeURIComponent(g.system||cur)+'&file='+encodeURIComponent(g.file));
+  if(r.ok) j=await r.json();
+ }catch(e){}
+ if(!j || $('sp')!==box) return;            // scheda chiusa o cambiata nel frattempo
+ // un core una volta sola: la partita vera vale piu' della prova (il server le
+ // manda gia' in quest'ordine)
+ const seen=new Set(), rows=[];
+ for(const m of j.cores||[]){ if(seen.has(m.core)) continue; seen.add(m.core); rows.push(m); }
+ let h='<h3>'+esc(t('spT'))+'</h3>';
+ if(!rows.length) h+='<div class=row><span class=when><small>'+esc(t('spNone'))+'</small></span></div>';
+ for(const m of rows.slice(0,6))
+  h+='<div class=row><span class=when'+(m.speed<970?' style="color:#ffb05c"':'')+'>'+esc(m.core)+
+     '<small>'+esc(spText(m))+'  ·  '+esc(t(m.kind==='play'?'spPlay':'spBench'))+'</small></span></div>';
+ box.innerHTML=h; box.hidden=false;
+}
+
+// ---- macchina del tempo dei salvataggi --------------------------------------
+// Losing a save is the one failure in retro gaming that cannot be undone. The
+// device keeps older copies of every save by itself (compressed: an .srm is
+// mostly padding and shrinks to about 1%), so this panel only has to show them
+// and offer the way back. It lives inside the game's own card because that is
+// where a player thinks about that game - not in a settings screen.
+function tmWhen(ts){
+ const d=new Date(ts*1000), now=new Date();
+ const hm=d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+ const day=(x)=>x.getFullYear()+'-'+x.getMonth()+'-'+x.getDate();
+ if(day(d)===day(now)) return t('tmToday')+' '+hm;
+ const y=new Date(now.getTime()-86400000);
+ if(day(d)===day(y)) return t('tmYest')+' '+hm;
+ return d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+hm;
+}
+// Lo stesso nome che usa la console (nucleos-core/src/sys/savehist.c, savehist_kind)
+function tmKind(name){
+ const n=String(name||'').toLowerCase();
+ if(n.endsWith('.state.auto')) return t('tmKAuto');
+ if(n.endsWith('.state')) return t('tmKState');
+ const m=n.match(/\.state(\d+)$/); if(m) return t('tmKSlot',+m[1]);
+ if(n.endsWith('.nv')) return t('tmKNv');
+ if(n.endsWith('.rtc')) return t('tmKRtc');
+ return t('tmKBat');
+}
+function tmSize(n){ return n>=1048576 ? (n/1048576).toFixed(1)+' MB' : Math.max(1,Math.round(n/1024))+' KB'; }
+
+async function tmLoad(g){
+ const box=$('tm'); if(!box) return;
+ let d=null;
+ try{
+  const r=await fetch('/api/saves/history?sys='+encodeURIComponent(g.system||cur)+
+                      '&file='+encodeURIComponent(g.file||''),{cache:'no-store'});
+  if(r.ok) d=await r.json();
+ }catch(e){}
+ tmRender(g,d);
+}
+
+function tmRender(g,d){
+ const box=$('tm'); if(!box) return;
+ const files=(d&&d.files)||[];
+ let h='<h3>'+esc(t('tmTitle'))+'</h3>';
+ if(!files.length){
+  h+='<div class=empty>'+esc(t('tmNone'))+'</div>';
+ }else{
+  for(const f of files){
+   h+='<div class=fname><span class=kind>'+esc(tmKind(f.name))+'</span> · '+esc(f.name)+
+      (f.exists?'':' — '+esc(t('tmGone')))+'</div>';
+   // newest first: what you most likely want back is what you just lost
+   const vs=(f.versions||[]).slice().reverse();
+   if(!vs.length) h+='<div class=empty>—</div>';
+   for(const v of vs){
+    const shot=v.thumb
+      ? '<img class=shot loading=lazy alt="" src="/api/saves/thumb?sys='+encodeURIComponent(g.system||cur)+
+        '&save='+encodeURIComponent(f.name)+'&ts='+v.ts+'">'
+      : '<span class="shot none" title="'+esc(t('tmNoShot'))+'">·</span>';
+    // la data e' quella della PARTITA (saved); sotto, quando e' stata fatta la copia
+    const copied=(v.saved&&v.saved!==v.ts)?'<small>'+esc(t('tmCopied').replace('%s',tmWhen(v.ts)))+'</small>':'';
+    h+='<div class=row>'+shot+'<span class=when>'+esc(tmWhen(v.saved||v.ts))+copied+'</span>'+
+       '<span class=sz>'+tmSize(v.stored)+'</span>'+
+       '<button data-save="'+esc(f.name)+'" data-ts="'+v.ts+'" data-when="'+esc(tmWhen(v.saved||v.ts))+'">'+
+       esc(t('tmRestore'))+'</button></div>';
+   }
+  }
+ }
+ const nv=files.reduce((a,f)=>a+(f.versions||[]).length,0);
+ const use=(d&&d.usage)?tmSize(d.usage.bytes):'';
+ h+='<div class=foot><span class=use>'+esc(t('tmUse',nv).replace('%s',use))+'</span>'+
+    '<button class=pri id=tmsnap>'+esc(t('tmSnap'))+'</button></div>';
+ box.innerHTML=h;
+ box.querySelectorAll('button[data-ts]').forEach(b=>b.addEventListener('click',()=>
+   tmRestore(g,b.dataset.save,+b.dataset.ts,b.dataset.when)));
+ const sn=$('tmsnap'); if(sn) sn.addEventListener('click',()=>tmSnapshot(g));
+}
+
+async function tmRestore(g,save,ts,when){
+ if(!confirm(t('tmAsk').replace('%s',when))) return;
+ try{
+  const r=await fetch('/api/saves/restore',{method:'POST',body:JSON.stringify(
+    {sys:g.system||cur, file:g.file, save, ts})});
+  if(r.status===401){ toast(t('needPair')||'…'); return; }
+  const j=await r.json();
+  if(!j.ok){ toast(t('tmFail')); return; }
+  toast(t('tmDone')); tmRender(g,j);
+ }catch(e){ toast(t('tmFail')); }
+}
+
+async function tmSnapshot(g){
+ try{
+  const r=await fetch('/api/saves/snapshot',{method:'POST',body:JSON.stringify(
+    {sys:g.system||cur, file:g.file})});
+  const j=await r.json();
+  if(!j.ok){ toast(t('tmFail')); return; }
+  toast(j.snapshots ? t('tmSnapOk') : t('tmSnapNo'));
+  tmRender(g,j);
+ }catch(e){ toast(t('tmFail')); }
+}
+// ---- trucchi ------------------------------------------------------------------
+// Le voci del database ufficiale di libretro, accese qui e applicate da RetroArch
+// al prossimo avvio del gioco (sulla console, o da "Gioca sulla console"). Quale
+// voce, quale core, quale file legge RetroArch: lo sa nucleos-cheats, il server
+// lo chiama. Qui ci sono caselle e un pulsante.
+let chStatus=null;
+async function chLoad(g, db){
+ const box=$('chs'); if(!box) return;
+ let d=null;
+ try{
+  if(!chStatus){ const s=await fetch('/api/cheats/status',{cache:'no-store'}); if(s.ok) chStatus=await s.json(); }
+  const r=await fetch('/api/cheats/list?sys='+encodeURIComponent(g.system||cur)+'&file='+encodeURIComponent(g.file||'')+
+                      (db?'&db='+encodeURIComponent(db):''),{cache:'no-store'});
+  if(r.status===401){ box.innerHTML='<h3>'+esc(t('chTitle'))+'</h3><div class=empty>'+esc(t('needPair'))+'</div>'; return; }
+  d=await r.json().catch(()=>null);
+ }catch(e){}
+ chRender(g,d);
+}
+function chRender(g,d){
+ const box=$('chs'); if(!box) return;
+ let h='<h3>'+esc(t('chTitle'))+'</h3>';
+ if(!d || (d.error && d.code!==6)){
+  box.innerHTML=h+'<div class=empty>'+esc(d && /core RetroArch/.test(d.error||'') ? t('chNoRA') : t('chFail'))+'</div>';
+  return;
+ }
+ if(!d.database){
+  box.innerHTML=h+'<div class=empty>'+esc(t('chNoDb'))+'</div>'+
+   '<div class=foot><span class=use id=chinfo></span><button class=pri id=chget>'+esc(t('chGet'))+'</button></div>';
+  $('chget').onclick=()=>chFetch(g);
+  return;
+ }
+ if(!(d.cheats||[]).length){ box.innerHTML=h+'<div class=empty>'+esc(t('chNone'))+'</div>'; return; }
+ if((d.candidates||[]).length>1)
+  h+='<select id=chdb>'+d.candidates.map(c=>'<option value="'+esc(c.db)+'"'+(c.db===d.db?' selected':'')+'>'+
+     esc(c.name)+'</option>').join('')+'</select>';
+ if(d.cheats.length>12) h+='<input type=search id=chq placeholder="'+esc(t('chFind'))+'">';
+ h+='<div class=chl id=chl>'+d.cheats.map(c=>'<label class=chr data-q="'+esc((c.desc||'').toLowerCase())+'">'+
+    '<input type=checkbox data-i="'+c.i+'"'+(c.on?' checked':'')+'><span>'+esc(c.desc)+'</span></label>').join('')+'</div>';
+ if(chStatus && chStatus.hardcore) h+='<div class=warn>'+esc(t('chHard'))+'</div>';
+ h+='<div class=foot><span class=use id=chinfo>'+esc(t('chNext'))+'</span><button class=pri id=chsave>'+esc(t('chApply'))+'</button></div>';
+ box.innerHTML=h;
+ const sel=$('chdb'); if(sel) sel.onchange=()=>chLoad(g, sel.value);
+ const q=$('chq'); if(q) q.oninput=()=>{
+  const v=q.value.trim().toLowerCase();
+  box.querySelectorAll('.chr').forEach(r=>{ r.style.display=!v||r.dataset.q.includes(v)?'':'none'; });
+ };
+ $('chsave').onclick=()=>chSave(g,d);
+}
+async function chSave(g,d){
+ const on=[...$('chl').querySelectorAll('input:checked')].map(i=>+i.dataset.i);
+ const b=$('chsave'); b.disabled=true;
+ try{
+  const r=await fetch('/api/cheats/set',{method:'POST',body:JSON.stringify({sys:g.system||cur, file:g.file, on, db:d.db})});
+  if(r.status===401){ toast(t('needPair')); return; }
+  const j=await r.json().catch(()=>({}));
+  if(!j.ok){ toast(t('chFail')); return; }
+  toast(on.length ? t('chSaved',on.length) : t('chOff'));
+ }catch(e){ toast(t('chFail')); }
+ finally{ b.disabled=false; }
+}
+async function chFetch(g){
+ const b=$('chget'); if(b) b.disabled=true;
+ const info=$('chinfo'); if(info) info.textContent=t('chGetting');
+ try{
+  const r=await fetch('/api/cheats/fetch',{method:'POST',body:'{}'});
+  if(r.status===401){ toast(t('needPair')); if(b) b.disabled=false; return; }
+  for(;;){
+   await new Promise(res=>setTimeout(res,1500));
+   const j=await (await fetch('/api/cheats/job',{cache:'no-store'})).json();
+   if(j.state==='running') continue;
+   chStatus=null;
+   if(j.state==='done'){ chLoad(g); return; }
+   toast(t('chFail')+(j.error?' — '+j.error:'')); break;
+  }
+ }catch(e){ toast(t('chFail')); }
+ if(b) b.disabled=false;
+ if(info) info.textContent='';
+}
+$('details').onclick=e=>{ if(e.target===$('details')) detailsClose(); };
+$('dx').onclick=detailsClose;
+
+// ---- search (START) ---------------------------------------------------------
+function searchOpen(){
+ $('search').classList.add('on'); $('q').focus(); $('q').select();
+ Sfx.play('select');
+}
+function searchClose(){ $('search').classList.remove('on'); }
+$('sx').onclick=searchClose;
+$('q').oninput=()=>{ query=$('q').value; rebuild(false); };
+$('q').onkeydown=e=>{ if(e.key==='Enter'||e.key==='Escape'){ e.stopPropagation(); searchClose(); } };
+$('search').onclick=e=>{ if(e.target===$('search')) searchClose(); };
+
+// ---- launch -----------------------------------------------------------------
+function play(g){
+ const s=SYS[g.system||cur]||{};
+ // No core = stream, same rule syncLibrary applies to the wheel entry. Without
+ // this a system we've never heard of fell through to the player with
+ // core=undefined - a black EmulatorJS screen instead of the honest toast.
+ if(s.stream || !s.core){
+  toast(t('streamToast'));
+  setTimeout(()=>{location.href='/nclink';},1400);
+  return;
+ }
+ Sfx.play('launch'); Sfx.stopTheme(); Snap.stop();
+ // sys+file let the player sync the BATTERY save with the handheld (see
+ // player.html): the device owns the .srm, the browser borrows it.
+ const url='player.html?core='+encodeURIComponent(s.core)+'&rom='+encodeURIComponent(fs(g.rom))+
+           '&name='+encodeURIComponent(g.name)+
+           '&sys='+encodeURIComponent(g.system||cur)+'&file='+encodeURIComponent(g.file||'');
+ $('ovname').textContent=g.name;
+ $('ovf').src=url;
+ $('ov').classList.add('on');
+ // keep the cursor on whatever actually launched (a click can start a game the
+ // cursor wasn't on) so the device's second screen matches what's playing
+ const i=vlist.indexOf(g); if(i>=0) wheel.select(i,true);
+ pushCard(); hintUI();
+}
+function closeGame(){
+ if(!$('ov').classList.contains('on')) return;
+ $('ov').classList.remove('on'); $('ovf').src='about:blank';
+ if(fsForGame && fsOn()) fsToggle();      // it was the game's fullscreen: give the browser back
+ fsForGame=false;
+ pushCard(); hintUI();
+}
+$('ovx').onclick=closeGame;
+// The player (in the iframe) owns the pad while a game runs, so IT sees the
+// SELECT+START hold and asks us to close. Without this you could start a game
+// with the pad and never get out of it without reaching for a mouse.
+window.addEventListener('message',e=>{ if(e.data && e.data.t==='nucleopad.exit') closeGame(); });
+
+// ---- one action bus, many input sources -------------------------------------
+// The screen takes ABSTRACT actions, never raw button numbers, so every source
+// maps into the same verbs: the device's borrowed pad (NucleoPad, over the LAN),
+// a plain USB/Bluetooth gamepad in the PC, the keyboard, and touch. Same shape
+// Core uses natively (its source-agnostic Action enum).
+//   NOT here: fullscreen. requestFullscreen() needs a real user gesture, and
+//   neither a WebSocket message nor a Gamepad API poll counts as one - the
+//   browser rejects both. It stays the ⛶ button; the game inherits it.
+function letterJump(dir){
+ if(vlist.length<2) return;
+ const first=s=>{const m=(s||'').replace(/^[^0-9a-zA-Z]+/,'');return (m[0]||'').toUpperCase();};
+ const c0=first(vlist[wheel.sel].name);
+ let i=wheel.sel;
+ for(let step=0;step<vlist.length;step++){
+  i=(i+dir+vlist.length)%vlist.length;
+  if(first(vlist[i].name)!==c0){ wheel.select(i); return; }
+ }
+}
+function act(a){
+ if($('details').classList.contains('on')){        // the panel owns input while open
+  if(a==='info'||a==='back') { detailsClose(); Sfx.play('tick'); }
+  return;
+ }
+ if($('search').classList.contains('on')){
+  if(a==='back'){ searchClose(); }
+  if(a==='ok')  { searchClose(); }
+  return;
+ }
+ const cols = gridOn ? gridCols() : 1;
+ switch(a){
+  case 'up':    wheel.step(gridOn?-cols:-1); break;
+  case 'down':  wheel.step(gridOn?+cols:+1); break;
+  case 'left':  wheel.step(-1); break;
+  case 'right': wheel.step(+1); break;
+  case 'ok':    onActivate(wheel.sel); break;
+  case 'back':
+   if(view==='rom'){
+    if(query||filter){ query=''; $('q').value=''; filter=0; rebuild(false); Sfx.play('tick'); }
+    else { Sfx.play('back'); Snap.stop(); sysWheel(); }
+   }
+   break;
+  case 'prev':  view==='sys' ? wheel.step(-10) : letterJump(-1); break;
+  case 'next':  view==='sys' ? wheel.step(+10) : letterJump(+1); break;
+  case 'first': wheel.select(0); break;
+  case 'last':  wheel.select(wheel.items.length-1); break;
+  case 'fav': {
+   if(view!=='rom') break;
+   const g=vlist[wheel.sel]; if(!g) break;
+   favs.has(g.cpath) ? favs.delete(g.cpath) : favs.add(g.cpath);
+   favSave(); Sfx.play('toggle');
+   if(filter===1) rebuild(true); else { onChange(wheel.sel); if(gridOn) gridRender(); }
+   break; }
+  case 'info':   detailsOpen(); break;      // games AND consoles have a panel
+  case 'search': if(view==='rom') searchOpen(); break;
+  case 'filter':
+   if(view==='sys'){ gridToggle(); break; }
+   filter=(filter+1)%3; rebuild(false); Sfx.play('enter'); break;
+  case 'grid':   gridToggle(); break;
+ }
+}
+const REPEATS=new Set(['up','down','left','right']);
+let rep=null;
+function repStop(){ if(rep!==null){ clearTimeout(rep); clearInterval(rep); rep=null; } }
+
+// device SDL buttons (main.c btn_action: a=0 b=1 x=2 y=3 L=4 R=5 select=8 start=9
+// up=14 down=15 left=16 right=17) -> actions
+const PAD_ACT={14:'up',15:'down',16:'left',17:'right',0:'ok',1:'back',4:'prev',5:'next',
+               2:'fav',3:'info',8:'filter',9:'search'};
+// browser Gamepad API "standard" mapping -> actions. Different numbers entirely
+// from the device's: 0=A(south) 1=B(east) 2=X(west) 3=Y(north) 4/5=shoulders
+// 8=select 9=start 12-15=dpad.
+const GP_ACT={12:'up',13:'down',14:'left',15:'right',0:'ok',1:'back',4:'prev',5:'next',
+              2:'fav',3:'info',8:'filter',9:'search'};
+const KEY_ACT={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',
+               Enter:'ok',' ':'ok',Escape:'back',PageUp:'prev',PageDown:'next',
+               Home:'first',End:'last',
+               f:'fav',F:'fav',i:'info',I:'info','/':'search',Tab:'filter',g:'grid',G:'grid'};
+
+function fire(a){
+ if(!a) return;
+ Sfx.unlock();                                   // first real gesture: audio is allowed from here
+ if($('ov').classList.contains('on')) return;    // a game owns the input while it's open
+ act(a);
+ if(REPEATS.has(a)){
+  repStop();
+  rep=setTimeout(()=>{ rep=setInterval(()=>act(a), 90); }, 400);
+ }
+}
+function release(){ repStop(); }
+// A held direction repeats until its release arrives - and a release can simply
+// never arrive: hold a key and click away and the browser sends no keyup; a pad
+// session that drops mid-press sends no button-up either. The wheel then spins
+// on its own with nothing left to stop it. Any loss of focus ends the repeat.
+addEventListener('blur', release);
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) release(); });
+
+// source 1: the device's pad, on loan over the LAN
+NucleoPad.onButton(d=>{ if(!d.v) release(); else fire(PAD_ACT[d.b]); });
+NucleoPad.onHat(d=>{
+ const a = (d.m&1)?'up' : (d.m&2)?'right' : (d.m&4)?'down' : (d.m&8)?'left' : null;
+ a ? fire(a) : release();
+});
+
+// source 2: a plain gamepad plugged into THIS pc. EmulatorJS already handles one
+// in-game on its own; the library did not, so a local pad could play but not
+// browse - and the library is half the console. The Gamepad API has no events for
+// button state, only a snapshot, so it must be polled and edge-detected here.
+// The poll only runs while a pad is actually there. It used to be an unconditional
+// requestAnimationFrame chain: on a phone, which will never have a USB gamepad, that
+// was 60 wake-ups a second, forever, to look at an empty array. The API announces
+// arrivals (gamepadconnected fires on the first button press), so there is nothing
+// to poll for until it does, and the loop retires itself when the last pad leaves.
+const GP_DEAD=0.5;
+let gpPrev={}, localPad=false, gpLoop=null;
+function gpStart(){ if(gpLoop===null) gpLoop=requestAnimationFrame(gpPoll); }
+function gpPoll(){
+ const pads=(navigator.getGamepads?navigator.getGamepads():[])||[];
+ let any=false;
+ for(const p of pads){
+  if(!p) continue;
+  any=true;
+  const now={};
+  (p.buttons||[]).forEach((b,i)=>{ if(b && b.pressed && GP_ACT[i]) now[GP_ACT[i]]=1; });
+  const ax=p.axes||[];
+  if(ax[0]<-GP_DEAD) now['left']=1; else if(ax[0]>GP_DEAD) now['right']=1;
+  if(ax[1]<-GP_DEAD) now['up']=1;   else if(ax[1]>GP_DEAD) now['down']=1;
+  const prev=gpPrev[p.index]||{};
+  for(const a in now)  if(!prev[a]) fire(a);
+  for(const a in prev) if(!now[a] && REPEATS.has(a)) release();
+  gpPrev[p.index]=now;
+ }
+ if(any && !localPad){ localPad=true; hintUI(); }
+ if(!any){ gpLoop=null; if(localPad){ localPad=false; hintUI(); } return; }   // last pad gone: stop looking
+ gpLoop=requestAnimationFrame(gpPoll);
+}
+window.addEventListener('gamepadconnected',()=>{ localPad=true; hintUI(); toast(t('padPc')); gpStart(); });
+// A reload with a pad already plugged in: some browsers only fire the event on the
+// next button press, so ask once at boot rather than wait for a press that already
+// happened.
+if(((navigator.getGamepads&&navigator.getGamepads())||[]).some(Boolean)) gpStart();
+
+// source 3: the keyboard. Free once the screen speaks actions instead of buttons.
+addEventListener('keydown',e=>{
+ if(e.target===$('q')) return;                   // typing in the search box
+ // A focused chip/button keeps its native Space/Enter activation - stealing it
+ // would make the same key do two different things depending on focus.
+ if(e.target && e.target.tagName==='BUTTON' && (e.key===' '||e.key==='Enter')) return;
+ const a=KEY_ACT[e.key]; if(!a) return;
+ e.preventDefault(); fire(a);
+});
+addEventListener('keyup',e=>{ if(KEY_ACT[e.key]) release(); });
+
+// ---- second screen ---------------------------------------------------------
+// The device isn't a dumb pad: its panel shows the game you're on - poster,
+// title, metadata, synopsis - so the two screens are one app. We send only the
+// IMAGE PATH: that artwork lives on the device's own SD (it's the device's
+// library we're browsing), so it renders it locally and nothing but a short
+// string goes over the wire. Debounced, because holding a direction fires every
+// 90ms and only the game you SETTLE on is worth drawing.
+let cardT=null, cardLast='';
+function pushCard(){
+ if(NucleoPad.state!=='active') return;
+ const g = view==='rom' ? vlist[wheel.sel] : null;
+ const s = view==='sys' ? present[wheel.sel] : null;
+ if(!g && !s) return;            // empty filtered list: nothing to show, don't crash on s.name
+ const playing=$('ov').classList.contains('on');
+ const key=(g?g.rom:s?('sys:'+s.id):'')+'|'+playing;
+ if(!key||key===cardLast) return;
+ cardLast=key;
+ clearTimeout(cardT);
+ cardT=setTimeout(()=>{
+  // Browsing consoles used to send an empty img and no facts, so the device sat
+  // there saying "nessuna immagine" for half of what the app does. The console's
+  // render is on its own SD like every game poster is - send the path and it
+  // draws it locally, same as the games it already showed.
+  const m = s ? (SYSMETA[s.id]||{}) : {};
+  const body = g
+   ? {title:g.name, img:g.img||'', mode:playing?1:0, desc:g.desc||'',
+      meta:[g.year,g.pub,g.genre,g.players&&g.players+'P'].filter(Boolean).join('  ·  ')}
+   : {title:s.name, img:'roms/_wheel/con/'+s.id+'.png', mode:0, desc:m.desc||'',
+      meta:[m.maker,m.year,media(m),counts[s.id]!=null?counts[s.id]+' '+t('games'):'',
+            t(s.stream?'streaming':'inBrowserShort')].filter(Boolean).join('  ·  ')};
+  fetch('/api/pad/show',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify(body)}).catch(()=>{});
+ },130);
+}
+
+// ---- fullscreen / sfx / view buttons ---------------------------------------
+function fsOn(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function fsToggle(){
+ try{
+  if(fsOn()){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); }
+  else{ const e=document.documentElement; (e.requestFullscreen||e.webkitRequestFullscreen).call(e); }
+ }catch(err){ toast(t('fsNo')); }
+}
+$('fs').onclick=fsToggle;
+// A game is the one thing you actually want filling the screen, and the ⛶ up in the
+// chrome is behind the player overlay while one runs - so the game bar carries its
+// own. `fsForGame` is what makes leaving it smart: exit fullscreen on the way out
+// only when the GAME is what took us in. Someone who was already fullscreen before
+// launching stays fullscreen; undoing a choice they made themselves would be us
+// deciding for them.
+let fsForGame=false;
+$('ovfs').onclick=()=>{ if(!fsOn()) fsForGame=true; fsToggle(); };
+function fsUI(){
+ $('fs').classList.toggle('on',fsOn());
+ $('ovfs').classList.toggle('on',fsOn());
+ if(!fsOn()) fsForGame=false;      // left by Esc / the browser's own chrome: no debt left to repay
+}
+document.addEventListener('fullscreenchange',()=>{ fsUI(); setTimeout(()=>{wheel.layout();wheel.render();cursorPos();},60); });
+document.addEventListener('webkitfullscreenchange',fsUI);
+$('sfxb').onclick=()=>{ const on=Sfx.toggle(); $('sfxb').classList.toggle('on',on); toast(t(on?'sfxOn':'sfxOff'));
+                        if(on && view==='sys' && present[wheel.sel]) Sfx.theme(present[wheel.sel].id, sysArt(present[wheel.sel].id,'sound')); };
+$('sfxb').classList.toggle('on', Sfx.on);
+$('viewb').onclick=gridToggle;
+// The badge is the identity of the system you're inside, so pressing it means one
+// thing only: leave it. No layering here - that belongs to B and to the bar chip
+// that renames itself. Two affordances, each honest about its own behaviour.
+$('badge').onclick=()=>{
+ if(view!=='rom') return;
+ query=''; $('q').value=''; filter=0;
+ Sfx.play('back'); Snap.stop(); sysWheel();
+};
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) Sfx.stopTheme(); });
+
+// ---- NucleoPad: borrow the device's physical joypad -------------------------
+// We only ASK. The consent gate is on the device itself (its screen, its owner),
+// which is the whole point: nothing on the LAN can take the pad, only request it.
+// player.html does the actual input injection - this page just handles the deal.
+const PAD_PREF='console.pad';
+function padUI(st){
+ const el=$('pad'), txt=$('padt');
+ el.classList.toggle('pending', st==='pending');
+ el.classList.toggle('active',  st==='active');
+ el.classList.toggle('off',     st==='busy');    // another page owns it: visibly not ours to take
+ txt.textContent = t(st==='active' ? 'padActive' : st==='pending' ? 'padPending'
+                     : st==='busy' ? 'padBusy' : 'padIdle');
+ hintUI();
+}
+async function padAsk(){
+ const r=await NucleoPad.request('Console');
+ if(!r.ok){ toast(r.msg||t('padFail')); padUI('idle'); return; }
+ toast(t('padConfirm'));
+}
+// The badge is also the manual control: tap to pair, tap again to give it back.
+$('pad').onclick=()=>{
+ if(NucleoPad.state==='active'){ NucleoPad.release(); toast(t('padReleased')); return; }
+ if(NucleoPad.state==='pending') return;
+ localStorage.setItem(PAD_PREF,'yes');
+ padAsk();
+};
+$('askyes').onclick=()=>{ localStorage.setItem(PAD_PREF,'yes'); $('ask').classList.remove('on'); padAsk(); };
+$('askno').onclick =()=>{ localStorage.setItem(PAD_PREF,'no');  $('ask').classList.remove('on'); };
+
+let wasActive=false;
+NucleoPad.onState(s=>{
+ padUI(s.state);
+ if(s.state==='active'){
+  wasActive=true;
+  toast(t('padOnT'));
+  cardLast='';        // fresh session: the device knows nothing yet, force a send
+  pushCard();         // paint its screen at once, don't wait for the first press
+  return;
+ }
+ // The session dropped. It can happen for reasons that are nobody's fault (the
+ // device's shell restarted, wifi blinked, someone handed the pad back), and the
+ // old behaviour was the worst one: the cursor silently vanished and the page
+ // looked broken. Say what happened, and keep driving with whatever input is here.
+ if(wasActive){
+  wasActive=false;
+  release();          // the pad went away mid-press: its button-up is never coming
+  const why=s.why||'';
+  if(why==='gone'||why==='boot')    toast(t('padReboot'));
+  else if(why==='timeout')          toast(t('padMute'));
+  else if(why!=='self')             toast(t('padLost'));
+ }
+ repStop();
+});
+// Reconnect attempts are visible on the badge: a silent retry looks the same as a
+// dead app, which is exactly the confusion we're fixing.
+NucleoPad.onReconnecting(r=>{
+ $('pad').classList.add('pending');
+ $('padt').textContent=t('padRetry', r.attempt);
+});
+// Don't strand the device in pad mode when this tab goes away - it would sit
+// there with its screen dark, buttons going nowhere, until the 30s blank timer
+// and a manual SELECT+START. pagehide covers navigation and real closes.
+window.addEventListener('pagehide',()=>{ if(NucleoPad.state==='active'||NucleoPad.state==='pending') NucleoPad.release(); });
+
+async function padInit(){
+ if(!(await hasCap('device.pad'))){ $('pad').style.display='none'; return; }   // no joypad on this device: no socket, no state
+ NucleoPad.listen();
+ const st=await NucleoPad.refresh();
+ if(st) padUI(st.state);
+ if(st && st.state==='active') return;                          // already paired (reload) -> nothing to ask
+ if(st && !st.core){ $('pad').style.display='none'; return; }   // Core not listening -> hide the whole idea
+ const pref=localStorage.getItem(PAD_PREF);
+ if(pref==='yes' && NucleoPad.state==='idle') padAsk();   // never grab it from another page
+ // First visit: let the app show itself before asking for anything. A modal over a
+ // still-blank page is a toll gate on the way in - the offer only makes sense once
+ // you've seen the thing the pad would be driving.
+ else if(pref!=='no') setTimeout(()=>{ if(!localStorage.getItem(PAD_PREF)) $('ask').classList.add('on'); }, 1800);
+}
+
+cursorPos();
+hintUI();
+init();
+padInit();
+</script></body></html>

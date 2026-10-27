@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="NucleoCast">
+  <defs>
+    <linearGradient id="scr" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c3a63"/>
+      <stop offset="1" stop-color="#0f1c33"/>
+    </linearGradient>
+    <linearGradient id="wave" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#4ea1ff"/>
+      <stop offset="1" stop-color="#5ec8ff"/>
+    </linearGradient>
+  </defs>
+
+  <!-- the TV -->
+  <rect x="6" y="12" width="52" height="34" rx="4" fill="url(#scr)" stroke="#2c4163" stroke-width="2"/>
+  <path d="M24 52h16" stroke="#2c4163" stroke-width="3" stroke-linecap="round"/>
+  <path d="M32 46v6" stroke="#2c4163" stroke-width="3"/>
+
+  <!-- cast waves, radiating from the lower-left corner (the handheld's side) -->
+  <g fill="none" stroke="url(#wave)" stroke-width="3.2" stroke-linecap="round">
+    <path d="M13 39a8 8 0 0 1 8 8"/>
+    <path d="M13 32a15 15 0 0 1 15 15"/>
+    <path d="M13 25a22 22 0 0 1 22 22"/>
+  </g>
+  <circle cx="13.5" cy="46.5" r="2.6" fill="#5ec8ff"/>
+</svg>

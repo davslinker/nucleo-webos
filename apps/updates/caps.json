@@ -1,0 +1,10 @@
+{
+  "requires": [
+    "ota"
+  ],
+  "uses": [
+    "ota.firmware",
+    "ota.package"
+  ],
+  "notes": "Detection: nucleo-caps.js. Two mechanisms: firmware image over the air (ota.firmware: POST /api/ota, Cardputer; the rows also need the ota block in /api/status) and the signed-package installer (ota.package: GET/POST /api/update + /api/update/log, Handheld; shown when GET /api/update answers JSON). Without either (P4, Web) the page says updates are not available."
+}

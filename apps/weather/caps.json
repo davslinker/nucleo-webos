@@ -1,0 +1,5 @@
+{
+  "requires": [],
+  "uses": [],
+  "notes": "Browser geolocation + public weather API: no device capability."
+}

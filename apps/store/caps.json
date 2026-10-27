@@ -1,0 +1,7 @@
+{
+  "requires": [
+    "store.native"
+  ],
+  "uses": [],
+  "notes": "Detection: nucleo-caps.js (Caps.has). Handheld native store: /api/store*, /api/session. Without Caps.has('store.native') the page says so and asks nothing."
+}

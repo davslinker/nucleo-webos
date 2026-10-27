@@ -1,0 +1,141 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+// Conformance: does a backend serve the core of contract/api.yaml the way the shared web OS needs it?
+//
+//   node tests/conformance/conformance.mjs http://127.0.0.1:8080 [--cookie "name=value"] [--read-only] [--json]
+//
+// Works against any backend: the Cardputer simulator or a real board, the Handheld's server.py, a P4 board,
+// or anything else that claims to be NucleoOS. File checks run inside /data/.conformance-<random>/ and remove it
+// at the end; --read-only skips them (use it on a device you do not want written to).
+// The same checks run inside a browser page for NucleoOS Web (whose backend is a service worker):
+// import { runConformance } from this file and pass that page's fetch.
+//
+// Exit code: 0 = every REQUIRED check passed. Warnings (e.g. no /api/system/caps yet) never fail the run.
+
+const VOCAB_URL = new URL('../../contract/capabilities.json', import.meta.url);
+
+export async function runConformance({ base = '', fetchFn = fetch, cookie = '', readOnly = false, vocab = null } = {}) {
+  const results = [];
+  const rec = (level, name, ok, detail = '') => results.push({ level, name, ok: !!ok, detail: String(detail || '') });
+  const headers = cookie ? { cookie } : {};
+  const call = async (method, path, body) => {
+    const r = await fetchFn(base + path, { method, headers, body, cache: 'no-store', redirect: 'manual' });
+    const text = await r.text();
+    let json = null;
+    try { json = JSON.parse(text); } catch {}
+    return { status: r.status, type: r.headers.get('content-type') || '', text, json };
+  };
+  const safe = async (name, fn) => { try { await fn(); } catch (e) { rec('required', name, false, 'threw: ' + (e && e.message || e)); } };
+
+  // 1. capabilities
+  let caps = null;
+  await safe('GET /api/system/caps', async () => {
+    const r = await call('GET', '/api/system/caps');
+    if (r.status === 404) { rec('warning', 'GET /api/system/caps', false, 'not implemented yet: clients use caps-fallback.json'); return; }
+    const j = r.json;
+    const shape = j && Number.isInteger(j.api) && j.api >= 1 && typeof j.version === 'string'
+      && ['cardputer', 'handheld', 'p4', 'web'].includes(j.edition) && Array.isArray(j.caps);
+    rec('required', 'GET /api/system/caps shape', r.status === 200 && shape, r.status + ' ' + r.text.slice(0, 120));
+    if (shape) {
+      caps = j;
+      const unknown = vocab ? j.caps.filter((c) => !(c in vocab)) : [];
+      rec('required', '/api/system/caps names come from the vocabulary', unknown.length === 0, unknown.join(', '));
+      rec('required', '/api/system/caps has no duplicates', new Set(j.caps).size === j.caps.length);
+    }
+  });
+
+  // 2. status and pairing (public)
+  await safe('GET /api/status', async () => {
+    const r = await call('GET', '/api/status');
+    rec('required', 'GET /api/status', r.status === 200 && r.json && r.json.os === 'NucleoOS' && typeof r.json.version === 'string', r.status + ' ' + r.text.slice(0, 120));
+  });
+  let paired = false;
+  await safe('GET /api/auth/status', async () => {
+    const r = await call('GET', '/api/auth/status');
+    const ok = r.status === 200 && r.json && typeof r.json.paired === 'boolean';
+    rec('required', 'GET /api/auth/status', ok, r.status + ' ' + r.text.slice(0, 120));
+    paired = !!(r.json && r.json.paired);
+    if (!paired) rec('warning', 'paired', false, 'this client is not paired: protected checks may answer 401 (pass --cookie)');
+  });
+
+  // 3. apps and associations
+  await safe('GET /api/apps', async () => {
+    const r = await call('GET', '/api/apps');
+    if (r.status === 401 || r.status === 403) { rec(paired ? 'required' : 'warning', 'GET /api/apps', false, 'needs pairing'); return; }
+    const apps = r.json && r.json.apps;
+    const okShape = r.status === 200 && Array.isArray(apps) && apps.every((a) => a && /^[a-z0-9][a-z0-9._-]{0,63}$/i.test(a.id) && typeof a.route === 'string');
+    rec('required', 'GET /api/apps', okShape, r.status + ' ' + (Array.isArray(apps) ? apps.length + ' apps' : r.text.slice(0, 120)));
+  });
+  await safe('GET /api/associations', async () => {
+    const r = await call('GET', '/api/associations');
+    rec('required', 'GET /api/associations', r.status === 200 && r.json && typeof r.json === 'object', r.status);
+  });
+
+  // 4. unknown routes are honest
+  await safe('unknown /api route', async () => {
+    const r = await call('GET', '/api/__conformance_no_such_route__');
+    rec('required', 'unknown /api route → 404', r.status === 404, r.status);
+    rec('warning', 'unknown /api route answers JSON, not a page', !!r.json, r.type);
+  });
+
+  // 5. the device's own ANIMA endpoint answers (none:true is a valid answer)
+  await safe('GET /api/anima', async () => {
+    const r = await call('GET', '/api/anima?q=ciao&lang=it&mode=off');
+    rec('required', 'GET /api/anima', r.status === 200 && r.json && typeof r.json === 'object', r.status);
+  });
+  await safe('GET /api/anima/caps', async () => {
+    const r = await call('GET', '/api/anima/caps');
+    rec('required', 'GET /api/anima/caps', r.status === 200 && !!r.json, r.status);
+  });
+
+  // 6. the file API, inside a throw-away folder
+  if (readOnly) rec('warning', 'file API', false, 'skipped (--read-only)');
+  else await safe('file API', async () => {
+    const dir = '/data/.conformance-' + Math.random().toString(36).slice(2, 8);
+    const q = (p) => encodeURIComponent(p);
+    const body = 'nucleo ✓ conformance ' + Date.now();
+    const mk = await call('POST', '/api/fs/mkdir?path=' + q(dir));
+    rec('required', 'POST /api/fs/mkdir', mk.status === 200, mk.status);
+    const again = await call('POST', '/api/fs/mkdir?path=' + q(dir));
+    rec('required', 'POST /api/fs/mkdir on an existing folder is success', again.status === 200, again.status);
+    const w = await call('POST', '/api/fs/write?path=' + q(dir + '/a.txt'), body);
+    rec('required', 'POST /api/fs/write', w.status === 200, w.status);
+    const rd = await call('GET', '/api/fs/read?path=' + q(dir + '/a.txt'));
+    rec('required', 'GET /api/fs/read returns the bytes written (UTF-8 intact)', rd.status === 200 && rd.text === body, rd.status + ' ' + rd.text.slice(0, 60));
+    const ls = await call('GET', '/api/fs/list?path=' + q(dir));
+    const e = ls.json && Array.isArray(ls.json.entries) && ls.json.entries.find((x) => x.name === 'a.txt');
+    rec('required', 'GET /api/fs/list', ls.status === 200 && !!e && e.type === 'file', ls.status + ' ' + ls.text.slice(0, 120));
+    const mv = await call('POST', '/api/fs/move?from=' + q(dir + '/a.txt') + '&to=' + q(dir + '/b.txt'));
+    rec('required', 'POST /api/fs/move', mv.status === 200, mv.status);
+    const gone = await call('GET', '/api/fs/read?path=' + q(dir + '/a.txt'));
+    rec('required', 'a moved file is gone from its old path', gone.status === 404, gone.status);
+    const missing = await call('GET', '/api/fs/list?path=' + q(dir + '/nope'));
+    rec('required', 'GET /api/fs/list of a missing folder → 404', missing.status === 404, missing.status);
+    const esc = await call('GET', '/api/fs/read?path=' + q('/data/../../etc/passwd'));
+    rec('required', 'a path cannot climb out of the storage root', esc.status !== 200 || !/root:/.test(esc.text), esc.status);
+    const del1 = await call('POST', '/api/fs/delete?path=' + q(dir + '/b.txt'));
+    rec('required', 'POST /api/fs/delete (file)', del1.status === 200, del1.status);
+    const del2 = await call('POST', '/api/fs/delete?path=' + q(dir));
+    rec('required', 'POST /api/fs/delete (empty folder)', del2.status === 200, del2.status);
+  });
+
+  const failed = results.filter((r) => r.level === 'required' && !r.ok);
+  return { ok: failed.length === 0, caps, results };
+}
+
+// ── command line ──
+const isMain = typeof process !== 'undefined' && process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/').split('/').pop());
+if (isMain) {
+  const args = process.argv.slice(2);
+  const base = (args.find((a) => /^https?:\/\//.test(a)) || '').replace(/\/+$/, '');
+  if (!base) { console.error('usage: node tests/conformance/conformance.mjs http://host:port [--cookie c] [--read-only] [--json]'); process.exit(2); }
+  const ci = args.indexOf('--cookie');
+  const { readFile } = await import('node:fs/promises');
+  const vocab = JSON.parse(await readFile(VOCAB_URL, 'utf8')).caps;
+  const out = await runConformance({ base, cookie: ci >= 0 ? args[ci + 1] : '', readOnly: args.includes('--read-only'), vocab });
+  if (args.includes('--json')) console.log(JSON.stringify(out, null, 1));
+  else {
+    for (const r of out.results) console.log(`${r.ok ? 'ok  ' : r.level === 'required' ? 'FAIL' : 'warn'}  ${r.name}${r.detail && !r.ok ? '  — ' + r.detail : ''}`);
+    console.log(out.ok ? '\nconformance: every required check passed' : '\nconformance: FAILED');
+  }
+  process.exit(out.ok ? 0 : 1);
+}

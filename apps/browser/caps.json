@@ -1,0 +1,7 @@
+{
+  "requires": [],
+  "uses": [
+    "net.proxy"
+  ],
+  "notes": "Detection: nucleo-caps.js (Caps.has). 'Download to SD' fetches through /api/proxy only with Caps.has('net.proxy') (Cardputer); elsewhere the save buttons are hidden, the Downloader says it is not available, and no request is made. Browsing itself needs nothing."
+}

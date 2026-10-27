@@ -1,0 +1,32 @@
+{
+  "id": "cast",
+  "name": "NucleoCast",
+  "version": "1.0.0",
+  "description": "Send the device's films and music to a TV over DLNA or Google Cast. The TV pulls the file straight off this device, so nothing is transcoded and playback costs the handheld almost nothing.",
+  "category": "media",
+  "runtime": "web",
+  "entry_service": "none",
+  "web_route": "/apps/cast/",
+  "icon": "/apps/cast/icon.svg",
+  "permissions": [
+    "storage.shared",
+    "system.notify"
+  ],
+  "handles": { "role": "none", "extensions": [] },
+  "mounts": {
+    "app": "/apps/cast/data"
+  },
+  "intents": [],
+  "subscribes": [],
+  "publishes": [
+    "media.state"
+  ],
+  "power": {
+    "budget_class": "low",
+    "wants_wakeup": []
+  },
+  "mesh": {
+    "exposes": [],
+    "consumes": []
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "requires": [],
+  "uses": [],
+  "notes": "Browser-only: state through NucleoApp.kv, strings through app.i18n. Runs sandboxed on every edition with the shared shell."
+}

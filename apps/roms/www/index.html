@@ -1,0 +1,483 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+  <script>/* NucleoOS resource guard: a lost same-origin script/stylesheet makes the shell reload this window once (wm.js retryFrame) */addEventListener('error',function(e){var t=e.target,u;if(!t||t===window||parent===window||(t.tagName!=='SCRIPT'&&t.tagName!=='LINK'))return;try{u=new URL(t.src||t.href,location.href);if(u.origin===location.origin)parent.postMessage({type:'app-resource-failed',src:u.pathname},location.origin)}catch(_){}},true)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gestione ROM</title>
+<!--
+  I giochi sulla scheda dal browser. Questa pagina non decide niente da se':
+  carica i file in una cartella di appoggio della console (/api/roms/upload),
+  chiede a nucleos-roms dove andrebbe ciascuno (/api/roms/plan), e glielo fa
+  fare (/api/roms/add). Lo stesso programma fa il controllo della libreria.
+  Nomi di file e motivi arrivano dalla scheda: sempre textContent.
+-->
+<style>
+  :root{ --bg:#0b0e16; --panel:#10131c; --panel2:#161b27; --line:#232d44; --ink:#e7ecf6; --dim:#8ea0c0;
+    --accent:#f5a524; --accent2:#ef5da8; --ok:#6aee9f; --warn:#ffcf6a; --err:#ff8a8a;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace; }
+  html[data-theme="light"]{ --bg:#eef2fb; --panel:#fff; --panel2:#f3f6fd; --line:#cdd8ee; --ink:#10203a; --dim:#5a6a86; }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:1rem/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+  html{font-size:14px}
+  body{display:flex;flex-direction:column;overflow:hidden}
+  [hidden]{display:none!important}
+  header{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel);flex:none;flex-wrap:wrap}
+  .logo{width:28px;height:28px;flex:none}
+  .ttl{font-weight:650;min-width:0}.ttl small{display:block;font-weight:400;font-size:.79rem;color:var(--dim);overflow-wrap:anywhere}
+  .grow{flex:1;min-width:0}
+  button{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:8px;padding:6px 12px;font:inherit;font-size:.93rem;cursor:pointer;white-space:nowrap}
+  button:hover{filter:brightness(1.15)}
+  button.pri{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#1a0d12;font-weight:600}
+  button.danger{border-color:#5a2b2b;color:var(--err)}
+  button:disabled{opacity:.45;cursor:default;filter:none}
+  select{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:5px 8px;font:inherit;font-size:.9rem;width:100%;min-width:0}
+  select.need{border-color:var(--warn)}
+  .seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .seg button{border:none;border-radius:0;background:transparent}
+  .seg button.on{background:var(--panel2);color:var(--accent);font-weight:600}
+  .pane{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:0}
+  .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .bar>.grow{flex:1 1 220px}            /* su un telefono i pulsanti vanno sotto, il testo non diventa una colonna */
+  .info{font-size:.88rem;color:var(--dim);overflow-wrap:anywhere}
+  .info.err{color:var(--err)}.info.ok{color:var(--ok)}.info.warn{color:var(--warn)}
+  .drop{border:2px dashed var(--line);border-radius:14px;padding:28px 16px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center;background:var(--panel)}
+  .drop.over{border-color:var(--accent);background:var(--panel2)}
+  .drop .big{font-size:1.25rem;font-weight:650}
+  .drop .dim{color:var(--dim);font-size:.9rem;max-width:560px;overflow-wrap:anywhere}
+  .drop .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+  .meter{height:8px;border-radius:6px;background:var(--panel2);overflow:hidden}
+  .meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .2s}
+  .cur{font:.82rem var(--mono);color:var(--dim);overflow-wrap:anywhere}
+  .rows{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .r{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,230px);gap:4px 12px;padding:8px 10px;border-top:1px solid var(--line);align-items:center}
+  .r:first-child{border-top:none}
+  .r.off{opacity:.6}
+  .r .nm{overflow-wrap:anywhere;font-size:.93rem}
+  .r .why{grid-column:1/-1;font-size:.8rem;color:var(--dim);overflow-wrap:anywhere}
+  .r .why.need{color:var(--warn)}
+  .r .sz{font:.78rem var(--mono);color:var(--dim);margin-left:6px;white-space:nowrap}
+  .r .tag{font-size:.82rem;color:var(--dim);overflow-wrap:anywhere}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{font-size:.82rem;padding:2px 9px;border-radius:20px;border:1px solid var(--line);white-space:nowrap}
+  .chip.ok{color:var(--ok)}.chip.warn{color:var(--warn)}.chip.err{color:var(--err)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;align-content:start}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+  .card .hd{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .card .nm{font-weight:650;overflow-wrap:anywhere}
+  .card .n{font:.85rem var(--mono);color:var(--accent)}
+  .card .ds{font-size:.88rem;color:var(--dim);overflow-wrap:anywhere}
+  .card ul{margin:0;padding-left:18px;max-height:220px;overflow:auto;font:.8rem var(--mono);color:var(--ink)}
+  .card li{overflow-wrap:anywhere;margin:2px 0}
+  .card li small{color:var(--dim)}
+  .card .act{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+  .empty{color:var(--dim);text-align:center;padding:30px 10px;overflow-wrap:anywhere}
+  @media (max-width:560px){ .r{grid-template-columns:minmax(0,1fr)} .cards{grid-template-columns:minmax(0,1fr)} }
+</style>
+</head>
+<body>
+  <header>
+    <img class="logo" src="assets/icon.svg" alt="">
+    <div class="ttl grow"><span data-i18n="title">Gestione ROM</span><small data-i18n="subtitle"></small></div>
+    <div class="seg" id="tabs">
+      <button data-tab="add" class="on" data-i18n="tab_add">Aggiungi</button>
+      <button data-tab="check" data-i18n="tab_check">Controllo</button>
+    </div>
+  </header>
+
+  <section class="pane" id="pane-add">
+    <div class="drop" id="drop">
+      <div class="big" data-i18n="drop_title">Trascina qui giochi o cartelle</div>
+      <div class="dim" data-i18n="drop_hint"></div>
+      <div class="row">
+        <button id="pick-files" class="pri" data-i18n="pick_files">Scegli file</button>
+        <button id="pick-dir" data-i18n="pick_dir">Scegli cartella</button>
+      </div>
+      <input type="file" id="in-files" multiple hidden>
+      <input type="file" id="in-dir" webkitdirectory multiple hidden>
+    </div>
+    <div class="box" id="upl" hidden>
+      <div class="bar"><div class="info grow" id="upl-info"></div><button id="upl-cancel" data-i18n="cancel">Annulla</button></div>
+      <div class="meter"><i id="upl-bar"></i></div>
+      <div class="cur" id="upl-cur"></div>
+    </div>
+    <div class="box" id="plan" hidden>
+      <div class="bar"><div class="info grow" id="plan-info"></div>
+        <button id="plan-discard" data-i18n="cancel">Annulla</button>
+        <button id="plan-add" class="pri"></button></div>
+      <div class="rows" id="plan-rows"></div>
+    </div>
+    <div class="box" id="res" hidden>
+      <div class="chips" id="res-chips"></div>
+      <div class="rows" id="res-rows"></div>
+      <div class="bar"><div class="info grow" id="res-info"></div>
+        <button id="res-discard" class="danger" data-i18n="discard_left" hidden>Butta i file rimasti</button>
+        <button id="res-more" class="pri" data-i18n="add_more">Aggiungi altri giochi</button></div>
+    </div>
+    <div class="info" id="add-info"></div>
+  </section>
+
+  <section class="pane" id="pane-check" hidden>
+    <div class="bar"><button id="run-check" class="pri" data-i18n="run_check">Controlla la libreria</button>
+      <div class="info grow" id="check-info"></div></div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+<script type="module">
+import I18N from '/nucleo-i18n.js';
+import { pairDialog } from '/nucleo-pair.js';
+import Caps from '/nucleo-caps.js';   // what this device can do (games.roms)
+
+const t = await I18N.init('roms');
+const $ = (id) => document.getElementById(id);
+// ROM management is the device's (capability games.roms): elsewhere the page says so and offers nothing to click.
+if (!(await Caps.has('games.roms'))) {
+  $('tabs').style.display = 'none'; $('pane-add').hidden = true; $('pane-check').hidden = true;
+  const n = document.createElement('div'); n.className = 'empty'; n.setAttribute('data-i18n', 'roms_unavailable'); n.textContent = t('roms_unavailable');
+  document.body.appendChild(n);
+}
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const size = (n) => (n >= 1073741824 ? (n / 1073741824).toFixed(1) + ' GB' : n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(n ? 1 : 0, Math.round(n / 1024)) + ' KB');
+const JUNK = /^(\._|\.ds_store$|thumbs\.db$|desktop\.ini$)/i;
+
+let SYS = {};                 // id -> nome, dal device (nucleos-roms systems)
+let batch = null, plan = null, xhr = null, cancelled = false;
+
+// Le API rispondono JSON anche per gli errori (507 spazio, 404 lotto): si
+// restituisce quello, cosi' la pagina dice il motivo vero.
+async function api(path, opts) {
+  const go = () => fetch(path, Object.assign({ cache: 'no-store' }, opts || {}));
+  let r;
+  try { r = await go(); } catch { return { error: 'unreachable' }; }
+  if (r.status === 401) {
+    if (!(await pairDialog())) return null;
+    try { r = await go(); } catch { return { error: 'unreachable' }; }
+  }
+  return r.json().catch(() => ({ error: 'http_' + r.status }));
+}
+const post = (path, body) => api(path, { method: 'POST', body: JSON.stringify(body) });
+const errText = (r) => (!r ? '' : r.error === 'unreachable' ? t('unreachable')
+  : /nucleos-roms non installato/.test(r.error || '') ? t('no_tool') : (r.error || t('failed')));
+
+async function loadSystems() {
+  const r = await api('/api/roms/systems');
+  if (!r) return false;
+  if (r.error) { $('add-info').textContent = errText(r); $('add-info').className = 'info err'; return false; }
+  SYS = {};
+  for (const s of r.systems || []) SYS[s.id] = s.name;
+  return true;
+}
+const sysName = (id) => (id ? (SYS[id] ? SYS[id] + ' (' + id + ')' : id) : '');
+
+// ---------------------------------------------------------------- tabs
+$('tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-tab]'); if (!b) return;
+  for (const x of $('tabs').children) x.classList.toggle('on', x === b);
+  $('pane-add').hidden = b.dataset.tab !== 'add';
+  $('pane-check').hidden = b.dataset.tab !== 'check';
+});
+
+// ---------------------------------------------------------------- raccolta dei file
+async function collect(dt) {
+  const out = [];
+  const items = dt.items ? [...dt.items] : [];
+  if (items.length && items[0].webkitGetAsEntry) {
+    const walk = (entry, prefix) => new Promise((res) => {
+      if (entry.isFile) entry.file((f) => { out.push({ file: f, rel: prefix + entry.name }); res(); }, () => res());
+      else if (entry.isDirectory) {
+        const rd = entry.createReader(); const acc = [];
+        const more = () => rd.readEntries(async (es) => {
+          if (!es.length) { for (const c of acc) await walk(c, prefix + entry.name + '/'); res(); }
+          else { acc.push(...es); more(); }
+        }, () => res());
+        more();
+      } else res();
+    });
+    const roots = items.map((it) => it.webkitGetAsEntry && it.webkitGetAsEntry()).filter(Boolean);
+    for (const r of roots) await walk(r, '');
+  }
+  if (!out.length) for (const f of dt.files || []) out.push({ file: f, rel: f.webkitRelativePath || f.name });
+  return out;
+}
+
+const drop = $('drop');
+let depth = 0;
+drop.addEventListener('dragenter', (e) => { e.preventDefault(); depth++; drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; drop.classList.remove('over'); } });
+drop.addEventListener('dragover', (e) => e.preventDefault());
+drop.addEventListener('drop', async (e) => { e.preventDefault(); depth = 0; drop.classList.remove('over'); start(await collect(e.dataTransfer)); });
+// fuori dalla zona il browser aprirebbe il file al posto della pagina
+window.addEventListener('dragover', (e) => e.preventDefault());
+window.addEventListener('drop', (e) => e.preventDefault());
+$('pick-files').onclick = () => $('in-files').click();
+$('pick-dir').onclick = () => $('in-dir').click();
+for (const id of ['in-files', 'in-dir']) {
+  $(id).addEventListener('change', (e) => {
+    const list = [...e.target.files].map((f) => ({ file: f, rel: f.webkitRelativePath || f.name }));
+    e.target.value = '';
+    start(list);
+  });
+}
+
+// ---------------------------------------------------------------- caricamento
+function put(rel, file, onp) {
+  return new Promise((resolve, reject) => {
+    xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/roms/upload?batch=' + batch + '&path=' + encodeURIComponent(rel));
+    xhr.timeout = 0;
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable) onp(e.loaded); };
+    xhr.onload = () => {
+      let js = null; try { js = JSON.parse(xhr.responseText); } catch {}
+      if (xhr.status === 200 && js && js.ok) resolve();
+      else reject(Object.assign(new Error((js && js.error) || 'HTTP ' + xhr.status), { js, status: xhr.status }));
+    };
+    xhr.onerror = () => reject(new Error(t('unreachable')));
+    xhr.onabort = () => reject(Object.assign(new Error('abort'), { aborted: true }));
+    xhr.send(file);
+  });
+}
+
+function show(which) {
+  $('drop').hidden = which !== 'drop';
+  $('upl').hidden = which !== 'upl';
+  $('plan').hidden = which !== 'plan';
+  $('res').hidden = which !== 'res';
+}
+
+async function start(list) {
+  list = list.filter((x) => x.file && !JUNK.test(x.file.name));
+  if (!list.length || batch) return;
+  if (!(await loadSystems())) return;
+  batch = 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  cancelled = false;
+  const total = list.reduce((a, x) => a + x.file.size, 0);
+  let done = 0;
+  $('add-info').textContent = '';
+  show('upl');
+  for (let i = 0; i < list.length; i++) {
+    const { file, rel } = list[i];
+    $('upl-cur').textContent = rel;
+    const upd = (sent) => {
+      $('upl-info').textContent = t('uploading', { i: i + 1, n: list.length, done: size(done + sent), total: size(total) });
+      $('upl-bar').style.width = (total ? ((done + sent) / total) * 100 : 100).toFixed(1) + '%';
+    };
+    upd(0);
+    try {
+      await put(rel, file, upd);
+    } catch (err) {
+      if (err.aborted || cancelled) { await discard(); return; }
+      const js = err.js || {};
+      const msg = js.error === 'no_space' ? t('e_space', { free: size(js.free || 0), need: size(js.need || 0) })
+        : t('e_upload', { err: err.message });
+      await discard();
+      $('add-info').textContent = msg; $('add-info').className = 'info err';
+      return;
+    }
+    done += file.size;
+  }
+  xhr = null;
+  $('upl-info').textContent = t('planning');
+  const r = await post('/api/roms/plan', { batch });
+  if (!r || r.error) { await discard(); $('add-info').textContent = errText(r); $('add-info').className = 'info err'; return; }
+  plan = r;
+  for (const s of r.systems || []) SYS[s.id] = s.name;
+  renderPlan();
+}
+
+$('upl-cancel').onclick = () => { cancelled = true; if (xhr) xhr.abort(); };
+
+async function discard() {
+  if (batch) await post('/api/roms/discard', { batch }).catch(() => {});
+  batch = null; plan = null; xhr = null;
+  show('drop');
+}
+
+// ---------------------------------------------------------------- il piano
+// Il motivo arriva come codice (why) e si dice nella lingua della pagina; la
+// frase italiana di nucleos-roms (reason) resta come ripiego.
+function whyText(r) {
+  if (!r.why) return r.reason || '';
+  const k = 'why_' + r.why, s = t(k, { x: r.x || '' });
+  return s && s !== k ? s : r.reason || '';
+}
+
+function sysSelect(r) {
+  const s = el('select');
+  const blank = el('option', null, t('choose')); blank.value = ''; s.appendChild(blank);
+  const ids = Object.keys(SYS).sort((a, b) => SYS[a].localeCompare(SYS[b]));
+  // le candidate per prime: e' fra quelle che sta la risposta
+  const cands = (r.candidates || []).filter((c) => SYS[c]);
+  const add = (id, mark) => { const o = el('option', null, sysName(id) + (mark ? ' · ' + mark : '')); o.value = id; s.appendChild(o); };
+  if (cands.length) {
+    for (const c of cands) add(c, c === r.suggested && !r.system ? t('suggested') : '');
+    const sep = el('option', null, '──────'); sep.disabled = true; s.appendChild(sep);
+  }
+  for (const id of ids) if (!cands.includes(id)) add(id, '');
+  s.value = r.system || r.suggested || '';
+  s.classList.toggle('need', !r.system);
+  s.addEventListener('change', () => { s.classList.remove('need'); planCount(); });
+  return s;
+}
+
+function planCount() {
+  let ready = 0, choose = 0, skip = 0;
+  for (const row of $('plan-rows').children) {
+    const s = row.querySelector('select');
+    if (!s) { if (row.dataset.kind === 'skip') skip++; continue; }
+    if (s.value) ready++; else choose++;
+  }
+  $('plan-info').textContent = t('plan_info', { ready, choose, skip });
+  $('plan-add').textContent = t('add_btn', { n: ready });
+  $('plan-add').disabled = !ready;
+}
+
+function renderPlan() {
+  const rows = $('plan-rows'); rows.textContent = '';
+  for (const r of plan.items || []) {
+    if (r.kind === 'junk') continue;
+    const row = el('div', 'r'); row.dataset.path = r.path;
+    const nm = el('div', 'nm', r.path); nm.appendChild(el('span', 'sz', size(r.size || 0)));
+    row.appendChild(nm);
+    if (r.follows) {
+      row.classList.add('off'); row.dataset.kind = 'follow';
+      row.appendChild(el('div', 'tag', t('follows', { f: r.follows })));
+    } else if (r.kind === 'other' || r.kind === 'unsupported') {
+      row.classList.add('off'); row.dataset.kind = 'skip';
+      row.appendChild(el('div', 'tag', t(r.kind === 'other' ? 'k_other' : 'k_unsupported')));
+    } else {
+      row.appendChild(sysSelect(r));
+      const w = whyText(r);
+      const why = el('div', 'why' + (r.system ? '' : ' need'), r.system || !r.suggested ? w : t('why_suggested', { r: w }));
+      row.appendChild(why);
+    }
+    rows.appendChild(row);
+  }
+  show('plan');
+  planCount();
+}
+
+$('plan-discard').onclick = () => discard();
+$('plan-add').onclick = async () => {
+  const choices = {};
+  const auto = new Map((plan.items || []).map((r) => [r.path, r.system]));
+  for (const row of $('plan-rows').children) {
+    const s = row.querySelector('select');
+    if (s && s.value && s.value !== auto.get(row.dataset.path)) choices[row.dataset.path] = s.value;
+  }
+  $('plan-add').disabled = true;
+  $('plan-info').textContent = t('adding');
+  const r = await post('/api/roms/add', { batch, choices });
+  if (!r || r.error) { $('plan-info').textContent = errText(r); $('plan-info').className = 'info grow err'; $('plan-add').disabled = false; return; }
+  renderResult(r);
+};
+
+// ---------------------------------------------------------------- l'esito
+function renderResult(r) {
+  const res = r.results || [];
+  const by = (st) => res.filter((x) => x.status === st);
+  const chips = $('res-chips'); chips.textContent = '';
+  const chip = (n, key, cls) => { if (n) chips.appendChild(el('span', 'chip ' + cls, t(key, { n }))); };
+  const added = by('added').length + res.reduce((a, x) => a + (x.companions || []).filter((c) => c.status === 'added').length, 0);
+  chip(added, 'res_added', 'ok');
+  chip(by('exists').length, 'res_exists', '');
+  chip(by('conflict').length, 'res_conflict', 'err');
+  chip(by('ambiguous').length + by('waits').length, 'res_ambiguous', 'warn');
+  chip(by('other').length + by('unsupported').length, 'res_skipped', '');
+  chip(by('error').length, 'res_error', 'err');
+  const rows = $('res-rows'); rows.textContent = '';
+  const line = (name, text, cls) => { const row = el('div', 'r'); row.appendChild(el('div', 'nm', name)); row.appendChild(el('div', 'tag ' + (cls || ''), text)); rows.appendChild(row); };
+  for (const p of r.playlists || []) line(p.m3u, t('playlist_made', { s: sysName(p.system) }), '');
+  for (const x of res) {
+    if (x.status === 'added' || x.status === 'exists') line(x.file, '→ ' + sysName(x.system), '');
+    else if (x.status === 'conflict') line(x.file, t('conflict_why'), 'err');
+    else if (x.status === 'error') line(x.file, x.error || t('failed'), 'err');
+    else if (x.status === 'ambiguous') line(x.file, t('k_ambiguous'), 'warn');
+  }
+  rows.hidden = !rows.children.length;
+  const left = res.some((x) => ['conflict', 'ambiguous', 'waits', 'other', 'unsupported', 'error'].includes(x.status));
+  $('res-discard').hidden = !left;
+  $('res-info').textContent = left ? t('leftover') : '';
+  if (!left) batch = null;
+  show('res');
+}
+$('res-discard').onclick = () => discard();
+$('res-more').onclick = async () => { if (batch && !$('res-discard').hidden) await discard(); batch = null; show('drop'); };
+
+// ---------------------------------------------------------------- controllo
+const ORDER = ['misplaced', 'multidisc', 'broken', 'junk', 'empty', 'unsupported', 'duplicate'];
+const FIX = { junk: 'junk', empty: 'empty', misplaced: 'misplaced', multidisc: 'm3u' };
+const DESTRUCTIVE = { junk: true, empty: true };
+let checking = false;
+
+function itemText(it) {
+  const p = (it.system ? it.system + '/' : '') + it.file;
+  if (it.kind === 'misplaced') return [p, t('to', { s: sysName(it.to) })];
+  if (it.kind === 'multidisc') return [p, (it.discs || []).join(' + ')];
+  if (it.kind === 'broken') return [p, t('missing', { f: (it.missing || []).join(', ') })];
+  if (it.kind === 'duplicate') return [(it.copies || []).map((c) => (it.system ? it.system + '/' : '') + c).join('  =  '), it.exact ? size(it.size || 0) : t('dup_probable')];
+  return [p, it.size ? size(it.size) : ''];
+}
+
+async function runCheck() {
+  if (checking) return;
+  checking = true;
+  $('run-check').disabled = true;
+  $('check-info').textContent = t('checking'); $('check-info').className = 'info grow';
+  const r = await api('/api/roms/check');
+  checking = false; $('run-check').disabled = false;
+  const cards = $('cards'); cards.textContent = '';
+  if (!r || r.error) { $('check-info').textContent = errText(r); $('check-info').className = 'info grow err'; return; }
+  if (!Object.keys(SYS).length) await loadSystems();
+  const groups = {};
+  for (const it of r.issues || []) (groups[it.kind] = groups[it.kind] || []).push(it);
+  const kinds = ORDER.filter((k) => groups[k]);
+  $('check-info').textContent = kinds.length ? t('check_info', { n: r.systems }) : t('check_ok', { n: r.systems });
+  $('check-info').className = 'info grow ' + (kinds.length ? 'warn' : 'ok');
+  if (!kinds.length) { cards.appendChild(el('div', 'empty', t('check_ok', { n: r.systems }))); return; }
+  for (const k of kinds) {
+    const list = groups[k];
+    const c = el('div', 'card');
+    const hd = el('div', 'hd');
+    hd.appendChild(el('span', 'nm', t('kind_' + k)));
+    const bytes = list.reduce((a, x) => a + (x.size || 0), 0);
+    hd.appendChild(el('span', 'n', list.length + (bytes && k !== 'duplicate' ? ' · ' + size(bytes) : '')));
+    c.appendChild(hd);
+    c.appendChild(el('div', 'ds', t('d_' + k)));
+    const ul = el('ul');
+    for (const it of list.slice(0, 150)) {
+      const [a, b] = itemText(it);
+      const li = el('li', null, a);
+      if (b) { li.appendChild(document.createTextNode(' ')); li.appendChild(el('small', null, b)); }
+      ul.appendChild(li);
+    }
+    if (list.length > 150) ul.appendChild(el('li', null, t('more', { n: list.length - 150 })));
+    c.appendChild(ul);
+    const fixable = FIX[k] && list.some((it) => k !== 'multidisc' || it.fixable);
+    if (fixable) {
+      const act = el('div', 'act');
+      const b = el('button', DESTRUCTIVE[k] ? 'danger' : 'pri', t('fix_' + k));
+      b.onclick = () => fix(k, list, b);
+      act.appendChild(b);
+      c.appendChild(act);
+    }
+    cards.appendChild(c);
+  }
+}
+
+async function fix(kind, list, btn) {
+  if (DESTRUCTIVE[kind] && !confirm(t('confirm_delete', { n: list.length }))) return;
+  btn.disabled = true; btn.textContent = t('fixing');
+  const r = await post('/api/roms/fix', { kind: FIX[kind] });
+  if (!r || r.error) { $('check-info').textContent = errText(r); $('check-info').className = 'info grow err'; btn.disabled = false; btn.textContent = t('fix_' + kind); return; }
+  const msg = t('fixed', { n: (r.done || []).length }) + ((r.failed || []).length ? ' · ' + t('fix_failed', { n: r.failed.length }) : '');
+  await runCheck();
+  $('check-info').textContent = msg + ' — ' + $('check-info').textContent;
+}
+
+$('run-check').onclick = runCheck;
+I18N.onChange(() => { if (plan && !$('plan').hidden) renderPlan(); });
+</script>
+</body>
+</html>

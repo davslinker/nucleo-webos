@@ -1,0 +1,14 @@
+dist/
+build/
+__pycache__/
+*.pyc
+*.log
+.env
+.env.*
+*.key
+*.pem
+node_modules/
+.DS_Store
+Thumbs.db
+# unRAR license is not free software: never in this repository (docs/migration/external-resources.json)
+libunrar*

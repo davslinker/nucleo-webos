@@ -1,0 +1,31 @@
+{
+  "id": "library",
+  "name": "Libreria",
+  "version": "0.1.0",
+  "description": "La home da gioco: Continua l'ultima partita, i Recenti, uno scaffale per console con le copertine, la scheda del gioco (gioca sulla console o nel browser). Mouse, tastiera o joypad. Bozza del web OS da gaming.",
+  "category": "games",
+  "runtime": "web",
+  "entry_service": "",
+  "web_route": "/apps/library/",
+  "icon": "assets/icon.svg",
+  "permissions": [
+    "system.events",
+    "storage.shared"
+  ],
+  "handles": {
+    "role": "none",
+    "extensions": []
+  },
+  "subscribes": [
+    "library.changed"
+  ],
+  "publishes": [],
+  "power": {
+    "budget_class": "low",
+    "wants_wakeup": []
+  },
+  "mesh": {
+    "exposes": [],
+    "consumes": []
+  }
+}

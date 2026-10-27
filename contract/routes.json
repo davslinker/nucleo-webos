@@ -1,0 +1,1706 @@
+{
+ "backends": {
+  "cardputer": {
+   "/api/anima": [
+    "GET"
+   ],
+   "/api/anima/act": [
+    "POST"
+   ],
+   "/api/anima/caps": [
+    "GET"
+   ],
+   "/api/anima/l1": [
+    "POST"
+   ],
+   "/api/anima/verify": [
+    "GET"
+   ],
+   "/api/apps": [
+    "GET"
+   ],
+   "/api/associations": [
+    "GET"
+   ],
+   "/api/auth/status": [
+    "GET"
+   ],
+   "/api/cpu": [
+    "GET"
+   ],
+   "/api/diag": [
+    "GET"
+   ],
+   "/api/display": [
+    "POST"
+   ],
+   "/api/fido/cred/delete": [
+    "POST"
+   ],
+   "/api/fido/creds": [
+    "GET"
+   ],
+   "/api/fido/pin": [
+    "POST"
+   ],
+   "/api/fido/reset": [
+    "POST"
+   ],
+   "/api/fido/status": [
+    "GET"
+   ],
+   "/api/fs/delete": [
+    "POST"
+   ],
+   "/api/fs/list": [
+    "GET"
+   ],
+   "/api/fs/mkdir": [
+    "POST"
+   ],
+   "/api/fs/move": [
+    "POST"
+   ],
+   "/api/fs/read": [
+    "GET"
+   ],
+   "/api/fs/write": [
+    "POST"
+   ],
+   "/api/game/costellazioni/gentest": [
+    "GET"
+   ],
+   "/api/game/costellazioni/save": [
+    "GET",
+    "POST"
+   ],
+   "/api/gpio": [
+    "GET",
+    "POST"
+   ],
+   "/api/heap": [
+    "GET"
+   ],
+   "/api/input": [
+    "POST"
+   ],
+   "/api/ir/db": [
+    "GET"
+   ],
+   "/api/ir/jammer": [
+    "POST"
+   ],
+   "/api/ir/send": [
+    "POST"
+   ],
+   "/api/ir/tvbgone": [
+    "GET",
+    "POST"
+   ],
+   "/api/lang": [
+    "GET",
+    "POST"
+   ],
+   "/api/link/cancel": [
+    "POST"
+   ],
+   "/api/link/cmd": [
+    "GET",
+    "POST"
+   ],
+   "/api/link/cmd/confirm": [
+    "POST"
+   ],
+   "/api/link/discover": [
+    "POST"
+   ],
+   "/api/link/listen": [
+    "POST"
+   ],
+   "/api/link/offer": [
+    "GET",
+    "POST"
+   ],
+   "/api/link/peers": [
+    "GET"
+   ],
+   "/api/link/send": [
+    "POST"
+   ],
+   "/api/link/status": [
+    "GET"
+   ],
+   "/api/llm": [
+    "GET",
+    "POST"
+   ],
+   "/api/logs": [
+    "GET"
+   ],
+   "/api/mail/accounts": [
+    "GET",
+    "POST"
+   ],
+   "/api/mail/presets": [
+    "GET"
+   ],
+   "/api/mail/send": [
+    "POST"
+   ],
+   "/api/ota": [
+    "POST"
+   ],
+   "/api/pair": [
+    "POST"
+   ],
+   "/api/proxy": [
+    "GET"
+   ],
+   "/api/reboot": [
+    "POST"
+   ],
+   "/api/rec/start": [
+    "POST"
+   ],
+   "/api/rec/status": [
+    "GET"
+   ],
+   "/api/rec/stop": [
+    "POST"
+   ],
+   "/api/rec/stream": [
+    "GET"
+   ],
+   "/api/screen": [
+    "GET"
+   ],
+   "/api/sdcontent/arm": [
+    "POST"
+   ],
+   "/api/status": [
+    "GET"
+   ],
+   "/api/time/set": [
+    "POST"
+   ],
+   "/api/transcribe": [
+    "GET"
+   ],
+   "/api/tts": [
+    "GET",
+    "POST"
+   ],
+   "/api/unpair": [
+    "POST"
+   ],
+   "/api/voice/always": [
+    "POST"
+   ],
+   "/api/voice/learn": [
+    "POST"
+   ],
+   "/api/wifi/forget": [
+    "POST"
+   ],
+   "/api/wifi/join": [
+    "POST"
+   ],
+   "/api/wifi/known": [
+    "GET"
+   ],
+   "/api/wifi/priority": [
+    "POST"
+   ],
+   "/api/wifi/reconnect": [
+    "POST"
+   ],
+   "/api/wifi/scan": [
+    "GET"
+   ]
+  },
+  "handheld": {
+   "/api/anima": [
+    "GET"
+   ],
+   "/api/anima/caps": [
+    "GET"
+   ],
+   "/api/anima/chat": [
+    "POST"
+   ],
+   "/api/anima/l1": [
+    "POST"
+   ],
+   "/api/anima/models": [
+    "GET"
+   ],
+   "/api/apps": [
+    "GET"
+   ],
+   "/api/apps/flush": [
+    "POST"
+   ],
+   "/api/associations": [
+    "GET"
+   ],
+   "/api/auth/status": [
+    "GET"
+   ],
+   "/api/backup.zip": [
+    "GET"
+   ],
+   "/api/backup/restore": [
+    "GET",
+    "POST"
+   ],
+   "/api/battery": [
+    "GET"
+   ],
+   "/api/brightness": [
+    "GET",
+    "POST"
+   ],
+   "/api/cards": [
+    "GET"
+   ],
+   "/api/cast/active": [
+    "GET"
+   ],
+   "/api/cast/cmd": [
+    "POST"
+   ],
+   "/api/cast/devices": [
+    "GET"
+   ],
+   "/api/cast/enabled": [
+    "GET",
+    "POST"
+   ],
+   "/api/cast/file": [
+    "GET"
+   ],
+   "/api/cast/media": [
+    "GET"
+   ],
+   "/api/cast/play": [
+    "POST"
+   ],
+   "/api/cast/status": [
+    "GET"
+   ],
+   "/api/cast/stop-all": [
+    "POST"
+   ],
+   "/api/cheats/fetch": [
+    "POST"
+   ],
+   "/api/cheats/job": [
+    "GET"
+   ],
+   "/api/cheats/list": [
+    "GET"
+   ],
+   "/api/cheats/set": [
+    "POST"
+   ],
+   "/api/cheats/status": [
+    "GET"
+   ],
+   "/api/cpu": [
+    "GET"
+   ],
+   "/api/device": [
+    "GET",
+    "POST"
+   ],
+   "/api/diag": [
+    "GET"
+   ],
+   "/api/display": [
+    "GET",
+    "POST"
+   ],
+   "/api/doctor": [
+    "GET"
+   ],
+   "/api/fs/copy": [
+    "POST"
+   ],
+   "/api/fs/delete": [
+    "POST"
+   ],
+   "/api/fs/list": [
+    "GET"
+   ],
+   "/api/fs/mkdir": [
+    "POST"
+   ],
+   "/api/fs/mounts": [
+    "GET"
+   ],
+   "/api/fs/move": [
+    "POST"
+   ],
+   "/api/fs/read": [
+    "GET"
+   ],
+   "/api/fs/stat": [
+    "GET"
+   ],
+   "/api/fs/write": [
+    "POST"
+   ],
+   "/api/gamemode": [
+    "GET",
+    "POST"
+   ],
+   "/api/heap": [
+    "GET"
+   ],
+   "/api/lang": [
+    "GET",
+    "POST"
+   ],
+   "/api/library": [
+    "GET"
+   ],
+   "/api/library/bios": [
+    "GET"
+   ],
+   "/api/library/games": [
+    "GET"
+   ],
+   "/api/library/launch": [
+    "POST"
+   ],
+   "/api/library/recent": [
+    "GET"
+   ],
+   "/api/library/rev": [
+    "GET"
+   ],
+   "/api/library/search": [
+    "GET"
+   ],
+   "/api/llm": [
+    "GET",
+    "POST"
+   ],
+   "/api/logs": [
+    "GET"
+   ],
+   "/api/mail/accounts": [
+    "GET",
+    "POST"
+   ],
+   "/api/mail/presets": [
+    "GET"
+   ],
+   "/api/mail/send": [
+    "POST"
+   ],
+   "/api/nclink/hotkey": [
+    "GET"
+   ],
+   "/api/nclink/input": [
+    "GET"
+   ],
+   "/api/nclink/stat": [
+    "GET"
+   ],
+   "/api/nclink/stream": [
+    "GET"
+   ],
+   "/api/netplay": [
+    "GET"
+   ],
+   "/api/onboard": [
+    "GET",
+    "POST"
+   ],
+   "/api/pad/ping": [
+    "POST"
+   ],
+   "/api/pad/release": [
+    "POST"
+   ],
+   "/api/pad/request": [
+    "POST"
+   ],
+   "/api/pad/show": [
+    "POST"
+   ],
+   "/api/pad/state": [
+    "GET"
+   ],
+   "/api/pair": [
+    "POST"
+   ],
+   "/api/pair/mode": [
+    "POST"
+   ],
+   "/api/pair/speak": [
+    "POST"
+   ],
+   "/api/peers": [
+    "GET"
+   ],
+   "/api/pty": [
+    "GET"
+   ],
+   "/api/pty/caps": [
+    "GET"
+   ],
+   "/api/reboot": [
+    "POST"
+   ],
+   "/api/roms/add": [
+    "POST"
+   ],
+   "/api/roms/check": [
+    "GET"
+   ],
+   "/api/roms/discard": [
+    "POST"
+   ],
+   "/api/roms/fix": [
+    "POST"
+   ],
+   "/api/roms/plan": [
+    "POST"
+   ],
+   "/api/roms/systems": [
+    "GET"
+   ],
+   "/api/roms/upload": [
+    "POST"
+   ],
+   "/api/saves": [
+    "GET",
+    "POST"
+   ],
+   "/api/saves/history": [
+    "GET"
+   ],
+   "/api/saves/manifest": [
+    "GET"
+   ],
+   "/api/saves/raw": [
+    "GET"
+   ],
+   "/api/saves/read": [
+    "GET"
+   ],
+   "/api/saves/restore": [
+    "POST"
+   ],
+   "/api/saves/snapshot": [
+    "POST"
+   ],
+   "/api/saves/thumb": [
+    "GET"
+   ],
+   "/api/saves/version": [
+    "GET"
+   ],
+   "/api/session": [
+    "GET"
+   ],
+   "/api/speed": [
+    "GET"
+   ],
+   "/api/status": [
+    "GET"
+   ],
+   "/api/storage/eject": [
+    "POST"
+   ],
+   "/api/store": [
+    "GET",
+    "POST"
+   ],
+   "/api/store/job": [
+    "GET"
+   ],
+   "/api/store/list": [
+    "GET"
+   ],
+   "/api/store/log": [
+    "GET"
+   ],
+   "/api/support.zip": [
+    "GET"
+   ],
+   "/api/sysart": [
+    "GET"
+   ],
+   "/api/time/set": [
+    "POST"
+   ],
+   "/api/tts": [
+    "GET",
+    "POST"
+   ],
+   "/api/tv/devices": [
+    "GET"
+   ],
+   "/api/tv/state": [
+    "GET"
+   ],
+   "/api/update": [
+    "GET",
+    "POST"
+   ],
+   "/api/update/log": [
+    "GET"
+   ],
+   "/api/usbnet/state": [
+    "GET"
+   ],
+   "/api/volume": [
+    "GET",
+    "POST"
+   ],
+   "/api/wallpaper": [
+    "GET",
+    "POST"
+   ],
+   "/api/wallpaper/builtin": [
+    "GET"
+   ],
+   "/api/wallpaper/image": [
+    "GET"
+   ],
+   "/api/wifi/forget": [
+    "POST"
+   ],
+   "/api/wifi/join": [
+    "POST"
+   ],
+   "/api/wifi/known": [
+    "GET"
+   ],
+   "/api/wifi/scan": [
+    "GET",
+    "POST"
+   ]
+  },
+  "p4": {
+   "/api/anima": [
+    "GET"
+   ],
+   "/api/anima/caps": [
+    "GET"
+   ],
+   "/api/anima/chat": [
+    "POST"
+   ],
+   "/api/anima/conv": [
+    "GET",
+    "POST"
+   ],
+   "/api/anima/hb": [
+    "GET",
+    "POST"
+   ],
+   "/api/anima/job": [
+    "GET"
+   ],
+   "/api/anima/lan": [
+    "GET",
+    "POST"
+   ],
+   "/api/anima/memory": [
+    "GET",
+    "POST"
+   ],
+   "/api/anima/models": [
+    "GET"
+   ],
+   "/api/anima/net": [
+    "GET",
+    "POST"
+   ],
+   "/api/anima/query": [
+    "POST"
+   ],
+   "/api/anima/teacher": [
+    "GET",
+    "POST"
+   ],
+   "/api/anima/telegram": [
+    "GET",
+    "POST"
+   ],
+   "/api/anima/wake": [
+    "GET",
+    "POST"
+   ],
+   "/api/app/run": [
+    "POST"
+   ],
+   "/api/apps": [
+    "GET"
+   ],
+   "/api/associations": [
+    "GET"
+   ],
+   "/api/audio/selftest": [
+    "GET"
+   ],
+   "/api/auth/status": [
+    "GET"
+   ],
+   "/api/bench/nvs": [
+    "GET"
+   ],
+   "/api/bench/sd": [
+    "GET"
+   ],
+   "/api/bench/sink": [
+    "POST"
+   ],
+   "/api/bt": [
+    "GET",
+    "POST"
+   ],
+   "/api/clipboard": [
+    "GET",
+    "POST"
+   ],
+   "/api/clipboard/image": [
+    "GET"
+   ],
+   "/api/content": [
+    "GET",
+    "POST"
+   ],
+   "/api/cpu": [
+    "GET"
+   ],
+   "/api/crash": [
+    "GET"
+   ],
+   "/api/crash/dump": [
+    "GET"
+   ],
+   "/api/display": [
+    "GET"
+   ],
+   "/api/fs/delete": [
+    "POST"
+   ],
+   "/api/fs/list": [
+    "GET"
+   ],
+   "/api/fs/mkdir": [
+    "POST"
+   ],
+   "/api/fs/move": [
+    "POST"
+   ],
+   "/api/fs/read": [
+    "GET"
+   ],
+   "/api/fs/write": [
+    "POST"
+   ],
+   "/api/heap": [
+    "GET"
+   ],
+   "/api/heap/map": [
+    "GET"
+   ],
+   "/api/home": [
+    "GET",
+    "POST"
+   ],
+   "/api/info": [
+    "GET"
+   ],
+   "/api/intr": [
+    "GET"
+   ],
+   "/api/llm": [
+    "GET",
+    "POST"
+   ],
+   "/api/logs": [
+    "GET"
+   ],
+   "/api/media/play": [
+    "POST"
+   ],
+   "/api/media/state": [
+    "GET"
+   ],
+   "/api/media/stop": [
+    "POST"
+   ],
+   "/api/open": [
+    "GET"
+   ],
+   "/api/open/handlers": [
+    "GET"
+   ],
+   "/api/pads": [
+    "GET"
+   ],
+   "/api/pair": [
+    "POST"
+   ],
+   "/api/reboot": [
+    "POST"
+   ],
+   "/api/say": [
+    "GET"
+   ],
+   "/api/screen": [
+    "GET"
+   ],
+   "/api/security/events": [
+    "GET"
+   ],
+   "/api/status": [
+    "GET"
+   ],
+   "/api/tasks": [
+    "GET"
+   ],
+   "/api/term/input": [
+    "POST"
+   ],
+   "/api/term/interrupt": [
+    "POST"
+   ],
+   "/api/term/out": [
+    "GET"
+   ],
+   "/api/term/run": [
+    "POST"
+   ],
+   "/api/time/set": [
+    "POST"
+   ],
+   "/api/ui/apps": [
+    "GET"
+   ],
+   "/api/ui/hid": [
+    "GET"
+   ],
+   "/api/ui/home": [
+    "GET"
+   ],
+   "/api/ui/input": [
+    "GET"
+   ],
+   "/api/ui/key": [
+    "GET"
+   ],
+   "/api/ui/open": [
+    "GET"
+   ],
+   "/api/ui/state": [
+    "GET"
+   ],
+   "/api/ui/swipe": [
+    "GET"
+   ],
+   "/api/ui/tap": [
+    "GET"
+   ],
+   "/api/ui/type": [
+    "GET"
+   ],
+   "/api/usb": [
+    "GET"
+   ],
+   "/api/usb/eject": [
+    "POST"
+   ],
+   "/api/video/pause": [
+    "POST"
+   ],
+   "/api/video/play": [
+    "POST"
+   ],
+   "/api/video/seek": [
+    "POST"
+   ],
+   "/api/video/state": [
+    "GET"
+   ],
+   "/api/video/stop": [
+    "POST"
+   ],
+   "/api/web/put": [
+    "POST"
+   ],
+   "/api/wifi/join": [
+    "POST"
+   ],
+   "/api/wifi/known": [
+    "GET"
+   ],
+   "/api/wifi/scan": [
+    "GET"
+   ]
+  },
+  "web": {
+   "/api/anima": [
+    "ANY"
+   ],
+   "/api/anima/caps": [
+    "ANY"
+   ],
+   "/api/apps": [
+    "ANY"
+   ],
+   "/api/associations": [
+    "ANY"
+   ],
+   "/api/auth/status": [
+    "ANY"
+   ],
+   "/api/device": [
+    "ANY"
+   ],
+   "/api/fs/*": [
+    "ANY"
+   ],
+   "/api/fs/copy": [
+    "ANY"
+   ],
+   "/api/fs/delete": [
+    "ANY"
+   ],
+   "/api/fs/list": [
+    "ANY"
+   ],
+   "/api/fs/mkdir": [
+    "ANY"
+   ],
+   "/api/fs/mounts": [
+    "ANY"
+   ],
+   "/api/fs/move": [
+    "ANY"
+   ],
+   "/api/fs/read": [
+    "ANY"
+   ],
+   "/api/fs/stat": [
+    "ANY"
+   ],
+   "/api/fs/write": [
+    "ANY"
+   ],
+   "/api/gamemode": [
+    "ANY"
+   ],
+   "/api/lang": [
+    "ANY"
+   ],
+   "/api/library": [
+    "ANY"
+   ],
+   "/api/library/games": [
+    "ANY"
+   ],
+   "/api/library/recent": [
+    "ANY"
+   ],
+   "/api/library/rev": [
+    "ANY"
+   ],
+   "/api/nw/archivio*": [
+    "ANY"
+   ],
+   "/api/nw/azzera": [
+    "ANY"
+   ],
+   "/api/nw/configurazione": [
+    "ANY"
+   ],
+   "/api/nw/esporta": [
+    "ANY"
+   ],
+   "/api/nw/importa": [
+    "ANY"
+   ],
+   "/api/nw/mancanti": [
+    "ANY"
+   ],
+   "/api/nw/riprendi": [
+    "ANY"
+   ],
+   "/api/nw/riprendi/svuota": [
+    "ANY"
+   ],
+   "/api/nw/riprendi/togli": [
+    "ANY"
+   ],
+   "/api/nw/risorse": [
+    "ANY"
+   ],
+   "/api/nw/risorse/togli": [
+    "ANY"
+   ],
+   "/api/nw/spazio": [
+    "ANY"
+   ],
+   "/api/onboard": [
+    "ANY"
+   ],
+   "/api/pad/state": [
+    "ANY"
+   ],
+   "/api/pty/caps": [
+    "ANY"
+   ],
+   "/api/roms/*": [
+    "ANY"
+   ],
+   "/api/saves": [
+    "ANY"
+   ],
+   "/api/saves/read": [
+    "ANY"
+   ],
+   "/api/session": [
+    "ANY"
+   ],
+   "/api/status": [
+    "ANY"
+   ],
+   "/api/tts": [
+    "ANY"
+   ],
+   "/api/usbnet/state": [
+    "ANY"
+   ],
+   "/api/wallpaper": [
+    "ANY"
+   ]
+  }
+ },
+ "used_by": {
+  "/api/anima": [
+   "agent",
+   "anima",
+   "code-runner",
+   "games",
+   "miei-fatti",
+   "recorder",
+   "settings",
+   "shell",
+   "spreadsheet",
+   "terminal"
+  ],
+  "/api/anima-shaped": [
+   "anima"
+  ],
+  "/api/anima-style": [
+   "anima"
+  ],
+  "/api/anima/act": [
+   "anima"
+  ],
+  "/api/anima/caps": [
+   "anima",
+   "settings",
+   "shell",
+   "terminal"
+  ],
+  "/api/anima/hb": [
+   "shell"
+  ],
+  "/api/anima/job": [
+   "shell"
+  ],
+  "/api/anima/l1": [
+   "anima",
+   "settings",
+   "terminal"
+  ],
+  "/api/anima/net": [
+   "shell"
+  ],
+  "/api/anima/teacher": [
+   "groq-chat",
+   "settings",
+   "shell"
+  ],
+  "/api/anima/telegram": [
+   "shell"
+  ],
+  "/api/anima/verify": [
+   "shell",
+   "terminal"
+  ],
+  "/api/anima/wake": [
+   "shell"
+  ],
+  "/api/apps": [
+   "agent",
+   "anima",
+   "settings",
+   "shell",
+   "terminal"
+  ],
+  "/api/associations": [
+   "shell",
+   "terminal"
+  ],
+  "/api/auth/status": [
+   "browser",
+   "settings",
+   "shell"
+  ],
+  "/api/backup": [
+   "settings"
+  ],
+  "/api/backup/restore": [
+   "settings"
+  ],
+  "/api/brightness": [
+   "code-runner",
+   "settings"
+  ],
+  "/api/cast/cmd": [
+   "cast"
+  ],
+  "/api/cast/devices": [
+   "cast"
+  ],
+  "/api/cast/media": [
+   "cast"
+  ],
+  "/api/cast/play": [
+   "cast"
+  ],
+  "/api/cast/status": [
+   "cast"
+  ],
+  "/api/chat": [
+   "agent",
+   "anima",
+   "shell"
+  ],
+  "/api/cheats": [
+   "anima"
+  ],
+  "/api/cheats/fetch": [
+   "anima",
+   "console"
+  ],
+  "/api/cheats/job": [
+   "anima",
+   "console"
+  ],
+  "/api/cheats/list": [
+   "anima",
+   "console"
+  ],
+  "/api/cheats/set": [
+   "anima",
+   "console"
+  ],
+  "/api/cheats/status": [
+   "anima",
+   "console"
+  ],
+  "/api/clipboard": [
+   "shell"
+  ],
+  "/api/cpu": [
+   "log-viewer",
+   "settings",
+   "system-monitor",
+   "terminal"
+  ],
+  "/api/device": [
+   "settings"
+  ],
+  "/api/diag": [
+   "log-viewer",
+   "settings",
+   "shell",
+   "terminal"
+  ],
+  "/api/display": [
+   "dictation",
+   "settings",
+   "terminal"
+  ],
+  "/api/doctor": [
+   "anima"
+  ],
+  "/api/fido/cred/delete": [
+   "passkeys"
+  ],
+  "/api/fido/creds": [
+   "passkeys"
+  ],
+  "/api/fido/pin": [
+   "passkeys"
+  ],
+  "/api/fido/reset": [
+   "passkeys"
+  ],
+  "/api/fido/status": [
+   "passkeys"
+  ],
+  "/api/fs": [
+   "agent",
+   "anima",
+   "archive-manager",
+   "code-runner",
+   "file-commander",
+   "games",
+   "notepad",
+   "paint",
+   "recycle-bin",
+   "shell",
+   "terminal"
+  ],
+  "/api/fs/copy": [
+   "shell"
+  ],
+  "/api/fs/delete": [
+   "anima",
+   "games",
+   "recorder",
+   "shell",
+   "voice-manager"
+  ],
+  "/api/fs/list": [
+   "anima",
+   "arcade",
+   "archive-manager",
+   "console",
+   "dj",
+   "dosbox",
+   "file-commander",
+   "games",
+   "help",
+   "media-player",
+   "nearby",
+   "photo-viewer",
+   "recorder",
+   "settings",
+   "shell",
+   "terminal",
+   "video-player",
+   "voice-manager"
+  ],
+  "/api/fs/mkdir": [
+   "anima",
+   "arcade",
+   "archive-manager",
+   "browser",
+   "contacts",
+   "dictation",
+   "dos-importer",
+   "games",
+   "ir-remote",
+   "qr",
+   "recorder",
+   "shell",
+   "ssh",
+   "terminal"
+  ],
+  "/api/fs/mounts": [
+   "dj",
+   "video-player"
+  ],
+  "/api/fs/move": [
+   "file-commander",
+   "recorder",
+   "recycle-bin",
+   "shell",
+   "terminal"
+  ],
+  "/api/fs/read": [
+   "agent",
+   "anima",
+   "arcade",
+   "archive-manager",
+   "authenticator",
+   "calculator",
+   "calendar",
+   "clock",
+   "code-runner",
+   "console",
+   "contacts",
+   "dj",
+   "dosbox",
+   "file-commander",
+   "games",
+   "help",
+   "ir-remote",
+   "library",
+   "log-viewer",
+   "mail",
+   "media-player",
+   "miei-fatti",
+   "notepad",
+   "paint",
+   "photo-viewer",
+   "qr",
+   "radio",
+   "recorder",
+   "recycle-bin",
+   "settings",
+   "shell",
+   "spreadsheet",
+   "ssh",
+   "tasks",
+   "terminal",
+   "unit-converter",
+   "video-player",
+   "wifi-scanner"
+  ],
+  "/api/fs/stat": [
+   "file-commander"
+  ],
+  "/api/fs/write": [
+   "agent",
+   "anima",
+   "arcade",
+   "archive-manager",
+   "authenticator",
+   "browser",
+   "calendar",
+   "clock",
+   "code-runner",
+   "console",
+   "contacts",
+   "dictation",
+   "dos-importer",
+   "file-commander",
+   "games",
+   "ir-remote",
+   "miei-fatti",
+   "notepad",
+   "paint",
+   "qr",
+   "radio",
+   "recorder",
+   "settings",
+   "shell",
+   "spreadsheet",
+   "ssh",
+   "tasks",
+   "terminal",
+   "video-studio"
+  ],
+  "/api/game/costellazioni/save": [
+   "games"
+  ],
+  "/api/gamemode": [
+   "agent",
+   "anima",
+   "library",
+   "shell"
+  ],
+  "/api/generate": [
+   "anima"
+  ],
+  "/api/gpio": [
+   "code-runner",
+   "terminal"
+  ],
+  "/api/heap": [
+   "log-viewer",
+   "settings",
+   "system-monitor",
+   "terminal"
+  ],
+  "/api/ir/db": [
+   "ir-remote",
+   "terminal"
+  ],
+  "/api/ir/jammer": [
+   "code-runner",
+   "ir-remote"
+  ],
+  "/api/ir/send": [
+   "agent",
+   "code-runner",
+   "ir-remote",
+   "terminal"
+  ],
+  "/api/ir/tvbgone": [
+   "code-runner",
+   "ir-remote",
+   "terminal"
+  ],
+  "/api/lang": [
+   "console",
+   "shell",
+   "terminal"
+  ],
+  "/api/library": [
+   "agent",
+   "anima",
+   "console",
+   "library",
+   "shell"
+  ],
+  "/api/library/bios": [
+   "anima"
+  ],
+  "/api/library/games": [
+   "agent",
+   "anima",
+   "console",
+   "library"
+  ],
+  "/api/library/launch": [
+   "agent",
+   "anima",
+   "console",
+   "library",
+   "shell"
+  ],
+  "/api/library/recent": [
+   "agent",
+   "anima",
+   "console",
+   "library",
+   "shell"
+  ],
+  "/api/library/rev": [
+   "anima"
+  ],
+  "/api/library/search": [
+   "agent",
+   "anima",
+   "library"
+  ],
+  "/api/link": [
+   "nearby"
+  ],
+  "/api/link/cmd": [
+   "nearby"
+  ],
+  "/api/link/cmd/confirm": [
+   "nearby"
+  ],
+  "/api/link/discover": [
+   "nearby"
+  ],
+  "/api/link/listen": [
+   "nearby"
+  ],
+  "/api/link/offer": [
+   "nearby"
+  ],
+  "/api/link/peers": [
+   "nearby",
+   "terminal"
+  ],
+  "/api/link/send": [
+   "nearby"
+  ],
+  "/api/link/status": [
+   "nearby",
+   "terminal"
+  ],
+  "/api/llm": [
+   "agent",
+   "anima",
+   "dictation",
+   "groq-chat",
+   "recorder",
+   "shell",
+   "spreadsheet"
+  ],
+  "/api/logs": [
+   "log-viewer",
+   "settings",
+   "terminal"
+  ],
+  "/api/mail/accounts": [
+   "mail"
+  ],
+  "/api/mail/presets": [
+   "mail"
+  ],
+  "/api/mail/send": [
+   "mail"
+  ],
+  "/api/nclink/hotkey": [
+   "shell"
+  ],
+  "/api/nclink/stream": [
+   "shell"
+  ],
+  "/api/nowplaying": [
+   "radio"
+  ],
+  "/api/ota": [
+   "settings",
+   "shell",
+   "updates"
+  ],
+  "/api/pad": [
+   "games"
+  ],
+  "/api/pad/ping": [
+   "shell"
+  ],
+  "/api/pad/release": [
+   "shell"
+  ],
+  "/api/pad/request": [
+   "shell"
+  ],
+  "/api/pad/show": [
+   "console",
+   "games"
+  ],
+  "/api/pad/state": [
+   "games",
+   "shell"
+  ],
+  "/api/pair": [
+   "shell"
+  ],
+  "/api/pair/mode": [
+   "settings",
+   "shell"
+  ],
+  "/api/pair/speak": [
+   "settings",
+   "shell"
+  ],
+  "/api/peers": [
+   "settings"
+  ],
+  "/api/proxy": [
+   "browser"
+  ],
+  "/api/ps": [
+   "anima",
+   "shell"
+  ],
+  "/api/pty": [
+   "shell",
+   "ssh",
+   "terminal"
+  ],
+  "/api/pty/caps": [
+   "shell",
+   "ssh",
+   "terminal"
+  ],
+  "/api/reboot": [
+   "settings",
+   "shell",
+   "terminal"
+  ],
+  "/api/rec": [
+   "anima",
+   "recorder",
+   "shell"
+  ],
+  "/api/rec/start": [
+   "shell"
+  ],
+  "/api/rec/status": [
+   "anima",
+   "dictation",
+   "metronome",
+   "recorder",
+   "shell"
+  ],
+  "/api/rec/stop": [
+   "recorder",
+   "shell"
+  ],
+  "/api/rec/stream": [
+   "anima",
+   "dictation",
+   "shell"
+  ],
+  "/api/roms/add": [
+   "roms"
+  ],
+  "/api/roms/check": [
+   "roms"
+  ],
+  "/api/roms/discard": [
+   "roms"
+  ],
+  "/api/roms/fix": [
+   "roms"
+  ],
+  "/api/roms/plan": [
+   "roms"
+  ],
+  "/api/roms/systems": [
+   "roms"
+  ],
+  "/api/roms/upload": [
+   "roms"
+  ],
+  "/api/saves": [
+   "anima",
+   "console"
+  ],
+  "/api/saves/history": [
+   "anima",
+   "console"
+  ],
+  "/api/saves/manifest": [
+   "settings"
+  ],
+  "/api/saves/raw": [
+   "settings"
+  ],
+  "/api/saves/read": [
+   "console"
+  ],
+  "/api/saves/restore": [
+   "console"
+  ],
+  "/api/saves/snapshot": [
+   "console"
+  ],
+  "/api/saves/thumb": [
+   "console"
+  ],
+  "/api/screen": [
+   "terminal"
+  ],
+  "/api/sdcontent/arm": [
+   "settings"
+  ],
+  "/api/session": [
+   "cast",
+   "shell"
+  ],
+  "/api/show": [
+   "shell"
+  ],
+  "/api/speed": [
+   "console"
+  ],
+  "/api/status": [
+   "agent",
+   "anima",
+   "clock",
+   "code-runner",
+   "help",
+   "log-viewer",
+   "qr",
+   "settings",
+   "shell",
+   "system-monitor",
+   "terminal",
+   "updates",
+   "wifi-scanner"
+  ],
+  "/api/store": [
+   "shell",
+   "store"
+  ],
+  "/api/store/job": [
+   "shell",
+   "store"
+  ],
+  "/api/store/list": [
+   "store"
+  ],
+  "/api/support": [
+   "settings"
+  ],
+  "/api/sysart": [
+   "console",
+   "library",
+   "shell"
+  ],
+  "/api/system/caps": [
+   "shell"
+  ],
+  "/api/tags": [
+   "anima",
+   "settings",
+   "shell"
+  ],
+  "/api/time/set": [
+   "clock",
+   "shell",
+   "terminal"
+  ],
+  "/api/transcribe": [
+   "recorder"
+  ],
+  "/api/tts": [
+   "anima",
+   "code-runner",
+   "settings",
+   "shell",
+   "terminal"
+  ],
+  "/api/unpair": [
+   "settings"
+  ],
+  "/api/update": [
+   "updates"
+  ],
+  "/api/update/log": [
+   "updates"
+  ],
+  "/api/usbnet": [
+   "shell"
+  ],
+  "/api/usbnet/state": [
+   "shell"
+  ],
+  "/api/voice/always": [
+   "settings"
+  ],
+  "/api/voice/learn": [
+   "voice-manager"
+  ],
+  "/api/volume": [
+   "code-runner",
+   "settings"
+  ],
+  "/api/wallpaper": [
+   "settings",
+   "shell"
+  ],
+  "/api/wallpaper/builtin": [
+   "settings"
+  ],
+  "/api/wifi/forget": [
+   "terminal",
+   "wifi-scanner"
+  ],
+  "/api/wifi/join": [
+   "terminal",
+   "wifi-scanner"
+  ],
+  "/api/wifi/known": [
+   "terminal",
+   "wifi-scanner"
+  ],
+  "/api/wifi/priority": [
+   "terminal"
+  ],
+  "/api/wifi/reconnect": [
+   "terminal"
+  ],
+  "/api/wifi/scan": [
+   "agent",
+   "code-runner",
+   "settings",
+   "terminal",
+   "wifi-scanner"
+  ]
+ }
+}

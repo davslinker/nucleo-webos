@@ -1,0 +1,252 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>/* NucleoOS resource guard: a lost same-origin script/stylesheet makes the shell reload this window once (wm.js retryFrame) */addEventListener('error',function(e){var t=e.target,u;if(!t||t===window||parent===window||(t.tagName!=='SCRIPT'&&t.tagName!=='LINK'))return;try{u=new URL(t.src||t.href,location.href);if(u.origin===location.origin)parent.postMessage({type:'app-resource-failed',src:u.pathname},location.origin)}catch(_){}},true)</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NucleoCast</title>
+  <style>
+    :root {
+      --bg:#0b1426; --panel:#121d35; --panel2:#16223d; --text:#e8eefc; --muted:#8aa0c8;
+      --accent:#4ea1ff; --accent2:#5ec8ff; --line:#243653; --line2:#2c4163;
+      --good:#4fd08a; --warn:#ffcf5e; --danger:#ff6b6b;
+    }
+    * { box-sizing:border-box; }
+    html,body { height:100%; margin:0; }
+    body { display:flex; flex-direction:column;
+           background:radial-gradient(120% 80% at 50% -10%, #16243f 0%, var(--bg) 60%);
+           color:var(--text); font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+           overflow:hidden; }
+
+    header { display:flex; align-items:center; gap:10px; padding:10px 14px;
+             background:rgba(10,18,34,.7); border-bottom:1px solid var(--line); }
+    header .logo { width:30px; height:30px; flex:0 0 auto; }
+    header h1 { font-size:15px; margin:0; font-weight:700; }
+    header .sub { font-size:11px; color:var(--muted); margin-top:1px; }
+    header .grow { flex:1; }
+
+    .btn { border:1px solid var(--line2); background:var(--panel2); color:var(--text);
+           border-radius:9px; padding:7px 11px; font-size:13px; cursor:pointer;
+           display:inline-flex; align-items:center; gap:6px; }
+    .btn:hover { border-color:var(--accent); background:#1b2a49; }
+    .btn:disabled { opacity:.45; cursor:default; }
+    .btn.primary { background:linear-gradient(180deg,#2f6dff,#2358e6); border-color:#2f6dff; color:#fff; }
+
+    main { flex:1; overflow-y:auto; padding:12px 14px 14px; }
+    h2 { font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--muted);
+         margin:14px 0 8px; font-weight:600; }
+    h2:first-child { margin-top:0; }
+
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:10px;
+            padding:10px 12px; margin-bottom:7px; cursor:pointer;
+            display:flex; align-items:center; gap:10px; }
+    .card:hover { border-color:var(--line2); }
+    .card.sel { border-color:var(--accent); background:#16283f; }
+    .card.off { opacity:.4; cursor:default; }
+    .card.off:hover { border-color:var(--line); }
+    .nm { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .mt { font-size:11px; color:var(--muted); flex:0 0 auto; }
+    .tag { font-size:9px; padding:2px 6px; border-radius:4px; background:#1c2b4a; color:var(--muted);
+           text-transform:uppercase; letter-spacing:.5px; flex:0 0 auto; }
+    .tag.cast { background:#1e3a5f; color:var(--accent2); }
+    .tag.dlna { background:#3d2f18; color:var(--warn); }
+    .empty { font-size:12px; color:var(--muted); padding:8px 2px; }
+
+    footer { border-top:1px solid var(--line); background:rgba(10,18,34,.85); padding:9px 14px; }
+    footer.hide { display:none; }
+    #np { font-size:12px; color:var(--muted); margin-bottom:6px;
+          overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .row { display:flex; gap:8px; align-items:center; }
+    .tbtn { width:38px; height:38px; border-radius:9px; border:1px solid var(--line2);
+            background:var(--panel2); color:var(--text); font-size:14px; cursor:pointer; flex:0 0 auto; }
+    .tbtn.main { background:linear-gradient(180deg,#2f6dff,#2358e6); border-color:#2f6dff; color:#fff; }
+    input[type=range] { flex:1; accent-color:var(--accent); }
+    .volbox { display:flex; align-items:center; gap:6px; flex:1; }
+    .volbox.gone { display:none; }
+    #msg { font-size:12px; padding:8px 11px; border-radius:8px; margin-bottom:10px; display:none; }
+    #msg.err { background:#3a1c1c; color:#ff9b9b; display:block; }
+    #msg.ok  { background:#16302a; color:#7fe0b0; display:block; }
+  </style>
+</head>
+<body>
+  <header>
+    <img class="logo" src="icon.svg" alt="">
+    <div>
+      <h1>NucleoCast</h1>
+      <div class="sub" data-i18n="tagline">Play your films on the TV</div>
+    </div>
+    <div class="grow"></div>
+    <button id="scan" class="btn" data-i18n="btn_scan">Search</button>
+  </header>
+
+  <main>
+    <div id="msg"></div>
+    <h2 data-i18n="h_devices">Devices</h2>
+    <div id="devs"><div class="empty" data-i18n="searching">Searching&hellip;</div></div>
+    <h2 data-i18n="h_media">Media</h2>
+    <div id="media"><div class="empty" data-i18n="searching">Searching&hellip;</div></div>
+  </main>
+
+  <footer id="bar" class="hide">
+    <div id="np" data-i18n="np_idle">Nothing playing</div>
+    <input type="range" id="seek" min="0" max="1000" value="0" data-i18n-attr="title:seek_title" title="Position">
+    <div class="row">
+      <button class="tbtn main" id="bplay" data-i18n-attr="title:t_play" title="Play">&#9654;</button>
+      <button class="tbtn" id="bpause" data-i18n-attr="title:t_pause" title="Pause">&#10073;&#10073;</button>
+      <button class="tbtn" id="bstop" data-i18n-attr="title:t_stop" title="Stop">&#9632;</button>
+      <span class="volbox" id="volbox">
+        <span class="mt" data-i18n="vol_label">Vol</span>
+        <input type="range" id="vol" min="0" max="100" value="50" data-i18n-attr="title:vol_title" title="Volume">
+      </span>
+    </div>
+  </footer>
+
+  <script type="module">
+    import I18N from '/nucleo-i18n.js';
+    import Caps from '/nucleo-caps.js';   // what this device can do (cast)
+    const t = await I18N.init('cast');
+    // NucleoCast needs the device's cast service (capability cast): elsewhere say so, and no scan, no polling.
+    const castOk = await Caps.has('cast');
+
+    const $ = (id) => document.getElementById(id);
+    const volBox = document.getElementById('volbox');
+    let dev = null, devs = [], media = [], dur = 0, seeking = false, volTouched = 0;
+
+    // Titles come from filenames and DO contain '&' (Wallace&Gromit) - never drop
+    // raw filenames into innerHTML.
+    const esc = (s) => String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    function msg(text, cls) { const m = $('msg'); m.textContent = text; m.className = cls || ''; }
+    function fmt(s) {
+      s = Math.max(0, Math.round(s));
+      const h = (s / 3600) | 0, m = ((s % 3600) / 60) | 0, x = s % 60;
+      return (h ? h + ':' : '') + (h ? String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0');
+    }
+    const api = (u, opt) => fetch(u, opt).then((r) => r.json());
+    // Il refresh forzato della scoperta (nuovo giro mDNS + adb sulle TV) vuole il
+    // gettone di sessione del server (X-Nucleos-Token, da /api/session): senza,
+    // il server risponde dalla cache e lo dice con refreshed:false. Il gettone
+    // cambia a ogni riavvio del server, quindi a quel segnale lo si riprende.
+    let tok = '';
+    async function session() {
+      try { tok = (await api('/api/session', { cache: 'no-store' })).token || ''; } catch { tok = ''; }
+      return tok;
+    }
+    async function devices(force) {
+      if (!force) return api('/api/cast/devices');
+      const go = () => api('/api/cast/devices?refresh=1', { headers: { 'X-Nucleos-Token': tok } });
+      if (!tok) await session();
+      let j = await go();
+      if (j && j.refreshed === false && await session()) j = await go();
+      return j;
+    }
+
+    async function scan(force) {
+      $('devs').innerHTML = '<div class="empty">' + esc(t('searching')) + '</div>';
+      $('scan').disabled = true;
+      try {
+        const j = await devices(force);
+        devs = j.devices || [];
+      } catch { devs = []; }
+      $('scan').disabled = false;
+      $('devs').innerHTML = devs.length
+        ? devs.map((d, i) =>
+            '<div class="card' + (dev && dev.id === d.id ? ' sel' : '') + '" data-i="' + i + '">' +
+            '<span class="tag ' + esc(d.proto) + '">' + esc(d.proto) + '</span>' +
+            '<span class="nm">' + esc(d.name) + '</span>' +
+            '<span class="mt">' + esc(d.model || '') + '</span></div>').join('')
+        : '<div class="empty">' + esc(t('no_devices')) + '</div>';
+      // Re-select the same TV across a refresh so a rescan never silently drops it.
+      if (dev) dev = devs.find((d) => d.id === dev.id) || null;
+      drawMedia();
+    }
+
+    async function loadMedia() {
+      try { media = (await api('/api/cast/media')).media || []; } catch { media = []; }
+      drawMedia();
+    }
+    function drawMedia() {
+      $('media').innerHTML = media.length
+        ? media.map((m, i) => {
+            const bad = dev && dev.proto === 'cast' && !m.cast_ok;
+            return '<div class="card' + (bad ? ' off' : '') + '" data-m="' + (bad ? -1 : i) + '">' +
+              '<span class="nm">' + esc(m.title) + '</span><span class="mt">' +
+              (bad ? esc(t('unsupported', { container: m.container }))
+                   : (m.size / 1048576).toFixed(0) + ' MB') + '</span></div>';
+          }).join('')
+        : '<div class="empty">' + esc(t('no_media')) + '</div>';
+    }
+
+    async function play(i) {
+      if (!dev) { msg(t('pick_first'), 'err'); return; }
+      const m = media[i];
+      msg(t('sending', { name: dev.name }), 'ok');
+      const j = await api('/api/cast/play', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dev: dev.id, path: m.path }),
+      });
+      if (j.ok) { msg(t('playing', { title: j.title }), 'ok'); $('bar').classList.remove('hide'); }
+      else msg(j.error === 'pairing_required' ? t('pairing_required') : t('error', { msg: j.error || j.msg || '?' }), 'err');
+    }
+    async function cmd(c, v) {
+      if (!dev) return;
+      const j = await api('/api/cast/cmd', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dev: dev.id, cmd: c, value: v }),
+      });
+      if (j.ok) return j;
+      // A `code` is a known condition with a translated explanation; a bare `msg`
+      // is whatever the renderer said. Pairing is reported in `error` (401), not `code`.
+      msg(j.error === 'pairing_required' ? t('pairing_required') : j.code ? t(j.code) : t('error', { msg: j.error || j.msg || '?' }), 'err');
+      if (j.code === 'volume_ignored') volBox.classList.add('gone');   // don't fake a control
+      return j;
+    }
+
+    $('devs').addEventListener('click', (e) => {
+      const c = e.target.closest('[data-i]'); if (!c) return;
+      dev = devs[+c.dataset.i];
+      volBox.classList.remove('gone');   // a different renderer may well honour volume
+      scan(0);
+    });
+    $('media').addEventListener('click', (e) => {
+      const c = e.target.closest('[data-m]'); if (!c) return;
+      const i = +c.dataset.m; if (i >= 0) play(i);
+    });
+    $('scan').addEventListener('click', () => scan(1));
+    $('bplay').addEventListener('click', () => cmd('play'));
+    $('bpause').addEventListener('click', () => cmd('pause'));
+    $('bstop').addEventListener('click', () => { cmd('stop'); $('bar').classList.add('hide'); });
+
+    $('seek').addEventListener('input', () => { seeking = true; });
+    $('seek').addEventListener('change', () => {
+      if (dur) cmd('seek', dur * $('seek').value / 1000);
+      seeking = false;
+    });
+    // Don't let a status poll yank the volume slider out from under a dragging finger.
+    $('vol').addEventListener('change', () => { volTouched = Date.now(); cmd('volume', +$('vol').value); });
+
+    setInterval(async () => {
+      if (!dev) return;
+      let s;
+      try { s = await api('/api/cast/status?dev=' + encodeURIComponent(dev.id)); } catch { return; }
+      if (!s || !s.duration) return;
+      dur = s.duration;
+      $('bar').classList.remove('hide');
+      $('np').textContent = (s.title ? s.title + '  ·  ' : '') +
+        fmt(s.time) + ' / ' + fmt(s.duration) + (s.state ? '  ·  ' + s.state : '');
+      if (!seeking) $('seek').value = Math.round(1000 * s.time / s.duration);
+      if (s.volume != null && Date.now() - volTouched > 4000) $('vol').value = s.volume;
+    }, 2000);
+
+    if (castOk) {
+      I18N.onChange(() => { scan(0); drawMedia(); });
+      scan(0); loadMedia();
+    } else {
+      $('scan').style.display = 'none';
+      document.querySelector('main').innerHTML = '<div class="empty" data-i18n="cast_unavailable">' + esc(t('cast_unavailable')) + '</div>';
+    }
+  </script>
+</body>
+</html>

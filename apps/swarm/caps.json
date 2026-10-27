@@ -1,0 +1,8 @@
+{
+  "requires": [
+    "runtime.service",
+    "device.link"
+  ],
+  "uses": [],
+  "notes": "Manifest-only Cardputer service app (runtime: service, entry_service swarm_main) federating Cardputers over ESP-NOW/BLE. runtime.service is a NEW capability name."
+}

@@ -1,0 +1,14 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<meta charset="utf-8">
+<title>sandbox probe</title>
+<!-- Runs in a frame WITHOUT an origin and reports what the old way of writing apps can still do there. -->
+<script src="/nucleo-app.js"></script>
+<script type="module">
+  const out = { origin: String(window.origin) };
+  try { await import('/nucleo-i18n.js'); out.moduleImport = 'ok'; } catch (e) { out.moduleImport = 'refused'; }
+  try { localStorage.setItem('x', '1'); out.localStorage = 'ok'; } catch (e) { out.localStorage = 'refused'; }
+  try { const r = await fetch('/api/fs/read?path=/data/apps/scoreboard/kv.json'); out.directApi = 'http-' + r.status; } catch (e) { out.directApi = 'refused'; }
+  out.nucleoApp = typeof window.NucleoApp;
+  parent.postMessage({ type: 'probe', out }, '*');
+</script>

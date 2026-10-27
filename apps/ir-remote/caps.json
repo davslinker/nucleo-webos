@@ -1,0 +1,7 @@
+{
+  "requires": [
+    "device.ir"
+  ],
+  "uses": [],
+  "notes": "Detection: nucleo-caps.js (Caps.has). Cardputer IR blaster: /api/ir/db|send|tvbgone|jammer. Without Caps.has('device.ir') the app runs as a demo, the status pill says infrared is not available on this device, and nothing is sent; with it, /api/ir/db gives the state (ready, pin, protocols, regions) and a failed read still means demo."
+}

@@ -1,0 +1,7 @@
+{
+  "requires": [],
+  "uses": [
+    "pty"
+  ],
+  "notes": "Detection: nucleo-caps.js (Caps.has). Device mode only with Caps.has('pty'), then /api/pty/caps (state) must answer available + ssh (the device runs OpenSSH in a pty, kind=ssh: no bridge, password typed in the terminal). Elsewhere the browser talks to the user's own nucleo-ssh-bridge over WebSocket (not a device capability), with host-key pinning."
+}

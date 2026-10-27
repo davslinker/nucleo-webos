@@ -1,0 +1,9 @@
+{
+  "requires": [],
+  "uses": [
+    "device.pad",
+    "anima.device",
+    "games.native-save"
+  ],
+  "notes": "Detection: nucleo-caps.js (Caps.has). NucleoPad (/api/pad/state|request|release|ping|show, /ws events): only with Caps.has('device.pad'), then shown once /api/pad/state answers core:true (state, Handheld); elsewhere no badge, no consent ask, no socket. /api/anima commentary only with anima.device (a miss = tier:'none' or none:true -> silent). Costellazioni 3D continues the Cardputer's native run through /api/game/costellazioni/save only with Caps.has('games.native-save'); elsewhere a new run each time, no request (GET 404 = new run stays as a second line). Browser Gamepad API (pad on the PC) is not a capability."
+}

@@ -1,0 +1,8 @@
+{
+  "requires": [],
+  "uses": [
+    "device.mic",
+    "anima.device"
+  ],
+  "notes": "Detection: nucleo-caps.js (Caps.has). Browser mic (getUserMedia) everywhere. Cardputer mic (/api/rec, /api/rec/status, /api/rec/stop via micgate) and the firmware transcriber (/api/transcribe) only with Caps.has('device.mic'): /api/rec/status is then read for its state (a recording already running); a 404/405/501 there or at transcription still hides them. Elsewhere MP3/WAV are transcribed in the browser with a Groq key. ANIMA panel: /api/anima only with anima.device (else the same 'no answer' as none:true)."
+}

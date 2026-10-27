@@ -1,0 +1,39 @@
+# NucleoOS web OS
+
+The web desktop of NucleoOS: shell, apps, translations and the `/api` contract that every
+NucleoOS edition implements. One source, every edition:
+
+| Edition | Device | Backend that serves this web OS |
+|---|---|---|
+| [NucleoOS](https://github.com/indecenti/NucleoOs) | M5Stack Cardputer (ESP32-S3) | firmware, C |
+| [NucleoOS Handheld Edition](https://github.com/indecenti/NucleoOS-Handheld-Edition) | RK3326 handhelds (R36S, K36, R39Max…) | Python server |
+| [NucleoOS P4](https://github.com/indecenti/NucleoOS-P4) | Guition ESP32-P4 7" | firmware, C++ |
+| [NucleoOS Web](https://github.com/Index-Hub/NucleoOS-Web) | any browser | service worker |
+
+> **Status: being set up.** The shell and apps are being merged here from the three editions
+> that carry a copy today. Until that is done, the editions keep their own copies.
+
+## How it fits together
+
+- **`contract/`**: the `/api` specification and the capabilities schema (`/api/system/caps`).
+  A backend that passes `conformance/` can run this web OS.
+- **`shell/`, `apps/`, `i18n/`, `icons/`**: the code every edition shares, in five languages
+  (it, en, es, fr, de).
+- **`profiles/`**: what each edition includes and how it is built (apps, base path, compression,
+  size budgets).
+- **`overlays/`**: the few files that must differ per edition. The number should only go down.
+- **`anima/`**: intents and test phrases shared by every ANIMA implementation.
+- **`tools/`**: build and checks.
+
+Each edition pins a version of this repository in `webos.lock` and never edits its copy by hand.
+
+## License
+
+- Code: **[AGPL-3.0-or-later](LICENSE)**. Free for any use, commercial included, if you follow
+  the AGPL.
+- Closed products, hosted services without publishing source, preinstalled devices:
+  **[commercial license](COMMERCIAL.md)**.
+- Contributions: under the **[CLA](CLA.md)**, see [CONTRIBUTING.md](CONTRIBUTING.md).
+- Name and logo: **[trademark policy](TRADEMARKS.md)**.
+
+© 2026 indecenti

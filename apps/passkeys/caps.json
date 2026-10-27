@@ -1,0 +1,7 @@
+{
+  "requires": [
+    "device.fido"
+  ],
+  "uses": [],
+  "notes": "Detection: nucleo-caps.js (Caps.has). Cardputer FIDO authenticator: /api/fido/*. Without Caps.has('device.fido') the page says so and asks nothing."
+}

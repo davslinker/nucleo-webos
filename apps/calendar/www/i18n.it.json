@@ -1,0 +1,16 @@
+{
+  "_lang": "it",
+  "prev_month": "Mese precedente",
+  "next_month": "Mese successivo",
+  "new_event_ph": "Nuovo evento… (Invio)",
+  "pick_day": "Scegli un giorno",
+  "empty_events": "Nessun evento. Aggiungine uno qui sotto.",
+  "saved_device": "Salvato sul dispositivo",
+  "save_failed": "Salvataggio non riuscito — dispositivo irraggiungibile",
+  "more_events": {
+    "one": "+{count} altro",
+    "other": "+{count} altri"
+  },
+  "read_failed": "Impossibile leggere il calendario dal Cardputer. Le modifiche sono sospese per non sovrascriverlo: riprova tra poco.",
+  "not_paired": "Questo browser non è abbinato al Cardputer: abbinalo per salvare il calendario."
+}

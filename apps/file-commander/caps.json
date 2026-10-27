@@ -1,0 +1,7 @@
+{
+  "requires": [],
+  "uses": [
+    "fs.stat"
+  ],
+  "notes": "Detection: nucleo-caps.js (Caps.has). A delete goes to the server's own bin only when Caps.has('fs.stat') AND /api/fs/stat answers trash:true for that file (state, Handheld); every other device keeps the app's checked /system/.trash copy and /api/fs/stat is not asked."
+}

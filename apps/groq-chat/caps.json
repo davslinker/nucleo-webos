@@ -1,0 +1,5 @@
+{
+  "requires": [],
+  "uses": [],
+  "notes": "No device feature. Key storage follows the device: on a sealed vault (P4, AI.sealedVault() after the first AI.readTeacher()) the key is saved on the device and every call rides /api/llm; elsewhere it stays in localStorage and Groq is called browser-direct. Web mode = Groq browser_search on a gpt-oss model (groq/compound retired 2026-09-21; AI.groqCompound is not called)."
+}

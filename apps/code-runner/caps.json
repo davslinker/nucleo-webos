@@ -1,0 +1,13 @@
+{
+  "requires": [],
+  "uses": [
+    "device.ir",
+    "device.gpio",
+    "wifi.manage",
+    "device.display",
+    "device.volume",
+    "device.tts",
+    "anima.device"
+  ],
+  "notes": "Detection: nucleo-caps.js (Caps.has). os.hw capabilities (nucleo-hw.js): IR send/TV-B-Gone/jammer and GPIO (Cardputer), backlight /api/brightness and volume /api/volume, tts.speak /api/tts, wifi.scan. Each entry names its device capability; the runner asks Caps.has first (absent = 'not available on this device', no request) and still reports a 404/501 the same way. os.anima: without anima.device it returns none:true without a request."
+}

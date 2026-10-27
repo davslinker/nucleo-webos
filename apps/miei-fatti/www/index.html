@@ -1,0 +1,594 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>/* NucleoOS resource guard: a lost same-origin script/stylesheet makes the shell reload this window once (wm.js retryFrame) */addEventListener('error',function(e){var t=e.target,u;if(!t||t===window||parent===window||(t.tagName!=='SCRIPT'&&t.tagName!=='LINK'))return;try{u=new URL(t.src||t.href,location.href);if(u.origin===location.origin)parent.postMessage({type:'app-resource-failed',src:u.pathname},location.origin)}catch(_){}},true)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>I Miei Fatti</title>
+<style>
+    /* Native controls (audio/video bars, date/time pickers, file inputs, selects) follow the app theme. */
+    :root { color-scheme: dark; } html[data-theme="light"] { color-scheme: light; }
+  :root { --bg:#0e1830; --panel:#18233a; --panel2:#1f2d4a; --text:#e8eefc; --muted:#8aa0c8;
+    --accent:#8a5cff; --accent2:#21d4c4; --line:#2a3a5e; --field:#0b1220; --ok:#2fd07a; --hi:#e2576b; --med:#f5b13d; }
+  html[data-theme="light"] { --bg:#eef2fb; --panel:#ffffff; --panel2:#e9edf8; --text:#10203a; --muted:#5a6a86;
+    --accent:#6b43e0; --accent2:#119d92; --line:#cdd8ee; --field:#f4f7fe; --ok:#1c9d5b; --hi:#c83e52; --med:#c2820f; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; }
+  body { background:var(--bg); color:var(--text); font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    display:flex; flex-direction:column; height:100vh; overflow:hidden; }
+  header { padding:10px 14px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px; flex:0 0 auto; }
+  header .logo { width:26px; height:26px; color:var(--accent); flex:0 0 auto; }
+  header h1 { font-size:16px; margin:0; font-weight:650; letter-spacing:.2px; }
+  header .sub { font-size:11.5px; color:var(--muted); }
+  main { flex:1 1 auto; overflow:auto; padding:14px; display:flex; flex-direction:column; gap:14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .card.star { border-color:color-mix(in srgb,var(--accent) 55%,var(--line)); box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 22%,transparent) inset; }
+  .card h2 { margin:0 0 4px; font-size:13.5px; font-weight:650; display:flex; align-items:center; gap:8px; }
+  .card .hint { color:var(--muted); font-size:11.5px; margin:0 0 12px; }
+  label { display:block; font-size:11px; color:var(--muted); margin:0 0 4px; text-transform:uppercase; letter-spacing:.4px; }
+  input, select, textarea { width:100%; background:var(--field); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:9px 10px; font:inherit; outline:none; }
+  input:focus, select:focus { border-color:var(--accent); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; }
+  .row > div { flex:1 1 160px; min-width:0; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; margin-bottom:12px; }
+  .seg button { border:0; border-radius:0; background:transparent; padding:7px 16px; font-weight:600; color:var(--muted); }
+  .seg button.on { background:var(--accent); color:#fff; }
+  .preview { margin:10px 0 12px; padding:9px 11px; background:var(--panel2); border:1px dashed var(--line);
+    border-radius:8px; font-size:12.5px; color:var(--muted); }
+  .preview b { color:var(--text); font-weight:600; }
+  .btns { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  button { cursor:pointer; border:1px solid var(--line); background:var(--panel2); color:var(--text);
+    border-radius:8px; padding:8px 13px; font:inherit; font-weight:600; }
+  button:hover { border-color:var(--accent); }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button.ghost { background:transparent; }
+  button.icon { padding:6px 9px; font-weight:500; }
+  button:disabled { opacity:.5; cursor:default; }
+  ul.facts { list-style:none; margin:8px 0 0; padding:0; display:flex; flex-direction:column; gap:8px; }
+  li.fact { background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:10px 11px;
+    display:flex; gap:10px; align-items:flex-start; }
+  li.fact.ded { border-style:dashed; border-color:color-mix(in srgb,var(--accent2) 60%,var(--line)); }
+  li.fact .body { flex:1; min-width:0; }
+  li.fact .subj { font-weight:600; }
+  li.fact .val { color:var(--muted); word-break:break-word; }
+  li.fact .actions { display:flex; gap:6px; flex:0 0 auto; }
+  .tag { display:inline-block; font-size:10px; font-weight:700; padding:1px 6px; border-radius:5px; margin-left:6px;
+    background:var(--field); color:var(--muted); text-transform:uppercase; letter-spacing:.3px; vertical-align:middle; }
+  .chip { display:inline-block; font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:20px;
+    text-transform:uppercase; letter-spacing:.4px; vertical-align:middle; }
+  .chip.new { background:color-mix(in srgb,var(--med) 22%,transparent); color:var(--med); }
+  .chip.taught { background:color-mix(in srgb,var(--accent) 22%,transparent); color:var(--accent); }
+  .chip.verified { background:color-mix(in srgb,var(--ok) 22%,transparent); color:var(--ok); }
+  .chip.volatile,.chip.fail { background:color-mix(in srgb,var(--hi) 22%,transparent); color:var(--hi); }
+  .chip.abstain { background:var(--field); color:var(--muted); }
+  .chain { color:var(--muted); font-size:11.5px; margin-top:3px; font-family:ui-monospace,Menlo,Consolas,monospace; }
+  .chain span { display:block; }
+  .empty { color:var(--muted); text-align:center; padding:18px 10px; font-size:13px; }
+  .profile-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+  @media (max-width:520px){ .profile-grid { grid-template-columns:1fr; } }
+  #graph { width:100%; height:240px; display:block; background:var(--field); border:1px solid var(--line); border-radius:10px; }
+  #graph text { fill:var(--text); font:11px system-ui,sans-serif; }
+  #graph line.rel { stroke:var(--accent); stroke-width:1.6; }
+  #graph line.ded { stroke:var(--accent2); stroke-width:1.4; stroke-dasharray:4 3; }
+  #graph circle { fill:var(--panel2); stroke:var(--accent); stroke-width:1.6; }
+  #graph .elabel { fill:var(--muted); font-size:9.5px; }
+  footer { flex:0 0 auto; border-top:1px solid var(--line); padding:7px 14px; display:flex; gap:12px;
+    align-items:center; font-size:11.5px; color:var(--muted); }
+  footer .save { min-width:74px; }
+  footer kbd { background:var(--field); border:1px solid var(--line); border-radius:5px; padding:1px 5px; font-size:11px; }
+  .spacer { flex:1; }
+  .ask { margin-top:8px; font-size:12.5px; color:var(--muted); white-space:pre-wrap; }
+  .ask b { color:var(--text); } .err { color:var(--hi); } [hidden]{ display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <svg class="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="9" cy="8" r="3"/><path d="M4 19c0-2.8 2.2-5 5-5s5 2.2 5 5"/>
+    <path d="M17 3.5l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3L13.6 6.7l2.3-.9z"/>
+  </svg>
+  <div>
+    <h1 id="t-title">I Miei Fatti</h1>
+    <div class="sub" id="t-sub"></div>
+  </div>
+  <div class="spacer"></div>
+</header>
+
+<main>
+  <!-- ADD -->
+  <section class="card">
+    <div class="seg" id="seg">
+      <button type="button" data-mode="flat" class="on" id="t-mfact">Fatto</button>
+      <button type="button" data-mode="rel" id="t-mrel">Relazione</button>
+    </div>
+
+    <!-- mode: flat fact -->
+    <div id="m-flat">
+      <p class="hint" id="t-addhint"></p>
+      <div class="row">
+        <div style="flex:0 0 160px"><label id="t-cat">Categoria</label>
+          <select id="cat"></select></div>
+        <div><label id="t-subj">Soggetto</label><input id="subj" autocomplete="off" spellcheck="false"></div>
+        <div><label id="t-val">Valore</label><input id="val" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <div class="preview" id="preview"></div>
+      <div class="btns"><button class="primary" id="teach" type="button">🧠 <span id="t-teach"></span></button>
+        <span class="ask" id="addmsg"></span></div>
+    </div>
+
+    <!-- mode: relation -->
+    <div id="m-rel" hidden>
+      <p class="hint" id="t-relhint"></p>
+      <div class="row">
+        <div><label id="t-rela">Entità A</label><input id="rel-a" autocomplete="off" spellcheck="false"></div>
+        <div style="flex:0 0 190px"><label id="t-relr">Relazione</label><select id="rel-r"></select></div>
+        <div><label id="t-relb">Entità B</label><input id="rel-b" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <div class="preview" id="rel-preview"></div>
+      <div class="btns"><button class="primary" id="addrel" type="button">🔗 <span id="t-addrel"></span></button>
+        <span class="ask" id="relmsg"></span></div>
+    </div>
+  </section>
+
+  <!-- DEDUCTIONS (the star) -->
+  <section class="card star" id="ded-card" hidden>
+    <h2>💡 <span id="t-dedh"></span></h2>
+    <p class="hint" id="t-dedhint"></p>
+    <div class="btns" style="margin-bottom:4px">
+      <button class="primary icon" id="teachded" type="button">🧠 <span id="t-teachded"></span></button>
+      <button class="ghost icon" id="togglegraph" type="button">🕸 <span id="t-graph"></span></button>
+      <span class="ask" id="dedmsg"></span>
+    </div>
+    <svg id="graph" hidden viewBox="0 0 600 240" preserveAspectRatio="xMidYMid meet"></svg>
+    <ul class="facts" id="deds"></ul>
+  </section>
+
+  <!-- STORED -->
+  <section class="card">
+    <h2>📚 <span id="t-listh"></span></h2>
+    <p class="hint" id="t-listhint"></p>
+    <div class="btns" style="margin-bottom:6px">
+      <button class="ghost icon" id="reteach" type="button">↻ <span id="t-reteach"></span></button>
+      <button class="ghost icon" id="verifyall" type="button">✓ <span id="t-verifyall"></span></button>
+    </div>
+    <ul class="facts" id="facts"></ul>
+    <div class="empty" id="empty" hidden></div>
+  </section>
+
+  <!-- PROFILE -->
+  <section class="card">
+    <h2>🪪 <span id="t-profh"></span></h2>
+    <p class="hint" id="t-profhint"></p>
+    <div class="profile-grid">
+      <div><label id="t-p-name"></label><input id="p-name" autocomplete="off"></div>
+      <div><label id="t-p-age"></label><input id="p-age" inputmode="numeric" autocomplete="off"></div>
+      <div><label id="t-p-city"></label><input id="p-city" autocomplete="off"></div>
+      <div><label id="t-p-job"></label><input id="p-job" autocomplete="off"></div>
+      <div><label id="t-p-email"></label><input id="p-email" autocomplete="off"></div>
+      <div><label id="t-p-birthday"></label><input id="p-birthday" autocomplete="off"></div>
+    </div>
+    <div class="btns" style="margin-top:12px">
+      <button class="primary" id="saveprof" type="button">🧠 <span id="t-saveprof"></span></button>
+      <button class="ghost" id="askprof" type="button"><span id="t-askprof"></span></button>
+    </div>
+    <div class="ask" id="profmsg"></div>
+  </section>
+</main>
+
+<footer>
+  <span class="save" id="save"></span>
+  <span id="t-foot"></span>
+  <span class="spacer"></span>
+  <span><kbd>/</kbd> <span id="t-footk"></span> · <kbd>Enter</kbd> <span id="t-footk2"></span></span>
+</footer>
+
+<script type="module">
+  import Caps from '/nucleo-caps.js';   // what this device can do (anima.device)
+  const FILE = '/data/miei-fatti.json';
+  const SETTINGS = '/system/config/settings.json';
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  const lang = () => { const l=(localStorage.getItem('anima.lang')||'en').slice(0,2); return ['it','en','es','fr','de'].includes(l)?l:'en'; };
+
+  // ---- ANIMA teach grammar (matches firmware tool_teach: LEAD + copula è/sono/significa) -----
+  const LEAD = { it:'ricorda che ', en:'remember that ', es:'recuerda que ', fr:'souviens-toi que ', de:'merke dir, dass ' };
+  const COPW = { is:{it:'è',en:'is',es:'es',fr:'est',de:'ist'}, are:{it:'sono',en:'are',es:'son',fr:'sont',de:'sind'}, means:{it:'significa',en:'means',es:'significa',fr:'signifie',de:'bedeutet'} };
+  // Per-language particles for the derived relation sentences (kept copula-free in the subject — see NB below).
+  const CONJ = { it:'e', en:'and', es:'y', fr:'et', de:'und' };                 // "A e B" / "A and B"
+  const SIBV = { it:'fratelli', en:'siblings', es:'hermanos', fr:'frères et sœurs', de:'Geschwister' };
+  const MARV = { it:'sposati', en:'married', es:'casados', fr:'mariés', de:'verheiratet' };
+  const FRIV = { it:'amici', en:'friends', es:'amigos', fr:'amis', de:'Freunde' };
+  const GW   = { it:{f:'la nonna',m:'il nonno'}, en:{f:'grandmother',m:'grandfather'}, es:{f:'la abuela',m:'el abuelo'}, fr:{f:'la grand-mère',m:'le grand-père'}, de:{f:'die Großmutter',m:'der Großvater'} };
+  const PW   = { it:{f:'mamma',m:'papà'}, en:{f:'mother',m:'father'}, es:{f:'madre',m:'padre'}, fr:{f:'mère',m:'père'}, de:{f:'Mutter',m:'Vater'} };
+  // NB: derived subjects must never contain a standalone copula word (è/sono/significa | is/are/means),
+  // because tool_teach splits on the FIRST copula. All templates below are copula-free in the subject.
+  function sentence(subject, value, cop, l){ return LEAD[l] + subject.trim() + ' ' + COPW[cop][l] + ' ' + value.trim(); }
+
+  // flat-fact category -> copula + placeholders
+  const copulaForCat = (cat) => (cat === 'define' ? 'means' : 'is');
+
+  // relation type -> { picker label, derived fact (subject/value/cop), graph kind }
+  // graph kinds: loc | parent(g) | sib  used by the deduction engine
+  const REL = {
+    loc:   { kind:'loc',      lab:{it:'si trova / è in', en:'is located in', es:'se encuentra en', fr:'se trouve à', de:'befindet sich in'},
+             fact:(a,b,l)=>({ s:({it:`dove si trova ${a}`,en:`the location of ${a}`,es:`la ubicación de ${a}`,fr:`l’emplacement de ${a}`,de:`der Standort von ${a}`}[l]||`the location of ${a}`), v:b, c:'is' }) },
+    abita: { kind:'loc',      lab:{it:'abita a / vive a', en:'lives in', es:'vive en', fr:'habite à', de:'wohnt in'},
+             fact:(a,b,l)=>({ s:({it:`dove abita ${a}`,en:`where ${a} lives`,es:`dónde vive ${a}`,fr:`où habite ${a}`,de:`wo ${a} wohnt`}[l]||`where ${a} lives`), v:b, c:'is' }) },
+    mamma: { kind:'parent', g:'f', lab:{it:'è la mamma di', en:'is the mother of', es:'es la madre de', fr:'est la mère de', de:'ist die Mutter von'},
+             fact:(a,b,l)=>({ s:({it:`la mamma di ${b}`,en:`the mother of ${b}`,es:`la madre de ${b}`,fr:`la mère de ${b}`,de:`die Mutter von ${b}`}[l]||`the mother of ${b}`), v:a, c:'is' }) },
+    papa:  { kind:'parent', g:'m', lab:{it:'è il papà di', en:'is the father of', es:'es el padre de', fr:'est le père de', de:'ist der Vater von'},
+             fact:(a,b,l)=>({ s:({it:`il papà di ${b}`,en:`the father of ${b}`,es:`el padre de ${b}`,fr:`le père de ${b}`,de:`der Vater von ${b}`}[l]||`the father of ${b}`), v:a, c:'is' }) },
+    fratelli:{ kind:'sib',  lab:{it:'è fratello/sorella di', en:'is a sibling of', es:'es hermano/a de', fr:'est frère/sœur de', de:'ist Geschwister von'},
+             fact:(a,b,l)=>({ s:`${a} ${CONJ[l]||'and'} ${b}`, v:(SIBV[l]||'siblings'), c:'are' }) },
+    sposati:{ kind:'pair',  lab:{it:'è sposato/a con', en:'is married to', es:'está casado/a con', fr:'est marié(e) à', de:'ist verheiratet mit'},
+             fact:(a,b,l)=>({ s:`${a} ${CONJ[l]||'and'} ${b}`, v:(MARV[l]||'married'), c:'are' }) },
+    amici: { kind:'pair',   lab:{it:'è amico/a di', en:'is a friend of', es:'es amigo/a de', fr:'est ami(e) de', de:'ist befreundet mit'},
+             fact:(a,b,l)=>({ s:`${a} ${CONJ[l]||'and'} ${b}`, v:(FRIV[l]||'friends'), c:'are' }) },
+  };
+  const REL_ORDER = ['loc','abita','mamma','papa','fratelli','sposati','amici'];
+
+  // ---- i18n ------------------------------------------------------------------
+  // Strings live in i18n.<lang>.json like every other app (flat dot-keyed catalogs, tracked by the
+  // i18n gate at 5-language parity). The whole app was written against a NESTED view — x.p.name,
+  // x.ph[cat][0], x.chip[state] — so the active catalog is unflattened back into that shape, one
+  // cached view per language. t() stays synchronous (40+ call sites): boot awaits loadStrings()
+  // before the first paint, and every language-switch path reloads the view before repainting.
+  const _views = {};                                   // lang -> nested strings view
+  const unflatten = (flat) => { const o = {};
+    for (const [k, v] of Object.entries(flat)) { if (k === '_lang') continue;
+      const parts = k.split('.'); let cur = o;
+      for (let i = 0; i < parts.length - 1; i++) cur = (cur[parts[i]] ||= {});
+      cur[parts[parts.length - 1]] = v; }
+    return o; };
+  async function loadStrings(l) {
+    if (_views[l]) return _views[l];
+    try { const r = await fetch('./i18n.' + l + '.json');
+      if (r.ok) return (_views[l] = unflatten(await r.json())); } catch {}
+    return l === 'en' ? null : loadStrings('en');       // base language is the last resort
+  }
+  const t = () => _views[lang()] || _views.en;
+  const tf = (tpl, vars) => String(tpl||'').replace(/\{(\w+)\}/g, (_, k) => (k in vars ? vars[k] : '{'+k+'}'));
+
+  // ---- storage ---------------------------------------------------------------
+  let state = { schema:2, profile:{name:'',age:'',city:'',job:'',email:'',birthday:''}, facts:[], rels:[] };
+  let seq = 1, mode = 'flat', dirty = false, saveTimer = 0;
+  const nextId = () => seq++;
+
+  async function readJSON(p){ try{ const r=await fetch('/api/fs/read?path='+encodeURIComponent(p),{cache:'no-store'}); return r.ok?JSON.parse(await r.text()):null; }catch{ return null; } }
+  async function writeJSON(p,o){ try{ const r=await fetch('/api/fs/write?path='+encodeURIComponent(p),{method:'POST',body:JSON.stringify(o,null,2)}); return r.ok; }catch{ return false; } }
+  // ANIMA on the device (capability anima.device): where it lives in the browser the device would abstain — same
+  // neutral answer, no request.
+  async function anima(q){ if(!(await Caps.has('anima.device'))) return { none:true }; try{ const r=await fetch('/api/anima?q='+encodeURIComponent(q)+'&lang='+lang(),{cache:'no-store'}); return r.ok?await r.json():null; }catch{ return null; } }
+
+  // Typed read of the facts file. A FAILED read (offline, 401, 503, corrupt JSON) is NOT "no facts": the old
+  // code kept the empty default and the next teach/edit saved it over the real file. 404 = none yet.
+  async function readFacts(){
+    try{ const r=await fetch('/api/fs/read?path='+encodeURIComponent(FILE),{cache:'no-store'});
+      if(r.status===404) return {ok:true,data:null};
+      if(!r.ok) return {ok:false,status:r.status};
+      const txt=(await r.text()).trim(); if(!txt) return {ok:true,data:null};
+      const d=JSON.parse(txt);
+      if(d&&typeof d==='object'&&!Array.isArray(d)&&(Array.isArray(d.facts)||!Object.keys(d).length)) return {ok:true,data:Array.isArray(d.facts)?d:null};
+      return {ok:false,status:'corrupt'};
+    }catch(e){ return {ok:false,status:e instanceof SyntaxError?'corrupt':0}; }
+  }
+  let readOk=false, readStatus=0;            // saving is allowed only once the REAL file was read (or is known not to exist)
+  const readFailText=(st)=>st===401||st===403?t().notPaired:st==='corrupt'?t().readCorrupt:t().readFailed;
+  // Every edit asks first: while the real file is unknown, re-read it; if it still fails, say so and refuse.
+  async function canEdit(msgEl){
+    if(readOk) return true;
+    await load(); if(readOk){ if(msgEl!==$('profmsg')) loadProfileInputs(); render(); return true; }   // never wipe a profile being typed
+    if(msgEl){ msgEl.className='ask err'; msgEl.textContent=readFailText(readStatus); }
+    $('save').textContent='⚠'; return false;
+  }
+  function scheduleSave(){ if(!readOk) return; dirty=true; $('save').textContent=t().teaching?'…':''; $('save').textContent='…'; clearTimeout(saveTimer);
+    saveTimer=setTimeout(async()=>{ const ok=await writeJSON(FILE,state); dirty=false; $('save').textContent=ok?'✓':'⚠'; setTimeout(()=>{ if(!dirty)$('save').textContent=''; },1400); },350); }
+  async function flushSave(){ if(!readOk) return; clearTimeout(saveTimer); const ok=await writeJSON(FILE,state); dirty=false; $('save').textContent=ok?'✓':'⚠'; setTimeout(()=>{ if(!dirty)$('save').textContent=''; },1400); }
+
+  // ---- teach / verify engine -------------------------------------------------
+  function classify(j){
+    if(!j) return 'noconn';
+    if(j.none===true) return 'abstain';   // the device abstains (on the Handheld the ANIMA brain lives in the browser WASM) — NEUTRAL state, not an error
+    const reply=String(j.reply||'').toLowerCase();
+    if(/tempor|vorübergehend/.test(reply)) return 'volatile';   // it/en/es/fr temporane*/temporary/temporal/temporaire · de temporär/vorübergehend
+    if(/non riesc|can.?t learn|couldn.?t learn|no puedo|no pude|ne peux|n.ai pas pu|kann nicht|konnte nicht/.test(reply)) return 'fail';
+    if(j.intent==='teach'||j.intent==='profile'||/impara|ricord|got it|i.?ll remember|remember|aprend|recuerd|appris|retiens|mémor|souvien|gelernt|merke|erinner/.test(reply)) return 'ok';   // Cardputer's /api/anima carries `intent`; other backends may not → the reply text decides
+    return 'fail';
+  }
+  function replyHasValue(reply,value){ const r=String(reply||'').toLowerCase();
+    const toks=String(value||'').toLowerCase().split(/[\s,]+/).filter(x=>x.length>=2); return toks.length>0 && toks.every(x=>r.includes(x)); }
+  // teach an item that exposes {subject,value,cop,status}
+  async function teachItem(it){ const j=await anima(sentence(it.subject,it.value,it.cop,lang())); const k=classify(j);
+    it.status = k==='ok'?'taught' : k==='volatile'?'volatile' : k==='abstain'?'abstain' : k==='noconn'?(it.status||'new') : 'fail'; return {k,reply:j&&j.reply}; }
+  async function verifyItem(it){ const j=await anima(it.subject);
+    if(!j) return {ok:false,reply:null};                                                        // noconn
+    if(j.none===true || !String(j.reply||'').trim()) return {ok:false,reply:'',abstain:true};    // device abstains → NEUTRAL, do not downgrade
+    const ok=replyHasValue(j.reply,it.value);
+    if(ok) it.status='verified'; else if(it.status==='verified') it.status='taught'; return {ok,reply:j.reply}; }
+
+  // ---- model helpers: a unified "fact view" over flat facts + relations ------
+  const norm = (s)=>String(s||'').trim().toLowerCase();
+  function relFact(r,l){ const d=REL[r.type].fact(r.a.trim(),r.b.trim(),l); return {s:d.s,v:d.v,c:d.c}; }
+  // make a teachable view object bound to a stored record (flat fact or relation)
+  function viewOf(rec,l){
+    if(rec.kind==='rel'){ const f=relFact(rec,l); return { ref:rec, isRel:true, subject:f.s, value:f.v, cop:f.c,
+        get status(){return rec.status;}, set status(x){rec.status=x;} }; }
+    return { ref:rec, isRel:false, subject:rec.subject, value:rec.value, cop:rec.cop||copulaForCat(rec.cat),
+        get status(){return rec.status;}, set status(x){rec.status=x;} };
+  }
+  function allViews(){ const l=lang(); return [...state.rels.map(r=>viewOf(r,l)), ...state.facts.map(f=>viewOf(f,l))]; }
+
+  // ---- DEDUCTION ENGINE (sound symbolic rules; abstains otherwise) -----------
+  // Produces derived facts {subject,value,cop,chain[]} not already present.
+  function deduce(){
+    const l=lang(); const out=[]; const seen=new Set();
+    const loc=[], parent=[], sib=[];
+    for(const r of state.rels){ const k=REL[r.type].kind;
+      if(k==='loc') loc.push({a:r.a.trim(),b:r.b.trim()});
+      else if(k==='parent') parent.push({a:r.a.trim(),b:r.b.trim(),g:REL[r.type].g});
+      else if(k==='sib') sib.push([r.a.trim(),r.b.trim()]); }
+    // exclude facts already stored (by normalized subject|value)
+    const stored=new Set(allViews().map(v=>norm(v.subject)+'|'+norm(v.value)));
+    const locSubj=(a)=> ({it:`dove si trova ${a}`,en:`the location of ${a}`,es:`la ubicación de ${a}`,fr:`l’emplacement de ${a}`,de:`der Standort von ${a}`}[l]||`the location of ${a}`);
+    const because = t().because;
+    const add=(s,v,c,chain)=>{ const key=norm(s)+'|'+norm(v); if(seen.has(key)||stored.has(key))return; seen.add(key); out.push({subject:s,value:v,cop:c,chain}); };
+    const line=(s,v,c)=> sentence(s,v,c,l).slice(LEAD[l].length); // human premise text without the lead
+
+    // 1) Location transitivity: loc(A,B) ∧ loc(B,C) ⟹ loc(A,C)
+    for(const e1 of loc) for(const e2 of loc){
+      if(norm(e1.b)===norm(e2.a) && norm(e1.a)!==norm(e2.b)){
+        add(locSubj(e1.a), e2.b, 'is', [`${e1.a} → ${e1.b}`, `${e1.b} → ${e2.b}`]);
+      }
+    }
+    // 2) Grandparent: parent(A,B) ∧ parent(B,C) ⟹ grandparent(A,C); gender from A's parent relation
+    for(const p1 of parent) for(const p2 of parent){
+      if(norm(p1.b)===norm(p2.a) && norm(p1.a)!==norm(p2.b)){
+        const gm = GW[l]||GW.en; const gw = p1.g==='f' ? gm.f : gm.m;
+        const subj = ({it:`${gw} di ${p2.b}`,en:`the ${gw} of ${p2.b}`,es:`${gw} de ${p2.b}`,fr:`${gw} de ${p2.b}`,de:`${gw} von ${p2.b}`}[l]||`the ${gw} of ${p2.b}`);
+        const pw = (g)=>{ const m=PW[l]||PW.en; return g==='f'?m.f:m.m; };
+        add(subj, p1.a, 'is', [`${p1.a} = ${pw(p1.g)} (${p1.b})`, `${p1.b} = ${pw(p2.g)} (${p2.b})`]);
+      }
+    }
+    // 3) Sibling transitivity (component closure): emit unordered pairs not directly stated
+    if(sib.length){
+      const ents=[...new Set(sib.flatMap(p=>[norm(p[0]),norm(p[1])]))];
+      const disp={}; sib.forEach(p=>{disp[norm(p[0])]=p[0]; disp[norm(p[1])]=p[1];});
+      const par={}; ents.forEach(e=>par[e]=e); const find=x=>par[x]===x?x:(par[x]=find(par[x]));
+      const uni=(a,b)=>{par[find(a)]=find(b);};
+      const direct=new Set(); sib.forEach(([a,b])=>{ uni(norm(a),norm(b)); direct.add(norm(a)+'|'+norm(b)); direct.add(norm(b)+'|'+norm(a)); });
+      for(let i=0;i<ents.length;i++) for(let j=i+1;j<ents.length;j++){ const a=ents[i],b=ents[j];
+        if(find(a)===find(b) && !direct.has(a+'|'+b)){
+          const subj=`${disp[a]} ${CONJ[l]||'and'} ${disp[b]}`;
+          add(subj, (SIBV[l]||'siblings'), 'are', [`${disp[a]} ⋈ … ⋈ ${disp[b]}`]);
+        } }
+    }
+    return out;
+  }
+
+  // ---- rendering -------------------------------------------------------------
+  let deds = [];   // current deductions (recomputed on change)
+  function actionsHtml(){ return `<div class="actions">
+    <button class="icon ghost" data-act="verify" title="${t().verify}">✓</button>
+    <button class="icon ghost" data-act="edit" title="${t().edit}">✎</button>
+    <button class="icon ghost" data-act="del" title="${t().del}">🗑</button></div>`; }
+
+  function render(){
+    const views = allViews();
+    // stored list
+    const ul=$('facts'), n=views.length;
+    $('t-listhint').textContent=tf(t().listhint,{n});
+    $('empty').hidden=n>0; ul.hidden=n===0;
+    ul.innerHTML='';
+    for(const v of views){ const ch=v.status||'new';
+      const li=document.createElement('li'); li.className='fact'; li.dataset.id=v.ref.id;
+      li.innerHTML=`<div class="body">
+        <div class="subj">${esc(v.subject)} <span class="chip ${ch}">${t().chip[ch]||ch}</span>${v.isRel?`<span class="tag">${t().tagRel}</span>`:(v.ref.src==='deduced'?`<span class="tag">${t().tagDed}</span>`:'')}</div>
+        <div class="val">${esc(v.value)}</div><div class="ask" data-role="msg"></div></div>${actionsHtml()}`;
+      ul.appendChild(li);
+    }
+    if(n===0) $('empty').textContent=readOk?t().empty:readFailText(readStatus);
+    // deductions
+    deds = deduce();
+    $('ded-card').hidden = state.rels.length===0;
+    const dl=$('deds'); dl.innerHTML='';
+    if(state.rels.length){
+      if(!deds.length){ const li=document.createElement('li'); li.className='empty'; li.textContent=t().noded; dl.appendChild(li); }
+      deds.forEach((d,i)=>{ const li=document.createElement('li'); li.className='fact ded'; li.dataset.idx=i;
+        li.innerHTML=`<div class="body"><div class="subj">${esc(d.subject)} <span class="tag">${t().tagDed}</span></div>
+          <div class="val">${esc(d.value)}</div>
+          <div class="chain">${d.chain.map(c=>`<span>⎿ ${esc(c)}</span>`).join('')}</div>
+          <div class="ask" data-role="msg"></div></div>
+          <div class="actions"><button class="icon primary" data-act="teachded" title="${t().teach1}">🧠</button></div>`;
+        dl.appendChild(li); });
+      $('teachded').disabled = deds.length===0;
+    }
+    if(!$('graph').hidden) renderGraph();
+  }
+
+  function renderGraph(){
+    const g=$('graph'); const ents=[]; const idx={};
+    const addE=(e)=>{ const k=norm(e); if(!(k in idx)){ idx[k]=ents.length; ents.push(e.trim()); } return idx[k]; };
+    const edges=[]; state.rels.forEach(r=>{ edges.push([addE(r.a),addE(r.b),'rel']); });
+    deds.forEach(d=>{ /* draw deduced loc edges if both endpoints exist */ });
+    const N=ents.length; const W=600,H=240,cx=W/2,cy=H/2,R=Math.min(W,H)/2-40;
+    const pos=ents.map((_,i)=>({x:cx+R*Math.cos(2*Math.PI*i/Math.max(N,1)-Math.PI/2), y:cy+R*Math.sin(2*Math.PI*i/Math.max(N,1)-Math.PI/2)}));
+    let s='';
+    edges.forEach(([a,b])=>{ s+=`<line class="rel" x1="${pos[a].x}" y1="${pos[a].y}" x2="${pos[b].x}" y2="${pos[b].y}"/>`; });
+    pos.forEach((p,i)=>{ s+=`<circle cx="${p.x}" cy="${p.y}" r="6"/><text x="${p.x}" y="${p.y-10}" text-anchor="middle">${esc(ents[i])}</text>`; });
+    g.innerHTML=s || `<text x="300" y="120" text-anchor="middle" class="elabel">—</text>`;
+  }
+
+  // ---- flat-fact form --------------------------------------------------------
+  function applyPlaceholders(){ const ph=t().ph[$('cat').value]; $('subj').placeholder=ph[0]; $('val').placeholder=ph[1]; }
+  function renderPreview(){ const subj=$('subj').value.trim(), val=$('val').value.trim(), cat=$('cat').value;
+    if(!subj&&!val){ $('preview').innerHTML=`<span style="opacity:.7">${t().willlearn}</span>`; return; }
+    $('preview').innerHTML=`${t().willlearn} <b>«${esc(sentence(subj||'…',val||'…',copulaForCat(cat),lang()))}»</b>`; }
+  async function doTeach(){
+    const subject=$('subj').value.trim(), value=$('val').value.trim(), cat=$('cat').value, msg=$('addmsg');
+    if(!subject||!value){ msg.className='ask err'; msg.textContent=t().needboth; return; }
+    if(!(await canEdit(msg))) return;                         // what was typed stays in the fields
+    msg.className='ask'; msg.textContent=t().teaching; $('teach').disabled=true;
+    const rec={ id:nextId(), kind:'flat', cat, subject, value, cop:copulaForCat(cat), status:'new', ts:Date.now() };
+    const {k,reply}=await teachItem(viewOf(rec,lang())); $('teach').disabled=false;
+    if(k==='noconn'){ msg.className='ask err'; msg.textContent=t().noconn; return; }
+    state.facts.unshift(rec); scheduleSave(); render();
+    $('subj').value=''; $('val').value=''; renderPreview(); $('subj').focus();
+    if(k==='ok'){ msg.className='ask'; msg.innerHTML='<b>'+t().taught+'</b>'; }
+    else if(k==='volatile'){ msg.className='ask err'; msg.textContent=t().volatile; }
+    else if(k==='abstain'){ msg.className='ask'; msg.textContent=t().chip.abstain; }
+    else { msg.className='ask err'; msg.textContent=t().failteach+(reply?(' — '+reply):''); }
+  }
+
+  // ---- relation form ---------------------------------------------------------
+  function renderRelPreview(){ const a=$('rel-a').value.trim(), b=$('rel-b').value.trim(), type=$('rel-r').value;
+    if(!a&&!b){ $('rel-preview').innerHTML=`<span style="opacity:.7">${t().willlearn}</span>`; return; }
+    const f=REL[type].fact(a||'A',b||'B',lang()); $('rel-preview').innerHTML=`${t().willlearn} <b>«${esc(sentence(f.s,f.v,f.c,lang()))}»</b>`; }
+  async function addRel(){
+    const a=$('rel-a').value.trim(), b=$('rel-b').value.trim(), type=$('rel-r').value, msg=$('relmsg');
+    if(!a||!b){ msg.className='ask err'; msg.textContent=t().needrel; return; }
+    if(!(await canEdit(msg))) return;
+    msg.className='ask'; msg.textContent=t().teaching; $('addrel').disabled=true;
+    const rec={ id:nextId(), kind:'rel', type, a, b, status:'new', ts:Date.now() };
+    const {k,reply}=await teachItem(viewOf(rec,lang())); $('addrel').disabled=false;
+    if(k==='noconn'){ msg.className='ask err'; msg.textContent=t().noconn; return; }
+    state.rels.unshift(rec); scheduleSave(); render();
+    $('rel-a').value=''; $('rel-b').value=''; renderRelPreview(); $('rel-a').focus();
+    if(k==='ok'||k==='taught'){ msg.className='ask'; msg.innerHTML='<b>'+t().relAdded+'</b>'; }
+    else if(k==='volatile'){ msg.className='ask err'; msg.textContent=t().volatile; }
+    else if(k==='abstain'){ msg.className='ask'; msg.textContent=t().chip.abstain; }
+    else { msg.className='ask err'; msg.textContent=t().failteach+(reply?(' — '+reply):''); }
+  }
+
+  // ---- list / deduction actions ---------------------------------------------
+  async function onListClick(e){
+    const btn=e.target.closest('button[data-act]'); if(!btn) return;
+    const li=e.target.closest('li.fact'); const id=Number(li.dataset.id);
+    const rec = state.rels.find(x=>x.id===id) || state.facts.find(x=>x.id===id); if(!rec) return;
+    const v=viewOf(rec,lang());
+    if(btn.dataset.act==='del'){ state.rels=state.rels.filter(x=>x.id!==id); state.facts=state.facts.filter(x=>x.id!==id); scheduleSave(); render(); return; }
+    if(btn.dataset.act==='edit'){
+      if(rec.kind==='rel'){ setMode('rel'); $('rel-a').value=rec.a; $('rel-r').value=rec.type; $('rel-b').value=rec.b; renderRelPreview(); $('rel-a').focus(); }
+      else { setMode('flat'); $('cat').value=rec.cat; applyPlaceholders(); $('subj').value=rec.subject; $('val').value=rec.value; renderPreview(); $('subj').focus(); }
+      state.rels=state.rels.filter(x=>x.id!==id); state.facts=state.facts.filter(x=>x.id!==id); scheduleSave(); render(); return;
+    }
+    if(btn.dataset.act==='verify'){ const msg=li.querySelector('[data-role="msg"]'); msg.className='ask'; msg.textContent=t().verifying; btn.disabled=true;
+      const {ok,reply,abstain}=await verifyItem(v); btn.disabled=false; scheduleSave(); render();
+      const m2=$('facts').querySelector(`li[data-id="${id}"] [data-role="msg"]`);
+      if(m2){ if(abstain){ m2.className='ask'; m2.textContent=t().chip.abstain; } else { m2.className=ok?'ask':'ask err'; m2.innerHTML=ok?(t().vok+' '+esc(reply)):t().vno; } } return; }
+  }
+  async function onDedClick(e){
+    const btn=e.target.closest('button[data-act="teachded"]'); if(!btn) return;
+    const li=e.target.closest('li.fact'); const idx=Number(li.dataset.idx); const d=deds[idx]; if(!d) return;
+    const msg=li.querySelector('[data-role="msg"]'); msg.className='ask'; msg.textContent=t().teaching; btn.disabled=true;
+    const rec={ id:nextId(), kind:'flat', cat:'generic', subject:d.subject, value:d.value, cop:d.cop, status:'new', src:'deduced', ts:Date.now() };
+    const {k,reply}=await teachItem(viewOf(rec,lang())); btn.disabled=false;
+    if(k==='noconn'){ msg.className='ask err'; msg.textContent=t().noconn; return; }
+    state.facts.unshift(rec); scheduleSave(); render(); // recompute removes it from deds (now stored)
+  }
+  async function teachAllDeds(){ if(!deds.length) return; $('teachded').disabled=true; let ok=0; const snapshot=[...deds];
+    for(const d of snapshot){ const rec={ id:nextId(), kind:'flat', cat:'generic', subject:d.subject, value:d.value, cop:d.cop, status:'new', src:'deduced', ts:Date.now() };
+      const r=await teachItem(viewOf(rec,lang())); if(r.k==='ok') ok++; state.facts.unshift(rec); }
+    scheduleSave(); render(); flash($('dedmsg'), tf(t().dedDone,{o:ok,n:snapshot.length})); }
+  async function reteachAll(){ const vs=allViews(); if(!vs.length) return; $('reteach').disabled=true; let ok=0;
+    for(const v of vs){ const r=await teachItem(v); if(r.k==='ok') ok++; } $('reteach').disabled=false; scheduleSave(); render(); flash($('addmsg'),tf(t().reteachDone,{o:ok,n:vs.length})); }
+  async function verifyAll(){ const vs=allViews(); if(!vs.length) return; $('verifyall').disabled=true; let ok=0;
+    for(const v of vs){ const r=await verifyItem(v); if(r.ok) ok++; } $('verifyall').disabled=false; scheduleSave(); render(); flash($('addmsg'),tf(t().verifyDone,{o:ok,n:vs.length})); }
+  function flash(el,txt){ el.className='ask'; el.textContent=txt; setTimeout(()=>{ if(el.textContent===txt) el.textContent=''; },4000); }
+
+  // ---- profile ---------------------------------------------------------------
+  const PF=['name','age','city','job','email','birthday'];
+  function loadProfileInputs(){ for(const k of PF) $('p-'+k).value=state.profile[k]||''; }
+  function profileSentence(field,value,l){ value=value.trim(); if(!value) return null;
+    const M={
+      it:{name:`mi chiamo ${value}`,age:`ho ${value} anni`,city:`abito a ${value}`,job:`il mio lavoro è ${value}`,email:`la mia email è ${value}`,birthday:`il mio compleanno è ${value}`},
+      en:{name:`my name is ${value}`,age:`i am ${value} years old`,city:`i live in ${value}`,job:`my job is ${value}`,email:`my email is ${value}`,birthday:`my birthday is ${value}`},
+      es:{name:`me llamo ${value}`,age:`tengo ${value} años`,city:`vivo en ${value}`,job:`mi trabajo es ${value}`,email:`mi email es ${value}`,birthday:`mi cumpleaños es ${value}`},
+      fr:{name:`je m’appelle ${value}`,age:`j’ai ${value} ans`,city:`j’habite à ${value}`,job:`mon travail est ${value}`,email:`mon email est ${value}`,birthday:`mon anniversaire est ${value}`},
+      de:{name:`ich heiße ${value}`,age:`ich bin ${value} Jahre alt`,city:`ich wohne in ${value}`,job:`mein Beruf ist ${value}`,email:`meine E-Mail ist ${value}`,birthday:`mein Geburtstag ist ${value}`},
+    };
+    return (M[l]||M.en)[field]||null; }
+  async function saveProfile(){ if(!(await canEdit($('profmsg')))) return; $('saveprof').disabled=true; const msg=$('profmsg'); msg.className='ask'; msg.textContent=t().teaching;
+    for(const k of PF){ const v=$('p-'+k).value.trim(); state.profile[k]=v; const s=profileSentence(k,v,lang()); if(s) await anima(s); }
+    scheduleSave(); $('saveprof').disabled=false; msg.innerHTML='<b>'+t().profSaved+'</b>'; }
+  async function askProfile(){ const msg=$('profmsg'); msg.className='ask'; msg.textContent=t().asking;
+    const j=await anima(({it:'cosa sai di me',en:'what do you know about me',es:'qué sabes de mí',fr:'que sais-tu sur moi',de:'was weißt du über mich'}[lang()]||'cosa sai di me')); msg.textContent=j?(j.reply||''):t().noconn; }
+
+  // ---- mode + i18n -----------------------------------------------------------
+  function setMode(m){ mode=m; $('m-flat').hidden=m!=='flat'; $('m-rel').hidden=m!=='rel';
+    [...$('seg').children].forEach(b=>b.classList.toggle('on', b.dataset.mode===m)); }
+  function buildSelects(){ const x=t();
+    const cat=$('cat'); cat.innerHTML=''; for(const k of ['person','place','define','generic']){ const o=document.createElement('option'); o.value=k; o.textContent=x.cats[k]; cat.appendChild(o); }
+    const rr=$('rel-r'); const cur=rr.value; rr.innerHTML=''; for(const k of REL_ORDER){ const o=document.createElement('option'); o.value=k; o.textContent=REL[k].lab[lang()]; rr.appendChild(o); } if(cur) rr.value=cur;
+  }
+  function applyStrings(){ const x=t(); document.documentElement.lang=lang();
+    $('t-title').textContent='I Miei Fatti'; $('t-sub').textContent=x.sub;
+    $('t-mfact').textContent=x.mfact; $('t-mrel').textContent=x.mrel;
+    $('t-addhint').textContent=x.addhint; $('t-relhint').textContent=x.relhint;
+    $('t-cat').textContent=x.cat; $('t-subj').textContent=x.subj; $('t-val').textContent=x.val; $('t-teach').textContent=x.teach;
+    $('t-rela').textContent=x.rela; $('t-relr').textContent=x.relr; $('t-relb').textContent=x.relb; $('t-addrel').textContent=x.addrel;
+    $('t-dedh').textContent=x.dedh; $('t-dedhint').textContent=x.dedhint; $('t-teachded').textContent=x.teachded; $('t-graph').textContent=x.graph;
+    $('t-listh').textContent=x.listh; $('t-reteach').textContent=x.reteach; $('t-verifyall').textContent=x.verifyall;
+    $('t-profh').textContent=x.profh; $('t-profhint').textContent=x.profhint; $('t-saveprof').textContent=x.saveprof; $('t-askprof').textContent=x.askprof;
+    for(const k of PF) $('t-p-'+k).textContent=x.p[k];
+    $('t-foot').textContent=x.foot; $('t-footk').textContent=x.footk; $('t-footk2').textContent=x.footk2;
+    buildSelects(); applyPlaceholders(); $('rel-a').placeholder=x.phrel.a; $('rel-b').placeholder=x.phrel.b;
+    renderPreview(); renderRelPreview(); render();
+  }
+  async function loadTheme(){ const s=await readJSON(SETTINGS); if(s?.ui?.theme) document.documentElement.dataset.theme=s.ui.theme;
+    // Mirror the OS language to the canonical anima.lang signal, but only as a FALLBACK: localStorage is
+    // authoritative (the Settings app + i18n engine keep it live), so never clobber an already-set language.
+    const cur=localStorage.getItem('anima.lang');
+    if(!['it','en','es','fr','de'].includes(cur) && ['it','en','es','fr','de'].includes(s?.ui?.language)) localStorage.setItem('anima.lang',s.ui.language); }
+
+  // ---- boot ------------------------------------------------------------------
+  async function load(){ const r=await readFacts(); readOk=r.ok; readStatus=r.ok?0:r.status;
+    if(!r.ok){ $('save').textContent='⚠'; $('save').title=readFailText(r.status); return; }
+    if($('save').textContent==='⚠'){ $('save').textContent=''; $('save').title=''; }
+    const d=r.data;
+    if(d){ state={ schema:2, profile:{name:'',age:'',city:'',job:'',email:'',birthday:''}, facts:[], rels:[], ...d };
+      state.profile={name:'',age:'',city:'',job:'',email:'',birthday:'',...(d.profile||{})}; state.rels=Array.isArray(d.rels)?d.rels:[]; }
+    seq=[...state.facts,...state.rels].reduce((m,x)=>Math.max(m,(x.id|0)+1),1); }
+  async function init(){ await loadTheme(); await loadStrings('en'); if(lang()!=='en') await loadStrings(lang()); await load(); applyStrings(); loadProfileInputs();
+    $('seg').addEventListener('click',(e)=>{ const b=e.target.closest('button[data-mode]'); if(b) setMode(b.dataset.mode); });
+    $('cat').addEventListener('change',()=>{ applyPlaceholders(); renderPreview(); });
+    $('subj').addEventListener('input',renderPreview); $('val').addEventListener('input',renderPreview);
+    $('subj').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('val').focus(); }});
+    $('val').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); doTeach(); }});
+    $('teach').addEventListener('click',doTeach);
+    ['rel-a','rel-b'].forEach(id=>$(id).addEventListener('input',renderRelPreview)); $('rel-r').addEventListener('change',renderRelPreview);
+    $('rel-b').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); addRel(); }});
+    $('addrel').addEventListener('click',addRel);
+    $('facts').addEventListener('click',onListClick); $('deds').addEventListener('click',onDedClick);
+    $('teachded').addEventListener('click',teachAllDeds);
+    $('togglegraph').addEventListener('click',()=>{ const g=$('graph'); g.hidden=!g.hidden; if(!g.hidden) renderGraph(); });
+    $('reteach').addEventListener('click',reteachAll); $('verifyall').addEventListener('click',verifyAll);
+    $('saveprof').addEventListener('click',saveProfile); $('askprof').addEventListener('click',askProfile);
+    $('subj').focus();
+  }
+  init();
+
+  // Single re-render entry for an external language switch: repaint all labels + reload profile fields.
+  // Reused by the OS-wide i18n live-sync hook below (and harmless if called any time).
+  window.__mieiFattiRelang = () => { loadStrings(lang()).then(() => { applyStrings(); loadProfileInputs(); }); };
+
+  // ---- live: theme, language, external edits, OS shortcuts -------------------
+  window.addEventListener('message',(e)=>{ const d=e.data||{};
+    if(d.type==='set-theme'&&d.theme) document.documentElement.dataset.theme=d.theme;
+    if(d.type==='set-language'&&['it','en','es','fr','de'].includes(d.lang)){ localStorage.setItem('anima.lang',d.lang); loadStrings(d.lang).then(()=>{ applyStrings(); loadProfileInputs(); }); }
+    if(d.t==='fs.changed'&&typeof d.d?.path==='string'){ if(d.d.path.endsWith('settings.json')) loadTheme().then(()=>window.__mieiFattiRelang()); else if(d.d.path===FILE&&!dirty) load().then(()=>{ loadProfileInputs(); render(); }); }
+    if(d.type==='os-shortcut'){ const a=d.action; if(a==='new') (mode==='flat'?$('subj'):$('rel-a')).focus(); else if(a==='save') flushSave(); else if(a==='refresh') load().then(()=>{ loadProfileInputs(); render(); }); }
+  });
+  addEventListener('keydown',(e)=>{ if(e.key==='/'&&!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName||'')){ e.preventDefault(); (mode==='flat'?$('subj'):$('rel-a')).focus(); } });
+</script>
+
+<!-- OS-wide live language sync: repaint when the language changes elsewhere (Settings, another app),
+     not just at load. The engine watches the canonical anima.lang signal (storage event across iframes
+     + same-frame relay); onChange re-runs this app's own label repaint. Zero behavior change otherwise. -->
+<script type="module">
+  import I18N from '/nucleo-i18n.js';
+  I18N.onChange(() => { try { window.__mieiFattiRelang && window.__mieiFattiRelang(); } catch {} });
+</script>
+</body>
+</html>

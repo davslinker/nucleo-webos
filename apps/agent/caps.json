@@ -1,0 +1,13 @@
+{
+  "requires": [],
+  "uses": [
+    "games.library",
+    "device.ir",
+    "device.gpio",
+    "wifi.manage",
+    "device.display",
+    "device.volume",
+    "device.tts"
+  ],
+  "notes": "Detection: nucleo-caps.js (Caps.has). games.library: game_library / launch_game (Handheld, Web) are offered only when Caps.has('games.library') (asked once per runtime, no probe request). Hardware tools (nucleo-hw: IR, GPIO, Wi-Fi scan, backlight, volume, speech) need BOTH Agenti's manifest permission (none granted today) and the device capability (each nucleo-hw entry names it; absent = 'not available on this device', no request). Sealed key vault (P4): handled by the shell (AI.authHeaders/viaProxy, VAULT_KEY) - not a capability."
+}

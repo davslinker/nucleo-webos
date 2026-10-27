@@ -1,0 +1,7 @@
+{
+  "requires": [],
+  "uses": [
+    "anima.device"
+  ],
+  "notes": "Detection: nucleo-caps.js (Caps.has). Optional ANIMA formula help / learning through /api/anima only with Caps.has('anima.device') (else the empty answer a none:true gives); cloud AI goes through the shell's /ai.js and the /api/llm relay."
+}

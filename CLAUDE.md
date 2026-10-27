@@ -1,0 +1,47 @@
+# nucleo-webos — istruzioni di progetto
+
+Questa è l'**unica sorgente** della web OS di NucleoOS (shell, app, traduzioni, contratto `/api`).
+Cardputer (NucleoOs), Handheld, P4 e Web ne usano una copia bloccata in `webos.lock`:
+le correzioni alla web OS si fanno **qui**, mai nelle copie dei prodotti.
+
+## Regole
+- **Licenza**: AGPL-3.0-or-later + licenza commerciale. Ogni file sorgente nuovo ha l'header SPDX
+  (tabella in CONTRIBUTING.md); `python tools/check_spdx.py` deve passare.
+- **Mai accettare o incorporare codice di altri senza CLA** (CLA.md). Senza CLA il codice non si
+  può rilicenziare e la licenza commerciale salta.
+- **Dipendenze di terzi**: solo compatibili AGPL (MIT, BSD, Apache-2.0, MPL-2.0, LGPL, GPL-3, OFL),
+  annotate in THIRD_PARTY.md. Mai codice "noncommercial" o "no derivatives".
+- **Differenze tra piattaforme**: `/api/system/caps`, `platforms`/`requires` nel manifest, profili
+  in `profiles/`. File diversi solo in `overlays/<profilo>/`, ultima scelta.
+- **Contratto prima**: un endpoint `/api` nuovo o cambiato parte da `contract/` con i test in `conformance/`.
+- **Cinque lingue** (it, en, es, fr, de) per tutto ciò che legge l'utente.
+- Codice, commenti e commit in inglese.
+- **Licenze e marchio** (LICENSE, COMMERCIAL.md, CLA.md, TRADEMARKS.md): non modificarle senza
+  una richiesta esplicita dell'utente.
+
+## Stato
+- Fase 0 fatta (struttura e licenze).
+- Fase 1 fatta il 27/10/2026: `shell/` è la fusione delle tre copie. Metodo, verifiche, differenze
+  per edizione e punti aperti in `docs/migration/shell.md`; lo script è `tools/migration/merge3.py`
+  (da riusare per le app). Non ancora provata su un dispositivo.
+- Canale web app: `../nucleoos-webapps-store` pubblica le app di `apps/<id>/` (metadati in
+  `apps/<id>/store.json`, schema nel repo del canale) firmate, con il commit di provenienza. Prima app:
+  `apps/scoreboard` (dallo store Cardputer 1.0.2, ora 1.1.0 con nucleo-app.js).
+- App isolate (canale): `shell/nucleo-app.js` + metodi del broker `app.i18n`, `kv.*`, eventi lingua/tema.
+  Contratto e limiti in `docs/sandboxed-apps.md`; test: `node --test tests/appbroker.test.mjs
+  tests/sandboxed-apps.test.mjs` e `tests/browser/` (in Chrome: il browser integrato blocca i frame isolati).
+  Un'app del canale non usa mai localStorage, import da `/…` o `fetch('/api…')`.
+- Fase 2 fatta il 27/10/2026: `apps/` è la fusione delle 55 app (+ scoreboard). Rapporto in
+  `docs/migration/apps.md`, script `tools/migration/merge_apps.py`. Funzioni di un solo dispositivo
+  (mic Cardputer, joypad R36, IR, pty...) si accendono solo se il dispositivo risponde; ogni app dichiara
+  `requires`/`uses` in `apps/<id>/caps.json` (vocabolario: `docs/capabilities.md`). Codice di terzi in
+  `vendor/`, `emulatorjs/`, `vosk/`: niente header AGPL, elencato in `THIRD_PARTY.md`. I binari grandi
+  stanno fuori da git (`docs/migration/external-resources.json`). Non provata su dispositivi veri.
+- Fase 3 fatta il 27/10/2026: contratto in `contract/` (api.yaml, capabilities.json, routes.json generato,
+  implementazioni di riferimento in `contract/backends/`). Ogni funzione del dispositivo si decide con
+  `Caps.has()` da `shell/nucleo-caps.js` (le app isolate: `NucleoApp.caps.has`), mai con sonde proprie né col
+  nome dell'edizione. Nuova capacità: prima in `contract/capabilities.json`, poi `python tools/contract/gen_caps.py`
+  (rigenera `shell/caps-fallback.json` e `docs/capabilities.md`; `--check` in CI). Conformità:
+  `node tests/conformance/conformance.mjs http://<dispositivo>`. Esito in `contract/README.md`.
+- Prossimo: fase 4 (passaggio dei prodotti, uno alla volta, con `/api/system/caps` nei backend). Le fix alla web OS fatte nei prodotti nel frattempo vanno annotate in
+  PENDING.md per non perderle.

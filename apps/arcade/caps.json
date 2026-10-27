@@ -1,0 +1,5 @@
+{
+  "requires": [],
+  "uses": [],
+  "notes": "Browser Gamepad API only. manifest.platforms = esp32s3."
+}

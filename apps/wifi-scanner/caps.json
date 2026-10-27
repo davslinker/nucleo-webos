@@ -1,0 +1,7 @@
+{
+  "requires": [
+    "wifi.manage"
+  ],
+  "uses": [],
+  "notes": "Detection: nucleo-caps.js (Caps.has). /api/wifi/scan|known|join|forget only with Caps.has('wifi.manage'); elsewhere (Web) the page says so and never scans."
+}

@@ -1,0 +1,15 @@
+{
+  "requires": [],
+  "uses": [
+    "anima.device",
+    "device.mic",
+    "device.tts",
+    "games.library",
+    "device.ir",
+    "device.gpio",
+    "wifi.manage",
+    "device.display",
+    "device.volume"
+  ],
+  "notes": "Detection: nucleo-caps.js (Caps.has). anima.device: the device's offline cascade and device actions (/api/anima, /api/anima/act, /api/anima/l1, /api/anima/caps) are called as before - the Handheld answers none:true but executes /api/anima/act, so they are not gated by the capability. device.mic: the 'Cardputer mic' voice source (voice.js) only with Caps.has('device.mic'). device.tts: the on-device voice speed row reads /api/tts only with Caps.has('device.tts'), then shows itself only when it answers available:true (state). games.library: the console (skills, live game facts, cheats, BIOS/doctor/saves, LOVE forge, PC-models helper) only with Caps.has('games.library'). Hardware (IR, GPIO, Wi-Fi, backlight, volume) only through the code runner's os.hw, gated per capability. Browser features (getUserMedia, WebGPU/WebLLM, a PC model server on localhost) run anywhere."
+}

@@ -1,0 +1,7 @@
+{
+  "requires": [
+    "anima.device"
+  ],
+  "uses": [],
+  "notes": "Detection: nucleo-caps.js (Caps.has). Teaches facts to the device-side ANIMA via /api/anima, only with Caps.has('anima.device'); without it (or on a none:true answer) the app shows the neutral 'pending' state, not an error."
+}

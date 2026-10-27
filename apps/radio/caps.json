@@ -1,0 +1,5 @@
+{
+  "requires": [],
+  "uses": [],
+  "notes": "'/api/nowplaying' in the code is a station's own metadata URL, not a device endpoint."
+}

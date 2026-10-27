@@ -1,0 +1,5 @@
+{
+  "requires": [],
+  "uses": [],
+  "notes": "Baseline only: /api/fs/read|write|delete|move on /system/config/trash.json and the trashed files."
+}

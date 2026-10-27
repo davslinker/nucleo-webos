@@ -1,0 +1,529 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+  <script>/* NucleoOS resource guard: a lost same-origin script/stylesheet makes the shell reload this window once (wm.js retryFrame) */addEventListener('error',function(e){var t=e.target,u;if(!t||t===window||parent===window||(t.tagName!=='SCRIPT'&&t.tagName!=='LINK'))return;try{u=new URL(t.src||t.href,location.href);if(u.origin===location.origin)parent.postMessage({type:'app-resource-failed',src:u.pathname},location.origin)}catch(_){}},true)</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Libreria</title>
+<!--
+  LIBRERIA - la home da gioco del web OS (bozza del punto 1, ottobre 2026).
+
+  La stessa identita' di Core: fondo Ardesia, accento turchese, carte contornate
+  per la scelta, nessuna icona trasparente, il carattere della ruota (Bebas) per i
+  titoli. Lo sfondo prende il colore della copertina scelta, sfocata. Si usa con
+  mouse, tastiera (frecce, Invio, Esc) o joypad (Gamepad API: A gioca, B indietro,
+  Y scheda, LB/RB scaffale): dal divano con un controller sul PC.
+
+  Dati: solo API che esistono gia' (server.py) - /api/library (sistemi),
+  /api/library/recent (Continua e Recenti: lo stesso file che Core scrive a fine
+  partita), /api/library/games (uno scaffale per console, caricato quando entra in
+  vista: sul RK3326 leggere 50 cartelle all'avvio costerebbe secondi),
+  /api/library/launch (Gioca sulla console), /apps/console/?game= (gioca qui,
+  con la macchina del tempo dei salvataggi).
+-->
+<style>
+@font-face{font-family:Bebas;src:url('fonts/BebasNeueBold.otf') format('opentype');font-display:swap}
+:root{
+  --bg:#1b202c; --bar:#161a24; --card:#27303f; --card2:#2c3444; --line:#353d4e;
+  --text:#f2f4f8; --muted:#a9b1c3; --dim:#767f94; --ac:#2dd4bf; --ac-ink:#06231f;
+  --r:14px; --ease:cubic-bezier(.2,.8,.2,1); --t:160ms;
+  --tile-w:150px; --tile-h:200px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* sfondo d'ambiente: la copertina scelta, sfocata e scurita, in dissolvenza */
+#amb{position:fixed;inset:-60px;z-index:0;pointer-events:none}
+#amb i{position:absolute;inset:0;background-size:cover;background-position:center;
+  filter:blur(46px) saturate(1.25) brightness(.42);opacity:0;transition:opacity .6s var(--ease)}
+#amb i.on{opacity:1}
+#veil{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(27,32,44,.35) 0%,rgba(27,32,44,.78) 55%,var(--bg) 100%)}
+
+#app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:18px;padding:16px 40px 8px}
+.brand{font:400 26px Bebas,Impact,sans-serif;letter-spacing:1.2px}
+.brand b{color:var(--ac);font-weight:400}
+nav{display:flex;gap:6px}
+nav button{padding:7px 16px;border-radius:999px;color:var(--muted);font-weight:600;transition:background var(--t),color var(--t)}
+nav button.on{background:rgba(45,212,191,.16);color:var(--ac)}
+nav button:hover{color:var(--text)}
+.sp{flex:1}
+#search{width:260px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;
+  padding:8px 14px;color:var(--text);font:inherit;outline:none;transition:border-color var(--t)}
+#search:focus{border-color:var(--ac)}
+.chip{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.05)}
+.chip i{width:8px;height:8px;border-radius:50%;background:#7cd96a}
+.chip.busy i{background:#f5a524}
+
+main{flex:1;overflow-y:auto;overflow-x:hidden;padding:4px 0 90px;scroll-behavior:smooth}
+main::-webkit-scrollbar{width:8px}main::-webkit-scrollbar-thumb{background:#ffffff1a;border-radius:8px}
+
+/* --- Continua ------------------------------------------------------------ */
+#hero{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:34px;align-items:center;padding:18px 40px 26px}
+#hero .art{position:relative;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:var(--card);
+  box-shadow:0 24px 60px rgba(0,0,0,.45);border:1px solid #ffffff14}
+#hero .art img{width:100%;height:100%;object-fit:cover;display:block}
+#hero .kick{font:400 15px Bebas,Impact,sans-serif;letter-spacing:2px;color:var(--ac)}
+#hero h1{font:400 clamp(38px,5.2vw,64px)/1 Bebas,Impact,sans-serif;letter-spacing:.8px;margin:6px 0 10px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 16px;color:var(--muted);font-size:14px}
+.meta b{color:var(--text);font-weight:600}
+#hero p.desc{color:var(--muted);margin:14px 0 20px;max-width:640px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:12px;font-weight:700;
+  background:rgba(255,255,255,.08);border:1px solid #ffffff1f;transition:transform var(--t) var(--ease),background var(--t),box-shadow var(--t)}
+.btn:hover{background:rgba(255,255,255,.14)}
+.btn.pri{background:var(--ac);color:var(--ac-ink);border-color:var(--ac)}
+.btn.pri:hover{filter:brightness(1.07)}
+.btn.foc{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ac);transform:scale(1.03)}
+.glyph{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font:700 11px system-ui;
+  background:rgba(0,0,0,.25)}
+.btn.pri .glyph{background:rgba(6,35,31,.18)}
+
+/* --- scaffali ------------------------------------------------------------- */
+.shelf{padding:8px 0 18px}
+.shelf h2{display:flex;align-items:baseline;gap:12px;padding:0 40px 10px;font:400 26px Bebas,Impact,sans-serif;letter-spacing:1px}
+.shelf h2 small{font:600 13px system-ui;color:var(--dim);letter-spacing:0}
+.row{display:flex;gap:16px;overflow-x:auto;padding:8px 40px 14px;scroll-behavior:smooth;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.tile{flex:none;width:var(--tile-w);text-align:left;transition:transform var(--t) var(--ease)}
+.tile .cv{width:var(--tile-w);height:var(--tile-h);border-radius:var(--r);background:var(--card);overflow:hidden;
+  display:grid;place-items:center;position:relative;border:2px solid transparent;
+  box-shadow:0 10px 26px rgba(0,0,0,.35);transition:border-color var(--t),box-shadow var(--t)}
+.tile .cv img{width:100%;height:100%;object-fit:cover;display:block}
+/* uno scaffale di schermate (arcade, ritagli 4:3) usa tessere orizzontali: la
+   forma la decidono le sue immagini, non il sistema (wideCheck) */
+.shelf.wide .tile{width:calc(var(--tile-h) * 1.1)}
+.shelf.wide .tile .cv{width:calc(var(--tile-h) * 1.1);height:calc(var(--tile-h) * .825)}
+.tile .cv .ph{font:400 22px/1.05 Bebas,Impact,sans-serif;color:var(--muted);padding:14px;text-align:center;letter-spacing:.5px}
+.tile .nm{margin-top:8px;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color var(--t)}
+.tile .sub{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile:hover .cv,.tile.foc .cv{border-color:var(--ac);box-shadow:0 0 0 4px rgba(45,212,191,.18),0 16px 34px rgba(0,0,0,.5)}
+.tile.foc{transform:scale(1.06)}
+.tile:hover .nm,.tile.foc .nm{color:var(--text)}
+.tile.more .cv{background:var(--card2);color:var(--ac);font:400 22px Bebas,Impact,sans-serif;letter-spacing:1px}
+.tile.sys .cv{height:110px;width:190px;background:linear-gradient(140deg,var(--card2),var(--card))}
+.tile.sys{width:190px}
+.tile.sys .cv .ph{font-size:26px;color:var(--text)}
+/* la foto della console: intera, mai ritagliata, con la sua ombra. Le immagini
+   dell'archivio stanno tutte su una tela 4:3 col margine gia' dentro e lo stesso
+   peso visivo: qui si adattano e basta, cosi' un Game Boy e un SNES hanno la
+   stessa presenza (tools/gen-system-art.py) */
+.tile .cv img.con{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
+.tile .cv .ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;height:100%}
+.tile .cv .ph img.con{height:56%;opacity:.92}
+.tile.sys .nm{display:flex;justify-content:space-between;gap:8px}
+.tile.sys .nm span:first-child{overflow:hidden;text-overflow:ellipsis}
+/* il numero dei giochi sotto, accanto al nome: nell'angolo copriva la console */
+.tile.sys .nm .n{flex:none;font:700 12px/1.6 system-ui;color:var(--ac)}
+.skel .cv{background:linear-gradient(90deg,var(--card) 0%,var(--card2) 50%,var(--card) 100%);background-size:200% 100%;animation:sk 1.2s linear infinite}
+@keyframes sk{to{background-position:-200% 0}}
+
+/* --- scheda del gioco ------------------------------------------------------ */
+#sheet{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:rgba(10,12,18,.86);backdrop-filter:blur(8px);
+  opacity:0;pointer-events:none;transition:opacity var(--t) var(--ease)}
+#sheet.on{opacity:1;pointer-events:auto}
+#sheet .box{width:min(860px,92vw);max-height:86vh;overflow:auto;display:grid;grid-template-columns:240px 1fr;gap:26px;
+  padding:26px;border-radius:20px;background:#202634;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6);
+  transform:translateY(10px) scale(.98);transition:transform var(--t) var(--ease)}
+#sheet.on .box{transform:none}
+#sheet .cv{border-radius:var(--r);overflow:hidden;background:var(--card);aspect-ratio:3/4;display:grid;place-items:center}
+#sheet .cv img{max-width:100%;max-height:100%;object-fit:contain}
+#sheet h3{font:400 40px/1 Bebas,Impact,sans-serif;letter-spacing:.6px;margin-bottom:8px}
+#sheet p{color:var(--muted);margin:14px 0 18px;font-size:14px}
+#sheet .acts{gap:10px}
+
+/* --- barra dei tasti, come quella di Core ------------------------------------ */
+footer{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;gap:22px;align-items:center;justify-content:flex-end;
+  padding:12px 40px;background:linear-gradient(0deg,var(--bg) 40%,transparent);color:var(--muted);font-size:13px}
+footer span{display:inline-flex;align-items:center;gap:8px}
+footer .glyph{background:#ffffff1c;color:var(--text)}
+#pad{margin-right:auto;color:var(--dim)}
+#pad.on{color:var(--ac)}
+
+@media (max-width:720px){
+  header{padding:12px 16px 6px;gap:10px;flex-wrap:wrap} nav{order:3;width:100%}
+  #search{width:100%;order:4} .chip{display:none}
+  #hero{grid-template-columns:1fr;gap:16px;padding:10px 16px 18px}
+  .shelf h2,.row{padding-left:16px;padding-right:16px}
+  :root{--tile-w:118px;--tile-h:158px}
+  #sheet .box{grid-template-columns:1fr} #sheet .cv{max-width:200px}
+  footer{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="amb"><i></i><i></i></div><div id="veil"></div>
+<div id="app">
+  <header>
+    <div class="brand">Nucleo<b>OS</b></div>
+    <nav id="nav"><button class="on" data-v="home" data-t="tabPlay">Gioca</button><button data-v="systems" data-t="tabSystems">Console</button></nav>
+    <div class="sp"></div>
+    <input id="search" type="search" autocomplete="off" data-tph="search">
+    <div class="chip" id="chip"><i></i><span id="chipt"></span></div>
+  </header>
+  <main id="main">
+    <section id="hero"></section>
+    <div id="shelves"></div>
+  </main>
+</div>
+<div id="sheet"><div class="box" id="sheetbox"></div></div>
+<footer>
+  <span id="pad"></span>
+  <span><i class="glyph">A</i><b data-t="kPlay">Gioca</b></span>
+  <span><i class="glyph">Y</i><b data-t="kSheet">Scheda</b></span>
+  <span><i class="glyph">B</i><b data-t="kBack">Indietro</b></span>
+  <span><i class="glyph">LB</i><i class="glyph">RB</i><b data-t="kShelf">Scaffale</b></span>
+</footer>
+<script>
+'use strict';
+// --- testi, 5 lingue ----------------------------------------------------------
+const STR = {
+  it:{tabPlay:'Gioca',tabSystems:'Console',search:'Cerca un gioco…',kPlay:'Gioca',kSheet:'Scheda',kBack:'Indietro',kShelf:'Scaffale',
+      cont:'Continua',recent:'Recenti',systems:'Le tue console',games:'giochi',playOn:'Gioca sulla console',playHere:'Gioca qui',
+      sheet:'Scheda gioco',played:'Giocato',times:'partite',last:'Ultima volta',all:'Vedi tutti',ok:'Console pronta',busy:'Gioco in corso',
+      sent:'Avviato sulla console',fail:'La console non ha avviato il gioco',running:'Sulla console c\'e\' gia\' un gioco',pad:'Joypad collegato',
+      none:'Ancora nessuna partita: scegli un gioco qui sotto.',nolib:'La libreria giochi non è disponibile su questo dispositivo.',today:'oggi',yday:'ieri',daysago:'{n} giorni fa',results:'Risultati'},
+  en:{tabPlay:'Play',tabSystems:'Consoles',search:'Search a game…',kPlay:'Play',kSheet:'Details',kBack:'Back',kShelf:'Shelf',
+      cont:'Continue',recent:'Recent',systems:'Your consoles',games:'games',playOn:'Play on the console',playHere:'Play here',
+      sheet:'Game details',played:'Played',times:'sessions',last:'Last time',all:'See all',ok:'Console ready',busy:'Game running',
+      sent:'Started on the console',fail:'The console did not start the game',running:'A game is already running on the console',pad:'Controller connected',
+      none:'No games played yet: pick one below.',nolib:'The game library is not available on this device.',today:'today',yday:'yesterday',daysago:'{n} days ago',results:'Results'},
+  es:{tabPlay:'Jugar',tabSystems:'Consolas',search:'Busca un juego…',kPlay:'Jugar',kSheet:'Ficha',kBack:'Atrás',kShelf:'Estante',
+      cont:'Continuar',recent:'Recientes',systems:'Tus consolas',games:'juegos',playOn:'Jugar en la consola',playHere:'Jugar aquí',
+      sheet:'Ficha del juego',played:'Jugado',times:'partidas',last:'Última vez',all:'Ver todos',ok:'Consola lista',busy:'Juego en curso',
+      sent:'Iniciado en la consola',fail:'La consola no inició el juego',running:'Ya hay un juego en la consola',pad:'Mando conectado',
+      none:'Aún no hay partidas: elige un juego abajo.',nolib:'La biblioteca de juegos no está disponible en este dispositivo.',today:'hoy',yday:'ayer',daysago:'hace {n} días',results:'Resultados'},
+  fr:{tabPlay:'Jouer',tabSystems:'Consoles',search:'Chercher un jeu…',kPlay:'Jouer',kSheet:'Fiche',kBack:'Retour',kShelf:'Étagère',
+      cont:'Reprendre',recent:'Récents',systems:'Vos consoles',games:'jeux',playOn:'Jouer sur la console',playHere:'Jouer ici',
+      sheet:'Fiche du jeu',played:'Joué',times:'parties',last:'Dernière fois',all:'Tout voir',ok:'Console prête',busy:'Jeu en cours',
+      sent:'Lancé sur la console',fail:'La console n\'a pas lancé le jeu',running:'Un jeu tourne déjà sur la console',pad:'Manette connectée',
+      none:'Aucune partie pour l\'instant : choisissez un jeu ci-dessous.',nolib:'La bibliothèque de jeux n’est pas disponible sur cet appareil.',today:'aujourd\'hui',yday:'hier',daysago:'il y a {n} jours',results:'Résultats'},
+  de:{tabPlay:'Spielen',tabSystems:'Konsolen',search:'Spiel suchen…',kPlay:'Spielen',kSheet:'Details',kBack:'Zurück',kShelf:'Regal',
+      cont:'Weiterspielen',recent:'Zuletzt',systems:'Deine Konsolen',games:'Spiele',playOn:'Auf der Konsole spielen',playHere:'Hier spielen',
+      sheet:'Spieldetails',played:'Gespielt',times:'Sitzungen',last:'Zuletzt',all:'Alle zeigen',ok:'Konsole bereit',busy:'Spiel läuft',
+      sent:'Auf der Konsole gestartet',fail:'Die Konsole hat das Spiel nicht gestartet',running:'Auf der Konsole läuft schon ein Spiel',pad:'Controller verbunden',
+      none:'Noch keine Partien: wähle unten ein Spiel.',nolib:'Die Spielebibliothek ist auf diesem Gerät nicht verfügbar.',today:'heute',yday:'gestern',daysago:'vor {n} Tagen',results:'Ergebnisse'},
+};
+const LANG = (() => { try { const l = (localStorage.getItem('nucleo.lang') || navigator.language || 'it').slice(0, 2); return STR[l] ? l : 'en'; } catch { return 'it'; } })();
+const T = (k, v) => { let s = (STR[LANG] || STR.en)[k] || STR.it[k] || k; if (v) for (const [a, b] of Object.entries(v)) s = s.replace('{' + a + '}', b); return s; };
+document.documentElement.lang = LANG;
+document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = T(e.dataset.t); });
+document.querySelectorAll('[data-tph]').forEach((e) => { e.placeholder = T(e.dataset.tph); });
+
+// --- dati -----------------------------------------------------------------------
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const imgUrl = (g) => g.img ? '/api/fs/read?path=' + g.img.split('/').map(encodeURIComponent).join('/') + (g.imgv ? '&v=' + g.imgv : '') : '';
+const getJSON = async (u) => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return r.json(); };
+const fmtTime = (s) => { s = s | 0; const h = (s / 3600) | 0, m = ((s % 3600) / 60) | 0; return h ? h + ' h ' + m + ' min' : m ? m + ' min' : s + ' s'; };
+// "last" delle statistiche di Core e' AAAAMMGG (nucleos-playstats.txt), non un timestamp
+const fmtWhen = (v) => {
+  const s = String(v || '');
+  if (!/^\d{8}$/.test(s)) return '';
+  const d = new Date(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8)), now = new Date();
+  const days = Math.round((new Date(now.toDateString()) - new Date(d.toDateString())) / 864e5);
+  return days <= 0 ? T('today') : days === 1 ? T('yday') : days < 30 ? T('daysago', { n: days }) : d.toLocaleDateString(LANG);
+};
+let SYSTEMS = [], RECENT = [], ASSETS = {};
+// la console: il render della scheda se c'e' (_wheel/con), se no la foto del
+// nostro archivio (/api/sysart) - stessa regola di Core
+function sysImg(id) {
+  const a = ASSETS[id] || {};
+  if (a.con) return '/api/fs/read?path=' + ['roms', '_wheel', 'con', id + '.png'].map(encodeURIComponent).join('/') + '&v=' + a.con;
+  if (a.sys) return '/api/sysart?id=' + encodeURIComponent(id) + '&v=' + a.sys;
+  return '';
+}
+// gioco senza copertina: la sua console sopra il titolo, non una tessera vuota
+function phHtml(g) {
+  const s = sysImg(g.system);
+  return `<div class="ph">${s ? `<img class="con" loading="lazy" src="${s}" alt="">` : ''}<span>${esc(g.name)}</span></div>`;
+}
+const sysName = (id) => (SYSTEMS.find((s) => s.id === id) || {}).name || id;
+
+// --- sfondo d'ambiente --------------------------------------------------------------
+let ambK = 0, ambUrl = '';
+function ambient(url) {
+  if (!url || url === ambUrl) return;
+  ambUrl = url;
+  const layers = document.querySelectorAll('#amb i');
+  const next = layers[ambK ^ 1], cur = layers[ambK];
+  const im = new Image();
+  im.onload = () => { next.style.backgroundImage = `url("${url}")`; next.classList.add('on'); cur.classList.remove('on'); ambK ^= 1; };
+  im.src = url;
+}
+
+// --- Continua -------------------------------------------------------------------------
+function renderHero(g) {
+  const h = $('hero');
+  if (!g) { h.innerHTML = `<div></div><div><div class="kick">${esc(T('cont'))}</div><p class="desc">${esc(T('none'))}</p></div>`; return; }
+  const u = imgUrl(g);
+  h.innerHTML = `
+    <div class="art">${u ? `<img src="${u}" alt="">` : ''}</div>
+    <div>
+      <div class="kick">${esc(T('cont'))} · ${esc(g.sysname || sysName(g.system))}</div>
+      <h1>${esc(g.name)}</h1>
+      <div class="meta">
+        ${g.secs ? `<span>${esc(T('played'))} <b>${esc(fmtTime(g.secs))}</b></span>` : ''}
+        ${g.plays ? `<span><b>${g.plays}</b> ${esc(T('times'))}</span>` : ''}
+        ${g.last ? `<span>${esc(T('last'))} <b>${esc(fmtWhen(g.last))}</b></span>` : ''}
+        ${g.year ? `<span>${esc(g.year)}</span>` : ''}${g.genre ? `<span>${esc(g.genre)}</span>` : ''}
+      </div>
+      ${g.desc ? `<p class="desc">${esc(g.desc)}</p>` : '<div style="height:18px"></div>'}
+      <div class="acts">
+        <button class="btn pri" data-act="play"><i class="glyph">A</i>${esc(T('playOn'))}</button>
+        <button class="btn" data-act="here">${esc(T('playHere'))}</button>
+        <button class="btn" data-act="sheet"><i class="glyph">Y</i>${esc(T('sheet'))}</button>
+      </div>
+    </div>`;
+  h.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => act(b.dataset.act, g)));
+  if (u) ambient(u);
+}
+
+// --- scaffali ----------------------------------------------------------------------------
+const PER_SHELF = 24;
+function tileHtml(g, i) {
+  const u = imgUrl(g);
+  return `<button class="tile" data-i="${i}">
+    <div class="cv">${u ? `<img loading="lazy" src="${u}" alt="">` : phHtml(g)}</div>
+    <div class="nm">${esc(g.name)}</div><div class="sub">${esc(g.sub || '')}</div></button>`;
+}
+function addShelf(id, title, count, games, opts = {}) {
+  const sec = document.createElement('section');
+  sec.className = 'shelf'; sec.id = 'sh-' + id;
+  sec.innerHTML = `<h2>${esc(title)}${count != null ? ` <small>${count} ${esc(T('games'))}</small>` : ''}</h2><div class="row"></div>`;
+  $('shelves').appendChild(sec);
+  if (games) fillShelf(sec, games, opts);
+  return sec;
+}
+function fillShelf(sec, games, opts = {}) {
+  const row = sec.querySelector('.row');
+  sec._games = games;
+  const shown = games.slice(0, PER_SHELF);
+  row.innerHTML = shown.map(tileHtml).join('') +
+    (games.length > PER_SHELF ? `<button class="tile more" data-more="1"><div class="cv">${esc(T('all'))}<br>${games.length}</div><div class="nm">&nbsp;</div></button>` : '');
+  wideCheck(sec);
+  row.querySelectorAll('.tile[data-i]').forEach((t) => {
+    const g = shown[+t.dataset.i];
+    t.addEventListener('click', () => openSheet(g));
+    t.addEventListener('mouseenter', () => { const u = imgUrl(g); if (u) ambient(u); });
+    t.addEventListener('focus', () => focusTile(t, g));
+  });
+  const more = row.querySelector('[data-more]');
+  if (more) more.addEventListener('click', () => { // tutto lo scaffale (bozza: semplicemente si allarga)
+    row.innerHTML = games.map(tileHtml).join(''); row.querySelectorAll('.tile').forEach((t) => {
+      const g = games[+t.dataset.i]; t.addEventListener('click', () => openSheet(g)); t.addEventListener('focus', () => focusTile(t, g)); });
+  });
+}
+// Copertine verticali o schermate orizzontali? Lo dicono le prime immagini dello
+// scaffale appena caricate: se la maggioranza e' larga, le tessere diventano larghe.
+function wideCheck(sec) {
+  const imgs = [...sec.querySelectorAll('.tile .cv > img')].slice(0, 6);   // le copertine, non le console dei segnaposto
+  if (!imgs.length) return;
+  let done = 0, wide = 0;
+  const tally = (im) => { if (im.naturalWidth) { done++; if (im.naturalWidth > im.naturalHeight * 1.1) wide++; }
+    if (done >= Math.min(3, imgs.length)) sec.classList.toggle('wide', wide * 2 > done); };
+  imgs.forEach((im) => { im.loading = 'eager'; if (im.complete) tally(im); else im.addEventListener('load', () => tally(im), { once: true }); });
+}
+function skeleton(sec, n = 8) {
+  sec.querySelector('.row').innerHTML = Array.from({ length: n }, () => '<div class="tile skel"><div class="cv"></div></div>').join('');
+}
+// uno scaffale per console, caricato quando entra in vista (il device e' un RK3326)
+const lazyIO = new IntersectionObserver((ents) => {
+  for (const e of ents) {
+    if (!e.isIntersecting) continue;
+    lazyIO.unobserve(e.target);
+    const sec = e.target, id = sec.dataset.sys;
+    getJSON('/api/library/games?sys=' + encodeURIComponent(id)).then((d) => {
+      const gs = (d.games || []).map((g) => Object.assign(g, { system: id, sub: g.year || g.genre || '' }));
+      gs.sort((a, b) => (b.img ? 1 : 0) - (a.img ? 1 : 0));   // prima chi ha la copertina: lo scaffale si legge
+      fillShelf(sec, gs);
+    }).catch(() => { sec.remove(); });
+  }
+}, { rootMargin: '400px 0px' });
+
+function renderSystemsRow() {
+  const sec = addShelf('systems', T('systems'), null, null);
+  const row = sec.querySelector('.row');
+  const list = SYSTEMS.filter((s) => s.count > 0).sort((a, b) => b.count - a.count);
+  row.innerHTML = list.map((s, i) => { const im = sysImg(s.id);
+    return `<button class="tile sys" data-i="${i}"><div class="cv">${im ? `<img class="con" loading="lazy" src="${im}" alt="">` : `<div class="ph">${esc(s.name)}</div>`}</div><div class="nm"><span>${esc(s.name)}</span><span class="n">${s.count}</span></div></button>`; }).join('');
+  row.querySelectorAll('.tile').forEach((t) => t.addEventListener('click', () => {
+    const el = $('sh-sys-' + list[+t.dataset.i].id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
+}
+
+// --- scheda del gioco --------------------------------------------------------------------
+let sheetGame = null;
+function openSheet(g) {
+  sheetGame = g;
+  const u = imgUrl(g);
+  $('sheetbox').innerHTML = `
+    <div class="cv">${u ? `<img src="${u}" alt="">` : phHtml(g)}</div>
+    <div>
+      <div class="kick" style="font:400 15px Bebas,Impact,sans-serif;letter-spacing:2px;color:var(--ac)">${esc(g.sysname || sysName(g.system))}</div>
+      <h3>${esc(g.name)}</h3>
+      <div class="meta">
+        ${g.year ? `<span>${esc(g.year)}</span>` : ''}${g.genre ? `<span>${esc(g.genre)}</span>` : ''}
+        ${g.players ? `<span>${esc(g.players)} 👤</span>` : ''}${g.dev ? `<span>${esc(g.dev)}</span>` : ''}
+        ${g.secs ? `<span>${esc(T('played'))} <b>${esc(fmtTime(g.secs))}</b></span>` : ''}
+      </div>
+      ${g.desc ? `<p>${esc(g.desc)}</p>` : '<div style="height:16px"></div>'}
+      <div class="acts">
+        <button class="btn pri" data-act="play"><i class="glyph">A</i>${esc(T('playOn'))}</button>
+        <button class="btn" data-act="here">${esc(T('playHere'))}</button>
+      </div>
+    </div>`;
+  $('sheetbox').querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => act(b.dataset.act, g)));
+  $('sheet').classList.add('on');
+  if (u) ambient(u);
+  setTimeout(() => { const b = $('sheetbox').querySelector('.btn.pri'); if (b) b.focus(); }, 30);
+}
+function closeSheet() { $('sheet').classList.remove('on'); sheetGame = null; if (lastTile) lastTile.focus(); }
+$('sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet') closeSheet(); });
+
+// --- azioni -------------------------------------------------------------------------------
+let toastT = 0;
+function say(msg) { $('chipt').textContent = msg; clearTimeout(toastT); toastT = setTimeout(refreshChip, 3500); }
+async function act(what, g) {
+  if (what === 'sheet') return openSheet(g);
+  if (what === 'here') { location.href = '/apps/console/?game=' + encodeURIComponent(g.system + '/' + g.file); return; }
+  try {
+    const r = await fetch('/api/library/launch', { method: 'POST', body: JSON.stringify({ sys: g.system, file: g.file }) });
+    const j = await r.json().catch(() => ({}));
+    say(r.ok && j.ok ? T('sent') : j.error === 'game_running' ? T('running') : T('fail'));
+  } catch { say(T('fail')); }
+}
+async function refreshChip() {
+  try { const g = await getJSON('/api/gamemode'); $('chip').classList.toggle('busy', !!g.gaming); $('chipt').textContent = T(g.gaming ? 'busy' : 'ok'); }
+  catch { $('chipt').textContent = ''; }
+}
+
+// --- fuoco: tastiera e joypad ----------------------------------------------------------------
+let lastTile = null;
+function focusTile(t, g) {
+  document.querySelectorAll('.tile.foc,.btn.foc').forEach((e) => e.classList.remove('foc'));
+  t.classList.add('foc'); lastTile = t;
+  const u = imgUrl(g); if (u) ambient(u);
+  t.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+}
+function focusables() { return [...document.querySelectorAll('#hero .btn, .shelf .tile:not(.skel)')]; }
+function rowsOf() { return [[...document.querySelectorAll('#hero .btn')], ...[...document.querySelectorAll('.shelf')].map((s) => [...s.querySelectorAll('.tile:not(.skel)')])].filter((r) => r.length); }
+function move(dx, dy) {
+  if ($('sheet').classList.contains('on')) {
+    const bs = [...$('sheetbox').querySelectorAll('.btn')]; const i = bs.indexOf(document.activeElement);
+    if (dx) bs[(i + dx + bs.length) % bs.length].focus(); return;
+  }
+  const rows = rowsOf(); const a = document.activeElement;
+  let ri = rows.findIndex((r) => r.includes(a));
+  if (ri < 0) { rows[0][0].focus(); return; }
+  let ci = rows[ri].indexOf(a);
+  if (dy) { ri = Math.max(0, Math.min(rows.length - 1, ri + dy)); ci = Math.min(ci, rows[ri].length - 1); }
+  if (dx) ci = Math.max(0, Math.min(rows[ri].length - 1, ci + dx));
+  rows[ri][ci].focus();
+  if (ri === 0) { document.querySelectorAll('.tile.foc').forEach((e) => e.classList.remove('foc')); $('main').scrollTo({ top: 0, behavior: 'smooth' }); }
+}
+document.addEventListener('focusin', (e) => {
+  if (e.target.classList.contains('btn')) { document.querySelectorAll('.btn.foc').forEach((x) => x.classList.remove('foc')); e.target.classList.add('foc'); }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.target.id === 'search') { if (e.key === 'Escape' || e.key === 'ArrowDown') { e.target.blur(); move(0, 0); } return; }
+  const k = e.key;
+  if (k === 'ArrowLeft') { move(-1, 0); e.preventDefault(); }
+  else if (k === 'ArrowRight') { move(1, 0); e.preventDefault(); }
+  else if (k === 'ArrowUp') { move(0, -1); e.preventDefault(); }
+  else if (k === 'ArrowDown') { move(0, 1); e.preventDefault(); }
+  else if (k === 'Escape' || k === 'Backspace') { if ($('sheet').classList.contains('on')) closeSheet(); }
+  else if (k === 'y' || k === 'Y') { const g = currentGame(); if (g) openSheet(g); }
+  else if (k === '/') { $('search').focus(); e.preventDefault(); }
+});
+function currentGame() {
+  const a = document.activeElement;
+  if (a && a.classList.contains('tile') && a.dataset.i != null) { const sec = a.closest('.shelf'); return sec && sec._games ? sec._games[+a.dataset.i] : null; }
+  if (a && a.closest('#hero')) return RECENT[0];
+  return null;
+}
+// Gamepad API: A (0) premi, B (1) indietro, Y (3) scheda, LB/RB (4/5) scaffale, croce (12-15) o stick sinistro
+const PAD = { prev: [], t: 0 };
+function padLoop() {
+  const p = [...(navigator.getGamepads ? navigator.getGamepads() : [])].find(Boolean);
+  if (p) {
+    if (!PAD.seen) { PAD.seen = 1; $('pad').textContent = '🎮 ' + T('pad'); $('pad').classList.add('on'); }
+    const b = (i) => p.buttons[i] && p.buttons[i].pressed;
+    const now = performance.now();
+    const edge = (i) => b(i) && !PAD.prev[i];
+    const ax = p.axes[0] || 0, ay = p.axes[1] || 0;
+    const dir = { l: b(14) || ax < -0.6, r: b(15) || ax > 0.6, u: b(12) || ay < -0.6, d: b(13) || ay > 0.6 };
+    const any = dir.l || dir.r || dir.u || dir.d;
+    if (any && (now - PAD.t > (PAD.held ? 110 : 260))) {
+      PAD.held = PAD.t && (now - PAD.t < 400); PAD.t = now;
+      move(dir.l ? -1 : dir.r ? 1 : 0, dir.u ? -1 : dir.d ? 1 : 0);
+    } else if (!any) { PAD.t = 0; PAD.held = 0; }
+    if (edge(0) && document.activeElement) document.activeElement.click();
+    if (edge(1) && $('sheet').classList.contains('on')) closeSheet();
+    if (edge(3)) { const g = currentGame(); if (g) openSheet(g); }
+    if (edge(4) || edge(5)) move(0, edge(4) ? -1 : 1);
+    PAD.prev = p.buttons.map((x) => x.pressed);
+  }
+  requestAnimationFrame(padLoop);
+}
+requestAnimationFrame(padLoop);
+
+// --- ricerca ---------------------------------------------------------------------------------
+let qT = 0;
+$('search').addEventListener('input', (e) => {
+  clearTimeout(qT);
+  const q = e.target.value.trim();
+  qT = setTimeout(async () => {
+    const old = $('sh-search'); if (old) old.remove();
+    if (q.length < 2) return;
+    const d = await getJSON('/api/library/search?limit=24&q=' + encodeURIComponent(q)).catch(() => ({}));
+    const gs = (d.games || d.results || []).map((g) => Object.assign({}, g, { system: g.system || g.sys, sub: g.sysname || sysName(g.system || g.sys) }));
+    const sec = addShelf('search', T('results') + ' · ' + q, gs.length, gs);
+    $('shelves').prepend(sec);
+    $('main').scrollTo({ top: $('hero').offsetHeight, behavior: 'smooth' });
+  }, 250);
+});
+
+// --- avvio -------------------------------------------------------------------------------------
+document.querySelectorAll('#nav button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('#nav button').forEach((x) => x.classList.toggle('on', x === b));
+  const el = b.dataset.v === 'systems' ? $('sh-systems') : $('hero');
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}));
+(async function boot() {
+  // The library lives on the device (capability games.library): elsewhere say so, and no polling, no requests.
+  // If the capability module cannot be loaded, the device's own answers decide, as before.
+  const libOk = await import('/nucleo-caps.js').then((m) => m.default.has('games.library'), () => true);
+  if (!libOk) { $('hero').innerHTML = `<div></div><div><p class="desc">${esc(T('nolib'))}</p></div>`; return; }
+  refreshChip(); setInterval(refreshChip, 15000);
+  const [lib, rec] = await Promise.all([getJSON('/api/library').catch(() => ({ systems: [] })), getJSON('/api/library/recent?limit=30').catch(() => ({ games: [] }))]);
+  SYSTEMS = lib.systems || []; ASSETS = lib.assets || {};
+  RECENT = (rec.games || []).map((g) => Object.assign(g, { sub: (g.sysname || sysName(g.system)) + (g.secs ? ' · ' + fmtTime(g.secs) : '') }));
+  renderHero(RECENT[0]);
+  if (RECENT.length > 1) addShelf('recent', T('recent'), null, RECENT.slice(1));
+  renderSystemsRow();
+  for (const s of SYSTEMS.filter((s) => s.count > 0).sort((a, b) => b.count - a.count)) {
+    const sec = addShelf('sys-' + s.id, s.name, s.count, null);
+    sec.dataset.sys = s.id; skeleton(sec); lazyIO.observe(sec);
+  }
+  const first = document.querySelector('#hero .btn'); if (first) first.focus();
+  // ?open=<sistema>/<file>: la scheda di quel gioco (un link condiviso, ANIMA)
+  const want = new URLSearchParams(location.search).get('open');
+  if (want && want.indexOf('/') > 0) {
+    const sys = want.slice(0, want.indexOf('/')), file = want.slice(want.indexOf('/') + 1);
+    const known = RECENT.find((g) => g.system === sys && g.file === file);
+    if (known) openSheet(known);
+    else getJSON('/api/library/games?sys=' + encodeURIComponent(sys)).then((d) => {
+      const g = (d.games || []).find((x) => x.file === file);
+      if (g) openSheet(Object.assign(g, { system: sys }));
+    }).catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>

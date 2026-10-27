@@ -1,0 +1,224 @@
+openapi: 3.1.0
+info:
+  title: NucleoOS device API
+  version: "1"
+  summary: What every NucleoOS backend serves so the shared web OS can run on it.
+  description: |
+    The contract between nucleo-webos (shell + apps) and the four backends: the Cardputer firmware,
+    the Handheld's server.py, the P4 firmware (nv_web) and NucleoOS Web's service worker.
+
+    - **Core** (this file): every backend serves it. `tests/conformance` checks it against any of them.
+    - **Optional**: grouped by capability in `contract/capabilities.json` (vocabulary in
+      `docs/capabilities.md`). A backend declares what it has in `GET /api/system/caps`; apps switch
+      features on from that list, never from the edition's name.
+    - Unknown `/api/*` routes answer **404 with a JSON body**, never an HTML page.
+    - Paths are logical (`/data/...`, `/system/...`), resolved by the backend inside its own storage root.
+
+    Routes actually registered by each backend today: `contract/routes.json`
+    (`tools/contract/extract_routes.py`).
+  license:
+    name: AGPL-3.0-or-later
+    identifier: AGPL-3.0-or-later
+
+servers:
+  - url: http://{device}
+    variables:
+      device:
+        default: nucleo.local
+
+components:
+  securitySchemes:
+    pairing:
+      type: apiKey
+      in: cookie
+      name: nucleo_session
+      description: Set by POST /api/pair when the device asks for a PIN. A device in "open" mode needs none.
+  schemas:
+    Caps:
+      type: object
+      required: [api, edition, version, caps]
+      additionalProperties: true
+      properties:
+        api:
+          type: integer
+          const: 1
+          description: Contract version. Capability names never change meaning, so a client that knows a lower version still reads `caps` and ignores names it does not know.
+        edition:
+          enum: [cardputer, handheld, p4, web]
+          description: For logs and support only. Apps decide from `caps`, never from this.
+        version:
+          type: string
+          description: The OS version running.
+        caps:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+            pattern: "^[a-z][a-z0-9]*(\\.[a-z0-9-]+)*$"
+          description: Capability names from contract/capabilities.json. Unknown names are ignored by clients.
+        limits:
+          type: object
+          additionalProperties: { type: integer }
+          description: |
+            Optional hints, e.g. `max_inflight` (concurrent requests the device handles well),
+            `fs_write_max` (bytes per /api/fs/write).
+    AuthStatus:
+      type: object
+      required: [paired]
+      properties:
+        paired: { type: boolean, description: "This client may call protected routes." }
+        required: { type: boolean, description: "Cardputer and P4 form: a PIN is needed." }
+        auth: { enum: [pin, open], description: "Handheld form of the same fact." }
+    Status:
+      type: object
+      required: [os, version]
+      additionalProperties: true
+      properties:
+        os: { const: NucleoOS }
+        version: { type: string }
+        uptime_s: { type: integer }
+        storage: { type: object }
+        network: { type: object }
+    App:
+      type: object
+      required: [id, route]
+      additionalProperties: true
+      properties:
+        id: { type: string, pattern: "^[a-z0-9][a-z0-9._-]{0,63}$" }
+        name: { type: string }
+        route: { type: string, description: "Same-origin path of the app's page." }
+        web_route: { type: string }
+        icon: { type: string }
+        enabled: { type: boolean }
+        category: { type: string }
+    Entry:
+      type: object
+      required: [name, type]
+      properties:
+        name: { type: string }
+        type: { enum: [file, dir] }
+        size: { type: integer }
+    Error:
+      type: object
+      properties:
+        ok: { const: false }
+        error: { type: string }
+
+paths:
+  /api/system/caps:
+    get:
+      summary: What this device can do (public, no pairing needed).
+      description: |
+        Cheap and side-effect free; clients cache it for the session. A device that predates this
+        route answers 404: clients then use shell/caps-fallback.json, generated from the backends'
+        source (exact for firmware already shipped).
+      responses:
+        "200":
+          description: Capabilities
+          content: { application/json: { schema: { $ref: "#/components/schemas/Caps" } } }
+  /api/status:
+    get:
+      summary: OS name and version, plus device state (shape varies by edition beyond the required fields).
+      responses:
+        "200": { description: Status, content: { application/json: { schema: { $ref: "#/components/schemas/Status" } } } }
+  /api/auth/status:
+    get:
+      summary: Whether this client is paired (public).
+      responses:
+        "200": { description: Pairing state, content: { application/json: { schema: { $ref: "#/components/schemas/AuthStatus" } } } }
+  /api/apps:
+    get:
+      summary: Installed apps.
+      security: [{ pairing: [] }, {}]
+      responses:
+        "200":
+          description: Apps
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [apps]
+                properties:
+                  apps: { type: array, items: { $ref: "#/components/schemas/App" } }
+  /api/associations:
+    get:
+      summary: Which app opens which file extension.
+      responses:
+        "200":
+          description: Associations
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  default_open: { type: object, additionalProperties: { type: string } }
+                  fallback: { type: string }
+  /api/fs/list:
+    get:
+      summary: Directory listing.
+      security: [{ pairing: [] }, {}]
+      parameters: [{ name: path, in: query, required: true, schema: { type: string } }]
+      responses:
+        "200":
+          description: Entries
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [entries]
+                properties:
+                  entries: { type: array, items: { $ref: "#/components/schemas/Entry" } }
+        "404": { description: No such directory }
+  /api/fs/read:
+    get:
+      summary: File content, raw bytes. Range requests are honoured where the backend supports them.
+      security: [{ pairing: [] }, {}]
+      parameters: [{ name: path, in: query, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: The bytes }
+        "404": { description: No such file }
+  /api/fs/write:
+    post:
+      summary: Write the request body to a file (created or replaced).
+      security: [{ pairing: [] }, {}]
+      parameters: [{ name: path, in: query, required: true, schema: { type: string } }]
+      requestBody: { content: { application/octet-stream: { schema: { type: string, format: binary } } } }
+      responses:
+        "200": { description: Written }
+  /api/fs/mkdir:
+    post:
+      summary: Create a directory. Not recursive on every backend; "already exists" is success.
+      security: [{ pairing: [] }, {}]
+      parameters: [{ name: path, in: query, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: Created or already there }
+  /api/fs/delete:
+    post:
+      summary: Delete a file or an empty directory.
+      security: [{ pairing: [] }, {}]
+      parameters: [{ name: path, in: query, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: Deleted }
+  /api/fs/move:
+    post:
+      summary: Move or rename.
+      security: [{ pairing: [] }, {}]
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string } }
+        - { name: to, in: query, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Moved }
+  /api/anima:
+    get:
+      summary: Ask the device's ANIMA. A backend whose ANIMA lives in the browser answers none:true.
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string } }
+        - { name: lang, in: query, schema: { type: string } }
+        - { name: mode, in: query, schema: { type: string } }
+      responses:
+        "200": { description: Reply, content: { application/json: { schema: { type: object } } } }
+  /api/anima/caps:
+    get:
+      summary: What the device-side ANIMA can do (empty or none where it lives in the browser).
+      responses:
+        "200": { description: ANIMA capabilities, content: { application/json: { schema: { type: object } } } }

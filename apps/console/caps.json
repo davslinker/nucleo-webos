@@ -1,0 +1,9 @@
+{
+  "requires": [
+    "games.library"
+  ],
+  "uses": [
+    "device.pad"
+  ],
+  "notes": "Detection: nucleo-caps.js (Caps.has). Handheld only: /api/library*, /api/saves*, /api/cheats*, /api/speed, /api/sysart, /api/pad/show + NucleoPad (/nucleopad.js, /ws). Without games.library the page says so and asks nothing; NucleoPad (index and player) only with Caps.has('device.pad'), then /api/pad/state core (state) decides the badge."
+}

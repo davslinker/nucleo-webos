@@ -1,0 +1,5 @@
+{
+  "requires": [],
+  "uses": [],
+  "notes": "Writes .jsdos to the SD via /api/fs/write; a 401 shows the pairing message."
+}

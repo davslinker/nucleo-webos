@@ -1,0 +1,7 @@
+{
+  "requires": [],
+  "uses": [
+    "device.mic"
+  ],
+  "notes": "Detection: nucleo-caps.js (Caps.has). Tuner: browser mic (getUserMedia) in a secure context; otherwise the Cardputer mic via micgate streamMic, only with Caps.has('device.mic') (else 'Microphone unavailable', no stream). Metronome itself: Web Audio only."
+}

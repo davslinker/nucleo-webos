@@ -1,0 +1,31 @@
+{
+  "id": "roms",
+  "name": "Gestione ROM",
+  "version": "1.0.0",
+  "description": "I giochi sulla scheda dal browser: trascini file o cartelle e finiscono nella cartella della console giusta (riconosciuta dalle firme del file), i multi-disco ricevono la loro playlist; il controllo trova file di macOS, giochi fuori posto, file vuoti, tracce mancanti e doppioni. Front end di /usr/local/bin/nucleos-roms via /api/roms.",
+  "category": "games",
+  "runtime": "web",
+  "entry_service": "",
+  "web_route": "/apps/roms/",
+  "icon": "assets/icon.svg",
+  "permissions": [
+    "system.events",
+    "storage.shared"
+  ],
+  "handles": {
+    "role": "none",
+    "extensions": []
+  },
+  "subscribes": [
+    "library.changed"
+  ],
+  "publishes": [],
+  "power": {
+    "budget_class": "low",
+    "wants_wakeup": []
+  },
+  "mesh": {
+    "exposes": [],
+    "consumes": []
+  }
+}

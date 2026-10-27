@@ -1,0 +1,7 @@
+{
+  "requires": [
+    "games.library"
+  ],
+  "uses": [],
+  "notes": "Detection: nucleo-caps.js (Caps.has). Handheld only: /api/library*, /api/gamemode, /api/sysart. Without Caps.has('games.library') the page says so: no status chip polling, no library requests."
+}

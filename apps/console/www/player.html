@@ -1,0 +1,365 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8">
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Console — Player</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#game{width:100vw;height:100vh}</style>
+</head><body>
+<div id="game"></div>
+<script>
+// FULLY OFFLINE: EmulatorJS keeps a CDN version-check / netplay reference; reject any
+// call to its external hosts so nothing ever leaves the device. Cores, the emulator
+// and the ROM are all served locally (EJS_pathtodata + the device fs), so blocking
+// these has no downside — it just guarantees offline operation.
+(function(){
+  var f = window.fetch;
+  var ext = /emulatorjs\.org|fontawesome|discord|githubusercontent|(^|\/\/)github\.com/;
+  window.fetch = function(u){ try{ if(ext.test(String(u))) return Promise.reject(new Error('offline')); }catch(e){} return f.apply(this, arguments); };
+  var X = XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open = function(m, u){ if(ext.test(String(u))) u = 'data:application/json,{}'; return X.apply(this, [m, u].concat([].slice.call(arguments,2))); };
+})();
+// EmulatorJS host, one game per iframe (no reload gymnastics). Config from query:
+//   core = EmulatorJS core name, rom = ROM URL (device /api/fs/read), name = title.
+var q = new URLSearchParams(location.search);
+window.EJS_player        = '#game';
+window.EJS_core          = q.get('core');
+window.EJS_gameUrl       = q.get('rom');
+window.EJS_gameName      = q.get('name') || 'game';
+window.EJS_pathtodata    = '/apps/console/emulatorjs/';   // self-hosted, offline
+window.EJS_startOnLoaded = true;
+window.EJS_color         = '#2dd4bf';
+window.EJS_alignStartButton = 'center';
+window.EJS_backgroundColor  = '#0b0c10';
+// keep it self-contained: never phone home for cores/threads (no COOP/COEP here)
+window.EJS_threads = false;
+// Only the WebGL2 core build is deployed (no -legacy variant on device) - most of
+// cores.json doesn't set defaultWebGL2 (only the heavy 3D cores do), so EmulatorJS's
+// own webgl2Enabled detection falls back to false and requests a "<core>-legacy-wasm.data"
+// file that doesn't exist -> "EJS_Runtime is not defined". Force it on for every core.
+window.EJS_defaultOptions = { webgl2Enabled: 'enabled' };
+// The emulator's own menus (save state, screenshot, controls) ship as language
+// packs, and EmulatorJS otherwise picks one from navigator.language - the
+// BROWSER's language. That's the phone's setting, not NucleoOS's: set the device
+// to German and the game menu still answered in whatever the phone speaks. Ask the
+// device (same /api/lang the library page and Core read) and load the emulator only
+// once we know, since EJS_language must be set before the loader runs.
+//   Packs are named "it-IT.json" etc, not the bare "it" the auto-detect derives ->
+//   404 (harmless, caught, but the language is silently dropped). Map the real
+//   filenames. This release ships no French pack, so fr falls through to
+//   EmulatorJS's own English default rather than to a 404.
+var EJS_LANG = { it:'it-IT', en:'en-US', es:'es-ES', de:'de-GER' };
+function bootEmulator(lang) {
+  window.NUC_LANG = lang || 'it';        // the save-sync messages speak it too
+  if (EJS_LANG[lang]) window.EJS_language = EJS_LANG[lang];
+  var s = document.createElement('script');
+  s.src = '/apps/console/emulatorjs/loader.js';
+  document.body.appendChild(s);
+}
+fetch('/api/lang', { cache: 'no-store' })
+  .then(function (r) { return r.json(); })
+  .then(function (d) { bootEmulator(d && d.lang); })
+  .catch(function () { bootEmulator(); });   // no answer -> EmulatorJS's own default, never a 404 pack
+</script>
+<script src="/nucleopad.js"></script>
+<script>
+// NucleoPad: if the device's physical joypad is on loan to us (paired in the
+// Console app), drive the game with it. The module hands us RAW device buttons;
+// translating them is our job, not the OS's.
+//
+// Left  = this board's SDL button (nucleos-core/src/main.c btn_action, verified
+//         against /etc/emulationstation/es_input.cfg "play_joystick").
+// Right = EmulatorJS/libretro button index (read off emulator.min.js's default
+//         control scheme: 0=B 1=Y 2=SELECT 3=START 4=UP 5=DOWN 6=LEFT 7=RIGHT
+//         8=A 9=X 10=L 11=R).
+var PAD_TO_EJS = { 0:8, 1:0, 2:9, 3:1, 4:10, 5:11, 8:2, 9:3, 14:4, 15:5, 16:6, 17:7 };
+// SDL_HAT_* bitmask -> the four EmulatorJS d-pad indices. This board reports the
+// d-pad as buttons 14-17, but forwarding the hat too costs nothing and makes the
+// same code work on a board that wires it as a hat instead.
+var HAT_BITS = [[1,4],[2,7],[4,5],[8,6]];   // [mask bit, EJS index]: UP RIGHT DOWN LEFT
+var hatPrev = 0;
+
+function ejs() {
+  var e = window.EJS_emulator;
+  return (e && e.gameManager && e.started) ? e.gameManager : null;
+}
+function msg(s) { try { window.EJS_emulator.displayMessage(s); } catch (e) {} }
+
+// ---- battery save shared with the handheld ---------------------------------
+// ONLY the .srm travels - the cartridge's battery RAM, i.e. the save the player
+// made INSIDE the game. Never a save state: a state is a dump of the emulator's
+// own internals and belongs to one core build, so one crossing between the WASM
+// core here and the native core on the device does not fail cleanly, it corrupts
+// the game. EmulatorJS keeps its states in the browser (IDBFS on /data/saves) and
+// that is where they stay.
+//
+// EmulatorJS mounts IDBFS at /data/saves and points RetroArch's
+// savefile_directory at it, so getSaveFile() hands us the very bytes the device
+// writes as <game>.srm - the two are the same format because they are the same
+// emulator family reading the same cartridge RAM.
+var SAVE = {
+  sys: q.get('sys') || '', file: q.get('file') || '',
+  base: 0,           // mtime of the device copy we started from - the conflict test
+  last: '',          // fingerprint of what we last pushed, so we don't re-send it
+  busy: false
+};
+function saveEnabled() { return !!(SAVE.sys && SAVE.file); }
+
+function fingerprint(u8) {
+  // Cheap and good enough to answer "did anything change since last push".
+  var h = 5381, step = Math.max(1, Math.floor(u8.length / 4096));
+  for (var i = 0; i < u8.length; i += step) h = ((h * 33) ^ u8[i]) >>> 0;
+  return u8.length + ':' + h;
+}
+
+// Pull the device's save in and hand it to the running core.
+async function savePull() {
+  if (!saveEnabled()) return;
+  try {
+    var r = await fetch('/api/saves?sys=' + encodeURIComponent(SAVE.sys) +
+                        '&file=' + encodeURIComponent(SAVE.file), { cache: 'no-store' });
+    if (!r.ok) return;
+    var info = await r.json();
+    SAVE.base = info.mtime || 0;
+    if (!info.exists) return;
+    var b = await fetch('/api/saves/read?sys=' + encodeURIComponent(SAVE.sys) +
+                        '&file=' + encodeURIComponent(SAVE.file), { cache: 'no-store' });
+    if (!b.ok) return;
+    var bytes = new Uint8Array(await b.arrayBuffer());
+    var g = ejs(); if (!g || !bytes.length) return;
+    // Write it where the core looks, then tell the core to re-read: that second
+    // call is the point - the game has already booted by now, so dropping the
+    // file alone would be invisible until a restart.
+    g.FS.writeFile(g.getSaveFilePath(), bytes);
+    g.loadSaveFiles();
+    SAVE.last = fingerprint(bytes);
+    msg(TXT.pulled);
+  } catch (e) {}
+}
+
+// Push what the player has saved back to the device.
+async function savePush(force) {
+  if (!saveEnabled() || SAVE.busy) return;
+  var g = ejs(); if (!g) return;
+  var bytes;
+  try { bytes = g.getSaveFile(); } catch (e) { return; }
+  if (!bytes || !bytes.length) return;
+  var fp = fingerprint(bytes);
+  if (fp === SAVE.last && !force) return;              // nothing new since last time
+  SAVE.busy = true;
+  try {
+    var url = '/api/saves?sys=' + encodeURIComponent(SAVE.sys) +
+              '&file=' + encodeURIComponent(SAVE.file) + '&base=' + SAVE.base +
+              (force ? '&force=1' : '');
+    // keepalive lets the push survive the page being torn down - the exit path IS
+    // a teardown (the Console sets the iframe to about:blank right after the exit
+    // message, cancelling any plain in-flight fetch: the quit-save was being lost).
+    // Browsers cap keepalive bodies at 64KB, so a big flash save (128KB GBA) falls
+    // back to a normal fetch - worse on exit, but never a push that fails outright.
+    var r = await fetch(url, { method: 'POST', body: bytes, keepalive: bytes.length < 60000 });
+    if (r.status === 409) {
+      // The handheld's copy moved while we were playing. Never resolve this by a
+      // rule: a save is the one file the player cannot get back.
+      var d = await r.json();
+      var when = d.device && d.device.mtime ? new Date(d.device.mtime * 1000).toLocaleString() : '?';
+      if (confirm(TXT.conflict.replace('%s', when))) { SAVE.busy = false; return savePush(true); }
+      SAVE.busy = false; return;
+    }
+    if (r.status === 401) { msg(TXT.needPair); SAVE.busy = false; return; }
+    if (r.ok) {
+      var out = await r.json();
+      SAVE.base = out.mtime || SAVE.base;
+      SAVE.last = fp;
+      msg(TXT.pushed);
+    }
+  } catch (e) {}
+  SAVE.busy = false;
+}
+
+// Same five languages as the rest of the OS. Read lazily through a proxy: the
+// device answers /api/lang only after this file has parsed, and a message shown
+// in the wrong language is worse than one shown a beat later.
+var TXT_ALL = {
+  it: { pulled:'Salvataggio del dispositivo caricato', pushed:'Salvataggio inviato al dispositivo',
+        needPair:'Browser non accoppiato: salvataggio non inviato',
+        stateSave:'STATO 1 salvato (solo in questo browser)', stateLoad:'STATO 1 caricato (solo in questo browser)',
+        conflict:'Sul dispositivo c\'è un salvataggio più recente (%s).\n\nSovrascriverlo con quello di questa partita?' },
+  en: { pulled:'Save loaded from the device', pushed:'Save sent to the device',
+        needPair:'Browser not paired: save not sent',
+        stateSave:'STATE 1 saved (this browser only)', stateLoad:'STATE 1 loaded (this browser only)',
+        conflict:'The device has a newer save (%s).\n\nOverwrite it with this session\'s?' },
+  es: { pulled:'Partida cargada desde el dispositivo', pushed:'Partida enviada al dispositivo',
+        needPair:'Navegador sin emparejar: partida no enviada',
+        stateSave:'ESTADO 1 guardado (solo en este navegador)', stateLoad:'ESTADO 1 cargado (solo en este navegador)',
+        conflict:'El dispositivo tiene una partida más reciente (%s).\n\n¿Sobrescribirla con la de esta sesión?' },
+  fr: { pulled:'Sauvegarde chargée depuis l\'appareil', pushed:'Sauvegarde envoyée à l\'appareil',
+        needPair:'Navigateur non appairé : sauvegarde non envoyée',
+        stateSave:'ÉTAT 1 enregistré (ce navigateur seulement)', stateLoad:'ÉTAT 1 chargé (ce navigateur seulement)',
+        conflict:'L\'appareil a une sauvegarde plus récente (%s).\n\nL\'écraser avec celle de cette partie ?' },
+  de: { pulled:'Spielstand vom Gerät geladen', pushed:'Spielstand ans Gerät gesendet',
+        needPair:'Browser nicht gekoppelt: Spielstand nicht gesendet',
+        stateSave:'STATUS 1 gespeichert (nur in diesem Browser)', stateLoad:'STATUS 1 geladen (nur in diesem Browser)',
+        conflict:'Auf dem Gerät liegt ein neuerer Spielstand (%s).\n\nMit dem dieser Sitzung überschreiben?' }
+};
+var TXT = new Proxy({}, { get: function (_, k) {
+  var L = TXT_ALL[window.NUC_LANG] || TXT_ALL.it;
+  return L[k] || TXT_ALL.it[k] || String(k);
+} });
+
+if (saveEnabled()) {
+  // Pull once the core is really running, then push on a slow beat and whenever
+  // the page goes away - a browser tab can be closed without warning, and
+  // pagehide is the last moment that still runs.
+  var pullTimer = setInterval(function () { if (ejs()) { clearInterval(pullTimer); savePull(); } }, 400);
+  setInterval(function () { savePush(false); }, 30000);
+  window.addEventListener('pagehide', function () { savePush(false); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) savePush(false); });
+}
+
+// ---- hotkeys: SELECT + <button>, the convention every RetroArch handheld user
+// already has in their fingers. Without these you can launch a game with the pad
+// and then be stranded in it - the pad drives the emulator, so going back needed
+// a mouse. SELECT is the modifier: while it's held its combos act and NOTHING is
+// injected, so a game never sees a stray START from a hotkey press.
+//   SELECT+START -> back to the library   ·   SELECT+R save   ·   SELECT+L load
+// The exit fires on the PRESS, no hold: SELECT+START is the RetroArch quit combo
+// and everyone taps it. It was a 1s hold at first and that read as broken - you
+// press, the overlay says something, nothing happens, because you let go at
+// ~200ms. Two buttons at once is already deliberate enough.
+var B_SELECT = 8, B_START = 9, B_L = 4, B_R = 5;
+var HOTKEY = {}; HOTKEY[B_START] = HOTKEY[B_L] = HOTKEY[B_R] = 1;
+var down = {}, comboUsed = false;
+var delivered = {};   // buttons whose PRESS reached the game: their release must too
+
+function exitToLibrary() {
+  // Push the battery save FIRST: leaving the game is exactly when the player
+  // expects what they saved to be on the handheld.
+  try { savePush(false); } catch (e) {}
+  // The player runs in the Console's iframe; the grid owns the overlay, so ask it
+  // to close us. Standalone (opened by URL, no parent) -> nothing to ask, just stop.
+  try {
+    if (window.parent && window.parent !== window) window.parent.postMessage({ t: 'nucleopad.exit' }, '*');
+    else window.EJS_emulator.pause();
+  } catch (e) {}
+}
+
+NucleoPad.onButton(function (d) {
+  var g = ejs(); if (!g) return;                   // game not running yet -> nothing to drive
+  down[d.b] = !!d.v;
+
+  // SELECT is the modifier, so it is NEVER injected on press - at press time we
+  // can't know yet whether a combo is coming. On release, if no hotkey fired, we
+  // deliver it as a real quick tap, so a game that actually uses SELECT (insert
+  // coin, mode switch) still works. Injecting on press instead would leave SELECT
+  // stuck down forever in the game whenever a combo swallowed its release.
+  if (d.b === B_SELECT) {
+    if (d.v) return;
+    if (comboUsed) { comboUsed = false; return; }  // it was a hotkey: the game sees nothing
+    g.simulateInput(0, PAD_TO_EJS[B_SELECT], 1);
+    setTimeout(function () { var x = ejs(); if (x) x.simulateInput(0, PAD_TO_EJS[B_SELECT], 0); }, 60);
+    return;
+  }
+
+  // A hotkey while SELECT is held: act on it and keep it from the game. Buttons
+  // that are NOT hotkeys pass through untouched, so SELECT+<anything else> stays
+  // the game's business, not ours.
+  if (down[B_SELECT] && HOTKEY[d.b]) {
+    if (!d.v) {                                    // hotkeys act on press only - but a
+      if (delivered[d.b]) {                        // press the game DID see (held before
+        delivered[d.b] = 0;                        // SELECT went down) must still get its
+        g.simulateInput(0, PAD_TO_EJS[d.b], 0);    // release, or it stays stuck down.
+      }
+      return;
+    }
+    comboUsed = true;
+    if (d.b === B_START) { exitToLibrary(); return; }
+    try {
+      // Quick save/load are EmulatorJS STATES: they live in this browser and do
+      // not cross to the handheld (a state belongs to one core build). The label
+      // says so rather than letting the player assume otherwise - what does cross
+      // is the in-game save, handled by savePush/savePull.
+      if      (d.b === B_R) { g.quickSave(1); msg(TXT.stateSave); }
+      else if (d.b === B_L) { g.quickLoad(1); msg(TXT.stateLoad); }
+      // No fullscreen hotkey: requestFullscreen() needs a real user gesture and a
+      // pad button off a WebSocket isn't one, so it would just fail silently.
+      // Fullscreen is the ⛶ button in the Console; the game inherits it.
+    } catch (e) {}
+    return;
+  }
+
+  var idx = PAD_TO_EJS[d.b];
+  if (idx === undefined) return;                   // a button this game has no use for
+  delivered[d.b] = d.v ? 1 : 0;
+  g.simulateInput(0, idx, d.v ? 1 : 0);            // player 0 = P1 (d.player is reserved for 2P co-op)
+});
+
+NucleoPad.onHat(function (d) {
+  var g = ejs(); if (!g) return;
+  for (var i = 0; i < HAT_BITS.length; i++) {
+    var bit = HAT_BITS[i][0], idx = HAT_BITS[i][1];
+    var now = (d.m & bit) ? 1 : 0, was = (hatPrev & bit) ? 1 : 0;
+    if (now !== was) g.simulateInput(0, idx, now);  // edge only: don't spam a held direction
+  }
+  hatPrev = d.m;
+});
+
+// ---- analog sticks ---------------------------------------------------------
+// This board really does have two (evdev ABS_X/Y + ABS_RX/RY on play_joystick),
+// and Core forwards them - they were simply never consumed here, so they went
+// nowhere. EmulatorJS models an axis as TWO half-axis slots, one per direction,
+// each taking a positive magnitude (read off emulator.min.js's own gamepad path):
+//   16/17 LEFT_STICK_X +/-   18/19 LEFT_STICK_Y +/-
+//   20/21 RIGHT_STICK_X +/-  22/23 RIGHT_STICK_Y +/-
+// So one SDL axis drives two slots: the live side gets |value|, the other 0.
+var AXIS_TO_EJS = { 0: [16, 17], 1: [18, 19], 2: [20, 21], 3: [22, 23] };
+var DEADZONE = 3200;   // ~10% of 32767: these sticks rest slightly off-centre and
+                       // would otherwise creep the character forever.
+
+NucleoPad.onAxis(function (d) {
+  var g = ejs(); if (!g) return;
+  var pair = AXIS_TO_EJS[d.a];
+  if (!pair) return;                                 // an axis this board has but the core doesn't use
+  var v = d.v;
+  if (v > -DEADZONE && v < DEADZONE) v = 0;
+  if (v > 0) { g.simulateInput(0, pair[0], v);  g.simulateInput(0, pair[1], 0); }
+  else       { g.simulateInput(0, pair[1], -v); g.simulateInput(0, pair[0], 0); }
+});
+
+// consume an already-paired session; never asks on its own. Only where the device has the joypad (device.pad).
+import('/nucleo-caps.js').then(function (m) { return m.default.has('device.pad'); }, function () { return true; })
+  .then(function (ok) { if (ok) NucleoPad.listen().refresh(); });
+
+// ---- the same way out for the OTHER input sources ---------------------------
+// EmulatorJS already drives the game from a gamepad plugged into this pc and from
+// the keyboard - but it has no idea this player lives inside the Console, so
+// neither could get BACK to the library. Only the borrowed device pad could,
+// which would make a local pad a second-class citizen for no reason.
+addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') { e.preventDefault(); exitToLibrary(); }
+});
+
+// Local gamepad: same SELECT+START, in the browser's standard mapping (8=Select,
+// 9=Start - different numbers from the device's own, same gesture for the user).
+// Edge-detected: the Gamepad API only exposes a snapshot, never events.
+// The poll only runs while a pad is actually there - same lesson the library
+// page already learned: an unconditional rAF chain is 60 wake-ups a second on a
+// phone that will never have a USB gamepad. gamepadconnected wakes it up.
+var GP_SELECT = 8, GP_START = 9, gpWas = false, gpOn = false;
+function gpExitPoll() {
+  var pads = (navigator.getGamepads ? navigator.getGamepads() : []) || [];
+  var any = false, now = false;
+  for (var i = 0; i < pads.length; i++) {
+    var p = pads[i];
+    if (!p) continue;
+    any = true;
+    if (p.buttons && p.buttons[GP_SELECT] && p.buttons[GP_START] &&
+        p.buttons[GP_SELECT].pressed && p.buttons[GP_START].pressed) now = true;
+  }
+  if (now && !gpWas) exitToLibrary();
+  gpWas = now;
+  if (!any) { gpOn = false; return; }              // last pad gone: stop looking
+  requestAnimationFrame(gpExitPoll);
+}
+function gpStart() { if (!gpOn) { gpOn = true; requestAnimationFrame(gpExitPoll); } }
+addEventListener('gamepadconnected', gpStart);
+if (((navigator.getGamepads && navigator.getGamepads()) || []).some(Boolean)) gpStart();
+</script>
+</body></html>

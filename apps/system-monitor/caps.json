@@ -1,0 +1,7 @@
+{
+  "requires": [],
+  "uses": [
+    "diag"
+  ],
+  "notes": "Detection: nucleo-caps.js (Caps.has). /api/cpu and /api/heap (RAM/CPU tabs) only with Caps.has('diag'); without it, or when /api/cpu is missing, the CPU tab shows 'unavailable'. Data shape decides the view: microcontroller (free_heap, internal SRAM, per-core load) or Linux (status.mem, total/available/swap, loadavg + SoC temperature)."
+}

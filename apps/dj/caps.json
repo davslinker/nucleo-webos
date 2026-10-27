@@ -1,0 +1,5 @@
+{
+  "requires": [],
+  "uses": [],
+  "notes": "media_alt from /api/fs/mounts adds the old ROM-card music folder on the Handheld; empty elsewhere."
+}

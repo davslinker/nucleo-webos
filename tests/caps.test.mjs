@@ -1,0 +1,112 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+// nucleo-caps.js: the one answer to "what can this device do". The fallback must recognise every edition
+// from the /api/status it really sends today (shapes copied from each backend's source), and fail closed.
+//
+//   node --test tests/caps.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolveCaps, editionFromStatus } from '../shell/nucleo-caps.js';
+import { createBroker } from '../shell/appbroker.js';
+
+const TABLE = JSON.parse(readFileSync(new URL('../shell/caps-fallback.json', import.meta.url), 'utf8'));
+const VOCAB = JSON.parse(readFileSync(new URL('../contract/capabilities.json', import.meta.url), 'utf8')).caps;
+
+// What each backend's /api/status returns today (fields that matter; see contract/routes.json for sources).
+const STATUS = {
+  cardputer: { os: 'NucleoOS', version: '0.7.5', built: 'Oct 24 2026', ota: { running: 'ota_0', pending: false } },
+  handheld: { os: 'NucleoOS', version: '0.9.2', webos: '2026.10', uptime_s: 5, mem: { total_bytes: 1, available_bytes: 1 } },
+  p4: { os: 'NucleoOS', version: '1.2.189', uptime_s: 9, free_heap: 1, storage: { fs: 'fat' }, ota: { active: 'ota_1', boot: 'ota_1' } },
+  web: { os: 'NucleoOS', version: 'web', webos: 'web', mem: { total_bytes: 0 }, storage: { fs: 'IndexedDB' }, network: { mode: 'web' } },
+};
+
+function device({ caps = null, status = null, table = TABLE } = {}) {
+  const log = [];
+  const fetchFn = async (url) => {
+    log.push(url);
+    const j = (o) => new Response(JSON.stringify(o), { status: 200, headers: { 'content-type': 'application/json' } });
+    if (url === '/api/system/caps') return caps ? j(caps) : new Response('{"ok":false,"error":"unimplemented"}', { status: 404 });
+    if (url === '/api/status') return status ? j(status) : new Response('no', { status: 404 });
+    if (url === '/caps-fallback.json') return table ? j(table) : new Response('no', { status: 404 });
+    return new Response('no', { status: 404 });
+  };
+  return { fetchFn, log };
+}
+
+test('the device answer wins, and costs exactly one request', async () => {
+  const d = device({ caps: { api: 1, edition: 'p4', version: '1.3.0', caps: ['vault.sealed', 'ai.relay'], limits: { max_inflight: 4 } } });
+  const c = await resolveCaps({ fetchFn: d.fetchFn });
+  assert.equal(c.source, 'device');
+  assert.deepEqual(c.caps, ['vault.sealed', 'ai.relay']);
+  assert.deepEqual(c.limits, { max_inflight: 4 });
+  assert.deepEqual(d.log, ['/api/system/caps']);
+});
+
+test('every edition is recognised from the /api/status it sends today', () => {
+  for (const [ed, s] of Object.entries(STATUS)) assert.equal(editionFromStatus(s), ed, ed);
+  assert.equal(editionFromStatus({ os: 'Other', ota: { running: 'x' } }), null);
+  assert.equal(editionFromStatus({ os: 'NucleoOS' }), null);
+  assert.equal(editionFromStatus(null), null);
+});
+
+test('without /api/system/caps: the fallback table for the recognised edition', async () => {
+  for (const [ed, status] of Object.entries(STATUS)) {
+    const c = await resolveCaps({ fetchFn: device({ status }).fetchFn });
+    assert.equal(c.source, 'fallback', ed);
+    assert.equal(c.edition, ed);
+    assert.deepEqual(c.caps, TABLE.editions[ed], ed);
+  }
+});
+
+test('the user\'s two examples: the Cardputer microphone and the R36 joypad stay where they belong', async () => {
+  const cp = await resolveCaps({ fetchFn: device({ status: STATUS.cardputer }).fetchFn });
+  const hh = await resolveCaps({ fetchFn: device({ status: STATUS.handheld }).fetchFn });
+  const p4 = await resolveCaps({ fetchFn: device({ status: STATUS.p4 }).fetchFn });
+  const web = await resolveCaps({ fetchFn: device({ status: STATUS.web }).fetchFn });
+  assert.ok(cp.caps.includes('device.mic') && !hh.caps.includes('device.mic') && !p4.caps.includes('device.mic') && !web.caps.includes('device.mic'));
+  assert.ok(hh.caps.includes('device.pad') && !cp.caps.includes('device.pad') && !p4.caps.includes('device.pad') && !web.caps.includes('device.pad'));
+  // and the P4 dead apps found in phase 2 stay dead nowhere: P4 has no IR, link or device voice
+  for (const c of ['device.ir', 'device.link', 'device.voice', 'ota', 'mail.smtp']) assert.ok(!p4.caps.includes(c), c);
+});
+
+test('fail closed: unknown device, missing table, or nothing reachable means no capability', async () => {
+  for (const d of [device({ status: { os: 'NucleoOS', version: '9' } }), device({ status: STATUS.cardputer, table: null }), device()]) {
+    const c = await resolveCaps({ fetchFn: d.fetchFn });
+    assert.equal(c.source, 'none');
+    assert.deepEqual(c.caps, []);
+  }
+  const throws = await resolveCaps({ fetchFn: async () => { throw new TypeError('offline'); } });
+  assert.deepEqual(throws.caps, []);
+});
+
+test('a hostile or broken answer cannot inject anything but plain names', async () => {
+  const c = await resolveCaps({ fetchFn: device({ caps: { api: 1, edition: '<img>', caps: ['ok.cap', '<script>', 42, null, 'x'.repeat(80)], limits: { a: -1, max_inflight: 2, 'bad key': 3, n: 'x' } } }).fetchFn });
+  assert.deepEqual(c.caps, ['ok.cap']);
+  assert.equal(c.edition, null);
+  assert.deepEqual(c.limits, { max_inflight: 2 });
+  const bad = await resolveCaps({ fetchFn: device({ caps: { api: 'one', caps: ['x'] }, status: STATUS.p4 }).fetchFn });
+  assert.equal(bad.source, 'fallback', 'a malformed caps answer falls back instead of being trusted');
+});
+
+test('a newer contract version is still read: names never change meaning', async () => {
+  const c = await resolveCaps({ fetchFn: device({ caps: { api: 3, edition: 'web', version: 'x', caps: ['games.roms', 'future.thing'] } }).fetchFn });
+  assert.equal(c.source, 'device');
+  assert.deepEqual(c.caps, ['games.roms', 'future.thing']);
+});
+
+test('the fallback table only names capabilities of the vocabulary, and covers the four editions', () => {
+  assert.deepEqual(Object.keys(TABLE.editions).sort(), ['cardputer', 'handheld', 'p4', 'web']);
+  for (const [ed, caps] of Object.entries(TABLE.editions)) for (const c of caps) assert.ok(c in VOCAB, `${ed}: ${c}`);
+});
+
+test('sys.caps hands the same list to a sandboxed app, and only the list', async () => {
+  const sent = [];
+  const src = { postMessage: (m) => sent.push(m) };
+  const getCaps = async () => ({ source: 'device', edition: 'cardputer', version: '1', caps: ['device.mic'], limits: { max_inflight: 2 } });
+  const h = createBroker({ findApp: (s) => (s === src ? { id: 'x', permissions: [] } : null), getCaps });
+  await h({ data: { type: 'nucleo.broker', id: 1, method: 'sys.caps', args: {} }, source: src });
+  assert.deepEqual(sent[0], { type: 'nucleo.broker.reply', id: 1, ok: true, caps: ['device.mic'] });
+  const h2 = createBroker({ findApp: (s) => (s === src ? { id: 'x', permissions: [] } : null) });
+  await h2({ data: { type: 'nucleo.broker', id: 2, method: 'sys.caps', args: {} }, source: src });
+  assert.deepEqual(sent[1].caps, [], 'no caps source: an empty list, not an error');
+});

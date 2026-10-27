@@ -1,0 +1,7 @@
+{
+  "requires": [
+    "device.link"
+  ],
+  "uses": [],
+  "notes": "Detection: nucleo-caps.js (Caps.has). Cardputer ESP-NOW link: /api/link/*. Without Caps.has('device.link') the page says so: no listen, no polling, no request."
+}

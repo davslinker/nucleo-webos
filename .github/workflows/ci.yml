@@ -1,0 +1,34 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Legal files present
+        run: |
+          for f in LICENSE COMMERCIAL.md CLA.md CONTRIBUTING.md TRADEMARKS.md; do
+            test -s "$f" || { echo "missing $f"; exit 1; }
+          done
+          head -1 LICENSE | grep -q "GNU AFFERO GENERAL PUBLIC LICENSE"
+      - name: No secrets or personal data
+        run: python tools/check_secrets.py
+      - name: SPDX headers
+        run: python tools/check_spdx.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Broker and sandboxed apps
+        run: node --test tests/appbroker.test.mjs tests/sandboxed-apps.test.mjs tests/caps.test.mjs
+      - name: Capability table and docs are current, apps name known capabilities
+        run: python tools/contract/gen_caps.py --check

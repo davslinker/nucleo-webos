@@ -1,0 +1,7 @@
+{
+  "requires": [],
+  "uses": [
+    "time.set"
+  ],
+  "notes": "Detection: nucleo-caps.js (Caps.has). POST /api/time/set once, best effort, when the device clock is not synced and Caps.has('time.set'); failure only shows the 'waiting' state."
+}

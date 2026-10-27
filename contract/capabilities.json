@@ -1,0 +1,317 @@
+{
+  "_doc": "The capability vocabulary (docs/capabilities.md). 'markers': the capability is present on a backend that registers ANY of these routes (from contract/routes.json). 'not_on': editions where a marker route exists but does not provide the capability (a stub that answers 'unavailable', or a different meaning), with the reason. 'only': editions that have it without a route to show it. tools/contract/gen_caps.py turns this into shell/caps-fallback.json, used when a device does not answer /api/system/caps yet.",
+  "caps": {
+    "ai.relay": {
+      "what": "the device relays AI calls (and adds the key when it holds it)",
+      "markers": [
+        "/api/llm"
+      ]
+    },
+    "anima.device": {
+      "what": "ANIMA's brain runs on the device",
+      "markers": [
+        "/api/anima"
+      ],
+      "not_on": {
+        "handheld": "ANIMA lives in the browser; /api/anima answers none:true",
+        "web": "same"
+      }
+    },
+    "anima.heartbeat": {
+      "what": "ANIMA's workspace and proactive checks",
+      "markers": [
+        "/api/anima/hb"
+      ]
+    },
+    "anima.l1": {
+      "what": "ANIMA's second offline tier, switchable",
+      "markers": [
+        "/api/anima/l1"
+      ],
+      "not_on": {
+        "handheld": "stub: always answers auto/false"
+      }
+    },
+    "anima.net": {
+      "what": "device network mode for ANIMA",
+      "markers": [
+        "/api/anima/net"
+      ]
+    },
+    "anima.telegram": {
+      "what": "ANIMA's Telegram channel",
+      "markers": [
+        "/api/anima/telegram"
+      ]
+    },
+    "anima.wake": {
+      "what": "hands-free wake word",
+      "markers": [
+        "/api/anima/wake"
+      ]
+    },
+    "backup": {
+      "what": "backup and restore",
+      "markers": [
+        "/api/backup/restore"
+      ]
+    },
+    "cast": {
+      "what": "cast to a TV",
+      "markers": [
+        "/api/cast/status"
+      ]
+    },
+    "clipboard.device": {
+      "what": "clipboard shared with the device",
+      "markers": [
+        "/api/clipboard"
+      ]
+    },
+    "device.display": {
+      "what": "screen on/off and brightness",
+      "markers": [
+        "/api/display",
+        "/api/brightness"
+      ],
+      "not_on": {
+        "p4": "/api/display answers compositor statistics, not screen control"
+      }
+    },
+    "device.fido": {
+      "what": "FIDO security key",
+      "markers": [
+        "/api/fido/status"
+      ]
+    },
+    "device.gpio": {
+      "what": "GPIO pins",
+      "markers": [
+        "/api/gpio"
+      ]
+    },
+    "device.identity": {
+      "what": "device name and time zone, editable live",
+      "markers": [
+        "/api/device"
+      ],
+      "not_on": {
+        "web": "read-only answer"
+      }
+    },
+    "device.ir": {
+      "what": "infrared transmitter",
+      "markers": [
+        "/api/ir/send"
+      ]
+    },
+    "device.link": {
+      "what": "ESP-NOW link between devices",
+      "markers": [
+        "/api/link/status"
+      ]
+    },
+    "device.mic": {
+      "what": "the device's own microphone",
+      "markers": [
+        "/api/rec/status"
+      ]
+    },
+    "device.pad": {
+      "what": "the console's physical joypad (NucleoPad)",
+      "markers": [
+        "/api/pad/state"
+      ],
+      "not_on": {
+        "web": "stub: no physical pad"
+      }
+    },
+    "device.tts": {
+      "what": "speech from the device speaker",
+      "markers": [
+        "/api/tts"
+      ],
+      "not_on": {
+        "web": "stub: answers available:false"
+      }
+    },
+    "device.voice": {
+      "what": "on-device voice commands",
+      "markers": [
+        "/api/voice/learn"
+      ]
+    },
+    "device.volume": {
+      "what": "speaker volume",
+      "markers": [
+        "/api/volume"
+      ]
+    },
+    "diag": {
+      "what": "diagnostics: CPU, memory, logs",
+      "markers": [
+        "/api/diag",
+        "/api/heap"
+      ]
+    },
+    "fs.copy": {
+      "what": "server-side copy",
+      "markers": [
+        "/api/fs/copy"
+      ]
+    },
+    "fs.stat": {
+      "what": "file details, including the server trash flag",
+      "markers": [
+        "/api/fs/stat"
+      ]
+    },
+    "games.library": {
+      "what": "game library, launch, saves, cheats",
+      "markers": [
+        "/api/library"
+      ]
+    },
+    "games.native-save": {
+      "what": "saves shared with a native game",
+      "markers": [
+        "/api/game/costellazioni/save"
+      ]
+    },
+    "games.roms": {
+      "what": "ROM management",
+      "markers": [
+        "/api/roms/systems",
+        "/api/roms/*"
+      ]
+    },
+    "mail.smtp": {
+      "what": "send e-mail from the device",
+      "markers": [
+        "/api/mail/send"
+      ]
+    },
+    "net.proxy": {
+      "what": "fetch a URL through the device",
+      "markers": [
+        "/api/proxy"
+      ]
+    },
+    "ota": {
+      "what": "any update of the device software (ota.firmware or ota.package)",
+      "markers": [
+        "/api/ota",
+        "/api/update"
+      ]
+    },
+    "ota.firmware": {
+      "what": "firmware image update over the air",
+      "markers": [
+        "/api/ota"
+      ]
+    },
+    "ota.package": {
+      "what": "system update from signed packages",
+      "markers": [
+        "/api/update"
+      ]
+    },
+    "pairing.pin": {
+      "what": "PIN pairing that can be switched on and off",
+      "markers": [
+        "/api/pair/mode"
+      ]
+    },
+    "pairing.sessions": {
+      "what": "list and revoke paired sessions",
+      "markers": [],
+      "only": [
+        "cardputer"
+      ]
+    },
+    "pairing.speak": {
+      "what": "the device reads the PIN aloud",
+      "markers": [
+        "/api/pair/speak"
+      ]
+    },
+    "peers": {
+      "what": "other devices on the network",
+      "markers": [
+        "/api/peers"
+      ]
+    },
+    "power": {
+      "what": "reboot",
+      "markers": [
+        "/api/reboot"
+      ]
+    },
+    "pty": {
+      "what": "a real shell on the device",
+      "markers": [
+        "/api/pty"
+      ]
+    },
+    "runtime.service": {
+      "what": "apps with a native service on the device",
+      "markers": [],
+      "only": [
+        "cardputer"
+      ]
+    },
+    "seat.single": {
+      "what": "one live browser session at a time",
+      "markers": [],
+      "only": [
+        "cardputer"
+      ]
+    },
+    "settings.boot": {
+      "what": "settings the firmware applies at boot (brightness, volume, connectivity, IPv6, identity)",
+      "markers": [],
+      "only": [
+        "cardputer"
+      ]
+    },
+    "store.native": {
+      "what": "the edition's native store",
+      "markers": [
+        "/api/store/list"
+      ]
+    },
+    "time.set": {
+      "what": "set the clock",
+      "markers": [
+        "/api/time/set"
+      ]
+    },
+    "usbnet": {
+      "what": "internet from the PC over USB",
+      "markers": [
+        "/api/usbnet/state"
+      ],
+      "not_on": {
+        "web": "stub"
+      }
+    },
+    "vault.sealed": {
+      "what": "AI keys never leave the device",
+      "markers": [
+        "/api/anima/teacher"
+      ]
+    },
+    "wallpaper.device": {
+      "what": "built-in device wallpapers",
+      "markers": [
+        "/api/wallpaper/builtin"
+      ]
+    },
+    "wifi.manage": {
+      "what": "Wi-Fi scan and saved networks",
+      "markers": [
+        "/api/wifi/scan"
+      ]
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "requires": [],
+  "uses": [
+    "diag"
+  ],
+  "notes": "Detection: nucleo-caps.js (Caps.has). /api/diag, /api/heap, /api/cpu, /api/logs only with Caps.has('diag'); without it the health probe and the support bundle use /api/status alone. /api/diag 404 still falls back to /api/status for good; history from /journal/events.ndjson on the SD."
+}

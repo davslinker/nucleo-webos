@@ -1,0 +1,9 @@
+{
+  "requires": [
+    "device.mic"
+  ],
+  "uses": [
+    "device.display"
+  ],
+  "notes": "Detection: nucleo-caps.js (Caps.has). Listens only to the Cardputer mic (/api/rec/stream via micgate): without Caps.has('device.mic') a notice, no stream, no screen blanking. Screen off while dictating (/api/display) only with Caps.has('device.display'); a 404/405/501 still hides the toggle and stops the heartbeat."
+}

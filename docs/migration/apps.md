@@ -1,0 +1,108 @@
+# Apps merge (phase 2)
+
+Merged on 2026-10-27 into `apps/`: 55 apps from the three editions, plus `scoreboard` (the first channel
+app). Script: `tools/migration/merge_apps.py`. Sources, git HEAD only:
+
+| Edition | Copy | Commit |
+|---|---|---|
+| Cardputer (CP) | `NucleoOs/apps` | `b7d86da9` |
+| Handheld (HH) | `NucleoOS-Handheld-Edition/nucleos-webos/apps` | `373d36c` |
+| P4 | `NucleoOS-P4/sd/web/apps` (flat: files map to `www/`) | `ed362041` |
+
+Uncommitted work found in the editions' working trees was NOT merged; it is listed in `PENDING.md`.
+
+## Method
+
+Same as the shell (`docs/migration/shell.md`): start from CP, apply only what HH and P4 changed after
+copying each file. 775 files, 289 conflict hunks, resolved by five reviewers in parallel (settings 90,
+AI apps 60, system apps 59, media 56, rest 24). Every silent merge was reviewed too.
+
+The same three lessons as the shell, larger:
+1. **Silent merges broke the Cardputer** in at least seven apps (settings, ssh, system-monitor, mail,
+   updates, games, miei-fatti): HH had removed code the Cardputer needs, and the merge applied the
+   removal without a conflict. Those apps were rebuilt from CP with HH/P4 intent added on top.
+2. **One dangerous change was caught.** HH's file-commander chose the server-side trash from the folder
+   name (roms/media/sd2). Merged as is, a folder called "media" on a Cardputer or a P4 would have been
+   deleted for real. The server trash is now used only when `/api/fs/stat` says `trash: true`.
+3. **Features HH had from its first commit** (audio and the Sources menu in video-player, MP3
+   transcription in the browser in recorder) are invisible to a 3-way merge that starts from CP. They
+   were ported by hand.
+
+## Device features
+
+The rule (from the owner, 2026-10-27): apps that use a feature of one device (the Cardputer's
+microphone, the R36's joypad...) keep it, and it switches itself on only where the device answers. Never
+deleted, never enabled everywhere. Vocabulary and per-app table: `docs/capabilities.md`. Every app has
+`apps/<id>/caps.json`.
+
+Examples:
+- recorder: browser microphone everywhere; the Cardputer's own microphone only if `/api/rec/status`
+  answers.
+- games: browser Gamepad API everywhere; NucleoPad (the console's joypad) only if `/api/pad/state`
+  answers with `core: true`. Before, the pad prompt showed everywhere and on Web the socket retried forever.
+- anima, agent: console skills, cheats and game launching only if `/api/library/rev` answers.
+- settings: each section appears where its endpoint answers; on the Cardputer, whose routes are
+  POST-only, from `ota.running` in `/api/status`.
+- video-player: the Sources menu only when there is more than one source.
+
+## Found in the editions (bugs, not merge issues)
+
+- **P4 ships three dead apps**: `ir-remote`, `nearby` and `voice-manager` are enabled in
+  `sd/web/apps.json`, but the P4 backend has no `/api/ir*`, `/api/link*` or `/api/voice*`. nearby polls
+  missing endpoints every 2.5 s and 5 s. With `caps.json` + build profiles they are no longer shipped there.
+- **P4 updates and mail** have no backend (`/api/ota`, `/api/mail/*`) either: same treatment.
+
+## Verification
+
+- 0 conflict markers; `node --check` on every own `.js`/`.mjs` and inline module; every JSON parses;
+  the five i18n catalogs of each app have identical key sets (several hundred keys translated into
+  es/fr/de, P4 often had only it/en).
+- **Cardputer suite, 69 host tests**, run on the original apps and on the merged ones: same results,
+  except `shell-appbroker` (the old copy of the broker test, intentionally updated in
+  `tests/appbroker.test.mjs`). `app-resource-guard` found that the five HH-only apps lacked the resource
+  guard: added. The 6 tests that fail on the original too need the firmware tree.
+- **Handheld tests**: `anima` passes (one assertion reworded: CP and HH fixed the same reply-language
+  bug differently, the merged Italian prompt is CP's); `spreadsheet` passes; `ai` differs by design (see
+  the shell report); `settings` is tied to HH's old i18n module (`www/i18n.js`, removed) and must be
+  rewritten for the shared structure when HH switches.
+- Reviewers ran app tests and manual checks in the Cardputer simulator, and in fake HH/P4 backends
+  they wrote (their answers are invented, not the real server or firmware).
+- **Not checked on any real device.** Each edition is verified on hardware when it switches (phase 4).
+
+## External resources
+
+50 third-party binaries (185 MB: ANIMA's speech models and in-browser LLM wasm, Paint's ONNX runtime,
+Video Studio's ffmpeg, Arcade's emulator cores) are not in git. `docs/migration/external-resources.json`
+lists each with size, SHA-256 and where the bytes are today. The build must fetch and verify them
+(NucleoOS-Web already does this for EmulatorJS: `porta/risorse.json`). Until then, apps that need them
+are incomplete in this repository.
+
+## Licenses
+
+Third-party code under `vendor/`, `emulatorjs/` and `vosk/` keeps its own license and has no AGPL
+header (`THIRD_PARTY.md`). `anima/www/edit-replace.js`, a port of MIT code, is
+`AGPL-3.0-or-later AND MIT`. To check before any release: the ffmpeg core's build options, and
+`libunrar` in arcade, whose license is not a free-software license.
+
+## Open points
+
+- **Versions**: several apps have the same `version_code` in different editions with different
+  content. At the first release from this repository every app gets a version above the highest
+  any edition shipped, or devices with that number will not update.
+- **`www/wasm/`** in video-player holds decoder sources and build scripts: keep them out of the payload.
+- **Texts that say "Cardputer"** to the user or to the models (agent prompt, ANIMA's context, settings
+  notes): per-edition text overlay needed, or models on HH/P4 believe they run on a Cardputer.
+- **Two "model on the PC" engines** (CP `ai-engines.js`, HH `pc-llm.js`): both kept, to be unified.
+- **Visible changes**: miei-fatti requires `anima.device`, so the Handheld build would drop it (on HH it
+  only shows a neutral "pending" state). updates requires `ota`, so it leaves P4 and Web. The
+  video-player audio and Sources features from HH now also exist on the Cardputer (Sources only with
+  two sources).
+- **nucleo-play fallback** (games): when WebRTC fails it relays over `/api/fs`, ~3 reads and 4 writes per
+  second per player: heavy on a Cardputer.
+- **HH-only apps** (console, library, roms, store, cast) and nearby, voice-manager do not detect a
+  missing device themselves: they rely on `requires` keeping them out of other editions' builds.
+- Settings detects the Handheld from `/api/backup/restore` and the Cardputer from `ota.running`:
+  replace with `/api/system/caps` in phase 3.
+
+Detailed logs (every hunk, every decision) were kept outside the repository during the merge; the
+decisions that matter are in this file and in each app's `caps.json`.

@@ -1,0 +1,371 @@
+{
+ "_note": "Third-party binaries kept OUT of git (models, emulator cores, large wasm). Each is served as an external resource, verified by SHA-256 at build time. 'from' is where the bytes are today.",
+ "resources": [
+  {
+   "app": "anima",
+   "path": "www/forge/vendor/Qwen2-0.5B-Instruct-q4f16_1_cs1k-webgpu.wasm",
+   "size": 4850160,
+   "sha256": "611b584fd44af2789416395603965a6bc074f2127188af597f4dda016fbdab19",
+   "from": "NucleoOs:apps/anima/www/forge/vendor/Qwen2-0.5B-Instruct-q4f16_1_cs1k-webgpu.wasm"
+  },
+  {
+   "app": "anima",
+   "path": "www/forge/vendor/web-llm.js",
+   "size": 6086300,
+   "sha256": "262482724c8a8b0285a4efcb49175056b123dfd4709125a00452e5e7c2a0278f",
+   "from": "NucleoOs:apps/anima/www/forge/vendor/web-llm.js"
+  },
+  {
+   "app": "anima",
+   "path": "www/forge/vendor/wllama/multi-thread/wllama.wasm",
+   "size": 1625381,
+   "sha256": "957e261b786ce9494eefdb32214c88ebdd3ac62f89157b728ec8d731c34bbaf3",
+   "from": "NucleoOs:apps/anima/www/forge/vendor/wllama/multi-thread/wllama.wasm"
+  },
+  {
+   "app": "anima",
+   "path": "www/forge/vendor/wllama/single-thread/wllama.wasm",
+   "size": 1608830,
+   "sha256": "ced9e66a007538224066dd30fb156501052ba917885e002251b40436906299c9",
+   "from": "NucleoOs:apps/anima/www/forge/vendor/wllama/single-thread/wllama.wasm"
+  },
+  {
+   "app": "anima",
+   "path": "www/vosk/models/vosk-model-small-en-us-0.15.tar.gz.000",
+   "size": 7340032,
+   "sha256": "5a51c7707f7281c8a7af6161f42647cf743a0567469c3c7ea04214e61021953a",
+   "from": "NucleoOs:apps/anima/www/vosk/models/vosk-model-small-en-us-0.15.tar.gz.000"
+  },
+  {
+   "app": "anima",
+   "path": "www/vosk/models/vosk-model-small-en-us-0.15.tar.gz.001",
+   "size": 7340032,
+   "sha256": "097a13191e14d7139987c18195ca986aeb52bc30d0267d26bc1e6c9dc2b38824",
+   "from": "NucleoOs:apps/anima/www/vosk/models/vosk-model-small-en-us-0.15.tar.gz.001"
+  },
+  {
+   "app": "anima",
+   "path": "www/vosk/models/vosk-model-small-en-us-0.15.tar.gz.002",
+   "size": 7340032,
+   "sha256": "33168802bb83522f379c5a9999fa2cb338015884cb26ad624954802d2fc8bf7c",
+   "from": "NucleoOs:apps/anima/www/vosk/models/vosk-model-small-en-us-0.15.tar.gz.002"
+  },
+  {
+   "app": "anima",
+   "path": "www/vosk/models/vosk-model-small-en-us-0.15.tar.gz.003",
+   "size": 7340032,
+   "sha256": "26f35af2fb6de1b493d26b8db114d4bd7b3c817414eb48ac727fe72df5cc98fb",
+   "from": "NucleoOs:apps/anima/www/vosk/models/vosk-model-small-en-us-0.15.tar.gz.003"
+  },
+  {
+   "app": "anima",
+   "path": "www/vosk/models/vosk-model-small-en-us-0.15.tar.gz.004",
+   "size": 7340032,
+   "sha256": "c64289809d14fc34b637ed4c868bf39ef374a7c9225ee6faac2cb68b10a24b0c",
+   "from": "NucleoOs:apps/anima/www/vosk/models/vosk-model-small-en-us-0.15.tar.gz.004"
+  },
+  {
+   "app": "anima",
+   "path": "www/vosk/models/vosk-model-small-en-us-0.15.tar.gz.005",
+   "size": 4484702,
+   "sha256": "02f51ac291c71574a7df90a555fb0c72804e988a3aed7c0a57c493b35dcb5d6b",
+   "from": "NucleoOs:apps/anima/www/vosk/models/vosk-model-small-en-us-0.15.tar.gz.005"
+  },
+  {
+   "app": "anima",
+   "path": "www/vosk/models/vosk-model-small-it-0.4.tar.gz.000",
+   "size": 7340032,
+   "sha256": "aebbd7a901effb70d243a86333bc928668e4bcd2955c79a456c3826613c387de",
+   "from": "NucleoOs:apps/anima/www/vosk/models/vosk-model-small-it-0.4.tar.gz.000"
+  },
+  {
+   "app": "anima",
+   "path": "www/vosk/models/vosk-model-small-it-0.4.tar.gz.001",
+   "size": 7340032,
+   "sha256": "129f4d40c15ce9578dd31a2f8dd5564878a6f512e57b2e8da9c59346355e9d60",
+   "from": "NucleoOs:apps/anima/www/vosk/models/vosk-model-small-it-0.4.tar.gz.001"
+  },
+  {
+   "app": "anima",
+   "path": "www/vosk/models/vosk-model-small-it-0.4.tar.gz.002",
+   "size": 7340032,
+   "sha256": "7d18e9e562c11c28dc7fa7fca607491a38036d59937554ad568edfc34851f71a",
+   "from": "NucleoOs:apps/anima/www/vosk/models/vosk-model-small-it-0.4.tar.gz.002"
+  },
+  {
+   "app": "anima",
+   "path": "www/vosk/models/vosk-model-small-it-0.4.tar.gz.003",
+   "size": 7340032,
+   "sha256": "bcb8af739381dfba335db107e33b5023cbbd10f086324d825feb3cef90397da3",
+   "from": "NucleoOs:apps/anima/www/vosk/models/vosk-model-small-it-0.4.tar.gz.003"
+  },
+  {
+   "app": "anima",
+   "path": "www/vosk/models/vosk-model-small-it-0.4.tar.gz.004",
+   "size": 4896728,
+   "sha256": "2a68a05cc4e802eac19b864fb12738851b681539f4f0d9caae0a38dfa0d72e8e",
+   "from": "NucleoOs:apps/anima/www/vosk/models/vosk-model-small-it-0.4.tar.gz.004"
+  },
+  {
+   "app": "anima",
+   "path": "www/vosk/vosk.js",
+   "size": 5804485,
+   "sha256": "11530c83271c57b68a8e274d46e085c8c9f7d0f3907c1d304604da773be2ee86",
+   "from": "NucleoOs:apps/anima/www/vosk/vosk.js"
+  },
+  {
+   "app": "arcade",
+   "path": "www/emulatorjs/cores/.npmignore",
+   "size": 27,
+   "sha256": "d3292e2e707ee065e70e3951a707b1dd4dafdbb1cbae92d629a64140b8f62211",
+   "from": "NucleoOs:apps/arcade/www/emulatorjs/cores/.npmignore"
+  },
+  {
+   "app": "arcade",
+   "path": "www/emulatorjs/cores/README.md",
+   "size": 426,
+   "sha256": "ab1b26254f19fb31d3023eafee38b282f7e4d7e34e7a58318900c8e68b165c01",
+   "from": "NucleoOs:apps/arcade/www/emulatorjs/cores/README.md"
+  },
+  {
+   "app": "arcade",
+   "path": "www/emulatorjs/cores/core-README.md",
+   "size": 506,
+   "sha256": "0da6cf6bc0921ee57e2048a50167c4885272ddfcec84e81d6cd6815e1fc7b7d2",
+   "from": "NucleoOs:apps/arcade/www/emulatorjs/cores/core-README.md"
+  },
+  {
+   "app": "arcade",
+   "path": "www/emulatorjs/cores/fbalpha2012_cps1-wasm.data",
+   "size": 1031240,
+   "sha256": "15b47667eb3c3746649c79e997b9f8c463f83bed9f61f51322cbe4db3d6e078e",
+   "from": "NucleoOs:apps/arcade/www/emulatorjs/cores/fbalpha2012_cps1-wasm.data"
+  },
+  {
+   "app": "arcade",
+   "path": "www/emulatorjs/cores/fbalpha2012_cps2-wasm.data",
+   "size": 992866,
+   "sha256": "432c2dd513603b04ccbf4e81f282f012763d2435311805443e2bd0cc9021d8d1",
+   "from": "NucleoOs:apps/arcade/www/emulatorjs/cores/fbalpha2012_cps2-wasm.data"
+  },
+  {
+   "app": "arcade",
+   "path": "www/emulatorjs/cores/fbneo-wasm.data",
+   "size": 8273551,
+   "sha256": "315a25e0bcd61d58ee0d9e8b1dbf3740b9e0ca4b7d0726f848ce1068de73437c",
+   "from": "NucleoOs:apps/arcade/www/emulatorjs/cores/fbneo-wasm.data"
+  },
+  {
+   "app": "arcade",
+   "path": "www/emulatorjs/cores/fceumm-wasm.data",
+   "size": 1054015,
+   "sha256": "8c449fd5c36646fb0769423ed6ffa9efbdfc21fbfdc9bac7952b559d34d5b493",
+   "from": "NucleoOs:apps/arcade/www/emulatorjs/cores/fceumm-wasm.data"
+  },
+  {
+   "app": "arcade",
+   "path": "www/emulatorjs/cores/gambatte-wasm.data",
+   "size": 967156,
+   "sha256": "ad67c7bf57f8f8b62606048e6ea498afac5b5abc76ad8de5f9dfc2a6719374bb",
+   "from": "NucleoOs:apps/arcade/www/emulatorjs/cores/gambatte-wasm.data"
+  },
+  {
+   "app": "arcade",
+   "path": "www/emulatorjs/cores/genesis_plus_gx-wasm.data",
+   "size": 1203661,
+   "sha256": "190297a6f86757405090f1a2266f67dfe1a570a528c583434ed3641a5664f768",
+   "from": "NucleoOs:apps/arcade/www/emulatorjs/cores/genesis_plus_gx-wasm.data"
+  },
+  {
+   "app": "arcade",
+   "path": "www/emulatorjs/cores/handy-wasm.data",
+   "size": 862304,
+   "sha256": "ab49f61338fcc3b79a945b02005815066c4d9aadb8de6ab59c408dc158aaeeff",
+   "from": "NucleoOs:apps/arcade/www/emulatorjs/cores/handy-wasm.data"
+  },
+  {
+   "app": "arcade",
+   "path": "www/emulatorjs/cores/mednafen_ngp-wasm.data",
+   "size": 871904,
+   "sha256": "cdfe377bd380e418507dccda50d8664eecb06ebe1d2e5fbf5f397be859d1c83d",
+   "from": "NucleoOs:apps/arcade/www/emulatorjs/cores/mednafen_ngp-wasm.data"
+  },
+  {
+   "app": "arcade",
+   "path": "www/emulatorjs/cores/mednafen_pce-wasm.data",
+   "size": 994844,
+   "sha256": "29cebda0c7a93bbcb5e67e97fe28a1886bd030715d5a25224e7d9175d1d985c3",
+   "from": "NucleoOs:apps/arcade/www/emulatorjs/cores/mednafen_pce-wasm.data"
+  },
+  {
+   "app": "arcade",
+   "path": "www/emulatorjs/cores/mgba-wasm.data",
+   "size": 1055616,
+   "sha256": "01fcaf6d4296ef1db6676e0c69400c4474e24572d0b2b99cc097e4ae885e02d7",
+   "from": "NucleoOs:apps/arcade/www/emulatorjs/cores/mgba-wasm.data"
+  },
+  {
+   "app": "arcade",
+   "path": "www/emulatorjs/cores/package.json",
+   "size": 2693,
+   "sha256": "b4e81cbe374449913936d219957c1c2ef5c4248741ad984f5dc1e32dbc95a617",
+   "from": "NucleoOs:apps/arcade/www/emulatorjs/cores/package.json"
+  },
+  {
+   "app": "arcade",
+   "path": "www/emulatorjs/cores/reports/fbalpha2012_cps1.json",
+   "size": 186,
+   "sha256": "6479a69a083d0006ad1c612a9131ddaf8ad4db65a4b57e4a803a0d0c40add410",
+   "from": "NucleoOs:apps/arcade/www/emulatorjs/cores/reports/fbalpha2012_cps1.json"
+  },
+  {
+   "app": "arcade",
+   "path": "www/emulatorjs/cores/reports/fbalpha2012_cps2.json",
+   "size": 186,
+   "sha256": "ce9781e18b5539a29b67ed138d5d2c304e50dbb647033defa74711e79aa7f1f2",
+   "from": "NucleoOs:apps/arcade/www/emulatorjs/cores/reports/fbalpha2012_cps2.json"
+  },
+  {
+   "app": "arcade",
+   "path": "www/emulatorjs/cores/reports/fbneo.json",
+   "size": 175,
+   "sha256": "bfe9cce34d166467b30c2148d44b635502c0ad16af77e0a18ed61d5d74373013",
+   "from": "NucleoOs:apps/arcade/www/emulatorjs/cores/reports/fbneo.json"
+  },
+  {
+   "app": "arcade",
+   "path": "www/emulatorjs/cores/reports/fceumm.json",
+   "size": 177,
+   "sha256": "082b0991d6ea713c9f23e868e0167e12f793bc53ebf2c07640e688af8763e328",
+   "from": "NucleoOs:apps/arcade/www/emulatorjs/cores/reports/fceumm.json"
+  },
+  {
+   "app": "arcade",
+   "path": "www/emulatorjs/cores/reports/gambatte.json",
+   "size": 179,
+   "sha256": "f088c9f96316a41a5d0a3850b74f0e8be27a815e50e526888c96617c40947ac9",
+   "from": "NucleoOs:apps/arcade/www/emulatorjs/cores/reports/gambatte.json"
+  },
+  {
+   "app": "arcade",
+   "path": "www/emulatorjs/cores/reports/genesis_plus_gx.json",
+   "size": 185,
+   "sha256": "3935237e90e925ca76e4b7ae53743534b3d334731d892875c96e38a90f30c1c5",
+   "from": "NucleoOs:apps/arcade/www/emulatorjs/cores/reports/genesis_plus_gx.json"
+  },
+  {
+   "app": "arcade",
+   "path": "www/emulatorjs/cores/reports/handy.json",
+   "size": 176,
+   "sha256": "cfb4e9da2052455774d1da5339f1f3ab716f20eda0152281305888457714c9d7",
+   "from": "NucleoOs:apps/arcade/www/emulatorjs/cores/reports/handy.json"
+  },
+  {
+   "app": "arcade",
+   "path": "www/emulatorjs/cores/reports/mednafen_ngp.json",
+   "size": 183,
+   "sha256": "3d37f3b59734ea7145159419fb972afb79bfb011a1321a5bd7b910f534092812",
+   "from": "NucleoOs:apps/arcade/www/emulatorjs/cores/reports/mednafen_ngp.json"
+  },
+  {
+   "app": "arcade",
+   "path": "www/emulatorjs/cores/reports/mednafen_pce.json",
+   "size": 182,
+   "sha256": "31d69b812d12c50200461c00ca11422eeff8a4cb6a80f56f3a3f5bec71bc578f",
+   "from": "NucleoOs:apps/arcade/www/emulatorjs/cores/reports/mednafen_pce.json"
+  },
+  {
+   "app": "arcade",
+   "path": "www/emulatorjs/cores/reports/mgba.json",
+   "size": 173,
+   "sha256": "7665bbdc1656a1a29662d38c40050c9fd225dbbb2fd955bdb16e8f041f7cd479",
+   "from": "NucleoOs:apps/arcade/www/emulatorjs/cores/reports/mgba.json"
+  },
+  {
+   "app": "arcade",
+   "path": "www/emulatorjs/cores/reports/smsplus.json",
+   "size": 177,
+   "sha256": "bc635339dbeb7ba913fcaf66d13a804186138508f409a04a96759635c2ca4b5e",
+   "from": "NucleoOs:apps/arcade/www/emulatorjs/cores/reports/smsplus.json"
+  },
+  {
+   "app": "arcade",
+   "path": "www/emulatorjs/cores/reports/snes9x.json",
+   "size": 177,
+   "sha256": "63666375721af3f23b215f4eb6882634ff18aa5506467da4316120940d6af56f",
+   "from": "NucleoOs:apps/arcade/www/emulatorjs/cores/reports/snes9x.json"
+  },
+  {
+   "app": "arcade",
+   "path": "www/emulatorjs/cores/smsplus-wasm.data",
+   "size": 855876,
+   "sha256": "0f197c5e0000f17b2d072122a72b3f8fc1693514c4014fcd9694eec78584aa08",
+   "from": "NucleoOs:apps/arcade/www/emulatorjs/cores/smsplus-wasm.data"
+  },
+  {
+   "app": "arcade",
+   "path": "www/emulatorjs/cores/snes9x-wasm.data",
+   "size": 1093765,
+   "sha256": "eaa0bcfce67673809886e50387a80a616b719502175db64c090d04c9d75958ee",
+   "from": "NucleoOs:apps/arcade/www/emulatorjs/cores/snes9x-wasm.data"
+  },
+  {
+   "app": "paint",
+   "path": "www/vendor/onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm",
+   "size": 23678474,
+   "sha256": "66fe6d69b8835a9af0cde19533bafb09c71418bccf7c095d8c3c78f5800b01e8",
+   "from": "NucleoOs:apps/paint/www/vendor/onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm"
+  },
+  {
+   "app": "paint",
+   "path": "www/vendor/onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm.000",
+   "size": 7340032,
+   "sha256": "8d33fdd369f0fa6daa74e81be0ff10e95adf8ef6f71eacca2a17230efe1c308b",
+   "from": "NucleoOs:apps/paint/www/vendor/onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm.000"
+  },
+  {
+   "app": "paint",
+   "path": "www/vendor/onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm.001",
+   "size": 7340032,
+   "sha256": "02650a038cd07a01e1b4a18f68c7c69ca5fb03bab3cacdad59661db3aec3dbce",
+   "from": "NucleoOs:apps/paint/www/vendor/onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm.001"
+  },
+  {
+   "app": "paint",
+   "path": "www/vendor/onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm.002",
+   "size": 7340032,
+   "sha256": "757803309b89ad74a5f0e26700d8832fb0dbce97a160f78893e0c20169672921",
+   "from": "NucleoOs:apps/paint/www/vendor/onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm.002"
+  },
+  {
+   "app": "paint",
+   "path": "www/vendor/onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm.003",
+   "size": 1658378,
+   "sha256": "2f574d14cefaf7bc277d8a77497a49928346718617f907ed6d10f76a5404ba79",
+   "from": "NucleoOs:apps/paint/www/vendor/onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm.003"
+  },
+  {
+   "app": "video-studio",
+   "path": "www/vendor/ffmpeg/ffmpeg-core.wasm",
+   "size": 32129114,
+   "sha256": "2390efa7fb66e7e42dbae15427571a5ffc96b829480904c30f471f0a78967f61",
+   "from": "NucleoOs:apps/video-studio/www/vendor/ffmpeg/ffmpeg-core.wasm"
+  },
+  {
+   "app": "arcade",
+   "path": "www/emulatorjs/compression/libunrar.js",
+   "size": 66684,
+   "sha256": "bc35b98ec95020ec047f4762de3e66629741eee3826022195498d2a1e0fc102c",
+   "from": "NucleoOs:apps/arcade/www/emulatorjs/compression/libunrar.js",
+   "note": "unRAR license (not free software): kept out of git until its license is verified"
+  },
+  {
+   "app": "arcade",
+   "path": "www/emulatorjs/compression/libunrar.wasm",
+   "size": 173799,
+   "sha256": "e4ea9bd0b13a9767916b424469e30205f47f267ecd9125ed56fb9ff0b9bc1b58",
+   "from": "NucleoOs:apps/arcade/www/emulatorjs/compression/libunrar.wasm",
+   "note": "unRAR license (not free software): kept out of git until its license is verified"
+  }
+ ]
+}

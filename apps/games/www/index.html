@@ -1,0 +1,1349 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>/* NucleoOS resource guard: a lost same-origin script/stylesheet makes the shell reload this window once (wm.js retryFrame) */addEventListener('error',function(e){var t=e.target,u;if(!t||t===window||parent===window||(t.tagName!=='SCRIPT'&&t.tagName!=='LINK'))return;try{u=new URL(t.src||t.href,location.href);if(u.origin===location.origin)parent.postMessage({type:'app-resource-failed',src:u.pathname},location.origin)}catch(_){}},true)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-i18n="app_title">Giochi</title>
+<style>
+    /* Native controls and scrollbars follow the app theme. */
+    :root { color-scheme: dark; } html[data-theme="light"] { color-scheme: light; }
+  :root { --bg:#0b0e13; --panel:#141a22; --panel2:#1b2330; --line:#2a3340; --txt:#e6edf3; --dim:#8b97a6; --accent:#22d3ee; --accent2:#e879f9; --good:#34d399; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--txt); font:14px/1.45 system-ui,Segoe UI,sans-serif; overflow:hidden; }
+  #app { height:100%; display:flex; flex-direction:column; }
+  header { display:flex; align-items:center; gap:10px; padding:9px 14px; border-bottom:1px solid var(--line); background:var(--panel); }
+  header h1 { font-size:16px; margin:0; font-weight:600; }
+  .grow { flex:1; }
+  button { background:var(--panel2); color:var(--txt); border:1px solid var(--line); border-radius:8px; padding:7px 12px; cursor:pointer; font:inherit; }
+  button:hover { border-color:var(--accent); }
+  button.primary { background:linear-gradient(135deg,#155e75,#0e7490); border-color:#0e7490; }
+  button.good { background:linear-gradient(135deg,#047857,#059669); border-color:#059669; }
+  button.ghost { background:transparent; }
+  button:disabled { opacity:.45; cursor:default; }
+  input,select { background:var(--panel2); border:1px solid var(--line); color:var(--txt); border-radius:8px; padding:7px 10px; font:inherit; }
+  .hidden { display:none !important; }
+  main { flex:1; overflow:auto; padding:14px; }
+  .gamercard { display:flex; align-items:center; gap:10px; background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:5px 10px; cursor:pointer; }
+  .gamercard .av { width:30px; height:30px; border-radius:8px; display:grid; place-items:center; font-size:18px; }
+  .gamercard .nm { font-weight:600; line-height:1.1; }
+  .gamercard .sub { font-size:11px; color:var(--dim); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:12px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .card h3 { margin:0 0 4px; font-size:15px; }
+  .card p { margin:0 0 10px; color:var(--dim); font-size:12px; min-height:30px; }
+  .badge { display:inline-block; font-size:11px; color:var(--dim); border:1px solid var(--line); border-radius:6px; padding:1px 6px; margin-right:4px; }
+  .chip { font-size:12px; color:var(--accent); border:1px solid var(--line); border-radius:20px; padding:2px 10px; }
+  .section-title { font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--dim); margin:14px 2px 10px; display:flex; align-items:center; gap:8px; }
+  .rooms { display:flex; flex-direction:column; gap:8px; }
+  .room { display:flex; align-items:center; gap:10px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .empty { color:var(--dim); padding:18px; text-align:center; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  /* room (session: waiting + playing share this shell, chat/roster persist) */
+  #room { display:none; height:100%; flex-direction:column; }
+  #room.on { display:flex; }
+  .gamebar { display:flex; align-items:center; gap:8px; padding:7px 12px; border-bottom:1px solid var(--line); background:var(--panel); }
+  .gamebar b { font-size:14px; }
+  .pip { display:flex; align-items:center; gap:5px; background:var(--panel2); border:1px solid var(--line); border-radius:20px; padding:2px 9px 2px 4px; font-size:12px; }
+  .pip .av { width:20px; height:20px; border-radius:50%; display:grid; place-items:center; font-size:13px; }
+  .pip.turn { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
+  .gamebody { flex:1; display:flex; min-height:0; }
+  .roommain { flex:1; display:flex; min-width:0; }
+  /* waiting room (transversal) */
+  #waiting { flex:1; overflow:auto; padding:18px; }
+  #waiting h2 { margin:0 0 14px; font-size:18px; }
+  .seatcards { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin-bottom:18px; }
+  .seatcard { background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:14px; display:flex; flex-direction:column; align-items:center; gap:6px; min-height:120px; justify-content:center; }
+  .seatcard.empty { border-style:dashed; color:var(--dim); }
+  .seatcard .big { font-size:34px; width:54px; height:54px; border-radius:50%; display:grid; place-items:center; }
+  .seatcard .ready { font-size:12px; color:var(--good); }
+  .seatcard .ready.no { color:var(--dim); }
+  .opts { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:16px; max-width:420px; }
+  .opts h4 { margin:0 0 10px; font-size:13px; color:var(--dim); text-transform:uppercase; letter-spacing:.06em; }
+  .opt { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:8px 0; }
+  /* playing */
+  .board-wrap { flex:1; position:relative; display:flex; align-items:center; justify-content:center; min-width:0; padding:10px; }
+  canvas { background:#0e1116; border:1px solid var(--line); border-radius:12px; max-width:100%; max-height:100%; touch-action:none; }
+  /* fillViewport games (3D Pong): the canvas takes the whole board area */
+  #boardWrap.fill { padding:0; }
+  #boardWrap.fill canvas { width:100%; height:100%; max-width:none; max-height:none; border:none; border-radius:0; background:#05070d; }
+  #reacts { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+  .float { position:absolute; font-size:34px; animation:floatUp 1.8s ease-out forwards; }
+  @keyframes floatUp { 0%{ transform:translateY(0) scale(.6); opacity:0; } 15%{ opacity:1; transform:scale(1.1);} 100%{ transform:translateY(-130px) scale(1); opacity:0; } }
+  /* persistent right rail: roster + chat */
+  aside { width:250px; border-left:1px solid var(--line); display:flex; flex-direction:column; background:var(--panel); }
+  .seats { padding:8px 10px; border-bottom:1px solid var(--line); max-height:34%; overflow:auto; }
+  .seats h4 { margin:4px 2px; font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); }
+  .seat { display:flex; align-items:center; gap:8px; padding:3px 2px; font-size:13px; }
+  .seat .av { width:22px; height:22px; border-radius:6px; display:grid; place-items:center; font-size:14px; }
+  .chat { flex:1; display:flex; flex-direction:column; min-height:0; }
+  .msgs { flex:1; overflow:auto; padding:10px; display:flex; flex-direction:column; gap:7px; }
+  .msg { font-size:13px; display:flex; gap:6px; align-items:baseline; }
+  .msg .who { font-weight:600; flex:none; }
+  .msg.sys { color:var(--dim); font-style:italic; font-size:12px; justify-content:center; }
+  .msg.anima .who { color:var(--accent2); }
+  .typing { height:16px; padding:0 10px; font-size:11px; color:var(--dim); font-style:italic; }
+  .emotes { display:flex; gap:4px; padding:4px 8px 0; flex-wrap:wrap; }
+  .emotes button { padding:3px 7px; font-size:15px; border-radius:8px; }
+  .chat form { display:flex; gap:6px; padding:8px; }
+  .chat input { flex:1; }
+  .statusbar { padding:6px 12px; color:var(--dim); font-size:12px; border-top:1px solid var(--line); min-height:26px; display:flex; align-items:center; gap:10px; }
+  .statusbar .win { color:var(--good); font-weight:600; }
+  .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; z-index:50; }
+  .modal-bg.on { display:flex; }
+  .modal { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px; width:320px; max-width:90vw; }
+  .modal h2 { margin:0 0 14px; font-size:17px; }
+  .picker { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 14px; }
+  .picker button { font-size:20px; padding:5px 8px; }
+  .picker button.sel { border-color:var(--accent); background:var(--panel2); }
+  .swatch { width:26px; height:26px; border-radius:50%; border:2px solid transparent; cursor:pointer; }
+  .swatch.sel { border-color:#fff; }
+  @media (max-width:560px){ aside{ width:180px; } }
+
+  /* ── lobby polish ───────────────────────────────────────────────────────── */
+  .grid { gap:14px; }
+  .card { position:relative; overflow:hidden; padding-left:18px; transition:transform .12s ease, border-color .12s ease, box-shadow .12s ease; }
+  .card:hover { transform:translateY(-3px); border-color:var(--accent); box-shadow:0 10px 26px rgba(0,0,0,.4); }
+  .card .accent { position:absolute; top:0; bottom:0; left:0; width:4px; background:var(--accent); opacity:.85; }
+  .card.cat-arcade .accent { background:var(--accent2); }
+  .card .ico { width:46px; height:46px; border-radius:13px; display:grid; place-items:center; font-size:26px;
+    background:rgba(34,211,238,.12); border:1px solid var(--line); margin-bottom:10px; }
+  .card.cat-arcade .ico { background:rgba(232,121,249,.12); }
+  .card h3 { font-size:16px; }
+  .card .row:last-child button { flex:1; min-width:fit-content; }
+
+  /* ── immersive / fullscreen play ─────────────────────────────────────────── */
+  body.immersive { background:#05070d; }
+  body.immersive #app { background:#05070d; }
+  body.immersive > #app > header,
+  body.immersive .gamebar,
+  body.immersive .statusbar { display:none !important; }
+  body.immersive #room.on { height:100%; }
+  body.immersive .gamebody { padding:0; min-height:0; }
+  body.immersive .gamebody aside { display:none; }     /* roster+chat live in the game bar overlay */
+  body.immersive #boardWrap { padding:0; }
+  body.immersive #boardWrap canvas { border:none; border-radius:0; }
+  body.immersive #boardWrap:not(.fill) canvas { max-width:none; max-height:none; background:#0e1116; box-shadow:0 0 60px rgba(0,0,0,.5); }
+
+  /* floating menu affordance — always reachable, also for touch */
+  .fab { position:fixed; top:12px; right:14px; z-index:55; width:42px; height:42px; border-radius:50%;
+    display:none; align-items:center; justify-content:center; font-size:20px; background:rgba(20,26,34,.66);
+    border:1px solid var(--line); backdrop-filter:blur(8px); color:var(--txt); cursor:pointer;
+    box-shadow:0 4px 14px rgba(0,0,0,.4); transition:transform .1s, border-color .1s; }
+  body.immersive .fab { display:flex; }
+  .fab:hover { border-color:var(--accent); transform:scale(1.06); }
+
+  /* ── Xbox-style game bar overlay (Tab toggles) ───────────────────────────── */
+  #gbar { position:fixed; inset:0; z-index:60; display:none; flex-direction:column;
+    background:radial-gradient(130% 90% at 50% -10%, rgba(10,16,26,.66), rgba(4,6,11,.93));
+    backdrop-filter:blur(10px) saturate(1.1); animation:gbarIn .15s ease-out; }
+  #gbar.on { display:flex; }
+  @keyframes gbarIn { from{ opacity:0; transform:scale(1.01);} to{ opacity:1; transform:none; } }
+  .gbar-top { display:flex; align-items:center; gap:12px; padding:16px 22px 10px; }
+  .gbar-top .gtitle { font-size:21px; font-weight:700; }
+  .gbar-top .gcode { font-size:12px; color:var(--accent); border:1px solid var(--line); border-radius:20px; padding:2px 10px; }
+  .gbar-score { display:flex; align-items:center; gap:10px; font-variant-numeric:tabular-nums;
+    background:rgba(18,24,32,.5); border:1px solid var(--line); border-radius:14px; padding:5px 14px; }
+  .gbar-score:empty { display:none; }
+  .gbar-score .num { font-size:24px; font-weight:800; padding:0 4px; }
+  .gbar-score .vs { opacity:.4; }
+  .gbar-result { font-size:15px; font-weight:700; padding:3px 12px; border-radius:20px; border:1px solid var(--line); }
+  .gbar-result.win { color:var(--good); border-color:var(--good); }
+  .gbar-result.lose { color:#fb7185; border-color:#fb7185; }
+  .gbar-result.draw { color:var(--dim); }
+  .gbar-actions { display:flex; gap:9px; flex-wrap:wrap; align-items:center; padding:6px 22px 14px; }
+  .gbar-actions button { padding:9px 15px; border-radius:11px; }
+  .gbar-actions button.lg { padding:11px 20px; font-weight:600; }
+  .gbar-body { flex:1; display:flex; min-height:0; padding:0 22px 14px; }
+  .gbar-slot { flex:1; min-width:0; background:rgba(18,24,32,.5); border:1px solid var(--line); border-radius:14px; display:flex; overflow:hidden; }
+  #gbar aside { width:100%; border-left:none; background:transparent; }
+  #gbar .seats { max-height:40%; }
+  .gbar-foot { padding:0 22px 16px; color:var(--dim); font-size:12px; display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
+  .kbd { border:1px solid var(--line); border-bottom-width:2px; border-radius:6px; padding:1px 7px; margin-right:5px; font-size:11px; background:var(--panel2); }
+  .gbar-paused { color:var(--accent2); font-weight:600; }
+
+  /* chat toasts over the running game (bar closed) + pointer-lock hint */
+  #toasts { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:48;
+    display:flex; flex-direction:column; gap:6px; align-items:center; pointer-events:none; }
+  .toast { background:rgba(12,16,24,.85); border:1px solid var(--line); border-radius:20px; padding:6px 14px;
+    font-size:13px; max-width:80vw; backdrop-filter:blur(6px);
+    animation:toastIn .2s ease-out, toastOut .35s ease-in 3.1s forwards; }
+  @keyframes toastIn { from{ opacity:0; transform:translateY(10px);} to{ opacity:1; transform:none; } }
+  @keyframes toastOut { to{ opacity:0; transform:translateY(-6px);} }
+  .lock-hint { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:47;
+    background:rgba(12,16,24,.85); border:1px solid var(--line); border-radius:12px; padding:11px 18px;
+    font-size:14px; backdrop-filter:blur(6px); display:none; pointer-events:none; }
+  .lock-hint.on { display:block; animation:toastIn .2s ease-out; }
+/* NucleoPad: the consent ask + the live badge (same deal as the Console app) */
+.nucask{position:fixed;inset:0;background:rgba(4,6,10,.62);display:none;align-items:center;justify-content:center;z-index:300;padding:20px}
+.nucask.on{display:flex}
+.nucask .nc{background:#161a22;border:1px solid #2a2f3b;border-radius:14px;padding:20px;max-width:400px}
+.nucask h2{font-size:16px;margin:0 0 8px}
+.nucask p{font-size:13px;color:#aeb3bd;line-height:1.5;margin:0 0 16px}
+.nucask .row{display:flex;gap:10px;justify-content:flex-end}
+#nucPad{cursor:pointer}
+#nucPad.pending{opacity:.6;animation:npblink 1s infinite}
+@keyframes npblink{50%{opacity:.25}}
+/* pad focus ring: which control A will press. Thick double ring + breathing
+   glow + a slight lift — visible on cards, ghost buttons and swatches alike,
+   from across the room. */
+.padsel{outline:3px solid var(--good,#34d399);outline-offset:3px;border-radius:10px;
+ box-shadow:0 0 0 7px rgba(52,211,153,.25),0 0 22px rgba(52,211,153,.55);
+ transform:scale(1.05);transition:transform .1s ease;position:relative;z-index:6;
+ animation:padpulse 1.6s ease-in-out infinite}
+@keyframes padpulse{50%{box-shadow:0 0 0 9px rgba(52,211,153,.15),0 0 28px rgba(52,211,153,.7)}}
+
+/* ── polish pass: depth, motion, brand ──────────────────────────────────── */
+body{background:radial-gradient(140% 110% at 75% -25%,#121b28 0%,var(--bg) 55%)}
+header{background:linear-gradient(180deg,#18202c,var(--panel))}
+header h1{background:linear-gradient(90deg,var(--accent),var(--accent2));
+ -webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+.section-title:before{content:'';width:18px;height:2px;border-radius:2px;
+ background:linear-gradient(90deg,var(--accent),transparent);flex:none}
+.room{transition:transform .12s ease,border-color .12s ease,box-shadow .12s ease}
+.room:hover{transform:translateX(3px);border-color:var(--accent);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+button{transition:border-color .12s ease,filter .12s ease,transform .06s ease}
+button:active{transform:scale(.96)}
+button.primary:hover,button.good:hover{filter:brightness(1.18)}
+.seatcard{transition:border-color .15s ease}
+.seatcard .ready{text-shadow:0 0 12px rgba(52,211,153,.6)}
+.chip{background:rgba(20,26,34,.5)}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#28313f;border-radius:8px;border:2px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:#35404f}
+::-webkit-scrollbar-track{background:transparent}
+@media (prefers-reduced-motion:reduce){.padsel{animation:none;transform:none}
+ .card,.room,button{transition:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1 data-i18n="header_title">🎮 Giochi</h1>
+    <span class="grow"></span>
+    <span class="chip hidden" id="padChip" data-i18n-attr="title:pad_title" title="Controller collegato" style="border-color:var(--good);color:var(--good)">🎮</span>
+    <span class="chip hidden" id="nucPad" data-i18n-attr="title:nucpad_title" title="Usa il joypad del palmare">🕹️</span>
+    <div class="gamercard" id="cardBtn" data-i18n-attr="title:card_edit_title" title="Modifica gamercard">
+      <div class="av" id="cardAv"></div>
+      <div><div class="nm" id="cardName"></div><div class="sub" id="cardStat"></div></div>
+    </div>
+  </header>
+
+  <!-- LOBBY -->
+  <main id="lobby">
+    <div class="section-title"><span id="secCreate" data-i18n="sec_create">Crea una partita</span></div>
+    <div class="grid" id="catalog"></div>
+    <div class="section-title">
+      <span id="secOpen" data-i18n="sec_open">Partite aperte sulla rete</span>
+      <span class="grow"></span>
+      <input id="codeIn" data-i18n-attr="placeholder:code_ph" placeholder="codice stanza" style="width:120px">
+      <button id="codeJoin" class="ghost" data-i18n="join_with_code">Entra con codice</button>
+      <button id="refresh" class="ghost">↻</button>
+    </div>
+    <div class="rooms" id="rooms"><div class="empty" id="roomsEmpty" data-i18n="rooms_empty">Nessuna partita aperta.</div></div>
+  </main>
+
+  <!-- ROOM (waiting + playing share this; chat/roster persist across both) -->
+  <div id="room">
+    <div class="gamebar">
+      <b id="gameName"></b>
+      <span class="chip" id="roomCode" data-i18n-attr="title:room_code_title" title="Codice stanza"></span>
+      <span class="grow"></span>
+      <button id="hintBtn" class="ghost hidden" data-i18n="btn_hint">💡 Hint</button>
+      <button id="inviteBtn" class="ghost" data-i18n="btn_invite">🔗 Invita</button>
+      <button id="readyBtn" class="hidden" data-i18n="btn_ready">✓ Pronto</button>
+      <button id="startBtn" class="good hidden" data-i18n="btn_start">▶ Inizia</button>
+      <button id="offlineBtn" class="ghost hidden" data-i18n="btn_offline" style="border-color:#fb7185;color:#fb7185">▶ Gioca offline (classica)</button>
+      <button id="rematchBtn" class="primary hidden" data-i18n="btn_rematch">↻ Rivincita</button>
+      <button id="toRoomBtn" class="ghost hidden" data-i18n="btn_lobby">⟲ Sala</button>
+      <button id="leaveBtn" class="ghost" data-i18n="btn_leave">Esci</button>
+    </div>
+    <div class="gamebody">
+      <div class="roommain">
+        <!-- WAITING ROOM (transversal — no game writes this) -->
+        <div id="waiting">
+          <h2 id="waitTitle"></h2>
+          <div class="seatcards" id="seatCards"></div>
+          <div class="opts hidden" id="optsBox"><h4 data-i18n="settings">Impostazioni</h4><div id="optsForm"></div></div>
+          <div id="waitHint" style="color:var(--dim)"></div>
+        </div>
+        <!-- PLAYING -->
+        <div class="board-wrap hidden" id="boardWrap">
+          <canvas id="board" width="480" height="480"></canvas>
+          <div id="reacts"></div>
+        </div>
+      </div>
+      <aside>
+        <div class="seats" id="seats"></div>
+        <div class="chat">
+          <div class="msgs" id="msgs"></div>
+          <div class="typing" id="typing"></div>
+          <div class="emotes" id="emotes"></div>
+          <form id="chatform"><input id="chatin" data-i18n-attr="placeholder:chat_ph" placeholder="Messaggio o @anima…" maxlength="160" autocomplete="off"><button class="primary">▶</button></form>
+        </div>
+      </aside>
+    </div>
+    <div class="statusbar"><span id="status"></span></div>
+  </div>
+
+  <!-- IMMERSIVE PLAY: floating menu + Xbox-style game bar (Tab toggles) -->
+  <button id="fabMenu" class="fab" data-i18n-attr="title:menu_tab_title" title="Menu (Tab)">☰</button>
+  <div id="gbar">
+    <div class="gbar-top">
+      <span class="gtitle" id="gbTitle"></span>
+      <span class="gcode" id="gbCode"></span>
+      <span class="gbar-result hidden" id="gbResult"></span>
+      <span class="grow"></span>
+      <div class="gbar-score" id="gbScore"></div>
+    </div>
+    <div class="gbar-actions">
+      <button id="gbResume" class="primary lg" data-i18n="btn_resume">▶ Riprendi</button>
+      <button id="gbRematch" class="good hidden" data-i18n="btn_rematch">↻ Rivincita</button>
+      <button id="gbOffline" class="ghost hidden" data-i18n="btn_offline_short" style="border-color:#fb7185;color:#fb7185">▶ Gioca offline</button>
+      <button id="gbToRoom" class="ghost hidden" data-i18n="btn_waiting_room">⟲ Sala d'attesa</button>
+      <button id="gbHint" class="ghost hidden" data-i18n="btn_suggestion">💡 Suggerimento</button>
+      <button id="gbInvite" class="ghost" data-i18n="btn_invite">🔗 Invita</button>
+      <button id="gbFs" class="ghost" data-i18n="btn_fullscreen">⛶ Schermo intero</button>
+      <span class="grow"></span>
+      <button id="gbLeave" class="ghost" data-i18n="btn_leave_game">✕ Esci dal gioco</button>
+    </div>
+    <div class="gbar-body"><div class="gbar-slot" id="gbSlot"></div></div>
+    <div class="gbar-foot">
+      <span><span class="kbd">Tab</span><span data-i18n="foot_menu">menu</span></span>
+      <span><span class="kbd">Esc</span><span data-i18n="foot_close">chiudi</span></span>
+      <span id="gbCtrlHint"></span>
+      <span class="grow"></span>
+      <span class="gbar-paused hidden" id="gbPaused" data-i18n="paused">⏸ In pausa</span>
+    </div>
+  </div>
+  <div id="toasts"></div>
+  <div class="lock-hint" id="lockHint" data-i18n="lock_hint">🖱 Clicca per catturare il mouse</div>
+
+  <!-- GAMERCARD MODAL -->
+  <div class="modal-bg" id="modal">
+    <div class="modal">
+      <h2 data-i18n="gamercard_title">La tua gamercard</h2>
+      <input id="mName" data-i18n-attr="placeholder:name" placeholder="Nome" maxlength="16" style="width:100%">
+      <div class="picker" id="avPicker"></div>
+      <div class="picker" id="colPicker"></div>
+      <div class="row" style="justify-content:flex-end"><button id="mSave" class="primary" data-i18n="save">Salva</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- coach stalled: the LLM stopped answering mid-match. Visible OVER immersive
+     play (the chat that used to carry this news is hidden there), pad-navigable,
+     with the one decision that is the player's to make. -->
+<div class="nucask" id="brainStall"><div class="nc">
+  <h2 data-i18n="brain_stall_t">L'allenatore LLM non risponde</h2>
+  <p data-i18n="brain_stall_b">La partita è in pausa e riprovo da solo. Oppure prosegui subito con la mente classica, senza LLM.</p>
+  <div class="row"><button id="bsLocal" class="primary" data-i18n="brain_stall_btn">Continua con la mente classica</button></div>
+</div></div>
+
+<div class="nucask" id="nucAsk"><div class="nc">
+  <h2 data-i18n="nucpad_ask_t">Usare il dispositivo come joypad?</h2>
+  <p data-i18n="nucpad_ask_b">Il tuo NucleoOS chiederà conferma sul suo schermo. Dopo che accetti, il pad fisico gioca qui nel browser.</p>
+  <div class="row"><button id="nucAskNo" data-i18n="nucpad_no">No, grazie</button>
+    <button id="nucAskYes" class="primary" data-i18n="nucpad_yes">Sì, usa il pad</button></div>
+</div></div>
+
+<script src="/nucleopad.js"></script>
+<script type="module">
+import { NucleoPlay, _fs as FS } from '/apps/games/nucleo-play.js';
+import { GameHarness, getGame } from '/apps/games/nucleo-game.js';
+import * as P from '/apps/games/profile.js';
+import * as LLM from '/apps/games/llm.js';
+import { Brain, preflightBrain, brainMode, llmSelected } from '/apps/games/llm-brain.js';
+import { GamepadManager } from '/apps/games/gamepad.js';
+import I18N from '/nucleo-i18n.js';   // OS-wide language signal: lets the app repaint live on a language change
+import Caps from '/nucleo-caps.js';   // what this device can do (device.pad, anima.device)
+
+const $ = s => document.querySelector(s);
+const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
+const show = (sel, on) => $(sel).classList.toggle('hidden', !on);
+// Centralized i18n: `t(key, vars)` builds every user-facing string from the games catalog (shared
+// `core` keys fall through). `lang()` still exposes the live 'it'/'en' code for the non-UI paths that
+// need it (ANIMA `&lang=`, the option-label map). boot() awaits I18N.init('games'), which loads the
+// catalog, paints the [data-i18n] markup, installs the observer, and live-switches on an OS language change.
+const t = I18N.scope('games');
+const lang = () => I18N.lang;
+// Game names/descriptions follow the OS language too. registry/games.json stays language-neutral data;
+// the shown text is the catalog key `game_<id>_name` / `game_<id>_desc` (so the i18n gate keeps every
+// language in parity), falling back to the registry's own name/desc — the Italian originals — for a
+// drop-in game that ships no catalog keys yet. t() returns the key itself when it's missing.
+function gameText(id, field) {
+  const k = `game_${id}_${field}`, v = t(k);
+  if (v !== k) return v;
+  const g = CATALOG.find(x => x.id === id) || (def && def.id === id ? def : null);
+  return (g && g[field]) || (field === 'name' ? id : '');
+}
+const gameName = (id) => gameText(id, 'name');
+
+let CATALOG = [], STATS = {};
+let play = null, harness = null, def = null, profile = P.getProfile();
+let phase = 'lobby', typingTimer = 0, animaBusy = false, animaLast = 0, wiredRoom = false;
+let coach = null, lastOpts = {}, ptrThrottle = 0, gamepad = null, padCB = null, lastAxisKey = '', boardRO = null;
+// immersive play (fullscreen + Xbox-style game bar + mouse capture)
+let immersive = false, barOpen = false, wantFs = false, fsUserOff = false, pausedByBar = false, isOver = false, lockX = 0, lockY = 0, shownIntro = false;
+const clamp = (v, lo, hi) => v < lo ? lo : v > hi ? hi : v;
+const asideEl = document.querySelector('#room aside');   // stable ref; relocated into the game bar while immersive
+const fsRoot = () => document.getElementById('app');
+let brainCfg = null, grokFailRematch = false;   // verified LLM config + which start path failed
+
+// ---- ANIMA bridge (offline-first; best-effort, never blocks the game) -----------------------
+async function animaSay(q, mode = 'off') {
+  if (animaBusy) return null; animaBusy = true;
+  try { if (!(await Caps.has('anima.device'))) return null;   // ANIMA lives in the browser here: the device would abstain anyway
+    const r = await fetch('/api/anima?q=' + encodeURIComponent(q) + '&lang=' + lang() + '&mode=' + mode, { cache: 'no-store' }); const d = await r.json(); return (d && d.reply && d.tier !== 'none' && !d.none) ? String(d.reply).slice(0, 180) : null; }   // CP/P4 mark a miss with tier:'none', Handheld/Web with none:true
+  catch { return null; } finally { animaBusy = false; }
+}
+
+// ---- gamercard -----------------------------------------------------------------------------
+function paintCard() {
+  $('#cardAv').textContent = profile.avatar; $('#cardAv').style.background = profile.color + '33';
+  $('#cardName').textContent = profile.name;
+  const rec = P.summarize(STATS, '_total');
+  const wls = t('record', { w: rec.w, l: rec.l, d: rec.d });
+  $('#cardStat').textContent = rec.games ? `${wls} · ${rec.winRate}%${rec.best > 1 ? ' · 🔥' + rec.best : ''}` : t('no_games');
+}
+function openCard() {
+  $('#mName').value = profile.name;
+  const ap = $('#avPicker'); ap.innerHTML = '';
+  P.AVATARS.forEach(a => { const b = el('button', a === profile.avatar ? 'sel' : '', a); b.onclick = () => { profile.avatar = a; [...ap.children].forEach(c => c.classList.toggle('sel', c.textContent === a)); }; ap.appendChild(b); });
+  const cp = $('#colPicker'); cp.innerHTML = '';
+  P.COLORS.forEach(c => { const b = el('button', 'swatch'); b.style.background = c; if (c === profile.color) b.classList.add('sel'); b.onclick = () => { profile.color = c; [...cp.children].forEach((x, i) => x.classList.toggle('sel', P.COLORS[i] === c)); }; cp.appendChild(b); });
+  $('#modal').classList.add('on');
+}
+$('#cardBtn').onclick = openCard;
+$('#mSave').onclick = async () => { profile.name = $('#mName').value.trim().slice(0, 16) || profile.name; profile = await P.setProfile(profile); $('#modal').classList.remove('on'); paintCard(); };
+
+// ---- lobby ---------------------------------------------------------------------------------
+async function loadCatalog() {
+  const cat = await FS.readJSON('/system/registry/games.json');
+  CATALOG = (cat && cat.games) || [];
+  const wrap = $('#catalog'); wrap.innerHTML = '';
+  if (!CATALOG.length) { wrap.appendChild(el('div', 'empty', t('catalog_empty'))); return; }
+  for (const g of CATALOG) {
+    const card = el('div', 'card cat-' + (g.category || 'classic'));
+    card.appendChild(el('div', 'accent'));
+    card.appendChild(el('div', 'ico', g.icon || iconFor(g)));
+    card.appendChild(el('h3', null, gameName(g.id)));
+    card.appendChild(el('p', null, gameText(g.id, 'desc')));
+    const meta = el('div', 'row');
+    meta.appendChild(el('span', 'badge', `${g.minPlayers}-${g.maxPlayers}P`));
+    if (g.ai) meta.appendChild(el('span', 'badge', 'vs ANIMA'));
+    if (g.realtime) meta.appendChild(el('span', 'badge', t('badge_realtime')));
+    const st = P.summarize(STATS, g.id); if (st.games) meta.appendChild(el('span', 'badge', t('record_short', { w: st.w, l: st.l })));
+    card.appendChild(meta);
+    const actions = el('div', 'row'); actions.style.marginTop = '12px';
+    const bHost = el('button', 'primary', '▶ ' + t('create')); bHost.onclick = () => hostGame(g, false); actions.appendChild(bHost);
+    if (g.ai) { const bAI = el('button', null, '🤖 ' + t('vs_anima')); bAI.onclick = () => hostGame(g, true); actions.appendChild(bAI); }
+    card.appendChild(actions); wrap.appendChild(card);
+  }
+}
+function iconFor(g) { return ({ tris: '⭕', forza4: '🔴', pong: '🏓' })[g.id] || '🎮'; }
+let _loadingRooms = false;
+let _firstLoadDone = false;
+const _settleUntil = Date.now() + 3000;   // first launch: let the OS asset storm finish before we fetch
+async function loadRooms() {
+  if (_loadingRooms) return;            // a lobby fetch is already in flight — don't stack another
+  _loadingRooms = true;                 // claim the slot BEFORE the settle wait so concurrent calls drop
+  try {
+    if (!_firstLoadDone) {
+      const wait = _settleUntil - Date.now();
+      if (wait > 0) {                   // show a placeholder and wait out the boot storm, then load cleanly
+        const wrap = $('#rooms'); if (wrap) { wrap.innerHTML = ''; wrap.appendChild(el('div', 'empty', t('loading_lobby'))); }
+        await new Promise(r => setTimeout(r, wait));
+      }
+    }
+    await loadRoomsInner();
+    _firstLoadDone = true;
+  } finally { _loadingRooms = false; }
+}
+async function loadRoomsInner() {
+  const p = new NucleoPlay({ profile });
+  let rooms = []; try { rooms = await p.listRooms(); } catch {}
+  const wrap = $('#rooms'); wrap.innerHTML = '';
+  if (!rooms.length) { wrap.appendChild(el('div', 'empty', t('rooms_empty_full'))); return; }
+  for (const r of rooms) {
+    const gd = CATALOG.find(g => g.id === r.gameId);
+    const row = el('div', 'room');
+    const av = el('div', null, r.hostAvatar || '👾'); av.style.fontSize = '20px'; row.appendChild(av);
+    const info = el('div', 'grow');
+    info.appendChild(el('div', null, r.name));
+    const sub = el('div'); sub.style.cssText = 'font-size:12px;color:var(--dim)';
+    sub.textContent = `${gd ? gameName(gd.id) : r.gameId} · ${r.seats.length}/${r.maxSeats}${r.spectators ? ' · 👁' + r.spectators : ''}`;
+    info.appendChild(sub); row.appendChild(info);
+    const full = r.seats.length >= r.maxSeats;
+    const b = el('button', full ? 'ghost' : 'primary', full ? ('👁 ' + t('watch')) : t('join'));
+    b.onclick = () => joinGame(r.id, full); row.appendChild(b);
+    wrap.appendChild(row);
+  }
+}
+
+// ---- enter a room (host or guest) ----------------------------------------------------------
+async function hostGame(g, withAI) {
+  play = new NucleoPlay({ profile });
+  await play.host({ gameId: g.id, name: `${profile.name} · ${gameName(g.id)}`, maxSeats: g.maxPlayers });
+  if (withAI && g.ai) play.addAI('ANIMA');
+  await setupSession(g.id);
+  gotoPhase('waiting'); play.setPhase('waiting');
+}
+async function joinGame(roomId, spectate) {
+  play = new NucleoPlay({ profile });
+  let done = false;
+  play.on('ready', async ({ isHost }) => { if (!isHost && play.gameId && !done) { done = true; await setupSession(play.gameId); gotoPhase('waiting'); } });
+  await play.join(roomId, { spectator: !!spectate });
+  sys(spectate ? t('joining_spectator') : t('connecting'));
+}
+
+const _loaded = new Set();
+async function ensureGameLoaded(gameId) {
+  if (_loaded.has(gameId) || getGame(gameId)) { _loaded.add(gameId); return; }
+  const d = CATALOG.find(g => g.id === gameId);
+  await import(d ? d.module : `/apps/games/games/${gameId}.js`);
+  _loaded.add(gameId);
+}
+
+async function setupSession(gameId) {
+  await ensureGameLoaded(gameId);
+  def = getGame(gameId);
+  harness = new GameHarness(play, def, $('#board'), {
+    onStatus: t => { $('#status').textContent = t; },
+    onStart: () => { $('#status').textContent = ''; show('#rematchBtn', false); show('#toRoomBtn', false); isOver = false; $('#gbResult').classList.add('hidden'); closeBar(); syncBarButtons(); },
+    onAiActed: () => maybeBanter(),
+    onOver: r => onGameOver(r),
+  });
+  $('#gameName').textContent = gameName(def.id);
+  $('#roomCode').textContent = '#' + play.roomId.replace(/^r_/, '');
+  wireRoomOnce();
+  wireInput($('#board'));
+  buildEmotes();
+  $('#msgs').innerHTML = '';
+  harness.start();
+  renderRoster(); renderWaiting();
+}
+
+// ---- phase machine (transversal: same screens for every game) -------------------------------
+// Visibility is driven ONLY by the .hidden class (#lobby) and .on (#room) — no inline display, so a
+// stale `display:none !important` can never strand the lobby after you leave a game (the old bug).
+function gotoPhase(p) {
+  phase = p;
+  PadNav.hide();
+  // With a pad driving (device or USB), re-seed the ring once the new phase has
+  // painted: the waiting room starts on its primary action, the lobby on the
+  // first card. In playing the navigator's root is null, so this is a no-op.
+  if ((NP && NP.state === 'active') || (gamepad && gamepad.connected()))
+    setTimeout(() => PadNav.seed(p === 'waiting' ? ['#startBtn', '#readyBtn', '#offlineBtn'] : []), 60);
+  gsCard();                      // the handheld's screen follows the phase
+  const inLobby = (p === 'lobby');
+  show('#lobby', inLobby);
+  $('#room').classList.toggle('on', !inLobby);
+  if (inLobby) { exitImmersive(); return; }
+  const playing = (p === 'playing');
+  show('#waiting', !playing); show('#boardWrap', playing);
+  show('#hintBtn', playing && !play.spectator);
+  const host = play.isHost;
+  show('#startBtn', !playing && host);
+  show('#readyBtn', !playing && !host && !play.spectator);
+  if (!playing) { show('#rematchBtn', false); show('#toRoomBtn', false); }
+  if (playing) { enterImmersive(); lastAxisKey = ''; requestAnimationFrame(fitBoard); }
+  else { exitImmersive(); }
+  renderWaiting(); renderRoster();
+  if (barOpen) renderBar();
+}
+
+// ---- immersive play: real fullscreen + mouse capture + game bar overlay ---------------------
+// Every match runs immersive: the app chrome collapses and the game fills the screen like a native
+// title. We also try the real Fullscreen API (best-effort — the host's Start click is a user gesture;
+// guests, who start on a network event, fall back to entering FS on their next click/keypress).
+function enterImmersive() {
+  if (immersive) { requestAnimationFrame(fitBoard); return; }
+  immersive = true; fsUserOff = false;
+  document.body.classList.add('immersive');
+  $('#gbSlot').appendChild(asideEl);                 // roster + chat move into the bar
+  requestFs();                                       // works on a gesture (host Start); guests retry on input
+  if (!shownIntro) { shownIntro = true; toast('🎮 ' + (def ? gameName(def.id) : t('game')) + t('intro_menu_hint')); }
+  if (wantsLock() && !play.spectator) showLockHint(true);   // only when the game actually wants the mouse now (combat), not the hub
+  // Re-measure after the chrome collapses (reflow) and after a 3D game finishes its async renderer
+  // load, so the board fills the screen with no first-frame flash.
+  requestAnimationFrame(fitBoard);
+  setTimeout(() => { if (phase === 'playing') fitBoard(); }, 60);
+  setTimeout(() => { if (phase === 'playing') fitBoard(); }, 240);
+}
+function exitImmersive() {
+  const was = immersive;
+  immersive = false; barOpen = false;
+  $('#gbar').classList.remove('on');
+  if (pausedByBar && harness) { try { harness.resume(); } catch {} }
+  pausedByBar = false;
+  document.body.classList.remove('immersive');
+  $('#gbPaused').classList.add('hidden');
+  showLockHint(false); releaseLock();
+  if (was) { exitFs(); shownIntro = false; }
+  const home = document.querySelector('.gamebody');                 // restore roster+chat into the room rail
+  if (asideEl && home && asideEl.parentElement !== home) home.appendChild(asideEl);
+  requestAnimationFrame(fitBoard);
+}
+function requestFs() {
+  const r = fsRoot();
+  if (document.fullscreenElement || !r || !r.requestFullscreen) { wantFs = false; return; }
+  wantFs = true;
+  r.requestFullscreen({ navigationUI: 'hide' }).then(() => { wantFs = false; }).catch(() => { /* no gesture yet — retry on next input */ });
+}
+function exitFs() { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); wantFs = false; }
+function toggleFs() {
+  if (document.fullscreenElement) { fsUserOff = true; exitFs(); }
+  else { fsUserOff = false; requestFs(); }
+}
+// Hybrid games (e.g. Costellazioni: hub menu vs dogfight) expose wantsPointerLock(state) so the pointer
+// locks ONLY when they ask — the menu keeps a visible, clickable cursor. Others keep the static flag.
+const wantsLock = () => !!(def && (typeof def.wantsPointerLock === 'function' ? (harness && harness.state && def.wantsPointerLock(harness.state)) : def.capturesPointer));
+function maybeLock() {
+  if (!immersive || barOpen || !wantsLock() || (play && play.spectator)) return;
+  const c = $('#board');
+  if (document.pointerLockElement === c || !c.requestPointerLock) return;
+  try { const r = c.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch {}   // no user activation (synthetic key) -> a rejected promise, not an error
+}
+function releaseLock() { if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock(); }
+// touch-only devices have no mouse to capture: never offer it there
+const NO_MOUSE = !!(window.matchMedia && matchMedia('(hover:none) and (pointer:coarse)').matches);
+// With a pad driving, mouse capture is irrelevant - and a match started BY the
+// pad can never satisfy the hint anyway (a synthetic click is not the user
+// gesture requestPointerLock needs), so it sat on screen forever saying
+// "click to capture" over a game that needed no mouse at all.
+const padDriving = () => (typeof NP !== 'undefined' && NP && NP.state === 'active') || (gamepad && gamepad.connected());
+// ...and it is a MOUSE hint: someone who hasn't touched the mouse in a while
+// (keyboard or pad player) must not be nagged to click.
+let mouseLast = 0;
+addEventListener('pointermove', e => { if (e.isTrusted && e.pointerType !== 'touch') mouseLast = performance.now(); }, { passive: true });
+function showLockHint(on) {
+  const mouseish = mouseLast === 0 || performance.now() - mouseLast < 20000;
+  $('#lockHint').classList.toggle('on', !!on && barOpen === false && !NO_MOUSE && !padDriving() && mouseish);
+}
+// A gesture anywhere lets a guest (who entered playing via the network) claim real fullscreen + lock.
+function onUserGesture() {
+  if (!immersive || barOpen) return;
+  if (wantFs && !fsUserOff && !document.fullscreenElement) requestFs();
+  maybeLock();
+}
+
+// ---- game bar overlay (Xbox-guide style) ----------------------------------------------------
+function openBar() {
+  if (phase !== 'playing') return;
+  barOpen = true; $('#gbar').classList.add('on');
+  releaseLock(); showLockHint(false);
+  // Pause only when it can't hurt anyone else: host with no other connected human.
+  if (play && play.isHost && harness && typeof harness.pause === 'function') {
+    const others = (play.roster || []).filter(r => !r.ai && !r.spectator && r.peerId !== play.peerId);
+    if (others.length === 0 && !harness.isPaused()) { harness.pause(); pausedByBar = true; }
+  }
+  $('#gbPaused').classList.toggle('hidden', !pausedByBar);
+  renderBar();
+  // Pad driving: ring straight onto the bar's primary (rematch when the match
+  // just ended, resume otherwise) - this menu was mouse-only until now.
+  if ((NP && NP.state === 'active') || (gamepad && gamepad.connected()))
+    setTimeout(() => PadNav.seed(['#gbRematch', '#gbResume']), 30);
+}
+function closeBar() {
+  if (!barOpen) return;
+  barOpen = false; $('#gbar').classList.remove('on');
+  PadNav.hide();
+  if (pausedByBar && harness) { try { harness.resume(); } catch {} pausedByBar = false; }
+  $('#gbPaused').classList.add('hidden');
+  maybeLock();
+}
+function toggleBar() { barOpen ? closeBar() : openBar(); }
+function renderBar() {
+  $('#gbTitle').textContent = def ? gameName(def.id) : '';
+  $('#gbCode').textContent = play ? ('#' + play.roomId.replace(/^r_/, '')) : '';
+  $('#gbCtrlHint').textContent = ctrlHintText();
+  $('#gbFs').textContent = document.fullscreenElement ? t('btn_exit_fullscreen') : t('btn_fullscreen');
+  renderBarScore(); syncBarButtons(); renderRoster();
+}
+function renderBarScore() {
+  const wrap = $('#gbScore'); wrap.innerHTML = '';
+  if (!harness || !harness.state || !play) return;
+  const st = harness.state;
+  const players = (play.roster || []).filter(r => r.seat >= 0).sort((a, b) => a.seat - b.seat);
+  if (Array.isArray(st.scores) && players.length) {
+    players.forEach((r, i) => {
+      if (i > 0) wrap.appendChild(el('span', 'vs', '—'));
+      const av = el('span', null, r.avatar || '👾'); wrap.appendChild(av);
+      wrap.appendChild(el('span', 'num', String(st.scores[i] ?? 0)));
+    });
+  } else {
+    const turnSeat = st.seats ? st.seats[st.turn] : null;
+    for (const r of players) { const pip = el('div', 'pip' + (r.seat === turnSeat ? ' turn' : '')); const av = el('div', 'av', r.avatar || '👾'); av.style.background = (r.color || '#334') + '44'; pip.appendChild(av); pip.appendChild(el('span', null, r.name + (r.seat === play.seat ? t('suffix_you') : ''))); wrap.appendChild(pip); }
+  }
+}
+function syncBarButtons() {
+  const host = !!(play && play.isHost), playing = phase === 'playing', spec = !!(play && play.spectator);
+  show('#gbRematch', host && isOver);
+  show('#gbToRoom', host && playing);
+  show('#gbHint', playing && !spec && !!(def && def.aiCapable));
+  $('#gbResume').textContent = isOver ? t('btn_close_menu') : t('btn_resume');
+}
+function ctrlHintText() {
+  if (!def) return '';
+  if (padDriving()) return '🎮 ' + t('ctrl_pad');   // a pad is driving: say so, not "mouse or W/S"
+  if (def.capturesPointer) return '🖱 ' + t('ctrl_mouse');
+  if (def.padMode === 'cursor') return '⌨ ' + t('ctrl_arrows');
+  return '👆 ' + t('ctrl_tap');
+}
+function toast(text) {
+  if (!text) return;
+  const box = $('#toasts'); const t = el('div', 'toast', String(text).slice(0, 90)); box.appendChild(t);
+  setTimeout(() => t.remove(), 3700);
+  while (box.children.length > 3) box.removeChild(box.firstChild);
+}
+
+// ---- waiting room (transversal) ------------------------------------------------------------
+function renderWaiting() {
+  if (phase !== 'waiting') return;
+  $('#waitTitle').textContent = play.spectator ? t('watch_title', { game: gameName(def.id) }) : t('waiting_title', { game: gameName(def.id) });
+  const players = (play.roster || []).filter(r => r.seat >= 0).sort((a, b) => a.seat - b.seat);
+  const cards = $('#seatCards'); cards.innerHTML = '';
+  for (let s = 0; s < play.maxSeats; s++) {
+    const r = players.find(p => p.seat === s);
+    const card = el('div', 'seatcard' + (r ? '' : ' empty'));
+    const big = el('div', 'big', r ? (r.avatar || '👾') : '＋'); if (r) big.style.background = (r.color || '#334') + '44'; card.appendChild(big);
+    card.appendChild(el('div', null, r ? (r.name + (r.ai ? ' 🤖' : '') + (r.seat === play.seat ? t('suffix_you') : '')) : t('open_seat')));
+    if (r && !r.ai) card.appendChild(el('div', 'ready' + (r.ready ? '' : ' no'), r.ready ? t('seat_ready') : t('seat_not_ready')));
+    if (!r && play.isHost && def.aiCapable) { const b = el('button', 'ghost', '+ ANIMA'); b.onclick = () => { play.addAI('ANIMA'); }; card.appendChild(b); }
+    cards.appendChild(card);
+  }
+  // options form (host only)
+  const ob = $('#optsBox');
+  if (play.isHost && def.options && def.options.length) {
+    show('#optsBox', true);
+    if (!ob.dataset.built) { buildOptions(); ob.dataset.built = '1'; }
+  } else show('#optsBox', false);
+  // start/ready gating
+  const ready = players.filter(r => r.seat >= 0 && !r.ai);
+  const allReady = ready.every(r => r.ready) || ready.length <= 1;
+  if (play.isHost) {
+    const enough = players.length >= def.minPlayers;
+    $('#startBtn').disabled = !enough;
+    $('#waitHint').textContent = play.spectator ? t('wait_for_start')
+      : enough ? (allReady ? t('all_ready') : t('can_start'))
+        : t('need_players', { n: def.minPlayers });
+  } else {
+    $('#waitHint').textContent = play.spectator ? t('wait_for_start') : t('wait_for_host');
+  }
+}
+// Game options are declared (in Italian) inside each game file's defineGame(); we translate only the
+// DISPLAY label here via a fixed Italian-label → catalog-key map, never the value, so game logic and
+// stored options are untouched. Unknown labels (e.g. pure numbers like "5"/"7") pass through verbatim.
+const OPT_KEY = {
+  'Mente avversario': 'opt_mente_avversario', 'Mente ANIMA': 'opt_mente_anima',
+  'Classica (offline)': 'opt_classica_offline', 'LLM online (Grok/Claude)': 'opt_llm_online',
+  'ANIMA-LLM (online)': 'opt_anima_llm_online',
+  'Difficoltà ANIMA': 'opt_difficolta_anima', 'Difficoltà': 'opt_difficolta',
+  'Facile': 'opt_facile', 'Medio': 'opt_medio', 'Difficile': 'opt_difficile',
+  'Punti per vincere': 'opt_punti_per_vincere', 'Power-up': 'opt_powerup',
+};
+const optLabel = (s) => OPT_KEY[s] ? t(OPT_KEY[s]) : s;
+function buildOptions() {
+  const form = $('#optsForm'); form.innerHTML = '';
+  for (const o of def.options) {
+    const wrap = el('div', 'opt'); wrap.appendChild(el('label', null, optLabel(o.label)));
+    let input;
+    if (o.type === 'select') { input = el('select'); (o.choices || []).forEach(c => { const op = el('option', null, optLabel(c.label)); op.value = c.value; input.appendChild(op); }); input.value = o.default; }
+    else if (o.type === 'toggle') { input = el('input'); input.type = 'checkbox'; input.checked = !!o.default; }
+    else { input = el('input'); input.type = 'number'; if (o.min != null) input.min = o.min; if (o.max != null) input.max = o.max; input.value = o.default; }
+    input.id = 'opt_' + o.key; wrap.appendChild(input); form.appendChild(wrap);
+  }
+}
+function collectOptions() {
+  const out = {};
+  for (const o of (def.options || [])) {
+    const i = $('#opt_' + o.key); if (!i) { out[o.key] = o.default; continue; }
+    out[o.key] = o.type === 'toggle' ? i.checked : (o.type === 'number' ? Number(i.value) : i.value);
+  }
+  return out;
+}
+
+// ---- room wiring (once per session) --------------------------------------------------------
+function wireRoomOnce() {
+  if (wiredRoom) return; wiredRoom = true;
+  play.on('roster', () => { renderRoster(); renderWaiting(); if (barOpen) renderBar(); gsCard(); });
+  play.on('peer', ({ name, spectator }) => { renderRoster(); renderWaiting(); sys(`${name} ${spectator ? t('peer_watching') : t('peer_joined')}`); if (play.isHost) { play.setPhase(phase === 'lobby' ? 'waiting' : phase); if (phase === 'playing') harness.resync(); } });
+  play.on('left', () => { renderRoster(); renderWaiting(); if (barOpen) renderBar(); sys(t('player_left')); });
+  play.on('phase', ({ phase: p }) => { if (p && p !== phase) gotoPhase(p); });
+  play.on('message', ({ data }) => { if (data && data.k === 'state' && phase !== 'playing') gotoPhase('playing'); if (barOpen) renderBarScore(); gsCard(); });
+  play.on('chat', ({ name, avatar, text }) => addMsg(avatar, name, text));
+  play.on('react', ({ emoji }) => floatReact(emoji));
+  play.on('typing', ({ name, on }) => { $('#typing').textContent = on ? t('typing', { name }) : ''; });
+  play.on('error', () => sys(t('p2p_failed')));
+  // P2P couldn't open (cross-browser mDNS, AP isolation): the fs mailbox took
+  // over. The match works — just say why it might feel less snappy.
+  play.on('relay', () => sys(t('net_relay')));
+}
+
+// ---- buttons -------------------------------------------------------------------------------
+// Start/Rematch are GATED in Grok mode: we verify the LLM with a real call first and only then begin.
+// If Grok is unreachable the match does NOT start — no silent offline opponent (the user asked for this).
+$('#startBtn').onclick = async () => { lastOpts = collectOptions(); $('#startBtn').disabled = true; await startMatchGated(lastOpts, false); $('#startBtn').disabled = false; };
+$('#rematchBtn').onclick = async () => { $('#rematchBtn').disabled = true; await startMatchGated(lastOpts, true); $('#rematchBtn').disabled = false; };
+$('#offlineBtn').onclick = () => {
+  show('#offlineBtn', false);
+  lastOpts = { ...lastOpts, mente: 'classica' };
+  const m = $('#opt_mente'); if (m) m.value = 'classica';
+  sys(t('offline_start_notice'));
+  doStartMatch(lastOpts, grokFailRematch);
+};
+$('#readyBtn').onclick = () => { const me = play.roster.find(r => r.peerId === play.peerId); const next = !(me && me.ready); play.setReady(next); $('#readyBtn').classList.toggle('good', next); renderWaiting(); };
+
+// Callbacks the generic Brain uses to talk to this app's chat/status (it stays game-agnostic).
+const brainUI = {
+  sys, taunt: animaMsg, note: sys,
+  ok(cfg, ms, brand) {
+    sys(t('llm_connected', { provider: LLM.providerLabel(cfg), ms, host: LLM.endpointHost(cfg) }));
+    if (brand !== 'Grok') sys(t('grok_note', { brand }));
+    $('#status').textContent = `🧠 ${LLM.providerLabel(cfg)} @ ${LLM.endpointHost(cfg)}`;
+  },
+  fail: failGrok,
+  // Coach stalled mid-match / recovered: drive the on-screen overlay (the chat
+  // is hidden in immersive play, so a chat line alone announced it to nobody).
+  blocked()   { $('#brainStall').classList.add('on');    PadNav.seed(['#bsLocal']); },
+  unblocked() { $('#brainStall').classList.remove('on'); if (phase === 'playing') PadNav.hide(); },
+};
+// The player's explicit way out of a stalled LLM: hand the seat to the classic
+// local mind and resume. Explicit consent, so it does not violate the brain's
+// no-SILENT-fallback rule - the choice is on screen, made by a human.
+$('#bsLocal').onclick = () => {
+  if (coach) { coach.stop(); coach = null; }           // stop() also clears the overlay
+  else $('#brainStall').classList.remove('on');
+  try { if (harness && harness.isPaused()) harness.resume(); } catch {}
+  sys(t('coach_local'));
+  toast('🤖 ' + t('coach_local'));
+};
+
+// In LLM mode, require a confirmed connection before the opponent exists. Returns false (blocked).
+// Works for ANY LLM-capable game (turn-based mover OR realtime coach) — the gate is game-agnostic.
+async function startMatchGated(opts, rematch) {
+  const llm = llmSelected(opts) && (play.roster || []).some(r => r.ai) && !!brainMode(def);
+  if (llm) { brainCfg = await preflightBrain(brainUI); if (!brainCfg) { grokFailRematch = rematch; return false; } }
+  doStartMatch(opts, rematch);
+  return true;
+}
+function doStartMatch(opts, rematch) {
+  show('#offlineBtn', false); show('#gbOffline', false); isOver = false;
+  if (rematch) { show('#rematchBtn', false); show('#toRoomBtn', false); $('#status').textContent = ''; harness.rematch(); }
+  else { play.setPhase('playing'); gotoPhase('playing'); harness.begin(opts); }
+  startCoach(opts);
+}
+function failGrok(reason) {
+  brainCfg = null;
+  sys(t('llm_blocked', { reason }));
+  // The reason is provider/network text: data, never markup.
+  const st = document.createElement('span'); st.style.color = '#fb7185'; st.textContent = t('llm_unavailable', { reason });
+  $('#status').replaceChildren(st);
+  show('#offlineBtn', true); show('#gbOffline', barOpen || immersive);
+  if (barOpen) syncBarButtons();
+  return false;
+}
+$('#toRoomBtn').onclick = () => { stopCoach(); play.setPhase('waiting'); gotoPhase('waiting'); };
+$('#hintBtn').onclick = () => doHint();
+$('#inviteBtn').onclick = async () => { const link = location.origin + '/apps/games/?join=' + play.roomId; try { await navigator.clipboard.writeText(link); sys(t('invite_copied', { code: play.roomId.replace(/^r_/, '') })); } catch { sys(t('room_code_label') + play.roomId); } };
+$('#leaveBtn').onclick = leaveRoom;
+
+// immersive game bar — delegates to the same handlers as the top bar so the Grok gating still applies
+$('#fabMenu').onclick = openBar;
+$('#gbResume').onclick = closeBar;
+$('#gbRematch').onclick = () => $('#rematchBtn').click();
+$('#gbOffline').onclick = () => $('#offlineBtn').click();
+$('#gbToRoom').onclick = () => $('#toRoomBtn').click();
+$('#gbHint').onclick = () => doHint();
+$('#gbInvite').onclick = () => $('#inviteBtn').click();
+$('#gbLeave').onclick = leaveRoom;
+$('#gbFs').onclick = () => { toggleFs(); setTimeout(() => { if (barOpen) renderBar(); }, 60); };
+// keep bar/board in sync with real fullscreen + pointer-lock (Esc, F11, OS gestures)
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && immersive && !fsUserOff) wantFs = true; if (barOpen) renderBar(); requestAnimationFrame(fitBoard); });
+document.addEventListener('pointerlockchange', () => {
+  const locked = document.pointerLockElement === $('#board');
+  if (locked) { lockX = $('#board').width / 2; lockY = $('#board').height / 2; showLockHint(false); }
+  else if (immersive && !barOpen && phase === 'playing' && wantsLock() && !(play && play.spectator)) showLockHint(true);
+});
+
+// ---- pad navigation for the lobby and modals -------------------------------
+// The pad routing below only speaks to the game phases; the lobby was designed
+// for mouse and touch, so a connected pad could browse nothing and launch
+// nothing. This gives every visible button a spatially-navigated focus ring:
+// a direction picks the nearest control in that direction, A presses it, B
+// closes an open modal. Both sources flow through it (device pad and USB pad).
+const PadNav = (() => {
+  let cur = null;
+  const topModal = () =>
+    document.querySelector('.nucask.on') || ($('#modal').classList.contains('on') ? $('#modal') : null);
+  // #brainStall is a .nucask too, so the ring is trapped on its button while a
+  // stalled coach has the match paused - exactly when the pad must still work.
+  // Where the ring may roam: a modal traps it; the lobby owns the whole page;
+  // the waiting room owns the session shell (game bar, options, emotes, chat
+  // buttons). While PLAYING the game owns the pad and the ring stays off.
+  function root() {
+    const m = topModal(); if (m) return m;
+    if (barOpen) return $('#gbar');            // the Xbox-style overlay: rematch/leave/emotes live here
+    if (phase === 'lobby') return document;
+    if (phase === 'waiting') return $('#room');
+    return null;
+  }
+  function items() {
+    const r0 = root(); if (!r0) return [];
+    return [...r0.querySelectorAll('button, select, .gamercard, #nucPad')].filter(e => {
+      if (e.disabled || e.classList.contains('hidden')) return false;
+      const r = e.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    });
+  }
+  function paint(el) {
+    if (cur && cur !== el) cur.classList.remove('padsel');
+    cur = el || null;
+    if (cur) { cur.classList.add('padsel'); try { cur.scrollIntoView({ block: 'nearest' }); } catch {} }
+  }
+  function move(dx, dy) {
+    const it = items(); if (!it.length) return;
+    if (!cur || !document.contains(cur) || !it.includes(cur)) { paint(it[0]); return; }
+    const cr = cur.getBoundingClientRect();
+    const cx = cr.left + cr.width / 2, cy = cr.top + cr.height / 2;
+    let best = null, bs = Infinity;
+    for (const e of it) {
+      if (e === cur) continue;
+      const r = e.getBoundingClientRect();
+      const vx = r.left + r.width / 2 - cx, vy = r.top + r.height / 2 - cy;
+      const fwd = dx * vx + dy * vy;             // progress along the pressed direction
+      if (fwd <= 4) continue;                    // must actually move that way
+      const drift = Math.abs(dx ? vy : vx);      // off-axis drift is penalised hard
+      const score = fwd + drift * 2.5;
+      if (score < bs) { bs = score; best = e; }
+    }
+    if (best) paint(best);
+  }
+  function press() {
+    if (!cur || !document.contains(cur)) return false;
+    // A <select> (game options) can't be opened by a synthetic click in every
+    // browser: A cycles its values instead, which is also the console idiom.
+    if (cur.tagName === 'SELECT') {
+      if (cur.options.length) {
+        cur.selectedIndex = (cur.selectedIndex + 1) % cur.options.length;
+        cur.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      return true;
+    }
+    cur.click();
+    return true;
+  }
+  function back() {
+    const m = topModal(); if (!m) return false;
+    if (m.id === 'brainStall') return true;   // no dismiss: closing it would strand a paused match
+    if (m.id === 'nucAsk') $('#nucAskNo').click(); else m.classList.remove('on');
+    paint(null);
+    return true;
+  }
+  // Put the ring where the eye starts: the phase's primary action when it is
+  // actually on screen, the first control otherwise.
+  function seed(preferred) {
+    const it = items(); if (!it.length) return;
+    let el = null;
+    for (const s of (preferred || [])) {
+      const c = document.querySelector(s);
+      if (c && it.includes(c)) { el = c; break; }
+    }
+    paint(el || it[0]);
+  }
+  return { move, press, back, seed,
+           modalOpen: () => !!topModal(),
+           hide() { paint(null); } };
+})();
+
+// ---- gamepad/joystick (transversal: routed by phase + the game's padMode) ------------------
+function setupGamepad() {
+  const vis = sel => !$(sel).classList.contains('hidden');
+  // The routing callbacks are shared state, not a GamepadManager private: the
+  // device's borrowed pad (NucleoPad, below) feeds the SAME streams, so every
+  // game gets both input sources through one set of rules.
+  padCB = {
+    onConnect: (g) => { $('#padChip').classList.remove('hidden'); showLockHint(false); if (phase !== 'lobby') sys(t('pad_connected') + (g.id ? ' (' + g.id.slice(0, 28) + ')' : '')); },
+    onDisconnect: () => { if (!gamepad.connected()) { $('#padChip').classList.add('hidden'); if (phase !== 'lobby') sys(t('pad_disconnected')); } },
+    onAxis: (x, y) => {
+      if (phase !== 'playing' || barOpen || !harness || play.spectator || !def || def.padMode !== 'analog') return;
+      const key = Math.sign(x) + ',' + Math.sign(y); if (key === lastAxisKey) return; lastAxisKey = key;   // forward only on change
+      harness.feedAxis(x, y);
+    },
+    onDir: (dx, dy) => {
+      if (PadNav.modalOpen() || barOpen || phase === 'lobby' || phase === 'waiting') { PadNav.move(dx, dy); return; }
+      if (phase === 'playing' && harness && !play.spectator && def && (def.padMode === 'cursor' || def.padMode === 'analog')) harness.feedPadDir(dx, dy);
+    },
+    onButton: (name, down) => {
+      if (!down) return;
+      if (PadNav.modalOpen()) {
+        if (name === 'A') PadNav.press();
+        else if (name === 'B' || name === 'Back') PadNav.back();
+        return;
+      }
+      if (phase === 'lobby') {
+        if (name === 'A') PadNav.press();
+        else if (name === 'Y') $('#refresh').click();
+        return;
+      }
+      if (phase === 'playing') {
+        // Start/Select = the guide button: open/close the game bar (native console feel).
+        if (name === 'Start' || name === 'Select') { toggleBar(); return; }
+        // While the menu is up it IS the screen: the ring navigates it, A presses,
+        // B closes. Without this, "Rematch" at match end was mouse-only.
+        if (barOpen) { if (name === 'A') PadNav.press(); else if (name === 'B') closeBar(); return; }
+        if (name === 'A' && def && def.padMode === 'cursor' && !play.spectator) harness.feedPadButton('A');
+        // analog games (e.g. Costellazioni) drive their own menus with the face buttons + d-pad.
+        if (def && def.padMode === 'analog' && !play.spectator && (name === 'A' || name === 'B' || name === 'X' || name === 'Y')) harness.feedPadButton(name);
+      } else if (phase === 'waiting') {
+        // A presses whatever the ring is on; with no ring yet it falls back to
+        // the obvious primary (ready). Start stays the host's "go" shortcut.
+        if (name === 'A') { if (!PadNav.press() && vis('#readyBtn')) $('#readyBtn').click(); }
+        if (name === 'Start' && play.isHost && vis('#startBtn') && !$('#startBtn').disabled) $('#startBtn').click();
+      }
+    },
+  };
+  gamepad = new GamepadManager(padCB);
+  gamepad.start();
+}
+
+// ---- NucleoPad: borrow the handheld's PHYSICAL joypad over the LAN ----------
+// Same deal as the Console app: we only ASK, the consent gate is the device's
+// own screen. Raw device events are translated into the very padCB streams the
+// local Gamepad API already feeds, so every game supports it for free.
+const NP = window.NucleoPad, NP_PREF = 'games.pad';
+// device SDL buttons (main.c btn_action): a=0 b=1 x=2 y=3 L=4 R=5 L2=6 R2=7 sel=8 start=9
+const NP_BTN = { 0:'A', 1:'B', 2:'X', 3:'Y', 4:'LB', 5:'RB', 6:'LT', 7:'RT', 8:'Back', 9:'Start' };
+let npD = { 14:0, 15:0, 16:0, 17:0 }, npHat = 0, npAxis = { x:0, y:0 };
+let npDir = { dx:0, dy:0 }, npRepT = null, npRep = null;
+
+function npStopRepeat() { clearTimeout(npRepT); clearInterval(npRep); npRepT = npRep = null; }
+// The local manager does typematic in its rAF loop; device events are edges, so
+// the press-then-repeat cadence (same 240/130ms) is rebuilt here.
+function npRecalc() {
+  // Direction = d-pad OR hat OR a stick pushed past half travel: the analog
+  // stick then navigates every menu and drives the cursor games (tris/forza4)
+  // exactly like the d-pad, typematic included - full-pad, not dpad-only.
+  const sx = npAxis.x > 0.5 ? 1 : npAxis.x < -0.5 ? -1 : 0;
+  const sy = npAxis.y > 0.5 ? 1 : npAxis.y < -0.5 ? -1 : 0;
+  const r = (npD[17] || (npHat & 2)) ? 1 : 0, l = (npD[16] || (npHat & 8)) ? 1 : 0;
+  const d = (npD[15] || (npHat & 4)) ? 1 : 0, u = (npD[14] || (npHat & 1)) ? 1 : 0;
+  const dx = (r - l) || sx, dy = (d - u) || sy;
+  if (padCB) padCB.onAxis(dx || npAxis.x, dy || npAxis.y);
+  if (dx === npDir.dx && dy === npDir.dy) return;
+  npDir = { dx, dy };
+  npStopRepeat();
+  if (!dx && !dy) return;
+  if (padCB) padCB.onDir(dx, dy);
+  npRepT = setTimeout(() => { npRep = setInterval(() => padCB && padCB.onDir(npDir.dx, npDir.dy), 130); }, 240);
+}
+function npBadge(st) {
+  const b = $('#nucPad');
+  b.classList.remove('hidden');
+  b.classList.toggle('pending', st === 'pending');
+  const on = st === 'active';
+  b.style.borderColor = on ? 'var(--good)' : '';
+  b.style.color = on ? 'var(--good)' : '';
+  b.style.opacity = st === 'busy' ? .4 : '';        // another page owns the pad
+  b.title = t(on ? 'nucpad_active' : st === 'pending' ? 'nucpad_pending'
+              : st === 'busy' ? 'nucpad_busy' : 'nucpad_title');
+}
+async function npAsk() { const r = await NP.request('Giochi'); if (!r || !r.ok) npBadge('idle'); }
+
+// ---- second screen: the handheld shows what you're playing ------------------
+// While its joypad is on loan the device is not a dumb controller: its panel
+// carries the running game's card (same /api/pad/show the Console app uses).
+// Debounced + deduped: a 30Hz state flood becomes one small POST per real change.
+let gsT = 0, gsKey = '';
+function gsCard() {
+  if (!NP || NP.state !== 'active') return;
+  let body;
+  if (phase !== 'lobby' && def) {
+    const st = harness && harness.state;
+    const sc = st && Array.isArray(st.scores) ? st.scores.join(' – ') : '';
+    const who = (play && play.roster || []).filter(r => !r.spectator).map(r => r.name).join(' vs ');
+    body = { title: def.name, img: '', mode: phase === 'playing' ? 1 : 0,
+             desc: t(phase === 'playing' ? 'gs_playing' : 'gs_waiting'),
+             meta: [sc, who].filter(Boolean).join('  ·  ') };
+  } else {
+    body = { title: '🎮 ' + t('header_title'), img: '', mode: 0,
+             desc: t('gs_lobby'), meta: CATALOG.length ? CATALOG.length + ' ' + t('gs_games') : '' };
+  }
+  const key = JSON.stringify(body);
+  if (key === gsKey) return;
+  gsKey = key;
+  clearTimeout(gsT);
+  gsT = setTimeout(() => fetch('/api/pad/show', { method: 'POST',
+    headers: { 'Content-Type': 'application/json' }, body: key }).catch(() => {}), 150);
+}
+function npInit() {
+  if (!NP) return;
+  // Device feature (capability device.pad): only the Handheld has it, and only there is /api/pad/state read.
+  // Until that STATE says a Core is listening, nothing of it shows and no socket is opened — without the
+  // capability, or on a 404 / error / no `core`, the whole idea stays hidden.
+  let npOn = false;
+  NP.onButton(e => {
+    if (e.b >= 14 && e.b <= 17) { npD[e.b] = e.v ? 1 : 0; npRecalc(); return; }
+    const name = NP_BTN[e.b]; if (!name || !padCB) return;
+    padCB.onButton(name, !!e.v);
+  });
+  NP.onHat(e => { npHat = e.m; npRecalc(); });
+  NP.onAxis(e => {
+    // Right stick mirrors the left (axes 2/3): whichever thumb is on a stick,
+    // it works. Events are per-axis on-change, so the newest source wins.
+    const v = Math.abs(e.v) < 3200 ? 0 : e.v / 32768;
+    if (e.a === 0 || e.a === 2) npAxis.x = v;
+    else if (e.a === 1 || e.a === 3) npAxis.y = v;
+    else return;
+    npRecalc();      // sticks feed BOTH streams: continuous (analog games) and discrete (menus/cursor)
+  });
+  const npOnState = s => {
+    npBadge(s.state);
+    if (s.state === 'active') {
+      $('#padChip').classList.remove('hidden');
+      showLockHint(false);       // mouse capture is moot from here on
+      if (phase !== 'lobby') sys(t('nucpad_active'));
+      else PadNav.move(0, 0);    // seed the ring at once: the pad visibly owns the lobby
+      gsKey = ''; gsCard();      // fresh session: paint the device's screen now
+    }
+    else {
+      npStopRepeat(); npDir = { dx:0, dy:0 }; npD = { 14:0, 15:0, 16:0, 17:0 }; npHat = 0;
+      if (!gamepad || !gamepad.connected()) $('#padChip').classList.add('hidden');
+    }
+  };
+  NP.onState(s => { if (npOn) npOnState(s); });
+  $('#nucPad').onclick = () => {
+    if (NP.state === 'active') { NP.release(); sys(t('nucpad_released')); return; }
+    if (NP.state === 'pending' || NP.state === 'busy') return;   // busy: not ours to take
+    localStorage.setItem(NP_PREF, 'yes');
+    npAsk();
+  };
+  $('#nucAskYes').onclick = () => { localStorage.setItem(NP_PREF, 'yes'); $('#nucAsk').classList.remove('on'); npAsk(); };
+  $('#nucAskNo').onclick  = () => { localStorage.setItem(NP_PREF, 'no');  $('#nucAsk').classList.remove('on'); };
+  window.addEventListener('pagehide', () => { if (NP.state === 'active' || NP.state === 'pending') NP.release(); });
+  Caps.has('device.pad').then(ok => ok ? NP.refresh() : null).then(st => {
+    if (!st || !st.core) return;                   // no NucleoPad here, or Core isn't listening: hide the whole idea
+    npOn = true;
+    NP.listen();
+    npOnState(st);                                 // refresh's own state event fired before detection: replay it
+    const pref = localStorage.getItem(NP_PREF);
+    if (pref === 'yes' && NP.state === 'idle') npAsk();   // never grab it from another page
+    // First visit: let the lobby show itself before asking for anything.
+    else if (!pref) setTimeout(() => { if (!localStorage.getItem(NP_PREF)) $('#nucAsk').classList.add('on'); }, 1800);
+  });
+}
+
+function onGameOver(r) {
+  if (isOver) return;   // fire once per match — stopCoach()/recordResult/animaSay below must never double-run
+  isOver = true;
+  const won = r.winner === play.seat;
+  const txt = r.winner === -1 ? t('draw') : (won ? t('you_won') : t('seat_wins', { name: nameOfSeat(r.winner) }));
+  // txt carries the winner's profile name — another player's, i.e. untrusted: build the banner as TEXT.
+  const st = $('#status'); st.textContent = ''; st.appendChild(el('span', won ? 'win' : null, txt)); sys(txt);
+  stopCoach();
+  // result banner in the game bar (the top status bar is hidden in immersive play)
+  const res = $('#gbResult'); res.textContent = txt; res.className = 'gbar-result ' + (r.winner === -1 ? 'draw' : (won ? 'win' : 'lose'));
+  releaseLock();                                    // hand the cursor back so the menu is clickable
+  if (gamepad) gamepad.rumble(won ? 260 : 120, won ? 0.85 : 0.4, won ? 0.6 : 0.2);
+  if (play.isHost) { show('#rematchBtn', true); show('#toRoomBtn', true); }
+  if (immersive) openBar(); else syncBarButtons();   // surface rematch/leave automatically
+  if (play.seat >= 0 && !play.spectator) { const o = r.winner === -1 ? 'draw' : (won ? 'win' : 'loss'); P.recordResult(def.id, o).then(s => { STATS = s; paintCard(); }).catch(() => sys(t('stats_not_saved'))); }
+  const who = r.winner === -1 ? t('who_draw') : t('who_won', { name: nameOfSeat(r.winner) });
+  animaSay(t('prompt_gameover', { game: gameName(def.id), who })).then(line => { if (line) animaMsg(line); });
+}
+async function maybeBanter() {
+  const now = performance.now(); if (now - animaLast < 9000) return; animaLast = now;
+  const line = await animaSay(t('prompt_banter', { game: gameName(def.id) }));
+  if (line) animaMsg(line);
+}
+
+// ---- input ---------------------------------------------------------------------------------
+function wireInput(canvas) {
+  const toCanvas = ev => { const r = canvas.getBoundingClientRect(); const x = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left, y = (ev.touches ? ev.touches[0].clientY : ev.clientY) - r.top; return { x: x * (canvas.width / r.width), y: y * (canvas.height / r.height) }; };
+  const live = () => phase === 'playing' && harness && !play.spectator && !barOpen;
+  canvas.oncontextmenu = ev => ev.preventDefault();        // right-click drives the secondary weapon, not the browser menu
+  canvas.onpointerdown = ev => {
+    onUserGesture();                                       // a guest's first click claims fullscreen + mouse capture
+    if (!live()) return; ev.preventDefault();
+    const alt = ev.button === 2 && def && def.pointerAxes === 'xy';   // RIGHT mouse = secondary fire (missile) for Costellazioni
+    if (document.pointerLockElement === canvas) {           // captured: the move handler drives aim…
+      if (def && def.pointerAxes === 'xy') { if (alt) harness.feedKey('m'); else if (ev.button === 0) harness.feedPointer(lockX, lockY); }   // L = laser, R = missile
+      return;
+    }
+    if (alt) { harness.feedKey('m'); return; }
+    if (ev.button !== 0) return;
+    const { x, y } = toCanvas(ev); harness.feedPointer(x, y); harness.feedPointerMove(x, y);
+  };
+  // Continuous input for real-time games. Captured (pointer-lock) → relative motion; else throttled drag (~30Hz).
+  canvas.onpointermove = ev => {
+    if (!live()) return;
+    if (document.pointerLockElement === canvas) {
+      lockY = clamp(lockY + ev.movementY, 0, canvas.height);
+      if (def && def.pointerAxes === 'xy') { lockX = clamp(lockX + ev.movementX, 0, canvas.width); harness.feedPointerMove(lockX, lockY); }
+      else harness.feedPointerMove(canvas.width / 2, lockY);   // default captured games (e.g. 3D Pong) use vertical only
+      return;
+    }
+    if (!(ev.buttons || ev.pointerType === 'touch')) return;
+    const now = performance.now(); if (now - ptrThrottle < 33) return; ptrThrottle = now;
+    const { x, y } = toCanvas(ev); harness.feedPointerMove(x, y);
+  };
+  window.onkeydown = ev => {
+    if (phase === 'playing') {
+      if (ev.key === 'Tab') { ev.preventDefault(); toggleBar(); return; }                 // Tab = guide / game bar
+      if (ev.key === 'Escape' && barOpen) { ev.preventDefault(); closeBar(); return; }
+      if (!barOpen) onUserGesture();                                                        // first keypress claims fullscreen/capture
+    }
+    if (phase !== 'playing' || barOpen || !harness || play.spectator || document.activeElement === $('#chatin')) return;
+    const wantedBefore = wantsLock();
+    harness.feedKey(ev.key);
+    if (!barOpen && !wantedBefore && wantsLock()) maybeLock();   // this key just flipped the game into a lock-wanting phase (hub->combat) — grab the mouse on the same gesture
+  };
+  window.onkeyup = ev => { if (phase !== 'playing' || barOpen || !harness || play.spectator || document.activeElement === $('#chatin')) return; harness.feedKeyUp(ev.key); };
+}
+
+// Size the board canvas. fillViewport games (3D Pong) get the whole area at devicePixelRatio; classic
+// games keep the fixed centred 480² surface (their renderers assume it). Forwarded to custom renderers.
+function fitBoard() {
+  const wrap = $('#boardWrap'), board = $('#board');
+  if (!def) return;
+  if (def.fillViewport) {
+    wrap.classList.add('fill');
+    board.style.width = ''; board.style.height = '';
+    const r = wrap.getBoundingClientRect();
+    if (harness && r.width > 1 && r.height > 1) harness.resize(r.width, r.height);
+  } else {
+    wrap.classList.remove('fill');
+    // Immersive: blow the classic square up to fill the screen (crisp — backing store matches CSS px).
+    let size = 480, css = '';
+    if (immersive) { const r = wrap.getBoundingClientRect(); size = Math.round(clamp(Math.min(r.width, r.height) - 8, 360, 1024)); css = size + 'px'; }
+    if (board.width !== size || board.height !== size) { board.width = size; board.height = size; }
+    board.style.width = css; board.style.height = css;
+  }
+}
+function setupResize() {
+  if (boardRO) return;
+  boardRO = new ResizeObserver(() => { if (phase === 'playing') fitBoard(); });
+  boardRO.observe($('#boardWrap'));
+  window.addEventListener('resize', () => { if (phase === 'playing') fitBoard(); });
+}
+
+// ---- LLM brain (generic, game-agnostic — see llm-brain.js) ----------------------------------
+// Turn-based games: the model PLAYS the moves (mover). Realtime games: it tunes the STYLE between
+// points (coach). Either way it's the only proof the LLM is alive; on failure the match is blocked,
+// never silently handed to the local heuristic. `coach` holds the active Brain instance.
+function stopCoach() { if (coach) { coach.stop(); coach = null; } else if (harness && play && play.isHost && harness.state) harness.hostAct({ type: 'brain', brain: null }); }
+function startCoach(opts) {
+  stopCoach();
+  if (!play.isHost || !def) return;
+  const mode = brainMode(def);
+  if (!llmSelected(opts) || !mode) { if (harness && play.isHost && harness.state) harness.hostAct({ type: 'brain', brain: null }); return; }
+  if (!brainCfg) return;   // gated by preflightBrain; defensive
+  coach = new Brain({ harness, def, play, ui: brainUI, cfg: brainCfg });
+  sys(mode === 'mover'
+    ? t('coach_mover', { provider: LLM.providerLabel(brainCfg) })
+    : t('coach_realtime', { provider: LLM.providerLabel(brainCfg) }));
+  coach.start(opts);
+}
+
+// ---- roster (turn/score pips live in the game bar — see renderBarScore) ----------------------
+function nameOfSeat(seat) { const r = (play.roster || []).find(x => x.seat === seat); return r ? r.name : 'Seat ' + seat; }
+function renderRoster() {
+  const wrap = $('#seats'); wrap.innerHTML = '';
+  const players = (play.roster || []).filter(r => r.seat >= 0).sort((a, b) => a.seat - b.seat);
+  const specs = (play.roster || []).filter(r => r.spectator);
+  wrap.appendChild(el('h4', null, t('players')));
+  for (const r of players) { const row = el('div', 'seat'); const av = el('div', 'av', r.avatar || '👾'); av.style.background = (r.color || '#334') + '44'; row.appendChild(av); row.appendChild(el('span', null, r.name + (r.ai ? ' 🤖' : '') + (r.seat === play.seat ? t('suffix_you_dot') : ''))); wrap.appendChild(row); }
+  if (specs.length) { wrap.appendChild(el('h4', null, t('spectators'))); for (const r of specs) { const row = el('div', 'seat'); row.appendChild(el('div', 'av', r.avatar || '👁')); row.appendChild(el('span', null, r.name)); wrap.appendChild(row); } }
+}
+
+// ---- chat ----------------------------------------------------------------------------------
+function buildEmotes() {
+  const wrap = $('#emotes'); wrap.innerHTML = '';
+  ['👍', '😂', '🔥', '😱', '🎉', 'GG'].forEach(e => { const b = el('button', null, e); b.onclick = () => { if (e === 'GG') play.chat('GG'); else play.react(e); }; wrap.appendChild(b); });
+}
+$('#chatform').onsubmit = async e => {
+  e.preventDefault(); const raw = $('#chatin').value.trim(); if (!raw || !play) return;
+  $('#chatin').value = ''; play.typing(false);
+  if (raw === '/hint' || raw.toLowerCase().startsWith('@anima')) {
+    addMsg(profile.avatar, profile.name, raw);
+    if (raw === '/hint') return doHint();
+    const q = raw.replace(/^@anima/i, '').trim();
+    animaMsg(await animaSay(q || t('prompt_advice'), 'on') || t('anima_no_reply')); return;
+  }
+  play.chat(raw);
+};
+$('#chatin').oninput = () => { if (!play) return; play.typing(true); clearTimeout(typingTimer); typingTimer = setTimeout(() => play.typing(false), 1500); };
+async function doHint() {
+  if (!harness || !harness.state || play.seat < 0) { animaMsg(t('no_hint_available')); return; }
+  let tip = null; try { tip = await def.ai(harness.state, play.seat, harness.api); } catch {}
+  if (tip == null) { animaMsg(t('no_move_suggested')); return; }
+  const human = describeTip(tip);
+  animaMsg(await animaSay(t('prompt_hint', { tip: human })) || t('hint_label', { tip: human }));
+}
+function describeTip(tip) {
+  if (def.id === 'tris' && typeof tip.cell === 'number') { return t('tip_tris', { row: (tip.cell / 3 | 0) + 1, col: tip.cell % 3 + 1 }); }
+  if (def.id === 'forza4' && typeof tip.col === 'number') { return t('tip_forza4', { col: tip.col + 1 }); }
+  return t('tip_generic');
+}
+function addMsg(avatar, who, text) { const m = el('div', 'msg'); const a = el('span', null, avatar || '👤'); a.style.flex = 'none'; m.appendChild(a); m.appendChild(el('span', 'who', who + ':')); m.appendChild(el('span', null, text)); push(m); }
+function animaMsg(text) { const m = el('div', 'msg anima'); const a = el('span', null, '🧠'); a.style.flex = 'none'; m.appendChild(a); m.appendChild(el('span', 'who', 'ANIMA:')); m.appendChild(el('span', null, text)); push(m); }
+function sys(text) { push(el('div', 'msg sys', text)); }
+function push(node) { const box = $('#msgs'); box.appendChild(node); box.scrollTop = box.scrollHeight; if (immersive && !barOpen) toast(node.textContent); }
+function floatReact(emoji) { const layer = $('#reacts'); const f = el('div', 'float', emoji); f.style.left = (20 + Math.random() * 60) + '%'; f.style.bottom = '10%'; layer.appendChild(f); setTimeout(() => f.remove(), 1900); }
+
+// ---- leave ---------------------------------------------------------------------------------
+function leaveRoom() {
+  // Teardown is best-effort: a failure tearing down the harness or transport must NEVER strand the
+  // player in the game with no way back to the catalog (a cause of "can't return to the list").
+  try { stopCoach(); } catch {}
+  try { if (harness) harness.stop(); } catch {} harness = null;
+  try { if (play) play.leave(); } catch {} play = null;
+  wiredRoom = false; def = null; brainCfg = null; isOver = false; $('#optsBox').dataset.built = '';
+  show('#offlineBtn', false); show('#gbOffline', false); $('#gbResult').classList.add('hidden');
+  $('#msgs').innerHTML = ''; $('#typing').textContent = ''; $('#status').textContent = '';
+  gotoPhase('lobby'); loadRooms();
+}
+
+// ---- language (centralized i18n engine) ----------------------------------------------------
+// Static chrome carries IT defaults + [data-i18n] annotations in the HTML; I18N.init('games') paints
+// them and its MutationObserver keeps late-inserted nodes translated. On an OS language change the
+// engine repaints every [data-i18n] BEFORE this onChange subscriber fires, so relabel() only has to
+// re-run the renderers that build strings in JS (catalog, rooms, waiting, roster, gamercard, bar).
+function relabel() {
+  paintCard();
+  // Re-translate the host options form (built once per session) so its labels follow the language too,
+  // preserving any in-progress selections (rebuild → restore the current values).
+  const ob = $('#optsBox');
+  if (ob.dataset.built && def && def.options && play && play.isHost) {
+    const cur = collectOptions(); buildOptions();
+    for (const o of (def.options || [])) { const i = $('#opt_' + o.key); if (i && cur[o.key] != null) { if (o.type === 'toggle') i.checked = !!cur[o.key]; else i.value = cur[o.key]; } }
+  }
+  if (phase === 'lobby') { loadCatalog(); loadRooms(); }
+  else { if (def) $('#gameName').textContent = gameName(def.id); renderWaiting(); renderRoster(); }
+  if (barOpen) renderBar(); else syncBarButtons();
+}
+
+// ---- boot ----------------------------------------------------------------------------------
+(async function boot() {
+  await I18N.init('games');   // load core+games catalogs, paint [data-i18n], install observer + live-switch
+  STATS = await P.loadStats(); paintCard();
+  setupGamepad(); npInit(); setupResize();
+  await loadCatalog();
+  loadRooms();   // self-defers ~3 s on first launch (see loadRooms) so we don't pile onto the boot storm
+  $('#codeJoin').onclick = () => { const c = $('#codeIn').value.trim(); if (c) joinGame(c.startsWith('r_') ? c : 'r_' + c, false); };
+  $('#refresh').onclick = loadRooms;
+  setInterval(() => { if (phase === 'lobby') loadRooms(); }, 4000);
+  const q = new URLSearchParams(location.search);
+  if (q.get('join')) joinGame(q.get('join'), false);
+  else if (q.get('spectate')) joinGame(q.get('spectate'), true);
+  else if (q.get('host')) { const g = CATALOG.find(x => x.id === q.get('host')); if (g) hostGame(g, false); }
+  // Live OS-wide language sync: when the language changes elsewhere (Settings, another open window),
+  // the engine repaints every [data-i18n] first, then relabel() re-runs the JS-built renders — no reload.
+  I18N.onChange(() => relabel());
+})();
+</script>
+</div>
+</body>
+</html>

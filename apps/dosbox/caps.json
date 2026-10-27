@@ -1,0 +1,5 @@
+{
+  "requires": [],
+  "uses": [],
+  "notes": "Runs js-dos in the browser; reads games from the SD (baseline fs). manifest.platforms = esp32s3."
+}

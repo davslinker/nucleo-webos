@@ -1,0 +1,7 @@
+{
+  "requires": [
+    "mail.smtp"
+  ],
+  "uses": [],
+  "notes": "Detection: nucleo-caps.js (Caps.has). /api/mail/presets|accounts|send only with Caps.has('mail.smtp'); elsewhere the page says sending is not available and asks nothing. Sent log at /system/mail/sent.log (Cardputer 'WHEN|OK|TO|SUBJECT' or Handheld tab-separated success-only lines)."
+}

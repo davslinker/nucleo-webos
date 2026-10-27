@@ -1,0 +1,5 @@
+{
+  "requires": [],
+  "uses": [],
+  "notes": "WebGPU/WASM diffusion runs in the browser; AI calls go through ai.js/ai-ask.js (relay /api/llm on every backend)."
+}

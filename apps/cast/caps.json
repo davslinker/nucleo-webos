@@ -1,0 +1,7 @@
+{
+  "requires": [
+    "cast"
+  ],
+  "uses": [],
+  "notes": "Detection: nucleo-caps.js (Caps.has). Handheld only: /api/cast/*, /api/session. Without Caps.has('cast') the page says so: no scan, no media list, no status polling."
+}

@@ -1,0 +1,17 @@
+{
+  "requires": [],
+  "uses": [
+    "pty",
+    "device.ir",
+    "device.gpio",
+    "device.link",
+    "wifi.manage",
+    "device.display",
+    "power",
+    "time.set",
+    "diag",
+    "anima.device",
+    "device.tts"
+  ],
+  "notes": "Detection: nucleo-caps.js (Caps.has). pty: the terminal emulator on the device's own login shell (kind=shell) only with Caps.has('pty') and /api/pty/caps available:true (state); everywhere else the built-in command shell. Built-in commands that need a device feature (ir, gpio, link, wifi, display, reboot, date -s, dmesg/diag/heap/cpu, say, anima/verify) ask Caps.has first and answer 'not available on this device' without a request; a 404 still answers 'not available on this build (404)'. screen (/api/screen) has no capability of its own and is not gated."
+}

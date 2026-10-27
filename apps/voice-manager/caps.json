@@ -1,0 +1,7 @@
+{
+  "requires": [
+    "device.voice"
+  ],
+  "uses": [],
+  "notes": "Detection: nucleo-caps.js (Caps.has). Trains wake/command templates on the Cardputer: POST /api/voice/learn + 'voice/learned' over /ws. Without Caps.has('device.voice') the page says so: no template list, no socket, nothing to arm."
+}

@@ -1,0 +1,7 @@
+{
+  "requires": [
+    "games.roms"
+  ],
+  "uses": [],
+  "notes": "Detection: nucleo-caps.js (Caps.has). Handheld only: /api/roms/*. Without Caps.has('games.roms') the page says so and offers nothing."
+}

@@ -1,0 +1,31 @@
+{
+  "id": "store",
+  "name": "Store",
+  "version": "1.0.0",
+  "description": "Catalogo firmato di app, Port e giochi: installa, aggiorna e rimuove solo ciò che passa la verifica (firma ECDSA, sha256 di ogni file, scadenza del catalogo). Front end di /usr/local/bin/nucleos-store via /api/store.",
+  "category": "system",
+  "runtime": "web",
+  "entry_service": "",
+  "web_route": "/apps/store/",
+  "icon": "assets/icon.svg",
+  "permissions": [
+    "system.events",
+    "storage.shared"
+  ],
+  "handles": {
+    "role": "none",
+    "extensions": []
+  },
+  "subscribes": [
+    "store.changed"
+  ],
+  "publishes": [],
+  "power": {
+    "budget_class": "low",
+    "wants_wakeup": []
+  },
+  "mesh": {
+    "exposes": [],
+    "consumes": []
+  }
+}

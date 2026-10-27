@@ -1,0 +1,406 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>/* NucleoOS resource guard: a lost same-origin script/stylesheet makes the shell reload this window once (wm.js retryFrame) */addEventListener('error',function(e){var t=e.target,u;if(!t||t===window||parent===window||(t.tagName!=='SCRIPT'&&t.tagName!=='LINK'))return;try{u=new URL(t.src||t.href,location.href);if(u.origin===location.origin)parent.postMessage({type:'app-resource-failed',src:u.pathname},location.origin)}catch(_){}},true)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Updates</title>
+<style>
+    /* Native controls (audio/video bars, date/time pickers, file inputs, selects) follow the app theme. */
+    :root { color-scheme: dark; } html[data-theme="light"] { color-scheme: light; }
+  :root { --bg:#0b1220; --panel:#18233a; --panel2:#1f2d4a; --accent:#4ea1ff;
+          --text:#e8eefc; --muted:#8aa0c8; --line:#2a3a5e;
+          /* Status hues mixed toward --text so they stay readable in BOTH OS themes
+             (bright on dark, auto-darkened on a light panel). */
+          --ok:color-mix(in srgb, #3ddc97 60%, var(--text));
+          --warn:color-mix(in srgb, #ffc466 60%, var(--text));
+          --err:color-mix(in srgb, #ff8093 60%, var(--text)); }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 14px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; color: var(--text);
+         background: var(--bg); padding: 16px; overflow-y: auto; }
+  h1 { font-size: 17px; margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); margin: 0 0 10px; }
+  .row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
+  .row .k { color: var(--muted); } .row .v { font-variant-numeric: tabular-nums; text-align: right; }
+  .pill { padding: 1px 8px; border-radius: 10px; font-size: 12px; }
+  .pill.ok { background:#3ddc9722; color:var(--ok); } .pill.warn { background:#ffc46622; color:var(--warn); }
+  .pill.err { background:#ff809322; color:var(--err); } .pill.muted { background:#ffffff14; color:var(--muted); }
+  button { border: 1px solid var(--line); background: #ffffff10; color: var(--text); border-radius: 8px;
+           padding: 8px 14px; cursor: pointer; font: inherit; font-size: 13px; }
+  button:hover:not(:disabled) { background: #ffffff1f; }
+  button:disabled { opacity: .5; cursor: default; }
+  button.primary { background: var(--accent); color: #07101f; border-color: var(--accent); font-weight: 600; }
+  .file { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 12px; }
+  .file input { flex: 1; min-width: 160px; color: var(--muted); font-size: 12px; }
+  .note { color: var(--muted); font-size: 12px; line-height: 1.5; }
+  .note b { color: var(--text); }
+  .bar { height: 8px; background: #ffffff14; border-radius: 5px; overflow: hidden; margin: 10px 0 4px; display: none; }
+  .bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  .status-msg { font-size: 13px; margin-top: 8px; min-height: 18px; }
+  .status-msg.ok { color: var(--ok); } .status-msg.warn { color: var(--warn); } .status-msg.err { color: var(--err); }
+  code { background:#ffffff10; padding:1px 5px; border-radius:4px; font-size:12px; }
+  /* Sections that only exist where the device has the feature (OTA slots, the package installer). */
+  [hidden] { display: none !important; }
+  .card h2 .badge { margin-left: 8px; text-transform: none; letter-spacing: 0; }
+  .pkg { display: flex; gap: 10px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; background: var(--panel2); }
+  .pkg .grow { flex: 1; min-width: 0; }
+  .pkg .nm { font-weight: 600; font-size: 13px; }
+  .pkg .meta { font: 11px ui-monospace, Consolas, monospace; color: var(--muted); word-break: break-all; }
+  .pkg.bad { opacity: .7; border-style: dashed; }
+  button.danger { border-color: #5a2b2b; color: var(--err); }
+  pre.log { margin: 0; max-height: 280px; overflow: auto; background: #080b12; color: #cfd8e6; border: 1px solid var(--line);
+    border-radius: 9px; padding: 10px; font: 11.5px/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
+</style>
+</head>
+<body>
+  <h1>🔄 <span data-i18n="app_title">Updates</span></h1>
+
+  <div class="card">
+    <h2 data-i18n="system">System</h2>
+    <div class="row"><span class="k" data-i18n="version">Version</span><span class="v" id="version">…</span></div>
+    <div class="row" id="row-slot"><span class="k" data-i18n="fw_slot">Firmware slot</span><span class="v" id="slot">…</span></div>
+    <div class="row" id="row-state"><span class="k" data-i18n="image_state">Image state</span><span class="v" id="state">…</span></div>
+    <div class="row" id="row-heap"><span class="k" data-i18n="free_memory">Free memory</span><span class="v" id="heap">…</span></div>
+    <div class="row" id="row-webos" hidden><span class="k" data-i18n="webos_version">Web OS</span><span class="v" id="webos">…</span></div>
+    <div class="row" id="row-last" hidden><span class="k" data-i18n="last_install">Last install</span><span class="v" id="last">…</span></div>
+    <div class="row" id="row-installer" hidden><span class="k" data-i18n="installer">Installer</span><span class="v" id="installer">…</span></div>
+    <div class="row"><span class="k" data-i18n="storage">Storage</span><span class="v" id="storage">…</span></div>
+    <div class="row"><span class="k" data-i18n="network">Network</span><span class="v" id="net">…</span></div>
+    <div style="margin-top:10px"><button id="refresh" data-i18n="refresh">Refresh</button></div>
+  </div>
+
+  <!-- Shown where the device's capability list has no 'ota': nothing below can be installed from here. -->
+  <div class="card" id="no-ota" hidden><p class="note" data-i18n="ota_unavailable">Updates are not available on this device.</p></div>
+
+  <div class="card" id="ota-card">
+    <h2 data-i18n="fw_update_title">Firmware update over Wi-Fi (OTA)</h2>
+    <p class="note" data-i18n-html="fw_update_desc">Pick a <code>nucleoos.bin</code> and install it wirelessly — no USB cable. The image is written to the
+      <b>spare flash slot</b> and only booted if it is valid; if the new firmware fails to start, the device
+      <b>automatically rolls back</b> to this one. So it always stays bootable.</p>
+    <div class="file">
+      <input id="bin" type="file" accept=".bin,application/octet-stream">
+      <button id="install" class="primary" disabled data-i18n="install_fw">Install firmware</button>
+    </div>
+    <div class="bar" id="bar"><i id="barfill"></i></div>
+    <div class="status-msg" id="msg"></div>
+    <p class="note" data-i18n="keep_powered">⚠ Keep the device powered during the update. It reboots automatically when done.</p>
+  </div>
+
+  <div class="card" id="app-card">
+    <h2 data-i18n="app_shell_title">App &amp; shell updates</h2>
+    <p class="note" data-i18n-html="app_shell_desc">The shell and apps live on the SD card, so they update independently of the firmware — either by
+      syncing the card from a PC (<code>deploy.ps1 -To &lt;sd&gt;</code>) or over the network with
+      <code>npm run push-ota -- --host http://&lt;ip&gt;</code>. After a web update, just reload the shell.</p>
+  </div>
+
+  <!-- The device's package installer (/api/update, e.g. the Handheld's nucleos-install.sh). Shown only
+       where GET /api/update answers; it installs nothing itself, it asks that installer and shows what it said. -->
+  <div class="card" id="pkg-card" hidden>
+    <h2><span data-i18n="sec_packages">Available packages</span><span class="badge" id="job"></span></h2>
+    <div id="pkgs"></div>
+    <div class="note" id="pkgs-empty" hidden></div>
+  </div>
+  <div class="card" id="log-card" hidden>
+    <h2 data-i18n="sec_log">Log</h2>
+    <pre class="log" id="log"></pre>
+  </div>
+  <div class="card" id="bk-card" hidden>
+    <h2 data-i18n="sec_rollback">Rollback</h2>
+    <div id="backups"></div>
+    <div class="note" id="bk-empty" hidden data-i18n="no_backups"></div>
+  </div>
+<script>
+  const $ = (id) => document.getElementById(id);
+  // i18n: defer to the OS engine once it boots; passthrough fallback before then.
+  const t = (k, a) => (window.__nucleoT ? window.__nucleoT(k, a) : k);
+  const fmtSize = (b) => (!b && b !== 0) ? '—' : b >= 1e9 ? (b/1e9).toFixed(1)+' GB' : b >= 1e6 ? (b/1e6).toFixed(0)+' MB' : (b/1e3).toFixed(0)+' KB';
+  const stateClass = { valid:'ok', pending:'warn', new:'warn', invalid:'err', aborted:'err' };
+  // Translated labels for the OTA image-state pill (raw API values are the keys).
+  const stateLabel = (s) => ({ valid:t('state_valid'), pending:t('state_pending'), new:t('state_new'), invalid:t('state_invalid'), aborted:t('state_aborted') }[s] || t('unknown'));
+
+  let lastStatus = null;
+  async function loadStatus() {
+    try {
+      const s = await (await fetch('/api/status', { cache: 'no-store' })).json();
+      lastStatus = s;
+      renderStatus(s);
+      return true;
+    } catch { return false; }
+  }
+
+  function renderStatus(s) {
+    $('version').textContent = 'v' + (s.version || '?');
+    // The OTA slot block exists only on a device with the 'ota' capability (set by the module script below,
+    // from nucleo-caps.js) that flashes over /api/ota (the Cardputer firmware always sends the ota block);
+    // elsewhere the rows and the firmware card would describe hardware that is not there.
+    const hasOta = window.__updatesOta === true && !!(s.ota && typeof s.ota === 'object');
+    $('row-slot').hidden = !hasOta; $('row-state').hidden = !hasOta; $('ota-card').hidden = !hasOta;
+    $('row-heap').hidden = typeof s.free_heap !== 'number';
+    const ota = s.ota || {};
+    $('slot').textContent = ota.running || '?';
+    const cls = stateClass[ota.state] || 'muted';
+    $('state').innerHTML = '<span class="pill ' + cls + '">' + (ota.state ? stateLabel(ota.state) : t('unknown')) + '</span>' +
+      (ota.rollback_enabled ? ' <span class="pill ok">' + t('rollback_on') + '</span>' : '');
+    $('heap').textContent = t('amount_free', { amount: fmtSize(s.free_heap) });
+    const st = s.storage || {};
+    $('storage').textContent = st.mounted ? (st.fs + ' · ' + t('amount_free', { amount: fmtSize(st.free_bytes) })) : t('not_mounted');
+    const n = s.network || {};
+    $('net').textContent = n.mode === 'sta' ? ('Wi-Fi ' + (n.ssid || '') + (n.ip ? ' · ' + n.ip : '')) : ('AP ' + (n.ssid || ''));
+  }
+
+  let file = null;
+  $('bin').addEventListener('change', (e) => {
+    file = e.target.files[0] || null;
+    $('install').disabled = !file;
+    if (file) { lastMsg = { key: '__file' }; setMsg(selectedFileMsg(), ''); } else { lastMsg = null; setMsg('', ''); }
+  });
+
+  function selectedFileMsg() { return file ? (file.name + ' · ' + fmtSize(file.size)) : ''; }
+
+  // Remember the last message's key+args+kind so it can be re-rendered after a live language switch.
+  let lastMsg = null;
+  function setMsg(text, kind) { const m = $('msg'); m.textContent = text; m.className = 'status-msg' + (kind ? ' ' + kind : ''); }
+  function setMsgKey(key, args, kind) { lastMsg = { key, args, kind }; setMsg(t(key, args), kind); }
+  function reRenderMsg() {
+    if (!lastMsg) return;
+    if (lastMsg.key === '__file') setMsg(selectedFileMsg(), '');
+    else setMsg(t(lastMsg.key, lastMsg.args), lastMsg.kind);
+  }
+
+  // Refuse what can never be a valid OTA image BEFORE uploading: every POST /api/ota first switches the
+  // device into its OTA RAM posture (Remote Control, voice suspended) and only then sees the bytes.
+  const OTA_SLOT_MAX = 0x380000;                    // ota_0 / ota_1 size in firmware/partitions.csv
+  async function imageProblem(f) {
+    if (!f.size) return 'err_empty';
+    if (f.size > OTA_SLOT_MAX) return 'err_too_big';
+    const head = new Uint8Array(await f.slice(0, 1).arrayBuffer());
+    if (head[0] !== 0xE9) return 'err_not_image';    // ESP image magic (the firmware checks it too)
+    // The merged full-flash image (bootloader at 0x0) carries the partition table at 0x8000: two entries
+    // with the 0xAA50 magic. Sent to /api/ota it would put a bootloader in the app slot (docs/update-check.md).
+    if (f.size >= 0x8022) {
+      const pt = new Uint8Array(await f.slice(0x8000, 0x8022).arrayBuffer());
+      if (pt[0] === 0xAA && pt[1] === 0x50 && pt[0x20] === 0xAA && pt[0x21] === 0x50) return 'err_merged';
+    }
+    return '';
+  }
+  // The device's reason, readable: its JSON {message|error} (409 hosted, …) or "busy" (503 single-flight).
+  function deviceReason(xhr) {
+    const txt = xhr.responseText || '';
+    try { const j = JSON.parse(txt); if (j && typeof j === 'object') { if (j.busy) return t('err_busy'); if (j.error === 'pending') return t('err_pending'); if (j.error === 'layout') return t('err_layout'); if (j.message || j.error) return String(j.message || j.error); } } catch {}
+    return txt.trim().slice(0, 200) || ('HTTP ' + xhr.status);
+  }
+
+  $('install').addEventListener('click', async () => {
+    if (!file) return;
+    if (!/\.bin$/i.test(file.name)) { setMsgKey('err_pick_bin', null, 'err'); return; }
+    $('install').disabled = true;                   // no second upload while the image is being checked
+    const bad = await imageProblem(file);
+    if (bad) { setMsgKey(bad, { max: '3.5 MB' }, 'err'); $('install').disabled = !file; return; }
+    $('install').disabled = true; $('bin').disabled = true; $('refresh').disabled = true;
+    $('bar').style.display = 'block';
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/ota');
+    xhr.upload.onprogress = (ev) => {
+      if (!ev.lengthComputable) return;
+      const pct = Math.round(ev.loaded / ev.total * 100);
+      $('barfill').style.width = pct + '%';
+      setMsg(t('uploading', { pct }), '');
+    };
+    const slotBefore = lastStatus && lastStatus.ota ? lastStatus.ota.running : null;   // a rollback lands back here
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) { setMsgKey('image_written', null, 'ok'); waitForReboot(0, slotBefore); }
+      else { setMsgKey('update_rejected', { reason: deviceReason(xhr) }, 'err'); resetControls(); }
+    };
+    // The device reboots right after responding, so the socket may drop — but so does an early device-side
+    // abort or a WiFi blip. No 2xx seen = unknown outcome: wait for the device and check it really rebooted.
+    const sentAt = Date.now();
+    xhr.onerror = () => { setMsgKey('upload_done_rebooting', null, 'ok'); waitForReboot(sentAt, slotBefore); };
+    xhr.timeout = 120000;
+    xhr.ontimeout = () => { setMsgKey('rebooting_short', null, 'ok'); waitForReboot(sentAt, slotBefore); };
+    xhr.send(file);
+  });
+
+  function resetControls() { $('install').disabled = !file; $('bin').disabled = false; $('refresh').disabled = false; $('bar').style.display = 'none'; $('barfill').style.width = '0'; }
+
+  // Poll /api/status until the device is back, then judge. Three facts, in order:
+  //   1. it really RESTARTED (uptime younger than the upload) — an answer from before the reboot proves nothing;
+  //      sentAt (ms) = the upload's outcome is unknown: no restart there means nothing was installed;
+  //   2. the new image is CONFIRMED — the firmware confirms it only once the OS has run (~20 s, deferred
+  //      confirm); until then a crash or a power cut still rolls it back, so "complete" would be premature;
+  //   3. it is NOT back on the slot it ran from before (slotBefore): the bootloader rolled the image back.
+  function waitForReboot(sentAt, slotBefore) {
+    $('barfill').style.width = '100%';
+    const since = sentAt || Date.now();
+    let tries = 0;
+    const iv = setInterval(async () => {
+      tries++;
+      const ok = await loadStatus();
+      const s = ok ? lastStatus : null;
+      const up = s && typeof s.uptime_s === 'number' ? s.uptime_s : null;
+      const restarted = up !== null && up * 1000 < Date.now() - since;
+      const stop = (key, cls, installed) => {
+        clearInterval(iv); setMsgKey(key, null, cls);
+        if (installed) { file = null; $('bin').value = ''; }
+        resetControls();
+      };
+      if (ok && !restarted) {
+        if (sentAt) return stop('not_applied', 'err');
+        if (tries > 20) return stop('reboot_timeout', 'warn');   // a 2xx, yet no restart in ~40 s
+        return setMsgKey('reboot_waiting', { tries }, 'warn');
+      }
+      if (ok) {
+        const ota = s.ota || {};
+        if (ota.state === 'pending') return tries > 75 ? stop('reboot_timeout', 'warn') : setMsgKey('confirming', null, 'warn');
+        if (slotBefore && ota.running === slotBefore) return stop('rolled_back', 'err');
+        return stop('update_complete', 'ok', true);
+      }
+      if (tries > 75) return stop('reboot_timeout', 'warn');
+      setMsgKey('reboot_waiting', { tries }, 'warn');
+    }, 2000);
+  }
+
+  // Re-render imperatively-built strings (status rows + current message) in the active language.
+  window.__updatesRepaint = () => { if (lastStatus) renderStatus(lastStatus); reRenderMsg(); };
+
+  $('refresh').addEventListener('click', loadStatus);
+  loadStatus();
+</script>
+<script type="module">
+  import I18N from '/nucleo-i18n.js';
+  import Caps from '/nucleo-caps.js';   // what this device can do ('ota')
+  const t = await I18N.init('updates');
+  window.__nucleoT = t;                          // hand the live translator to the inline script
+  // The inline script may have already painted imperative bits with the passthrough fallback; repaint now.
+  if (window.__updatesRepaint) window.__updatesRepaint();
+  // And repaint again after every live language switch.
+  I18N.onChange(() => { if (window.__updatesRepaint) window.__updatesRepaint(); });
+
+  // ---- the device's package installer (/api/update) ---------------------------------------------
+  // Asked only where the device has 'ota'; there, off unless GET /api/update answers JSON (state: the firmware
+  // OTA shares the capability and has no installer): a 404 (or any failure) leaves this page exactly as above.
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const size = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB');
+  const when = (ts) => (ts ? new Date(ts * 1000).toLocaleString() : '—');
+  let st = null, polling = null, installer = false;
+
+  async function loadUpd() {
+    let r = null;
+    try { r = await fetch('/api/update', { cache: 'no-store' }); } catch {}
+    let j = null;
+    if (r && r.ok) { try { j = await r.json(); } catch {} }
+    if (!installer) {
+      if (!j || typeof j !== 'object') return;          // no installer on this device: nothing to show
+      installer = true;
+      for (const id of ['row-webos', 'row-last', 'row-installer', 'pkg-card', 'bk-card']) $(id).hidden = false;
+      $('app-card').hidden = true;                      // SD/PC sync instructions belong to the other path
+      I18N.onChange(renderUpd);
+    }
+    st = j;
+    renderUpd();
+  }
+
+  function renderUpd() {
+    if (!installer) return;
+    if (!st) { $('webos').textContent = t('unreachable'); return; }
+    if (st.version) $('version').textContent = st.version;
+    $('webos').textContent = st.webosVersion || '?';
+    // The outcome of the last install (also one run outside this app): a half-done one stays
+    // written until a complete install covers it.
+    const lr = st.lastResult || {};
+    const lrNote = lr.rc === 4 ? ' · ' + t('last_partial') : (lr.rc && lr.rc !== 0 ? ' · ' + t('last_failed') : '');
+    $('last').textContent = (st.lastInstall || '—') + lrNote;
+    $('installer').textContent = st.installer || t('installer_missing');
+
+    const j = st.job || {};
+    const badge = $('job');
+    if (j.state === 'running') { badge.className = 'pill warn'; badge.textContent = t('job_running', { what: j.pkg || '' }); }
+    else if (j.state === 'done') { badge.className = 'pill ok'; badge.textContent = t('job_done'); }
+    else if (j.state === 'failed') { badge.className = 'pill err'; badge.textContent = t('job_failed', { rc: j.rc }); }
+    // Installer exit codes 4 and 5: half-done is retried or undone from the backup below;
+    // refused means nothing changed.
+    else if (j.state === 'partial') { badge.className = 'pill warn'; badge.textContent = t('job_partial', { what: (j.failed || []).map((f) => f.replace(/^tree /, '')).join(', ') || '?', s: j.rollback || '?' }); }
+    else if (j.state === 'refused') { badge.className = 'pill warn'; badge.textContent = t('job_refused', { why: (j.reasons || []).join('; ') || '?' }); }
+    else { badge.className = ''; badge.textContent = ''; }
+
+    const busy = j.state === 'running' || !st.installer;
+
+    const box = $('pkgs'); box.textContent = '';
+    const pkgs = st.packages || [];
+    $('pkgs-empty').hidden = !!pkgs.length;
+    if (!pkgs.length) {
+      // An empty list is a fact about this device, not a failure: say where it looked and how a package gets there.
+      $('pkgs-empty').innerHTML = t('no_packages', { dirs: (st.dirs || []).map((d) => '<code>' + esc(d) + '</code>').join(' ') || '—' });
+    }
+    for (const p of pkgs) {
+      const d = document.createElement('div');
+      d.className = 'pkg' + (p.valid ? '' : ' bad');
+      d.innerHTML =
+        '<div class="grow"><div class="nm">' + esc(p.version || p.name) + '</div>' +
+        '<div class="meta">' + esc(p.name) + ' · ' + size(p.size) + ' · ' + esc(when(p.mtime)) + '</div>' +
+        (p.valid ? '' : '<div class="meta" style="color:var(--warn)">' + esc(t('not_a_package')) + '</div>') +
+        '</div>';
+      if (p.valid) {
+        const dry = document.createElement('button'); dry.textContent = t('dry_run'); dry.disabled = busy;
+        const ins = document.createElement('button'); ins.className = 'primary'; ins.textContent = t('install'); ins.disabled = busy;
+        dry.addEventListener('click', () => run('dry-run', { path: p.path }));
+        ins.addEventListener('click', () => { if (confirm(t('confirm_install', { v: p.version || p.name }))) run('install', { path: p.path }); });
+        d.appendChild(dry); d.appendChild(ins);
+      }
+      box.appendChild(d);
+    }
+
+    const bb = $('backups'); bb.textContent = '';
+    const bks = st.backups || [];
+    $('bk-empty').hidden = !!bks.length;
+    for (const b of bks.slice(0, 8)) {
+      const d = document.createElement('div');
+      d.className = 'pkg';
+      d.innerHTML = '<div class="grow"><div class="nm">' + esc(b.stamp) + '</div><div class="meta">' + esc(t('backup_meta')) + '</div></div>';
+      const rb = document.createElement('button'); rb.className = 'danger'; rb.textContent = t('rollback'); rb.disabled = busy;
+      rb.addEventListener('click', () => { if (confirm(t('confirm_rollback', { s: b.stamp }))) run('rollback', { stamp: b.stamp }); });
+      d.appendChild(rb);
+      bb.appendChild(d);
+    }
+
+    if (j.state && j.state !== 'idle') { $('log-card').hidden = false; loadLog(); }
+    if (j.state === 'running' && !polling) polling = setInterval(loadUpd, 2000);
+    if (j.state !== 'running' && polling) { clearInterval(polling); polling = null; }
+  }
+
+  async function loadLog() {
+    try { const r = await fetch('/api/update/log', { cache: 'no-store' }); if (r.ok) $('log').textContent = await r.text(); } catch {}
+    $('log').scrollTop = $('log').scrollHeight;
+  }
+
+  // The installer replaces system files, so this route stays gated even on an otherwise open
+  // device. A refusal is answered by asking for the PIN, not by a silent no-op.
+  async function run(action, extra) {
+    const body = JSON.stringify({ action, ...extra });
+    let r;
+    try { r = await fetch('/api/update', { method: 'POST', body }); } catch { alert(t('unreachable')); return; }
+    if (r.status === 401) {
+      const { pairDialog } = await import('/nucleo-pair.js');
+      if (!(await pairDialog())) return;
+      try { r = await fetch('/api/update', { method: 'POST', body }); } catch { return; }
+    }
+    const j = await r.json().catch(() => ({}));
+    if (!j.ok) { alert(j.error || t('failed')); return; }
+    $('log-card').hidden = false;
+    await loadUpd();
+  }
+
+  // Two different things share this app: a firmware image over the air (ota.firmware, Cardputer) and the
+  // system's signed-package installer (ota.package, Handheld). Each part asks only where it exists.
+  const [fwCap, pkgCap] = await Promise.all([Caps.has('ota.firmware'), Caps.has('ota.package')]);
+  window.__updatesOta = fwCap;                    // the inline script's OTA rows follow it
+  if (window.__updatesRepaint) window.__updatesRepaint();
+  $('no-ota').hidden = fwCap || pkgCap;
+  $('refresh').addEventListener('click', () => { if (installer) loadUpd(); });
+  if (pkgCap) loadUpd();
+</script>
+</body>
+</html>
