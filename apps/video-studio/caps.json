@@ -1,5 +1,7 @@
 {
   "requires": [],
-  "uses": [],
-  "notes": ""
+  "uses": [
+    "fs.append"
+  ],
+  "notes": "Converts in the browser (ffmpeg.wasm). Delivery to the device: resumable 512 KB parts where the backend has fs.append (Cardputer), one write elsewhere."
 }

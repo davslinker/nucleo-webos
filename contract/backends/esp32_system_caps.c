@@ -21,8 +21,9 @@ static const char *const EDITION = "cardputer";
 static const char *const CAPS[] = {
     "ai.relay", "anima.device", "anima.l1", "device.display", "device.fido", "device.gpio",
     "device.ir", "device.link", "device.mic", "device.tts", "device.voice", "diag",
-    "games.native-save", "mail.smtp", "net.proxy", "ota", "ota.firmware", "pairing.sessions",
-    "power", "runtime.service", "seat.single", "settings.boot", "time.set", "wifi.manage",
+    "fs.append", "games.native-save", "mail.smtp", "net.proxy", "ota", "ota.firmware",
+    "pairing.sessions", "power", "runtime.service", "seat.single", "settings.boot", "time.set",
+    "wifi.manage",
 };
 static const int MAX_INFLIGHT = 2;
 #elif defined(NUCLEO_EDITION_P4)

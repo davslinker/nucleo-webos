@@ -128,5 +128,7 @@
   "errDecoderLoad": "Impossible de charger le décodeur vidéo. Rechargez la page.",
   "errNative": "Le navigateur ne peut pas lire ce fichier (format ou codec non pris en charge).",
   "audioBlocked": "Son en attente : cliquez ou appuyez sur une touche pour l'activer",
-  "audioUnsupported": "Audio {codec} non pris en charge : lecture sans son"
+  "audioUnsupported": "Audio {codec} non pris en charge : lecture sans son",
+  "nfvOld": "Le format .nfv v{v} n'est plus pris en charge : reconvertissez-le avec Video Studio",
+  "nfvError": "Impossible de lire le fichier .nfv"
 }

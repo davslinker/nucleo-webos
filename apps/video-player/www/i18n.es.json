@@ -128,5 +128,7 @@
   "errDecoderLoad": "No se puede cargar el decodificador de vídeo. Recarga la página.",
   "errNative": "El navegador no puede reproducir este archivo (formato o códec no compatible).",
   "audioBlocked": "Audio en espera: haz clic o pulsa una tecla para activarlo",
-  "audioUnsupported": "Audio {codec} no compatible: reproducción sin sonido"
+  "audioUnsupported": "Audio {codec} no compatible: reproducción sin sonido",
+  "nfvOld": "El formato .nfv v{v} ya no es compatible: vuelve a convertirlo con Video Studio",
+  "nfvError": "No se puede leer el archivo .nfv"
 }

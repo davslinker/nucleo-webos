@@ -15,6 +15,7 @@
    "device.tts",
    "device.voice",
    "diag",
+   "fs.append",
    "games.native-save",
    "mail.smtp",
    "net.proxy",

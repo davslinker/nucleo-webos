@@ -1,0 +1,26 @@
+{
+  "_doc": "Where each edition keeps its copy of the web OS, and the commit of that copy already merged into nucleo-webos. tools/migration/drift.py reports what changed since; tools/migration/catchup.py brings it in (3-way) and drift.py --record moves the commit forward. Repositories are siblings of nucleo-webos.",
+  "editions": {
+    "cardputer": {
+      "repo": "NucleoOs",
+      "shell": "web/shell",
+      "apps": "apps",
+      "apps_layout": "www",
+      "merged": "1d6d1f03"
+    },
+    "handheld": {
+      "repo": "NucleoOS-Handheld-Edition",
+      "shell": "nucleos-webos/shell",
+      "apps": "nucleos-webos/apps",
+      "apps_layout": "www",
+      "merged": "373d36c"
+    },
+    "p4": {
+      "repo": "NucleoOS-P4",
+      "shell": "sd/web",
+      "apps": "sd/web/apps",
+      "apps_layout": "flat",
+      "merged": "ed362041"
+    }
+  }
+}

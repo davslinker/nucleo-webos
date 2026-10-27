@@ -342,7 +342,7 @@
     </nav>
   </header>
 
-  <input type="file" id="input-file" accept="video/*,audio/*,.avi,.mpg,.mpeg,.m1v" style="display:none;">
+  <input type="file" id="input-file" accept="video/*,audio/*,.avi,.mpg,.mpeg,.m1v,.nfv" style="display:none;">
   <input type="file" id="input-sub" accept=".srt,.vtt,.webvtt" style="display:none;">
 
   <main class="player-container idle" id="player-container">
@@ -527,11 +527,13 @@
     const DEFAULT_VIDS_DIR = '/data/Videos';
     const FLAT_VIDS_DIRS = [['/Video', 'srcVideoteca'], ['/DCIM', 'srcLocalVideos']];
     const DEFAULT_DIRS = [DEFAULT_VIDS_DIR, ...FLAT_VIDS_DIRS.map(([d]) => d)];
-    const VIDEO_RE = /\.(mp4|webm|mov|mkv|m4v|ogv|avi|mpg|mpeg|m1v)$/i;
+    const VIDEO_RE = /\.(mp4|webm|mov|mkv|m4v|ogv|avi|mpg|mpeg|m1v|nfv)$/i;
     const AUDIO_RE = /\.(mp3|flac|ogg|m4a|wav)$/i;
-    const MEDIA_RE = /\.(mp4|webm|mov|mkv|m4v|ogv|avi|mpg|mpeg|m1v|mp3|flac|ogg|m4a|wav)$/i;
+    const MEDIA_RE = /\.(mp4|webm|mov|mkv|m4v|ogv|avi|mpg|mpeg|m1v|nfv|mp3|flac|ogg|m4a|wav)$/i;
     // Formati che il browser non decodifica da solo: li riproducono i motori software (canvas).
     const SOFT_RE = /\.(avi|mpg|mpeg|m1v)$/i;
+    // The Cardputer's own format (.nfv v4: JPEG frames + IMA ADPCM sound in one file), played by nfv4.js on a canvas.
+    const NFV_RE = /\.nfv$/i;
 
     const $ = (id) => document.getElementById(id);
     const v = $('v');
@@ -866,10 +868,48 @@
       resetControlsTimeout();
       // Sidecar-sub detection costs an extra /api/fs/list — let the stream win the race for the
       // device's few sockets and only look for subs once playback can start (never for audio).
-      const wantSubs = !isLocal && !isAudio;
+      const wantSubs = !isLocal && !isAudio && !NFV_RE.test(fileName);
       const findSubs = () => { if (token === playToken) detectSidecarSubs(path); };
 
-      if (SOFT_RE.test(fileName)) {
+      if (NFV_RE.test(fileName)) {
+        // NfvMedia speaks the <video> API (events included) on its own canvas: it plugs into the same
+        // engine slot as the AVI and MPEG-1 decoders, loaded only when an .nfv is opened.
+        showSpinner(true);
+        let NfvMedia;
+        try { ({ NfvMedia } = await import('./nfv4.js')); }
+        catch (e) {
+          if (token !== playToken) return;
+          showSpinner(false);
+          showError({ key: 'errDecoderLoad', detail: e && e.message });
+          return;
+        }
+        if (token !== playToken) return;
+        const canvas = document.createElement('canvas');
+        canvas.className = 'soft-canvas';
+        softStage.appendChild(canvas);
+        const m = new NfvMedia(canvas);
+        m.dataset.name = name;
+        m.destroy = () => { m.close(); canvas.remove(); };
+        // Its errors are plain Errors: give them this app's keys before onMediaError reads them.
+        m.addEventListener('error', () => {
+          const e = m.error;
+          if (e && !e.key) m.error = e.code === 'NFV_OLD' ? { key: 'nfvOld', vars: { v: e.version } } : { key: 'nfvError' };
+        });
+        m.getStats = () => {
+          const h = m.h || {};
+          return { engine: 'NFV v4', container: 'NFV v4', extra: {}, vcodec: 'JPEG', width: m.videoWidth, height: m.videoHeight,
+                   fpsReal: 0, fpsNominal: h.fps || 0, shown: 0, dropped: 0, corrupt: 0, decoded: 0,
+                   acodec: h.rate ? 'IMA ADPCM' : '', audioState: h.rate ? 'on' : 'none', clock: m._clock === 'audio' ? 'audio' : 'wall',
+                   ahead: 0, cached: 0, transport: isLocal ? 'file' : 'range', bytes: 0, requests: 0, retries: 0, size: 0 };
+        };
+        engine = m; media = m;
+        engineBound = bindMedia(m);
+        applyMediaState(m);
+        v.classList.add('engine-off');
+        softStage.classList.add('active');
+        m.open(isLocal && localFile ? localFile : getSdUrl(path))
+          .then(() => { if (token === playToken) m.play().catch(() => {}); }, () => {});
+      } else if (SOFT_RE.test(fileName)) {
         showSpinner(true);
         let Engine;
         try {

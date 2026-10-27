@@ -38,6 +38,7 @@ features that switch themselves on) in `apps/<id>/caps.json`.
 | `device.voice` | on-device voice commands | `/api/voice/learn` | x |  |  |  | voice-manager | settings |
 | `device.volume` | speaker volume | `/api/volume` |  | x |  |  | - | agent, anima, code-runner, settings |
 | `diag` | diagnostics: CPU, memory, logs | `/api/diag`, `/api/heap` | x | x | x |  | - | log-viewer, settings, system-monitor, terminal |
+| `fs.append` | resumable append on /api/fs/write (?append=1&at=N, 409 with the real size on mismatch) | (cardputer only) | x |  |  |  | - | video-studio |
 | `fs.copy` | server-side copy | `/api/fs/copy` |  | x |  | x | - | - |
 | `fs.stat` | file details, including the server trash flag | `/api/fs/stat` |  | x |  | x | - | file-commander |
 | `games.library` | game library, launch, saves, cheats | `/api/library` |  | x |  | x | console, library | agent, anima, settings |

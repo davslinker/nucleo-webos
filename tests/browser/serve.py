@@ -65,7 +65,24 @@ class Handler(http.server.BaseHTTPRequestHandler):
         q = urllib.parse.parse_qs(u.query)
         if u.path == "/api/fs/read":
             f = sd_path(q.get("path", [""])[0])
-            return self.send(200, f.read_bytes()) if f and f.is_file() else self.send(404, b"not found")
+            if not f or not f.is_file():
+                return self.send(404, b"not found")
+            data = f.read_bytes()
+            rng = self.headers.get("Range", "")
+            if rng.startswith("bytes="):                    # like the devices: Range reads (video players use them)
+                a, _, b = rng[6:].partition("-")
+                a = int(a or 0); b = min(int(b) if b else len(data) - 1, len(data) - 1)
+                if a > b or a >= len(data):
+                    return self.send(416, b"")
+                self.send_response(206)
+                self.send_header("Content-Type", "application/octet-stream")
+                self.send_header("Content-Range", f"bytes {a}-{b}/{len(data)}")
+                self.send_header("Content-Length", str(b - a + 1))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(data[a:b + 1])
+                return
+            return self.send(200, data)
         if u.path == "/api/test/sd":                       # for the harness: what is on the "SD" now
             out = {str(p.relative_to(SD)).replace(os.sep, "/"): p.read_text("utf-8") for p in SD.rglob("*") if p.is_file()}
             return self.send(200, json.dumps(out).encode(), "application/json")

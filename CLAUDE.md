@@ -43,5 +43,10 @@ le correzioni alla web OS si fanno **qui**, mai nelle copie dei prodotti.
   nome dell'edizione. Nuova capacità: prima in `contract/capabilities.json`, poi `python tools/contract/gen_caps.py`
   (rigenera `shell/caps-fallback.json` e `docs/capabilities.md`; `--check` in CI). Conformità:
   `node tests/conformance/conformance.mjs http://<dispositivo>`. Esito in `contract/README.md`.
+- Riallineamenti: finché un'edizione non passa alla base comune, le altre sessioni modificano ancora la sua
+  copia. `python tools/migration/drift.py` dice cosa hanno committato dopo l'ultima fusione,
+  `catchup.py <edizione>` lo porta qui a tre vie, `drift.py --record <edizione>` sposta il segno. Il lavoro
+  non committato non si prende mai. **Nessuna edizione passa alla base comune finché drift.py segnala
+  modifiche committate di una qualsiasi edizione.**
 - Prossimo: fase 4 (passaggio dei prodotti, uno alla volta, con `/api/system/caps` nei backend). Le fix alla web OS fatte nei prodotti nel frattempo vanno annotate in
   PENDING.md per non perderle.

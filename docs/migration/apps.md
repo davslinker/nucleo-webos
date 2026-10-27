@@ -106,3 +106,15 @@ header (`THIRD_PARTY.md`). `anima/www/edit-replace.js`, a port of MIT code, is
 
 Detailed logs (every hunk, every decision) were kept outside the repository during the merge; the
 decisions that matter are in this file and in each app's `caps.json`.
+
+## Catch-ups
+
+An edition keeps editing its own copy until it switches (phase 4). `python tools/migration/drift.py`
+says what it committed since its last merge (`tools/migration/sources.json`); `catchup.py EDITION`
+brings it in with the same 3-way method; `drift.py --record EDITION` moves the mark. Uncommitted work
+is never taken: it waits in `PENDING.md`. **No edition switches while drift.py reports committed
+changes of any edition.**
+
+| Date | Edition | From → to | What came in | Notes |
+|---|---|---|---|---|
+| 2026-10-27 | Cardputer | `b7d86da9` → `1d6d1f03` | NFV v4 in video-player (`nfv4.js`) and video-studio (v4 converter, resumable delivery), catalog and coverage | 17 hunks. NFV plugs into the video player as a third engine next to AVI and MPEG-1 (loaded only for `.nfv`), not by swapping the `<video>` element; checked in Chrome with a synthetic v4 clip (plays, stats, old-version message). New capability `fs.append` (resumable `/api/fs/write`, Cardputer only): video-studio writes in one request where it is missing, instead of silently keeping only the last part. |

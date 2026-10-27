@@ -154,6 +154,13 @@
         "/api/heap"
       ]
     },
+    "fs.append": {
+      "what": "resumable append on /api/fs/write (?append=1&at=N, 409 with the real size on mismatch)",
+      "markers": [],
+      "only": [
+        "cardputer"
+      ]
+    },
     "fs.copy": {
       "what": "server-side copy",
       "markers": [

@@ -180,8 +180,15 @@ paths:
   /api/fs/write:
     post:
       summary: Write the request body to a file (created or replaced).
+      description: |
+        Capability `fs.append` adds resumable appends: with `append=1&at=N` the body is appended only if the
+        file is exactly N bytes long; otherwise the answer is 409 with `{"size": <real size>}`, so a client
+        resends from there. A backend without `fs.append` ignores both parameters, so clients must check it.
       security: [{ pairing: [] }, {}]
-      parameters: [{ name: path, in: query, required: true, schema: { type: string } }]
+      parameters:
+        - { name: path, in: query, required: true, schema: { type: string } }
+        - { name: append, in: query, required: false, schema: { const: "1" }, description: "fs.append only" }
+        - { name: at, in: query, required: false, schema: { type: integer, minimum: 0 }, description: "fs.append only" }
       requestBody: { content: { application/octet-stream: { schema: { type: string, format: binary } } } }
       responses:
         "200": { description: Written }
