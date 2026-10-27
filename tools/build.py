@@ -190,6 +190,23 @@ def select_apps(src, caps):
     return inn, out
 
 
+def app_catalog(apps):
+    """shell/app-catalog.json for THIS build: every app it ships, from the app's own manifest.
+
+    The shell trusts (gives its own origin to) exactly the apps listed here; any other app runs sandboxed,
+    where an app written for the same origin does not even start. The file in the repository came from the
+    Cardputer's registry (Console, Library, ROMs, DJ, Store, Cast were missing: sandboxed, broken on the
+    Handheld), so the build writes it from what it really ships. Same shape and rules as the Cardputer's
+    tools/gen-app-catalog.mjs: name, category, one-line description (also what models read about the apps)."""
+    out = {}
+    for app, m in sorted(apps.items()):
+        d = re.sub(r"\s+", " ", str(m.get("description") or "")).strip()
+        if len(d) > 140:
+            d = re.sub(r"[,;:—–-]+$", "", d[:d.rfind(" ", 0, 139)]) + "…"
+        out[app] = {"name": m.get("name") or app, "category": m.get("category") or "", "description": d}
+    return (json.dumps({"generated": "tools/build.py", "apps": out}, indent=1, ensure_ascii=False) + "\n").encode("utf-8")
+
+
 def dest_of(path, prof):
     """Where a repository path lands in the output, per the profile's layout."""
     parts = path.split("/")
@@ -324,6 +341,8 @@ def build(profile, out, externals="default", src=ROOT, log=print):
             data = f.read()
         if path.lower().endswith(TEXT_EXT) and b"\0" not in data[:8000]:
             data = data.replace(b"\r\n", b"\n")      # what git stores (.gitattributes eol=lf): same bytes on every OS
+        if path == "shell/app-catalog.json":
+            data = app_catalog(apps)
         if path.startswith("shell/"):
             shell_entries.append((path[len("shell/"):], sha256(data)))
         full = os.path.join(out, dest)

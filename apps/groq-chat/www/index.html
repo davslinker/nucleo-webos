@@ -125,7 +125,7 @@
     <button class="gear" id="gear" data-i18n-attr="title:settings">⚙</button>
   </header>
 
-  <form class="settings" id="settings" onsubmit="return false;">
+  <form class="settings" id="settings">
     <h4 data-i18n="connection">Connessione</h4>
     <div class="fld">
       <label for="key" data-i18n="api_key">API key (Groq)</label>
@@ -466,6 +466,7 @@
     stopBtn.addEventListener('click', () => { if (ctrl) ctrl.abort(); });
 
     const panel = $('settings');
+    panel.addEventListener('submit', e => e.preventDefault());   // Enter in a field never reloads the page (no inline handler: strict CSPs drop it)
     $('gear').addEventListener('click', () => { panel.classList.toggle('open'); if (panel.classList.contains('open')) $('key').focus(); });
     document.addEventListener('click', e => { if (!panel.contains(e.target) && e.target.id !== 'gear') panel.classList.remove('open'); });
 

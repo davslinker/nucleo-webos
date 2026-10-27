@@ -146,6 +146,16 @@ class Builds(unittest.TestCase):
                 sw = "/".join(x for x in (self.prof[ed]["shell_dir"], "shell.js") if x)
                 self.assertIn(sw + ".gz", self.files[ed])
 
+    def test_app_catalog_lists_exactly_the_shipped_apps(self):
+        # the shell trusts only the apps in this catalog: a shipped app missing from it runs sandboxed and broken
+        for ed in EDITIONS:
+            with self.subTest(ed):
+                p = self.prof[ed]
+                cat_path = os.path.join(self.out[ed], *[x for x in (p["shell_dir"], "app-catalog.json") if x])
+                with open(cat_path, encoding="utf-8") as f:
+                    listed = set(json.load(f)["apps"])
+                self.assertEqual(listed, {a["id"] for a in self.info[ed]["apps"]})
+
     def test_text_files_have_lf(self):
         # a Windows checkout (CRLF) must build the same bytes as git holds, or the .gz twins and the
         # shell hash differ between machines
@@ -199,8 +209,10 @@ class Builds(unittest.TestCase):
                 self.assertTrue(all(e["status"] in ("skipped", "excluded", "app not in this build")
                                     for e in info["externals"]))
                 self.assertEqual(info["files"], len(self.files[ed]) - 1)      # build.json itself is not counted
-        caches = {self.info[ed]["shell"]["cache"] for ed in EDITIONS}
-        self.assertEqual(len(caches), 1, "the same shell gives the same cache name on every edition")
+        # one shell version everywhere; the hash after it follows each edition's shell content (its app catalog
+        # lists the apps that edition ships, so editions differ there)
+        bases = {self.info[ed]["shell"]["cache"].rsplit("-", 1)[0] for ed in EDITIONS}
+        self.assertEqual(len(bases), 1, "every edition builds the same shell version")
 
     def test_spdx_and_secrets_on_output(self):
         for ed in EDITIONS:

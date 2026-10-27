@@ -229,6 +229,13 @@ function h(tag, props, ...kids) {
 export async function ensureOnboarding() {
   try {
     if (localStorage.getItem(ONB_KEY) === '1') return;
+    // A device that has its own first-run (the Handheld's setup, the browser edition's Configurazione) says
+    // so here: its answer wins, or this wizard would ask again — and ask for an AI key in the browser where
+    // that edition keeps keys on its server. Where the route does not exist (the Cardputer: 404) nothing changes.
+    try {
+      const r = await fetch('/api/onboard', { cache: 'no-store' });
+      if (r.ok && (await r.json()).onboarded === true) { localStorage.setItem(ONB_KEY, '1'); return; }
+    } catch {}
     const c = await AI.caps();
     if (c && c.hasKey) { localStorage.setItem(ONB_KEY, '1'); return; }   // already set up (e.g. another browser)
   } catch {}

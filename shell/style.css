@@ -387,6 +387,7 @@ html[data-theme="light"] .task-btn .label { background: #ffffff; }
   cursor: pointer; font-size: 12px; padding: 2px 0; margin-bottom: 4px; }
 .us-skip:hover { color: var(--text); }
 #tray #tray-batt[hidden] { display: none; }
+#tray > span[hidden] { display: none; }   /* `#tray > span` sets display: a hidden tray item (the update pill) stayed visible */
 #tray #tray-batt.low { color: #ff9a4d; }
 #tray #tray-batt.low svg .bfill { fill: #ff6b4d; }
 #tray .v { white-space: nowrap; }

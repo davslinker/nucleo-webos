@@ -1113,7 +1113,12 @@ async function startDesktopServices() {
   // Passive release notifier: the BROWSER asks GitHub (the device never phones home), once a day,
   // and pings the Notification Center when a newer NucleoOS release exists. Loaded lazily on its
   // own delay so it never competes with the session restore or the SD crawl. See update-check.js.
-  setTimeout(() => {
+  setTimeout(async () => {
+    // Only the edition whose releases update-core.js reads, and only where firmware updates exist at all.
+    try {
+      const [core, ci] = await Promise.all([import('./update-core.js'), Caps.info()]);
+      if (ci.edition !== core.UPDATE_EDITION || !ci.caps.includes('ota.firmware')) return;
+    } catch { return; }
     import('./update-check.js').then((m) => { UpdateCtl = m.initUpdateCheck({
       getSnapVersion: () => (lastStatusSnap && lastStatusSnap.version) || '',
       getNotify: () => Notify,
