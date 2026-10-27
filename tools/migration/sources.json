@@ -6,7 +6,7 @@
       "shell": "web/shell",
       "apps": "apps",
       "apps_layout": "www",
-      "merged": "1d6d1f03"
+      "merged": "7f9c5b7d"
     },
     "handheld": {
       "repo": "NucleoOS-Handheld-Edition",

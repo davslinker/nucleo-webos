@@ -224,6 +224,10 @@ paths:
         - { name: mode, in: query, schema: { type: string } }
       responses:
         "200": { description: Reply, content: { application/json: { schema: { type: object } } } }
+        "503":
+          description: |
+            `{"error":"not_ready"}`: the device's ANIMA is not loaded right now (the Cardputer keeps it
+            memory-only while the web OS is open). Not "busy": clients must not retry it as a transient error.
   /api/anima/caps:
     get:
       summary: What the device-side ANIMA can do (empty or none where it lives in the browser).
