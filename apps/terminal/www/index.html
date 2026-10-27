@@ -546,7 +546,7 @@
             ['kill <app-id>', 'close a foreground app (see `ps`)'],
             ['assoc [ext]', 'which app `open` will pick'],
             ['which <name>', 'builtin, app, or not found'],
-            ['reboot', 'reboot the Cardputer'],
+            ['reboot', 'reboot the device'],
             ['watch [-n S] [-c N] <cmd>', 're-run a command in place'],
           ],
           anima: [
@@ -567,7 +567,7 @@
             ['clip [-o]', 'write stdin to, or read, the OS clipboard'],
           ],
           shell: [
-            ['ping [host]', 'ping Cardputer or external host'],
+            ['ping [host]', 'ping device or external host'],
             ['curl <url>', 'fetch and display URL content'],
             ['wget <url> [-O f]', 'download URL content to a file'],
             ['sleep <sec>', 'delay execution for N seconds'],
@@ -906,7 +906,7 @@
           if (!/^https?:\/\//i.test(target)) target = 'https://' + target;
           isDevice = false;
         }
-        emit(`PING ${isDevice ? 'Cardputer' : target} ...`, 'dim');
+        emit(`PING ${isDevice ? 'Device' : target} ...`, 'dim');
         const count = 4;
         let sent = 0, received = 0;
         const times = [];
@@ -919,7 +919,7 @@
             const end = performance.now();
             const rtt = Math.round(end - start);
             times.push(rtt);
-            emit(`  Reply from ${isDevice ? 'Cardputer' : target}: time=${rtt}ms`);
+            emit(`  Reply from ${isDevice ? 'Device' : target}: time=${rtt}ms`);
             received++;
           } catch (err) {
             emit(`  Request timeout or CORS blocked for ${target}`, 'warn');
@@ -1007,7 +1007,7 @@
       },
       async reboot() {
         if (await capMissing('reboot', '/api/reboot')) return;
-        emit('rebooting Cardputer ...', 'warn');
+        emit('rebooting device ...', 'warn');
         try {
           const r = await fetch('/api/reboot', { method: 'POST' });
           if (r.ok) emit('Reboot command sent.', 'ok');

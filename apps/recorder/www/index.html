@@ -150,7 +150,7 @@
     <span class="brand"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="11" rx="3" fill="#fff" stroke="none"/><path d="M6 11a6 6 0 0 0 12 0"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="8.5" y1="21" x2="15.5" y2="21"/></svg></span>Voice Recorder</span>
     <span class="spacer"></span>
     <div class="srcseg" id="srcSeg" title="Microphone source" data-i18n-attr="title:micSource">
-      <button data-src="device" id="srcDevice">🎙 Cardputer</button>
+      <button data-src="device" id="srcDevice">🎙 <span data-i18n="srcDeviceName">Device</span></button>
       <button data-src="browser" id="srcBrowser">💻 Browser</button>
     </div>
     <button id="animaToggle" title="Open/close ANIMA" data-i18n-attr="title:toggleAnima">🧠 <span>ANIMA</span></button>
@@ -160,7 +160,7 @@
     <section class="left">
       <div class="stage">
         <canvas class="viz" id="viz" width="560" height="96"></canvas>
-        <div class="timer"><span id="time">00:00</span><span class="sub" id="srcLbl">Cardputer · 16 kHz</span></div>
+        <div class="timer"><span id="time">00:00</span><span class="sub" id="srcLbl">Device · 16 kHz</span></div>
         <div class="recwrap" id="recWrap">
           <span class="ring"></span>
           <button id="recBtn" aria-label="Record"><span class="glyph"></span></button>
@@ -525,7 +525,7 @@
     if(recording) return;
     src=s;
     document.querySelectorAll('.srcseg button').forEach(b=>b.classList.toggle('sel', b.dataset.src===s));
-    el.srcLbl.textContent = s==='device' ? 'Cardputer · 16 kHz' : 'Browser · 16 kHz';   // proper nouns + unit
+    el.srcLbl.textContent = (s==='device' ? t('srcDeviceName') : 'Browser') + ' · 16 kHz';
     el.liveWrap.style.display = s==='browser' ? '' : 'none';   // live transcript only for browser mic
     refreshMicHeld();   // the conflict is only the Cardputer mic: re-evaluate on source change
   }

@@ -90,8 +90,17 @@ header (`THIRD_PARTY.md`). `anima/www/edit-replace.js`, a port of MIT code, is
   content. At the first release from this repository every app gets a version above the highest
   any edition shipped, or devices with that number will not update.
 - **`www/wasm/`** in video-player holds decoder sources and build scripts: keep them out of the payload.
-- **Texts that say "Cardputer"** to the user or to the models (agent prompt, ANIMA's context, settings
-  notes): per-edition text overlay needed, or models on HH/P4 believe they run on a Cardputer.
+- **Texts that said "Cardputer"** (resolved 2026-10-27, owner's choice: neutral wording): every
+  user-visible string and every model prompt now says "the device" (il dispositivo, the device, el
+  dispositivo, l'appareil, das Gerät): 695 catalog strings, 435 strings in code, app descriptions. German
+  pronouns follow the neuter (er → es), sentences where "this device" meant the user's computer were
+  reworded. ANIMA's facts no longer describe the Cardputer's hardware (ESP32-S3, 512 KB) to every model.
+  Kept on purpose: Video Studio's output formats ("Cardputer 240×135"), a target and not "this device";
+  code values (`data-vs="cardputer"`), i18n key names, comments, and ANIMA recognising "cardputer" in what
+  the user types. `tests/neutral-wording.test.mjs` refuses a new one. Recorder's device source got its own
+  key (`srcDeviceName`). The three Cardputer-only Settings scenes got es/fr/de.
+  **When the Cardputer switches**: its host tests `anima-live-status`, `games-catalog-i18n` (with
+  `registry/games.json`: Costellazioni's description) and `terminal-commands` still expect the old words.
 - **Two "model on the PC" engines** (CP `ai-engines.js`, HH `pc-llm.js`): both kept, to be unified.
 - **Visible changes**: miei-fatti requires `anima.device`, so the Handheld build would drop it (on HH it
   only shows a neutral "pending" state). updates requires `ota`, so it leaves P4 and Web. The

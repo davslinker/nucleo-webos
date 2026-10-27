@@ -1,7 +1,8 @@
 {
   "id": "library",
   "name": "Libreria",
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "version_code": 1,
   "description": "La home da gioco: Continua l'ultima partita, i Recenti, uno scaffale per console con le copertine, la scheda del gioco (gioca sulla console o nel browser). Mouse, tastiera o joypad. Bozza del web OS da gaming.",
   "category": "games",
   "runtime": "web",

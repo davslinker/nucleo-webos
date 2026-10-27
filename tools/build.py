@@ -113,6 +113,9 @@ def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
 
+TEXT_EXT = (".html", ".css", ".js", ".mjs", ".json", ".svg", ".webmanifest", ".txt", ".map", ".xml", ".md")
+
+
 def gzip_bytes(data):
     buf = io.BytesIO()
     with gzip.GzipFile(filename="", mode="wb", fileobj=buf, compresslevel=9, mtime=0) as g:
@@ -285,6 +288,11 @@ def build(profile, out, externals="default", src=ROOT, log=print):
         if dest in plan:
             raise BuildError(f"two files land on {dest}: {plan[dest]} and {path}")
         plan[dest] = path
+    # an app the profile excludes whole (`apps/<id>/**`) is not in this build: build.json must not list it
+    shipped = {p.split("/")[1] for p in plan.values() if p.startswith("apps/")}
+    profile_out = sorted(a for a in apps if a not in shipped)
+    for a in profile_out:
+        del apps[a]
 
     # externals
     ext_report = []
@@ -314,6 +322,8 @@ def build(profile, out, externals="default", src=ROOT, log=print):
     for dest, path in sorted(plan.items()):
         with open(os.path.join(src, path), "rb") as f:
             data = f.read()
+        if path.lower().endswith(TEXT_EXT) and b"\0" not in data[:8000]:
+            data = data.replace(b"\r\n", b"\n")      # what git stores (.gitattributes eol=lf): same bytes on every OS
         if path.startswith("shell/"):
             shell_entries.append((path[len("shell/"):], sha256(data)))
         full = os.path.join(out, dest)
@@ -386,6 +396,7 @@ def build(profile, out, externals="default", src=ROOT, log=print):
         "apps": [{"id": a, "version": m.get("version"), "version_code": m.get("version_code", 0)}
                  for a, m in sorted(apps.items())],
         "left_out": [{"id": a, "missing": miss} for a, miss in left_out],
+        "left_out_by_profile": profile_out,
         "never_shipped": dict(sorted(excluded.items())),
         "externals": ext_report,
         "files": len(files),
@@ -408,6 +419,8 @@ def build(profile, out, externals="default", src=ROOT, log=print):
     log(f"  capabilities: newest row ({', '.join(f'{k} {v}' for k, v in info['caps_row'].items())})")
     for a, miss in left_out:
         log(f"  left out: {a} (needs {', '.join(miss)})")
+    if profile_out:
+        log(f"  left out by the profile: {', '.join(profile_out)}")
     for why, n in sorted(excluded.items()):
         log(f"  not shipped: {n} file(s): {why}")
     counts = {}

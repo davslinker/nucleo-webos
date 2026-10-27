@@ -20,9 +20,12 @@ const level = (path, value) => ({ path, method: 'POST', body: { value } });
 
 export const SCENES = [
   {
-    id: 'focus', icon: '🎯', it: 'Focus', en: 'Focus',
+    id: 'focus', icon: '🎯', it: 'Focus', en: 'Focus', es: 'Concentración', fr: 'Concentration', de: 'Fokus',
     desc: { it: 'Schermo spento, cervello offline a riposo, silenzio: massimo RAM e zero distrazioni.',
-            en: 'Screen off, offline brain stood down, quiet: maximum free RAM and zero distraction.' },
+            en: 'Screen off, offline brain stood down, quiet: maximum free RAM and zero distraction.',
+            es: 'Pantalla apagada, cerebro offline en reposo, silencio: máxima RAM libre y cero distracciones.',
+            fr: 'Écran éteint, cerveau hors ligne au repos, silence : un maximum de RAM libre et zéro distraction.',
+            de: 'Bildschirm aus, Offline-Gehirn im Ruhezustand, Stille: maximal freier Arbeitsspeicher und keine Ablenkung.' },
     patch: { power: { display_brightness: 40 }, voice: { alwaysOn: false } },
     apiCalls: [
       { path: '/api/voice/always', method: 'POST', body: { on: false } },
@@ -31,9 +34,12 @@ export const SCENES = [
     ],
   },
   {
-    id: 'battery', icon: '🔋', it: 'Risparmio', en: 'Battery Saver',
+    id: 'battery', icon: '🔋', it: 'Risparmio', en: 'Battery Saver', es: 'Ahorro', fr: 'Économie', de: 'Energiesparen',
     desc: { it: 'Taglia radio e RAM: Swarm off, voce off, cervello offline off, luminosità bassa.',
-            en: 'Cut radios and RAM: Swarm off, voice off, offline brain off, low brightness.' },
+            en: 'Cut radios and RAM: Swarm off, voice off, offline brain off, low brightness.',
+            es: 'Recorta radios y RAM: Swarm apagado, voz apagada, cerebro offline apagado, brillo bajo.',
+            fr: 'Réduit radios et RAM : Swarm désactivé, voix désactivée, cerveau hors ligne désactivé, luminosité basse.',
+            de: 'Spart Funk und Arbeitsspeicher: Swarm aus, Sprache aus, Offline-Gehirn aus, niedrige Helligkeit.' },
     patch: { power: { display_brightness: 30 }, network: { swarm: { enabled: false } }, voice: { alwaysOn: false } },
     apiCalls: [
       { path: '/api/voice/always', method: 'POST', body: { on: false } },
@@ -41,9 +47,12 @@ export const SCENES = [
     ],
   },
   {
-    id: 'demo', icon: '🎤', it: 'Presentazione', en: 'Demo',
+    id: 'demo', icon: '🎤', it: 'Presentazione', en: 'Demo', es: 'Presentación', fr: 'Présentation', de: 'Präsentation',
     desc: { it: 'Schermo acceso e luminoso, tema scuro, cervello offline in automatico.',
-            en: 'Screen on and bright, dark theme, offline brain on auto.' },
+            en: 'Screen on and bright, dark theme, offline brain on auto.',
+            es: 'Pantalla encendida y brillante, tema oscuro, cerebro offline en automático.',
+            fr: 'Écran allumé et lumineux, thème sombre, cerveau hors ligne en automatique.',
+            de: 'Bildschirm an und hell, dunkles Design, Offline-Gehirn auf Automatik.' },
     patch: { power: { display_brightness: 100 }, ui: { theme: 'dark' } },
     apiCalls: [
       { path: '/api/display',  method: 'POST', query: { on: 1 } },

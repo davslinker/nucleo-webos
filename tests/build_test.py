@@ -10,6 +10,7 @@ import gzip
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -51,9 +52,13 @@ def snapshot(dest):
 
 
 def expected_apps(src, edition):
-    """Independent of build.py: the apps whose requires are in the edition's last fallback row."""
+    """Independent of build.py: the apps whose requires are in the edition's last fallback row, minus the
+    apps the profile leaves out whole (an `apps/<id>/**` exclude)."""
     with open(os.path.join(src, "shell", "caps-fallback.json"), encoding="utf-8") as f:
         caps = set(json.load(f)["editions"][edition][-1]["caps"])
+    with open(os.path.join(src, "profiles", edition + ".json"), encoding="utf-8") as f:
+        whole = {m.group(1) for e in json.load(f).get("exclude", [])
+                 for m in [re.fullmatch(r"apps/([^/*]+)/\*\*", e["glob"])] if m}
     inn = set()
     for app in os.listdir(os.path.join(src, "apps")):
         cj = os.path.join(src, "apps", app, "caps.json")
@@ -63,7 +68,7 @@ def expected_apps(src, edition):
         if os.path.isfile(cj):
             with open(cj, encoding="utf-8") as f:
                 req = set(json.load(f).get("requires", []))
-        if req <= caps:
+        if req <= caps and app not in whole:
             inn.add(app)
     return inn
 
@@ -140,6 +145,18 @@ class Builds(unittest.TestCase):
                 # the big shell files have their twin
                 sw = "/".join(x for x in (self.prof[ed]["shell_dir"], "shell.js") if x)
                 self.assertIn(sw + ".gz", self.files[ed])
+
+    def test_text_files_have_lf(self):
+        # a Windows checkout (CRLF) must build the same bytes as git holds, or the .gz twins and the
+        # shell hash differ between machines
+        for ed in EDITIONS:
+            with self.subTest(ed):
+                for p in self.files[ed]:
+                    if p.lower().endswith(build.TEXT_EXT):
+                        with open(os.path.join(self.out[ed], p), "rb") as f:
+                            data = f.read()
+                        if b"\0" not in data[:8000]:
+                            self.assertNotIn(b"\r\n", data, p)
 
     def test_deterministic(self):
         again = os.path.join(self.tmp, "again")

@@ -158,7 +158,7 @@ function startRecord(word, doneCb) {
   $('rec-step').style.display = 'block';
   $('ok-step').style.display = 'none';
   $('display-word').textContent = word;
-  $('rec-status').textContent = t('rec_waiting', null, 'In attesa del Cardputer…');
+  $('rec-status').textContent = t('rec_waiting', null, 'In attesa del dispositivo…');
   $('rec-timeout-hint').style.display = 'none';
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
   $('panel-record').classList.add('active');
@@ -188,7 +188,7 @@ async function armEngine(word) {
     });
     const data = await res.json();
     if (!data.ok) { alert(t('err_arm', null, "Impossibile armare il motore (dispositivo occupato?)")); cancelRecord(); }
-  } catch (e) { alert(t('err_connect', null, 'Errore di connessione al Cardputer')); cancelRecord(); }
+  } catch (e) { alert(t('err_connect', null, 'Errore di connessione al dispositivo')); cancelRecord(); }
 }
 
 function cancelRecord() {

@@ -529,7 +529,7 @@
 
         <details class="adv" id="ai-adv"><summary data-i18n="advSettings">Impostazioni avanzate · provider, chiave, cervello offline, voce</summary><div class="adv-inner">
         <div class="sect"><h2><span data-i18n="brainsChain">Cervelli & catena di fallback</span> <span class="badge" data-i18n="badgeHowItWorks">Come funziona</span></h2>
-          <div class="hint" style="margin-bottom:10px" id="brains-chain-hint" data-i18n-html="brainsChainHint">ANIMA ha <b>cinque menti</b> e le prova <b>in ordine</b>, dalla più capace a quella sempre-disponibile. Sfrutta prima la potenza del browser/PC e <b>scala sul Cardputer solo come ultima rete di sicurezza</b>.</div>
+          <div class="hint" style="margin-bottom:10px" id="brains-chain-hint" data-i18n-html="brainsChainHint">ANIMA ha <b>cinque menti</b> e le prova <b>in ordine</b>, dalla più capace a quella sempre-disponibile. Sfrutta prima la potenza del browser/PC e <b>scala sul dispositivo solo come ultima rete di sicurezza</b>.</div>
           <div style="display:flex;flex-direction:column;gap:6px">
             <div id="brain-cmds-card" hidden style="display:flex;gap:10px;align-items:flex-start;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px"><span style="font-size:1.2143rem;width:22px;text-align:center">🎮</span><div style="flex:1"><div style="font-weight:600;font-size:0.9286rem" data-i18n="brainCmdsTitle">Dispositivo · dati veri</div><div class="hint" data-i18n-html="brainCmdsDesc">Batteria, spazio, giochi recenti: risposte lette dal dispositivo, senza IA e senza rete.</div></div></div>
             <div id="brain-cmds-arrow" hidden style="text-align:center;color:var(--dim)">↓</div>
@@ -561,9 +561,9 @@
         <div class="sect"><h2><span data-i18n="browserWasm">Browser · cervello locale (WASM)</span> <span class="badge">Offline</span></h2>
           <div class="row"><label data-i18n="state">Stato</label><div class="ctl" style="flex-wrap:wrap"><span class="hint" id="edge-brain-stat" style="flex:1">controllo…</span></div></div>
           <div class="row" style="border-bottom:none"><label></label><div class="ctl" style="gap:8px;flex-wrap:wrap"><button id="edge-brain-prep">⬇ <span data-i18n="prepareUpdate">Prepara / Aggiorna</span></button><span class="hint" id="edge-brain-prog"></span></div></div>
-          <div class="row"><label data-i18n="webSearchOnDemand">Ricerca web on-demand</label><div class="ctl"><span class="sw"><input type="checkbox" id="edge-web-on"><span></span></span><span class="hint" style="flex:1" data-i18n-html="edgeWebHint">In modalità <b>Browser</b>, quando i cervelli locali non sanno, recupera la risposta <b>certa</b> da Wikipedia (dal browser, mai dal Cardputer) e la <b>mette in cache</b>: da lì resta offline. Spento = solo conoscenza già in cache (nulla esce dal dispositivo).</span></div></div>
+          <div class="row"><label data-i18n="webSearchOnDemand">Ricerca web on-demand</label><div class="ctl"><span class="sw"><input type="checkbox" id="edge-web-on"><span></span></span><span class="hint" style="flex:1" data-i18n-html="edgeWebHint">In modalità <b>Browser</b>, quando i cervelli locali non sanno, recupera la risposta <b>certa</b> da Wikipedia (dal browser, mai dal dispositivo) e la <b>mette in cache</b>: da lì resta offline. Spento = solo conoscenza già in cache (nulla esce dal dispositivo).</span></div></div>
           <div class="row"><label data-i18n="cachedKnowledge">Conoscenza in cache</label><div class="ctl" style="gap:8px;flex-wrap:wrap"><span class="hint" id="edge-kb-count" style="flex:1">…</span><button id="edge-kb-clear">🗑 <span data-i18n="clear">Svuota</span></button></div></div>
-          <div class="row" style="border-bottom:none"><div class="hint" style="flex:1" data-i18n-html="edgeBrainHint">Lo <b>stesso motore del Cardputer</b> compilato a WebAssembly: apre app, calcola, risponde e impara <b>senza che nulla lasci il dispositivo</b>. Si scarica una volta (~14&nbsp;MB), poi funziona anche col Cardputer <b>spento</b>. Con la ricerca web on-demand diventa un <b>centralizzatore di conoscenza certa</b> che cresce con l'uso.</div></div></div>
+          <div class="row" style="border-bottom:none"><div class="hint" style="flex:1" data-i18n-html="edgeBrainHint">Lo <b>stesso motore del dispositivo</b> compilato a WebAssembly: apre app, calcola, risponde e impara <b>senza che nulla lasci il dispositivo</b>. Si scarica una volta (~14&nbsp;MB), poi funziona anche col dispositivo <b>spento</b>. Con la ricerca web on-demand diventa un <b>centralizzatore di conoscenza certa</b> che cresce con l'uso.</div></div></div>
 
         <div class="sect" id="sect-tts" hidden><h2><span data-i18n="tts">Voce on-device</span> <span class="badge fw">Firmware</span></h2>
           <div class="row"><label data-i18n="speakWhenAsked">Parla quando interrogato</label><div class="ctl"><span class="sw"><input type="checkbox" id="tts-enabled"><span></span></span><span class="hint" id="tts-stat">…</span></div></div>
@@ -665,7 +665,7 @@
             <div class="up-bar"><i id="up-prog-bar"></i></div>
             <div class="hint" id="up-prog-lbl" style="margin-top:6px">—</div>
           </div>
-          <div class="hint" style="margin-top:10px" data-i18n="upFlashHint">Scarica l'immagine OTA dal sito ufficiale, ne verifica l'integrità (SHA-256) e la invia al dispositivo. Al termine il Cardputer si riavvia da solo; se l'immagine non parte, torna da sola alla versione precedente (rollback).</div></div>
+          <div class="hint" style="margin-top:10px" data-i18n="upFlashHint">Scarica l'immagine OTA dal sito ufficiale, ne verifica l'integrità (SHA-256) e la invia al dispositivo. Al termine il dispositivo si riavvia da solo; se l'immagine non parte, torna da sola alla versione precedente (rollback).</div></div>
         <div class="sect" id="sdc-sect"><h2><span data-i18n="sdcTitle">Contenuti della scheda SD</span> <span class="badge fw">SD</span></h2>
           <div class="info-grid">
             <div class="info-cell"><div class="il" data-i18n="sdcOnCard">Sulla scheda</div><div class="iv" id="sdc-card">—</div></div>
@@ -986,7 +986,7 @@ function renderStatus(s) {
   $('info-uptime').textContent = fmtUp(s.uptime_s); $('info-ver').textContent = s.version ? (s.os || 'NucleoOS') + ' v' + s.version : '—';
   $('info-ota').textContent = fw ? `${s.ota.running} · ${s.ota.state}` : '—';
   $('info-apps').textContent = s.apps ? String(s.apps.installed) : '—';
-  $('info-board').textContent = [dev.board, dev.panel].filter(Boolean).join(' · ') || (fw ? 'M5Stack Cardputer' : '—');
+  $('info-board').textContent = [dev.board, dev.panel].filter(Boolean).join(' · ') || (fw ? 'Device' : '—');
   $('info-chip').textContent = [(dev.soc || '').toUpperCase(), dev.arch, dev.kernel && 'Linux ' + String(dev.kernel).split('-')[0]].filter(Boolean).join(' · ') || (fw ? 'ESP32-S3' : '—');
   const used = (st.total_bytes || 0) - (st.free_bytes || 0);
   // Every mounted card where the device lists them (Handheld: the second SD with films and music was missing).

@@ -19,7 +19,7 @@
   "notset": "not set",
   "conn": "connected",
   "wait": "not connected",
-  "hint": "The PIN is stored only on the device and never crosses USB. Passkey private keys never leave the Cardputer.",
+  "hint": "The PIN is stored only on the device and never crosses USB. Passkey private keys never leave the device.",
   "askpin": "New PIN (4-63 characters):",
   "pinok": "PIN updated.",
   "pinbad": "PIN not accepted (length 4-63).",

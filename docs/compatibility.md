@@ -56,6 +56,23 @@ release; Handheld: the real `server.py` at commits across its history), 2026-10-
 | Handheld, July servers | not run | — | fixed port and paths; ship with their own web OS |
 | P4 | — | — | no simulator: every release checked from source by `versions.py` |
 
+## Updating from an older web OS (what users already have)
+
+A user who updates keeps everything the old web OS left behind: in the browser (service-worker caches,
+localStorage, IndexedDB) and on the device (files under `/data`, apps installed from a store, files of the old
+version that the installer does not delete). The new web OS must start from there.
+
+| What | Rule | Enforced by |
+|---|---|---|
+| Shell caches | the new service worker deletes only the shell's own old versions (`nucleo-shell-v…`); caches other code owns (WebLLM's downloaded models, Forge models, wallpapers) survive | `tests/sw-update.test.mjs` |
+| Browser storage and device paths | every key and `/data` path the old web OS of an edition used is still read, or moved by a migration | `tools/migration/data_keys.mjs OLD NEW` before an edition switches or ships |
+| App versions | every app's `version_code` is above anything any edition or channel shipped, or a store would offer the old app back as an "update" | `tools/app_versions.py check` before a release |
+| Files the new version no longer has | the Handheld installer extracts over the old tree and deletes nothing: a removed app stays on the card but is listed only if `registry/apps.json` names it; an old `.gz` older than its file is not served (`_gz_fresh`) | registry, server |
+
+Handheld 2026-10-27 (the old `main` web OS against the shared build): no storage key or path lost except
+`miei-fatti` (left out on purpose: it needs `anima.device`) and `nucleo.lang` in Library (a key nothing ever
+wrote: the language is `anima.lang`).
+
 ## Rules for every change
 
 1. **The contract only grows.** `tools/contract/check_compat.py` (CI) refuses: a path or method removed, a

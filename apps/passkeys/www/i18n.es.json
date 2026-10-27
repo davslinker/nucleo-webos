@@ -19,7 +19,7 @@
   "notset": "sin establecer",
   "conn": "conectado",
   "wait": "no conectado",
-  "hint": "El PIN se guarda solo en el dispositivo y nunca pasa por USB. Las claves privadas de las passkeys nunca salen del Cardputer.",
+  "hint": "El PIN se guarda solo en el dispositivo y nunca pasa por USB. Las claves privadas de las passkeys nunca salen del dispositivo.",
   "askpin": "Nuevo PIN (4-63 caracteres):",
   "pinok": "PIN actualizado.",
   "pinbad": "PIN no aceptado (longitud 4-63).",

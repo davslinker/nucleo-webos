@@ -37,6 +37,10 @@ must keep working and keep updating. Every rule below exists because of that.
 7. **Channel apps are born sandboxed**: no localStorage, no module imports from `/…`, no direct `/api`;
    use `/nucleo-app.js` (`NucleoApp.kv`, `.t`, `.caps`, `.onLang`, `.onTheme`) — `docs/sandboxed-apps.md`.
 8. **Five languages** (it, en, es, fr, de) for every user-facing string, same keys in all five files.
+   Text shown to the user or sent to a model says **"the device"** (il dispositivo, el dispositivo,
+   l'appareil, das Gerät), never an edition's name or its hardware (no "Cardputer", no "512 KB"): the same
+   text runs on every edition (`tests/neutral-wording.test.mjs`). Only a format named after a screen
+   ("Cardputer 240×135") keeps the name.
 9. **Licensing**: own code is AGPL-3.0-or-later with an SPDX header; third-party code stays in `vendor/`,
    `emulatorjs/`, `vosk/` with its license and a row in `THIRD_PARTY.md`; nothing non-free (libunrar is
    kept out on purpose); contributions only under the CLA. Do not edit LICENSE, COMMERCIAL.md, CLA.md,
@@ -59,7 +63,11 @@ python tests/build_test.py                       # if the build or an app's file
 python tools/migration/drift.py                  # nothing committed by an edition left behind
 ```
 
-and, for anything that touches an edition's behaviour: run that edition's own host tests on a copy with
+Before an edition switches or ships a build: `python tools/app_versions.py check` (no app below what was
+ever shipped) and `node tools/migration/data_keys.mjs <old web OS> <build>` (no user data left unread);
+the shell's service worker deletes only its own old caches (`tests/sw-update.test.mjs`).
+
+And, for anything that touches an edition's behaviour: run that edition's own host tests on a copy with
 the change (see `docs/migration/apps.md`), and `node tests/conformance/conformance.mjs http://<device>`
 against a real device (`--read-only` if it holds data). Releasing: `docs/compatibility.md` "Before a
 release" and `docs/build.md`. Say plainly what was not verified (no device, no browser run).

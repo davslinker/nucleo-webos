@@ -1,7 +1,8 @@
 {
   "id": "console",
   "name": "Console",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "version_code": 1,
   "icon": "icon.svg",
   "description": "Gioca la libreria ROM del dispositivo dentro il browser (emulazione WASM) o in streaming per i sistemi pesanti. Legge i sistemi e i giochi reali del device.",
   "category": "games",

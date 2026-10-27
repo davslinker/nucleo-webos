@@ -44,12 +44,12 @@
   "ir-remote": {
    "name": "IR Remote",
    "category": "tools",
-   "description": "Universal infrared remote: TV-B-Gone, brand remotes, macros and .ir import — drives the Cardputer IR LED."
+   "description": "Universal infrared remote: TV-B-Gone, brand remotes, macros and .ir import — drives the device IR LED."
   },
   "swarm": {
    "name": "Swarm",
    "category": "connectivity",
-   "description": "Federate nearby Cardputers over ESP-NOW: shared clipboard, peers and events."
+   "description": "Federate nearby devices over ESP-NOW: shared clipboard, peers and events."
   },
   "settings": {
    "name": "Settings",
@@ -94,17 +94,17 @@
   "recorder": {
    "name": "Voice Recorder",
    "category": "media",
-   "description": "Record from the Cardputer or browser microphone; always saved as MP3 on the SD card. Live transcription + ANIMA summaries, action items and…"
+   "description": "Record from the device or browser microphone; always saved as MP3 on the SD card. Live transcription + ANIMA summaries, action items and…"
   },
   "dictation": {
    "name": "Trascrizione",
    "category": "media",
-   "description": "Trascrizione vocale dal vivo dal microfono del Cardputer: il device manda solo l'audio (~32 KB/s), il riconoscimento gira nel browser…"
+   "description": "Trascrizione vocale dal vivo dal microfono del dispositivo: il device manda solo l'audio (~32 KB/s), il riconoscimento gira nel browser…"
   },
   "voice-manager": {
    "name": "Comandi Vocali",
    "category": "system",
-   "description": "Addestra il riconoscitore vocale offline del Cardputer con la tua voce: tutorial guidato, libreria di comandi nativi ancorati alle azioni…"
+   "description": "Addestra il riconoscitore vocale offline del dispositivo con la tua voce: tutorial guidato, libreria di comandi nativi ancorati alle azioni…"
   },
   "recycle-bin": {
    "name": "Recycle Bin",
@@ -139,7 +139,7 @@
   "ssh": {
    "name": "SSH",
    "category": "tools",
-   "description": "Terminale SSH reale verso host remoti, via un piccolo bridge self-hosted (nessun servizio terzo). Il lavoro SSH gira fuori dal Cardputer…"
+   "description": "Terminale SSH reale verso host remoti, via un piccolo bridge self-hosted (nessun servizio terzo). Il lavoro SSH gira fuori dal dispositivo…"
   },
   "tasks": {
    "name": "Tasks",
@@ -224,7 +224,7 @@
   "weather": {
    "name": "Meteo",
    "category": "tools",
-   "description": "Geolocated weather and 6-day forecast (Open-Meteo, browser-direct: the Cardputer is never touched). Mirrors the native device Weather…"
+   "description": "Geolocated weather and 6-day forecast (Open-Meteo, browser-direct: the device is never touched). Mirrors the native device Weather…"
   },
   "authenticator": {
    "name": "Authenticator",

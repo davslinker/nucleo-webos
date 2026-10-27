@@ -523,11 +523,11 @@ const AI_ERR_TEXT = {
     fr: '{P} a un problème temporaire{S}. Réessayez dans quelques minutes.',
     de: '{P} hat ein vorübergehendes Problem{S}. Versuche es in ein paar Minuten erneut.' },
   device_busy: {
-    it: 'Il Cardputer è occupato a fare da ponte verso {P}. Riprova tra qualche secondo.',
-    en: 'The Cardputer is busy relaying to {P}. Try again in a few seconds.',
-    es: 'El Cardputer está ocupado haciendo de puente hacia {P}. Inténtalo en unos segundos.',
-    fr: 'Le Cardputer est occupé à relayer vers {P}. Réessayez dans quelques secondes.',
-    de: 'Der Cardputer ist mit der Weiterleitung zu {P} beschäftigt. Versuche es in ein paar Sekunden.' },
+    it: 'Il dispositivo è occupato a fare da ponte verso {P}. Riprova tra qualche secondo.',
+    en: 'The device is busy relaying to {P}. Try again in a few seconds.',
+    es: 'El dispositivo está ocupado haciendo de puente hacia {P}. Inténtalo en unos segundos.',
+    fr: 'L’appareil est occupé à relayer vers {P}. Réessayez dans quelques secondes.',
+    de: 'Das Gerät ist mit der Weiterleitung zu {P} beschäftigt. Versuche es in ein paar Sekunden.' },
   network: {
     it: 'Non riesco a raggiungere {P}: controlla la connessione a Internet di questo computer (o un blocco di rete / estensione del browser).',
     en: 'I can’t reach {P}: check this computer’s Internet connection (or a network block / browser extension).',

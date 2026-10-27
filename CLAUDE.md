@@ -54,5 +54,9 @@ le correzioni alla web OS si fanno **qui**, mai nelle copie dei prodotti.
   `docs/compatibility.md` + `tools/contract/check_compat.py` in CI, build per edizione (`tools/build.py`,
   `profiles/`, `docs/build.md`), versioni delle app (`tools/app_versions.py`: 53 app da alzare al primo
   rilascio, `bump` solo al rilascio), migrazioni dei dati (`shell/migrations.js`, `docs/migrations.md`).
-- Prossimo: fase 4 (passaggio dei prodotti, uno alla volta, con `/api/system/caps` nei backend). Le fix alla web OS fatte nei prodotti nel frattempo vanno annotate in
-  PENDING.md per non perderle.
+- Testi neutri (27/10/2026, scelta del proprietario): ciò che legge l'utente o un modello dice "il
+  dispositivo" in 5 lingue, mai "Cardputer" né il suo hardware; eccezione i formati del Video Studio.
+  `tests/neutral-wording.test.mjs` in CI. Dettagli e test Cardputer da aggiornare: `docs/migration/apps.md`.
+- Fase 4 in corso: Handheld nel branch `switch-to-nucleo-webos` di NucleoOS-Handheld-Edition (build `profiles/handheld.json`,
+  `webos.lock` + `tools/webos-sync.py`, `/api/system/caps` in server.py). Poi P4 e Cardputer, uno alla volta.
+  Le fix alla web OS fatte nei prodotti nel frattempo vanno annotate in PENDING.md per non perderle.

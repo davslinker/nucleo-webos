@@ -886,14 +886,14 @@
               </div>
               <div class="set-field">
                 <div class="f-tx"><label id="s-voicesrc">Microfono</label><span class="f-sub" data-i18n data-it="Sorgente per la dettatura vocale." data-en="Source for voice dictation.">Sorgente per la dettatura vocale.</span></div>
-                <div class="f-ctl"><div class="seg2" id="set-voicesrc"><button data-vs="browser">Browser</button><button data-vs="cardputer">Cardputer</button></div></div>
+                <div class="f-ctl"><div class="seg2" id="set-voicesrc"><button data-vs="browser">Browser</button><button data-vs="cardputer">Device</button></div></div>
               </div>
               <div class="set-field">
                 <div class="f-tx"><label id="s-speed">Velocità risposta</label><span class="f-sub" data-i18n data-it="Quanto velocemente compare il testo della risposta." data-en="How fast reply text streams in.">Quanto velocemente compare il testo della risposta.</span></div>
                 <div class="f-ctl"><div class="seg2" id="set-speed"><button data-s="0" data-i18n="speedInstant">Instant</button><button data-s="14" data-i18n="speedSmooth">Smooth</button><button data-s="6" data-i18n="speedFast">Fast</button></div></div>
               </div>
               <div class="set-field" id="set-ttsspeed-field" hidden>
-                <div class="f-tx"><label id="s-ttsspeed">Velocità voce Cardputer</label><span class="f-sub" data-i18n data-it="Quanto velocemente il Cardputer legge ad alta voce (voce on-device)." data-en="How fast the Cardputer reads aloud (on-device voice).">Quanto velocemente il Cardputer legge ad alta voce (voce on-device).</span></div>
+                <div class="f-tx"><label id="s-ttsspeed">Velocità voce del dispositivo</label><span class="f-sub" data-i18n data-it="Quanto velocemente il dispositivo legge ad alta voce (voce on-device)." data-en="How fast the device reads aloud (on-device voice).">Quanto velocemente il dispositivo legge ad alta voce (voce on-device).</span></div>
                 <div class="f-ctl"><input type="range" id="set-ttsspeed" min="70" max="160" step="5" value="110" style="width:160px;accent-color:var(--acc)"><span class="f-sub" id="set-ttsspeed-val" style="min-width:42px;text-align:right">110%</span></div>
               </div>
               <div class="set-field">
@@ -914,10 +914,10 @@
                 <div class="f-ctl"><div class="seg2 acc" id="set-mode" role="radiogroup" aria-labelledby="s-mode"><button data-m="auto" role="radio" data-i18n="modeAuto">Auto</button><button data-m="private" role="radio" data-i18n="modePrivate">Private</button></div></div>
               </div>
               <div class="set-field" style="border:none">
-                <div class="f-tx" style="flex:1"><span class="f-sub" data-i18n="modeChain">Auto walks one ladder until a brain answers: online AI (with a key) → the model on your browser GPU → the browser brain (WASM + web index) → the Cardputer. Private is the same ladder with every network step removed. Type /guide for the full map.</span></div>
+                <div class="f-tx" style="flex:1"><span class="f-sub" data-i18n="modeChain">Auto walks one ladder until a brain answers: online AI (with a key) → the model on your browser GPU → the browser brain (WASM + web index) → the device. Private is the same ladder with every network step removed. Type /guide for the full map.</span></div>
               </div>
               <div class="set-field" id="row-edge" hidden>
-                <div class="f-tx"><label id="s-edge" title="Il cervello offline di ANIMA scaricato in questo browser. In cache = funziona anche senza il Cardputer.">Cervello locale</label><span class="f-sub" data-i18n data-it="Il cervello offline scaricato in questo browser." data-en="The offline brain downloaded in this browser.">Il cervello offline scaricato in questo browser.</span></div>
+                <div class="f-tx"><label id="s-edge" title="Il cervello offline di ANIMA scaricato in questo browser. In cache = funziona anche senza il dispositivo.">Cervello locale</label><span class="f-sub" data-i18n data-it="Il cervello offline scaricato in questo browser." data-en="The offline brain downloaded in this browser.">Il cervello offline scaricato in questo browser.</span></div>
                 <div class="f-ctl edge-mgmt"><span class="edge-stat" id="edge-stat"></span><button class="ebtn" id="edge-reload" title="Riscarica il cervello dal dispositivo (se l'hai aggiornato) e ricostruisce la cache locale.">Ricarica</button></div>
               </div>
               <div class="set-field" id="row-localmodel">
@@ -938,7 +938,7 @@
                 </div>
               </div>
               <div class="set-field">
-                <div class="f-tx"><label id="s-l1">AI offline (L1)</label><span class="f-sub" data-i18n data-it="Il cervello programmatico offline del Cardputer. Auto: si mette a riposo quando rispondono l'online o un modello del browser (libera RAM). On: sempre attivo. Off: mai." data-en="The Cardputer's offline programmatic brain. Auto: stands down when online or a browser model answers (frees RAM). On: always. Off: never.">Il cervello programmatico offline del Cardputer.</span></div>
+                <div class="f-tx"><label id="s-l1">AI offline (L1)</label><span class="f-sub" data-i18n data-it="Il cervello programmatico offline del dispositivo. Auto: si mette a riposo quando rispondono l'online o un modello del browser (libera RAM). On: sempre attivo. Off: mai." data-en="The device's offline programmatic brain. Auto: stands down when online or a browser model answers (frees RAM). On: always. Off: never.">Il cervello programmatico offline del dispositivo.</span></div>
                 <div class="f-ctl"><div class="seg2" id="set-l1mode"><button data-l1="auto">Auto</button><button data-l1="on">On</button><button data-l1="off">Off</button></div></div>
               </div>
             </div>
@@ -993,7 +993,7 @@
                    carries its own provider table or teacher.json I/O (it kept drifting from the canon). -->
               <div class="set-field-col"><div id="ai-keys-mount"><div class="keystat">…</div></div></div>
             </div>
-            <div class="modehint" id="key-hint">Meteo e Wikipedia funzionano già senza chiave. La chiave serve all'IA online: comprensione migliore, verifica anti-errore e modalità "Online". <b>Claude</b> risponde direttamente dal browser (non carica il Cardputer). La chiave resta solo sul tuo dispositivo (SD), mai nei log.</div>
+            <div class="modehint" id="key-hint">Meteo e Wikipedia funzionano già senza chiave. La chiave serve all'IA online: comprensione migliore, verifica anti-errore e modalità "Online". <b>Claude</b> risponde direttamente dal browser (non carica il dispositivo). La chiave resta solo sul tuo dispositivo (SD), mai nei log.</div>
           </div>
         </div>
 
@@ -1001,7 +1001,7 @@
         <div class="tabpane" data-pane="forge" role="tabpanel" hidden>
           <div class="set-section">
             <h4 id="h-models" data-i18n data-it="Modelli IA — Forge" data-en="AI Models — Forge">Modelli IA — Forge</h4>
-            <div class="card-note" id="s-models-hint" data-i18n data-it="Installa un modello IA una volta: poi gira nel TUO browser, offline, senza cloud. Sorgente: prima Internet (CDN); se manca la rete, la SD del Cardputer. Ogni parte è verificata (SHA-256) e conservata, quindi se la connessione cade riprende da sola. Un’installazione alla volta." data-en="Install an AI model once: it then runs in YOUR browser, offline, no cloud. Source: the internet (CDN) first; with no network, the Cardputer SD. Every part is checksum-verified (SHA-256) and kept, so a dropped connection resumes by itself. One install at a time.">Installa un modello IA una volta: poi gira nel TUO browser, offline, senza cloud. Sorgente: prima Internet (CDN); se manca la rete, la SD del Cardputer. Ogni parte è verificata (SHA-256) e conservata, quindi se la connessione cade riprende da sola. Un'installazione alla volta.</div>
+            <div class="card-note" id="s-models-hint" data-i18n data-it="Installa un modello IA una volta: poi gira nel TUO browser, offline, senza cloud. Sorgente: prima Internet (CDN); se manca la rete, la SD del dispositivo. Ogni parte è verificata (SHA-256) e conservata, quindi se la connessione cade riprende da sola. Un’installazione alla volta." data-en="Install an AI model once: it then runs in YOUR browser, offline, no cloud. Source: the internet (CDN) first; with no network, the device SD. Every part is checksum-verified (SHA-256) and kept, so a dropped connection resumes by itself. One install at a time.">Installa un modello IA una volta: poi gira nel TUO browser, offline, senza cloud. Sorgente: prima Internet (CDN); se manca la rete, la SD del dispositivo. Ogni parte è verificata (SHA-256) e conservata, quindi se la connessione cade riprende da sola. Un'installazione alla volta.</div>
             <ol class="card-note" id="s-models-steps" style="margin:8px 0 4px;padding-left:20px;line-height:1.6" data-i18n
               data-it="<li>Scegli un modello qui sotto — “GPU” richiede WebGPU (più veloce), “CPU” gira ovunque.</li><li>Premi <b>Installa</b>: durante il download il resto di NucleoOS attende — puoi solo guardare o <b>annullare</b>.</li><li>A fine installazione il modello è pronto offline: stacca pure la rete."
               data-en="<li>Pick a model below — “GPU” needs WebGPU (faster), “CPU” runs anywhere.</li><li>Press <b>Install</b>: while it downloads the rest of NucleoOS waits — you can only watch or <b>cancel</b>.</li><li>When it finishes the model is ready offline: you can unplug the network."><li>Scegli un modello qui sotto — “GPU” richiede WebGPU (più veloce), “CPU” gira ovunque.</li><li>Premi <b>Installa</b>: durante il download il resto di NucleoOS attende — puoi solo guardare o <b>annullare</b>.</li><li>A fine installazione il modello è pronto offline: stacca pure la rete.</li></ol>
@@ -1379,10 +1379,10 @@
         "hybrid": "híbrida",
         "local GPU": "GPU local",
         "browser": "navegador",
-        "Offline: the Cardputer’s brain, no network. If the device doesn’t answer, the browser brain (if ready) is the backup. Type /guide for the full map.": "Offline: el cerebro del Cardputer, sin red. Si el dispositivo no responde, el cerebro del navegador (si está listo) hace de reserva. Escribe /guide para el mapa completo.",
+        "Offline: the device’s brain, no network. If the device doesn’t answer, the browser brain (if ready) is the backup. Type /guide for the full map.": "Offline: el cerebro del dispositivo, sin red. Si el dispositivo no responde, el cerebro del navegador (si está listo) hace de reserva. Escribe /guide para el mapa completo.",
         "Local GPU: the model runs on the browser GPU — offline and private. For full-sentence translation with no cloud (Grok only if there is no GPU).": "GPU local: el modelo corre en la GPU del navegador — offline y privado. Para traducir frases enteras sin nube (Grok solo si no hay GPU).",
-        "Browser: the whole offline cascade runs HERE in the browser (WebAssembly) — answers identical to the Cardputer. If it doesn’t know, it serves already-cached web cards (no network). The brain downloads once; then it works even with the Cardputer off. Nothing leaves the device.": "Navegador: toda la cascada offline corre AQUÍ en el navegador (WebAssembly) — respuestas idénticas al Cardputer. Si no lo sabe, sirve tarjetas web ya en caché (sin red). El cerebro se descarga una vez; luego funciona incluso con el Cardputer apagado. Nada sale del dispositivo.",
-        "Online: real LLMs (cloud Grok/Claude → browser LLM). As a last resort, BEFORE scaling onto the Cardputer, it uses the browser brain and indexes the web.": "Online: LLM reales (nube Grok/Claude → LLM del navegador). Como último recurso, ANTES de escalar al Cardputer, usa el cerebro del navegador e indexa la web.",
+        "Browser: the whole offline cascade runs HERE in the browser (WebAssembly) — answers identical to the device. If it doesn’t know, it serves already-cached web cards (no network). The brain downloads once; then it works even with the device off. Nothing leaves the device.": "Navegador: toda la cascada offline corre AQUÍ en el navegador (WebAssembly) — respuestas idénticas al dispositivo. Si no lo sabe, sirve tarjetas web ya en caché (sin red). El cerebro se descarga una vez; luego funciona incluso con el dispositivo apagado. Nada sale del dispositivo.",
+        "Online: real LLMs (cloud Grok/Claude → browser LLM). As a last resort, BEFORE scaling onto the device, it uses the browser brain and indexes the web.": "Online: LLM reales (nube Grok/Claude → LLM del navegador). Como último recurso, ANTES de escalar al dispositivo, usa el cerebro del navegador e indexa la web.",
         "Could not load ANIMA locally: brain download failed. Check the device connection.": "No se pudo cargar ANIMA en local: falló la descarga del cerebro. Comprueba la conexión con el dispositivo.",
         "Local brain": "Cerebro local",
         "Reload": "Recargar",
@@ -1508,15 +1508,15 @@
         "Assistant and interface language.": "Idioma del asistente y de la interfaz.",
         "Source for voice dictation.": "Fuente para el dictado por voz.",
         "How fast reply text streams in.": "Con qué rapidez aparece el texto de la respuesta.",
-        "How fast the Cardputer reads aloud (on-device voice).": "Con qué rapidez el Cardputer lee en voz alta (voz en el dispositivo).",
+        "How fast the device reads aloud (on-device voice).": "Con qué rapidez el dispositivo lee en voz alta (voz en el dispositivo).",
         "Read replies aloud with the browser voice (also online/long replies).": "Lee las respuestas en voz alta con la voz del navegador (también online y largas).",
         "Yes": "Sí",
         "Where the intelligence runs: device, browser or online.": "Dónde corre la inteligencia: dispositivo, navegador u online.",
         "Local GPU": "GPU local",
-        "Fallback chain: Online (cloud) → Local GPU → Browser (WASM + web index) → Cardputer. It scales onto the Cardputer only as the last net. Type /guide in chat for the full map.": "Cadena de reserva: Online (nube) → GPU local → Navegador (WASM + índice web) → Cardputer. Escala al Cardputer solo como última red. Escribe /guide en el chat para el mapa completo.",
+        "Fallback chain: Online (cloud) → Local GPU → Browser (WASM + web index) → Device. It scales onto the device only as the last net. Type /guide in chat for the full map.": "Cadena de reserva: Online (nube) → GPU local → Navegador (WASM + índice web) → Dispositivo. Escala al dispositivo solo como última red. Escribe /guide en el chat para el mapa completo.",
         "The offline brain downloaded in this browser.": "El cerebro offline descargado en este navegador.",
         "The LLM that runs in YOUR browser on the GPU. Downloaded once, only when you press “Download now”, then works offline. Bigger = better but needs more VRAM.": "El LLM que corre en TU navegador en la GPU. Se descarga una sola vez, solo cuando pulsas «Descargar ahora», y luego funciona offline. Más grande = mejor, pero necesita más VRAM.",
-        "The Cardputer's offline programmatic brain. Auto: stands down when online or a browser model answers (frees RAM). On: always. Off: never.": "El cerebro programático offline del Cardputer. Auto: se retira cuando responde el online o un modelo del navegador (libera RAM). On: siempre. Off: nunca.",
+        "The device's offline programmatic brain. Auto: stands down when online or a browser model answers (frees RAM). On: always. Off: never.": "El cerebro programático offline del dispositivo. Auto: se retira cuando responde el online o un modelo del navegador (libera RAM). On: siempre. Off: nunca.",
         "Replies": "Respuestas",
         "Show example prompts under replies.": "Muestra ejemplos de pregunta bajo las respuestas.",
         "Summarises old turns to stay light.": "Resume los turnos antiguos para mantenerse ligera.",
@@ -1530,7 +1530,7 @@
         "Web search (agent)": "Búsqueda web (agente)",
         "Let the agent search the web.": "Permite al agente buscar en la web.",
         "AI Models — Forge": "Modelos de IA — Forge",
-        "Install an AI model once: it then runs in YOUR browser, offline, no cloud. Source: the internet (CDN) first; with no network, the Cardputer SD. Every part is checksum-verified (SHA-256) and kept, so a dropped connection resumes by itself. One install at a time.": "Instala un modelo de IA una vez: luego corre en TU navegador, offline, sin nube. Fuente: primero Internet (CDN); sin red, la SD del Cardputer. Cada parte se verifica (SHA-256) y se conserva, así que si la conexión se cae, se reanuda sola. Una instalación a la vez.",
+        "Install an AI model once: it then runs in YOUR browser, offline, no cloud. Source: the internet (CDN) first; with no network, the device SD. Every part is checksum-verified (SHA-256) and kept, so a dropped connection resumes by itself. One install at a time.": "Instala un modelo de IA una vez: luego corre en TU navegador, offline, sin nube. Fuente: primero Internet (CDN); sin red, la SD del dispositivo. Cada parte se verifica (SHA-256) y se conserva, así que si la conexión se cae, se reanuda sola. Una instalación a la vez.",
         "<li>Pick a model below — “GPU” needs WebGPU (faster), “CPU” runs anywhere.</li><li>Press <b>Install</b>: while it downloads the rest of NucleoOS waits — you can only watch or <b>cancel</b>.</li><li>When it finishes the model is ready offline: you can unplug the network.": "<li>Elige un modelo abajo — «GPU» necesita WebGPU (más rápido), «CPU» corre en cualquier sitio.</li><li>Pulsa <b>Instalar</b>: durante la descarga el resto de NucleoOS espera — solo puedes mirar o <b>cancelar</b>.</li><li>Al terminar el modelo está listo offline: puedes desconectar la red.",
         "Which engines run with the cable pulled. ✈ air-gapped · ↓ one download · ◌ needs weights · ! SD incomplete (re-sync) · ☁ cloud · ⊘ not here.": "Qué motores corren con el cable desconectado. ✈ aislado · ↓ una descarga · ◌ faltan pesos · ! SD incompleta (re-sincroniza) · ☁ nube · ⊘ no aquí.",
         "Deep SHA-256 verification of the weights on the SD.": "Verificación SHA-256 profunda de los pesos en la SD.",
@@ -1606,7 +1606,7 @@
         "You": "Tú",
         "Local GPU · WebLLM": "GPU local · WebLLM",
         "Setting up ANIMA on this device": "Preparando ANIMA en este dispositivo",
-        "Copying ANIMA’s offline brain into this browser so it runs locally — fast, private, and it keeps working with the Cardputer off. One-time download.": "Copiando el cerebro offline de ANIMA en este navegador para que corra en local — rápido, privado y sigue funcionando con el Cardputer apagado. Descarga única.",
+        "Copying ANIMA’s offline brain into this browser so it runs locally — fast, private, and it keeps working with the device off. One-time download.": "Copiando el cerebro offline de ANIMA en este navegador para que corra en local — rápido, privado y sigue funcionando con el dispositivo apagado. Descarga única.",
         "Cancel download": "Cancelar descarga",
         "Cancelling…": "Cancelando…",
         "loading engine…": "cargando el motor…",
@@ -1617,7 +1617,7 @@
         "Retry": "Reintentar",
         "Use device": "Usar el dispositivo",
         "Download ANIMA’s offline brain?": "¿Descargar el cerebro offline de ANIMA?",
-        "To run ANIMA locally in this browser I need to download its brain (~88 MB) from the device, once. Then it works fast, private, and with the Cardputer off.": "Para correr ANIMA en local en este navegador necesito descargar su cerebro (~88 MB) del dispositivo, una vez. Luego funciona rápido, privado y con el Cardputer apagado.",
+        "To run ANIMA locally in this browser I need to download its brain (~88 MB) from the device, once. Then it works fast, private, and with the device off.": "Para correr ANIMA en local en este navegador necesito descargar su cerebro (~88 MB) del dispositivo, una vez. Luego funciona rápido, privado y con el dispositivo apagado.",
         "Download (~88 MB)": "Descargar (~88 MB)",
         "capital of France": "capital de Francia",
         "How ANIMA works": "Cómo funciona ANIMA",
@@ -1656,7 +1656,7 @@
         "Stop / close": "Detener / cerrar",
         "current": "actual",
         "Dictate": "Dictar",
-        "Cardputer mic": "mic del Cardputer",
+        "device mic": "mic del dispositivo",
         "online model": "modelo online",
         "browser mic": "mic del navegador",
         "Stop dictation": "Detener dictado",
@@ -1688,10 +1688,10 @@
         "Browser voice": "Voz del navegador",
         "Online AI key": "Clave de IA online",
         "Model": "Modelo",
-        "Weather and Wikipedia already work without a key. The key powers the online AI: better understanding, anti-error verification and \"Online\" mode. <b>Claude</b> answers straight from the browser (it doesn’t load the Cardputer). The key stays only on your device (SD), never in logs.": "El tiempo y Wikipedia ya funcionan sin clave. La clave impulsa la IA online: mejor comprensión, verificación anti-error y modo \"Online\". <b>Claude</b> responde directamente desde el navegador (no carga el Cardputer). La clave se queda solo en tu dispositivo (SD), nunca en los registros.",
+        "Weather and Wikipedia already work without a key. The key powers the online AI: better understanding, anti-error verification and \"Online\" mode. <b>Claude</b> answers straight from the browser (it doesn’t load the device). The key stays only on your device (SD), never in logs.": "El tiempo y Wikipedia ya funcionan sin clave. La clave impulsa la IA online: mejor comprensión, verificación anti-error y modo \"Online\". <b>Claude</b> responde directamente desde el navegador (no carga el dispositivo). La clave se queda solo en tu dispositivo (SD), nunca en los registros.",
         "<kbd>⏎</kbd> send · <kbd>/</kbd> commands · <kbd>⌘K</kbd> palette · <kbd>?</kbd> help": "<kbd>⏎</kbd> enviar · <kbd>/</kbd> comandos · <kbd>⌘K</kbd> paleta · <kbd>?</kbd> ayuda",
         "Choose workspace": "Elegir espacio de trabajo",
-        "ANIMA offline runs entirely in this browser (WebAssembly): it downloads the brain once from the device, then answers locally even without the Cardputer — the exact same answers.": "ANIMA offline corre enteramente en este navegador (WebAssembly): descarga el cerebro una vez del dispositivo y luego responde en local incluso sin el Cardputer — las mismas respuestas exactas.",
+        "ANIMA offline runs entirely in this browser (WebAssembly): it downloads the brain once from the device, then answers locally even without the device — the exact same answers.": "ANIMA offline corre enteramente en este navegador (WebAssembly): descarga el cerebro una vez del dispositivo y luego responde en local incluso sin el dispositivo — las mismas respuestas exactas.",
         "Download now": "Descargar ahora",
         "Workspace: ": "Espacio de trabajo: ",
         "Workspace closed": "Espacio de trabajo cerrado",
@@ -1788,7 +1788,7 @@
         "+ New folder": "+ Nueva carpeta",
         "Use this folder": "Usar esta carpeta",
         "Show, under every reply, which tool ANIMA used to reason (engine, model, steps). Line = a collapsible one-liner; Tree = expanded.": "Muestra, bajo cada respuesta, qué herramienta usó ANIMA para razonar (motor, modelo, pasos). Línea = una línea plegable; Árbol = expandido.",
-        "ANIMA’s offline brain downloaded in this browser. Cached = it works even without the Cardputer.": "El cerebro offline de ANIMA descargado en este navegador. En caché = funciona incluso sin el Cardputer.",
+        "ANIMA’s offline brain downloaded in this browser. Cached = it works even without the device.": "El cerebro offline de ANIMA descargado en este navegador. En caché = funciona incluso sin el dispositivo.",
         "Re-download the brain from the device (if you updated it) and rebuild the local cache.": "Vuelve a descargar el cerebro del dispositivo (si lo actualizaste) y reconstruye la caché local.",
         "Download/load the model in the browser now (shows progress). It never downloads by itself: until it is installed, chat skips the local GPU.": "Descarga/carga el modelo en el navegador ahora (muestra el progreso). Nunca se descarga solo: hasta que esté instalado, el chat omite la GPU local.",
         "Message": "Mensaje",
@@ -1798,10 +1798,10 @@
         "Context compacted in background (": "Contexto compactado en segundo plano (",
         " turns)": " turnos)",
         "in use by ": "en uso por ",
-        "The Cardputer mic is in use by ": "El mic del Cardputer está en uso por ",
+        "The device mic is in use by ": "El mic del dispositivo está en uso por ",
         "another app": "otra app",
         ". Stop it there, then try again.": ". Deténlo allí y vuelve a intentarlo.",
-        "The Cardputer mic is busy": "El mic del Cardputer está ocupado",
+        "The device mic is busy": "El mic del dispositivo está ocupado",
         " (in use by ": " (en uso por ",
         " (a recording is in progress)": " (hay una grabación en curso)",
         "PC · Multi-agent": "PC · Multiagente",
@@ -1857,10 +1857,10 @@
         "local GPU": "GPU local",
         "browser": "navigateur",
         "online": "en ligne",
-        "Offline: the Cardputer’s brain, no network. If the device doesn’t answer, the browser brain (if ready) is the backup. Type /guide for the full map.": "Hors ligne : le cerveau du Cardputer, sans réseau. Si l’appareil ne répond pas, le cerveau du navigateur (s’il est prêt) prend le relais. Tapez /guide pour la carte complète.",
+        "Offline: the device’s brain, no network. If the device doesn’t answer, the browser brain (if ready) is the backup. Type /guide for the full map.": "Hors ligne : le cerveau de l’appareil, sans réseau. Si l’appareil ne répond pas, le cerveau du navigateur (s’il est prêt) prend le relais. Tapez /guide pour la carte complète.",
         "Local GPU: the model runs on the browser GPU — offline and private. For full-sentence translation with no cloud (Grok only if there is no GPU).": "GPU local : le modèle tourne sur le GPU du navigateur — hors ligne et privé. Pour traduire des phrases entières sans cloud (Grok seulement s’il n’y a pas de GPU).",
-        "Browser: the whole offline cascade runs HERE in the browser (WebAssembly) — answers identical to the Cardputer. If it doesn’t know, it serves already-cached web cards (no network). The brain downloads once; then it works even with the Cardputer off. Nothing leaves the device.": "Navigateur : toute la cascade hors ligne tourne ICI dans le navigateur (WebAssembly) — réponses identiques au Cardputer. S’il ne sait pas, il sert des fiches web déjà en cache (sans réseau). Le cerveau se télécharge une fois ; ensuite il fonctionne même Cardputer éteint. Rien ne quitte l’appareil.",
-        "Online: real LLMs (cloud Grok/Claude → browser LLM). As a last resort, BEFORE scaling onto the Cardputer, it uses the browser brain and indexes the web.": "En ligne : de vrais LLM (cloud Grok/Claude → LLM du navigateur). En dernier recours, AVANT de basculer sur le Cardputer, il utilise le cerveau du navigateur et indexe le web.",
+        "Browser: the whole offline cascade runs HERE in the browser (WebAssembly) — answers identical to the device. If it doesn’t know, it serves already-cached web cards (no network). The brain downloads once; then it works even with the device off. Nothing leaves the device.": "Navigateur : toute la cascade hors ligne tourne ICI dans le navigateur (WebAssembly) — réponses identiques à l’appareil. S’il ne sait pas, il sert des fiches web déjà en cache (sans réseau). Le cerveau se télécharge une fois ; ensuite il fonctionne même quand l’appareil est éteint. Rien ne quitte l’appareil.",
+        "Online: real LLMs (cloud Grok/Claude → browser LLM). As a last resort, BEFORE scaling onto the device, it uses the browser brain and indexes the web.": "En ligne : de vrais LLM (cloud Grok/Claude → LLM du navigateur). En dernier recours, AVANT de basculer sur l’appareil, il utilise le cerveau du navigateur et indexe le web.",
         "Could not load ANIMA locally: brain download failed. Check the device connection.": "Impossible de charger ANIMA en local : le téléchargement du cerveau a échoué. Vérifiez la connexion à l’appareil.",
         "Local brain": "Cerveau local",
         "Reload": "Recharger",
@@ -1983,15 +1983,15 @@
         "Assistant and interface language.": "Langue de l’assistant et de l’interface.",
         "Source for voice dictation.": "Source pour la dictée vocale.",
         "How fast reply text streams in.": "Vitesse d’affichage du texte de la réponse.",
-        "How fast the Cardputer reads aloud (on-device voice).": "Vitesse de lecture à voix haute du Cardputer (voix sur l’appareil).",
+        "How fast the device reads aloud (on-device voice).": "Vitesse de lecture à voix haute de l’appareil (voix sur l’appareil).",
         "Read replies aloud with the browser voice (also online/long replies).": "Lit les réponses à voix haute avec la voix du navigateur (aussi en ligne/longues).",
         "Yes": "Oui",
         "Where the intelligence runs: device, browser or online.": "Où tourne l’intelligence : appareil, navigateur ou en ligne.",
         "Local GPU": "GPU local",
-        "Fallback chain: Online (cloud) → Local GPU → Browser (WASM + web index) → Cardputer. It scales onto the Cardputer only as the last net. Type /guide in chat for the full map.": "Chaîne de secours : En ligne (cloud) → GPU local → Navigateur (WASM + index web) → Cardputer. Il bascule sur le Cardputer seulement en dernier recours. Tapez /guide dans le chat pour la carte complète.",
+        "Fallback chain: Online (cloud) → Local GPU → Browser (WASM + web index) → Device. It scales onto the device only as the last net. Type /guide in chat for the full map.": "Chaîne de secours : En ligne (cloud) → GPU local → Navigateur (WASM + index web) → Appareil. Il bascule sur l’appareil seulement en dernier recours. Tapez /guide dans le chat pour la carte complète.",
         "The offline brain downloaded in this browser.": "Le cerveau hors ligne téléchargé dans ce navigateur.",
         "The LLM that runs in YOUR browser on the GPU. Downloaded once, only when you press “Download now”, then works offline. Bigger = better but needs more VRAM.": "Le LLM qui tourne dans VOTRE navigateur sur le GPU. Téléchargé une seule fois, uniquement quand vous appuyez sur « Télécharger maintenant », puis fonctionne hors ligne. Plus grand = meilleur mais demande plus de VRAM.",
-        "The Cardputer's offline programmatic brain. Auto: stands down when online or a browser model answers (frees RAM). On: always. Off: never.": "Le cerveau programmatique hors ligne du Cardputer. Auto : se retire quand l’en ligne ou un modèle du navigateur répond (libère de la RAM). On : toujours. Off : jamais.",
+        "The device's offline programmatic brain. Auto: stands down when online or a browser model answers (frees RAM). On: always. Off: never.": "Le cerveau programmatique hors ligne de l’appareil. Auto : se retire quand l’en ligne ou un modèle du navigateur répond (libère de la RAM). On : toujours. Off : jamais.",
         "Replies": "Réponses",
         "Show example prompts under replies.": "Affiche des exemples de question sous les réponses.",
         "Summarises old turns to stay light.": "Résume les anciens tours pour rester léger.",
@@ -2005,7 +2005,7 @@
         "Web search (agent)": "Recherche web (agent)",
         "Let the agent search the web.": "Permet à l’agent de chercher sur le web.",
         "AI Models — Forge": "Modèles d’IA — Forge",
-        "Install an AI model once: it then runs in YOUR browser, offline, no cloud. Source: the internet (CDN) first; with no network, the Cardputer SD. Every part is checksum-verified (SHA-256) and kept, so a dropped connection resumes by itself. One install at a time.": "Installez un modèle d’IA une fois : il tourne ensuite dans VOTRE navigateur, hors ligne, sans cloud. Source : d’abord Internet (CDN) ; sans réseau, la SD du Cardputer. Chaque partie est vérifiée (SHA-256) et conservée, donc une connexion coupée reprend d’elle-même. Une installation à la fois.",
+        "Install an AI model once: it then runs in YOUR browser, offline, no cloud. Source: the internet (CDN) first; with no network, the device SD. Every part is checksum-verified (SHA-256) and kept, so a dropped connection resumes by itself. One install at a time.": "Installez un modèle d’IA une fois : il tourne ensuite dans VOTRE navigateur, hors ligne, sans cloud. Source : d’abord Internet (CDN) ; sans réseau, la SD de l’appareil. Chaque partie est vérifiée (SHA-256) et conservée, donc une connexion coupée reprend d’elle-même. Une installation à la fois.",
         "<li>Pick a model below — “GPU” needs WebGPU (faster), “CPU” runs anywhere.</li><li>Press <b>Install</b>: while it downloads the rest of NucleoOS waits — you can only watch or <b>cancel</b>.</li><li>When it finishes the model is ready offline: you can unplug the network.": "<li>Choisissez un modèle ci-dessous — « GPU » nécessite WebGPU (plus rapide), « CPU » tourne partout.</li><li>Appuyez sur <b>Installer</b> : pendant le téléchargement le reste de NucleoOS attend — vous pouvez seulement regarder ou <b>annuler</b>.</li><li>À la fin le modèle est prêt hors ligne : vous pouvez débrancher le réseau.",
         "Which engines run with the cable pulled. ✈ air-gapped · ↓ one download · ◌ needs weights · ! SD incomplete (re-sync) · ☁ cloud · ⊘ not here.": "Quels moteurs tournent câble débranché. ✈ isolé · ↓ un téléchargement · ◌ poids requis · ! SD incomplète (re-sync) · ☁ cloud · ⊘ pas ici.",
         "Deep SHA-256 verification of the weights on the SD.": "Vérification SHA-256 approfondie des poids sur la SD.",
@@ -2080,7 +2080,7 @@
         "You": "Vous",
         "Local GPU · WebLLM": "GPU local · WebLLM",
         "Setting up ANIMA on this device": "Préparation d’ANIMA sur cet appareil",
-        "Copying ANIMA’s offline brain into this browser so it runs locally — fast, private, and it keeps working with the Cardputer off. One-time download.": "Copie du cerveau hors ligne d’ANIMA dans ce navigateur pour qu’il tourne en local — rapide, privé, et continue de fonctionner Cardputer éteint. Téléchargement unique.",
+        "Copying ANIMA’s offline brain into this browser so it runs locally — fast, private, and it keeps working with the device off. One-time download.": "Copie du cerveau hors ligne d’ANIMA dans ce navigateur pour qu’il tourne en local — rapide, privé, et continue de fonctionner quand l’appareil est éteint. Téléchargement unique.",
         "Cancel download": "Annuler le téléchargement",
         "Cancelling…": "Annulation…",
         "loading engine…": "chargement du moteur…",
@@ -2091,7 +2091,7 @@
         "Retry": "Réessayer",
         "Use device": "Utiliser l’appareil",
         "Download ANIMA’s offline brain?": "Télécharger le cerveau hors ligne d’ANIMA ?",
-        "To run ANIMA locally in this browser I need to download its brain (~88 MB) from the device, once. Then it works fast, private, and with the Cardputer off.": "Pour exécuter ANIMA en local dans ce navigateur, je dois télécharger son cerveau (~88 Mo) depuis l’appareil, une fois. Ensuite elle fonctionne vite, en privé, et Cardputer éteint.",
+        "To run ANIMA locally in this browser I need to download its brain (~88 MB) from the device, once. Then it works fast, private, and with the device off.": "Pour exécuter ANIMA en local dans ce navigateur, je dois télécharger son cerveau (~88 Mo) depuis l’appareil, une fois. Ensuite elle fonctionne vite, en privé, et même quand l’appareil est éteint.",
         "Download (~88 MB)": "Télécharger (~88 Mo)",
         "capital of France": "capitale de la France",
         "How ANIMA works": "Comment fonctionne ANIMA",
@@ -2127,7 +2127,7 @@
         "Stop / close": "Arrêter / fermer",
         "current": "actuel",
         "Dictate": "Dicter",
-        "Cardputer mic": "micro du Cardputer",
+        "device mic": "micro de l’appareil",
         "online model": "modèle en ligne",
         "browser mic": "micro du navigateur",
         "Stop dictation": "Arrêter la dictée",
@@ -2159,10 +2159,10 @@
         "Browser voice": "Voix du navigateur",
         "Online AI key": "Clé d’IA en ligne",
         "Model": "Modèle",
-        "Weather and Wikipedia already work without a key. The key powers the online AI: better understanding, anti-error verification and \"Online\" mode. <b>Claude</b> answers straight from the browser (it doesn’t load the Cardputer). The key stays only on your device (SD), never in logs.": "La météo et Wikipedia fonctionnent déjà sans clé. La clé alimente l’IA en ligne : meilleure compréhension, vérification anti-erreur et mode « En ligne ». <b>Claude</b> répond directement depuis le navigateur (il ne charge pas le Cardputer). La clé reste uniquement sur votre appareil (SD), jamais dans les journaux.",
+        "Weather and Wikipedia already work without a key. The key powers the online AI: better understanding, anti-error verification and \"Online\" mode. <b>Claude</b> answers straight from the browser (it doesn’t load the device). The key stays only on your device (SD), never in logs.": "La météo et Wikipedia fonctionnent déjà sans clé. La clé alimente l’IA en ligne : meilleure compréhension, vérification anti-erreur et mode « En ligne ». <b>Claude</b> répond directement depuis le navigateur (il ne charge pas l’appareil). La clé reste uniquement sur votre appareil (SD), jamais dans les journaux.",
         "<kbd>⏎</kbd> send · <kbd>/</kbd> commands · <kbd>⌘K</kbd> palette · <kbd>?</kbd> help": "<kbd>⏎</kbd> envoyer · <kbd>/</kbd> commandes · <kbd>⌘K</kbd> palette · <kbd>?</kbd> aide",
         "Choose workspace": "Choisir l’espace de travail",
-        "ANIMA offline runs entirely in this browser (WebAssembly): it downloads the brain once from the device, then answers locally even without the Cardputer — the exact same answers.": "ANIMA hors ligne tourne entièrement dans ce navigateur (WebAssembly) : elle télécharge le cerveau une fois depuis l’appareil, puis répond en local même sans le Cardputer — exactement les mêmes réponses.",
+        "ANIMA offline runs entirely in this browser (WebAssembly): it downloads the brain once from the device, then answers locally even without the device — the exact same answers.": "ANIMA hors ligne tourne entièrement dans ce navigateur (WebAssembly) : elle télécharge le cerveau une fois depuis l’appareil, puis répond en local même sans l’appareil — exactement les mêmes réponses.",
         "Download now": "Télécharger maintenant",
         "Workspace: ": "Espace de travail : ",
         "Workspace closed": "Espace de travail fermé",
@@ -2259,7 +2259,7 @@
         "+ New folder": "+ Nouveau dossier",
         "Use this folder": "Utiliser ce dossier",
         "Show, under every reply, which tool ANIMA used to reason (engine, model, steps). Line = a collapsible one-liner; Tree = expanded.": "Affiche, sous chaque réponse, quel outil ANIMA a utilisé pour raisonner (moteur, modèle, étapes). Ligne = une ligne repliable ; Arbre = déplié.",
-        "ANIMA’s offline brain downloaded in this browser. Cached = it works even without the Cardputer.": "Le cerveau hors ligne d’ANIMA téléchargé dans ce navigateur. En cache = fonctionne même sans le Cardputer.",
+        "ANIMA’s offline brain downloaded in this browser. Cached = it works even without the device.": "Le cerveau hors ligne d’ANIMA téléchargé dans ce navigateur. En cache = fonctionne même sans l’appareil.",
         "Re-download the brain from the device (if you updated it) and rebuild the local cache.": "Re-télécharge le cerveau depuis l’appareil (si vous l’avez mis à jour) et reconstruit le cache local.",
         "Download/load the model in the browser now (shows progress). It never downloads by itself: until it is installed, chat skips the local GPU.": "Télécharge/charge le modèle dans le navigateur maintenant (affiche la progression). Il ne se télécharge jamais tout seul : tant qu’il n’est pas installé, le chat saute le GPU local.",
         ") — click to inspect": ") — cliquer pour inspecter",
@@ -2268,10 +2268,10 @@
         "Context compacted in background (": "Contexte compacté en arrière-plan (",
         " turns)": " tours)",
         "in use by ": "utilisé par ",
-        "The Cardputer mic is in use by ": "Le micro du Cardputer est utilisé par ",
+        "The device mic is in use by ": "Le micro de l’appareil est utilisé par ",
         "another app": "une autre app",
         ". Stop it there, then try again.": ". Arrêtez-la là, puis réessayez.",
-        "The Cardputer mic is busy": "Le micro du Cardputer est occupé",
+        "The device mic is busy": "Le micro de l’appareil est occupé",
         " (in use by ": " (utilisé par ",
         " (a recording is in progress)": " (un enregistrement est en cours)",
         "PC · Multi-agent": "PC · Multi-agent",
@@ -2327,10 +2327,10 @@
         "hybrid": "Hybrid",
         "local GPU": "lokale GPU",
         "browser": "Browser",
-        "Offline: the Cardputer’s brain, no network. If the device doesn’t answer, the browser brain (if ready) is the backup. Type /guide for the full map.": "Offline: das Gehirn des Cardputer, ohne Netz. Antwortet das Gerät nicht, springt das Browser-Gehirn (falls bereit) ein. Tippe /guide für die vollständige Übersicht.",
+        "Offline: the device’s brain, no network. If the device doesn’t answer, the browser brain (if ready) is the backup. Type /guide for the full map.": "Offline: das Gehirn des Geräts, ohne Netz. Antwortet das Gerät nicht, springt das Browser-Gehirn (falls bereit) ein. Tippe /guide für die vollständige Übersicht.",
         "Local GPU: the model runs on the browser GPU — offline and private. For full-sentence translation with no cloud (Grok only if there is no GPU).": "Lokale GPU: das Modell läuft auf der Browser-GPU — offline und privat. Für die Übersetzung ganzer Sätze ohne Cloud (Grok nur, wenn keine GPU vorhanden).",
-        "Browser: the whole offline cascade runs HERE in the browser (WebAssembly) — answers identical to the Cardputer. If it doesn’t know, it serves already-cached web cards (no network). The brain downloads once; then it works even with the Cardputer off. Nothing leaves the device.": "Browser: die gesamte Offline-Kaskade läuft HIER im Browser (WebAssembly) — Antworten identisch zum Cardputer. Weiß er es nicht, liefert er bereits zwischengespeicherte Web-Karten (ohne Netz). Das Gehirn wird einmal geladen; danach funktioniert es sogar bei ausgeschaltetem Cardputer. Nichts verlässt das Gerät.",
-        "Online: real LLMs (cloud Grok/Claude → browser LLM). As a last resort, BEFORE scaling onto the Cardputer, it uses the browser brain and indexes the web.": "Online: echte LLMs (Cloud Grok/Claude → Browser-LLM). Als letztes Mittel, BEVOR auf den Cardputer ausgewichen wird, nutzt es das Browser-Gehirn und indexiert das Web.",
+        "Browser: the whole offline cascade runs HERE in the browser (WebAssembly) — answers identical to the device. If it doesn’t know, it serves already-cached web cards (no network). The brain downloads once; then it works even with the device off. Nothing leaves the device.": "Browser: die gesamte Offline-Kaskade läuft HIER im Browser (WebAssembly) — Antworten identisch zum Gerät. Weiß er es nicht, liefert er bereits zwischengespeicherte Web-Karten (ohne Netz). Das Gehirn wird einmal geladen; danach funktioniert es sogar bei ausgeschaltetem Gerät. Nichts verlässt das Gerät.",
+        "Online: real LLMs (cloud Grok/Claude → browser LLM). As a last resort, BEFORE scaling onto the device, it uses the browser brain and indexes the web.": "Online: echte LLMs (Cloud Grok/Claude → Browser-LLM). Als letztes Mittel, BEVOR auf das Gerät ausgewichen wird, nutzt es das Browser-Gehirn und indexiert das Web.",
         "Could not load ANIMA locally: brain download failed. Check the device connection.": "ANIMA konnte nicht lokal geladen werden: Gehirn-Download fehlgeschlagen. Prüfe die Geräteverbindung.",
         "Local brain": "Lokales Gehirn",
         "Reload": "Neu laden",
@@ -2456,15 +2456,15 @@
         "Assistant and interface language.": "Sprache von Assistent und Oberfläche.",
         "Source for voice dictation.": "Quelle für die Sprachdiktierung.",
         "How fast reply text streams in.": "Wie schnell der Antworttext erscheint.",
-        "How fast the Cardputer reads aloud (on-device voice).": "Wie schnell der Cardputer vorliest (Stimme auf dem Gerät).",
+        "How fast the device reads aloud (on-device voice).": "Wie schnell das Gerät vorliest (Stimme auf dem Gerät).",
         "Read replies aloud with the browser voice (also online/long replies).": "Antworten mit der Browser-Stimme vorlesen (auch online/lange Antworten).",
         "Yes": "Ja",
         "Where the intelligence runs: device, browser or online.": "Wo die Intelligenz läuft: Gerät, Browser oder online.",
         "Local GPU": "Lokale GPU",
-        "Fallback chain: Online (cloud) → Local GPU → Browser (WASM + web index) → Cardputer. It scales onto the Cardputer only as the last net. Type /guide in chat for the full map.": "Fallback-Kette: Online (Cloud) → lokale GPU → Browser (WASM + Web-Index) → Cardputer. Auf den Cardputer wird nur als letztes Netz ausgewichen. Tippe /guide im Chat für die vollständige Übersicht.",
+        "Fallback chain: Online (cloud) → Local GPU → Browser (WASM + web index) → Device. It scales onto the device only as the last net. Type /guide in chat for the full map.": "Fallback-Kette: Online (Cloud) → lokale GPU → Browser (WASM + Web-Index) → Gerät. Auf das Gerät wird nur als letztes Netz ausgewichen. Tippe /guide im Chat für die vollständige Übersicht.",
         "The offline brain downloaded in this browser.": "Das in diesem Browser geladene Offline-Gehirn.",
         "The LLM that runs in YOUR browser on the GPU. Downloaded once, only when you press “Download now”, then works offline. Bigger = better but needs more VRAM.": "Das LLM, das in DEINEM Browser auf der GPU läuft. Wird nur einmal geladen, und nur wenn du „Jetzt herunterladen“ drückst, dann offline nutzbar. Größer = besser, braucht aber mehr VRAM.",
-        "The Cardputer's offline programmatic brain. Auto: stands down when online or a browser model answers (frees RAM). On: always. Off: never.": "Das programmatische Offline-Gehirn des Cardputer. Auto: tritt zurück, wenn online oder ein Browser-Modell antwortet (gibt RAM frei). On: immer. Off: nie.",
+        "The device's offline programmatic brain. Auto: stands down when online or a browser model answers (frees RAM). On: always. Off: never.": "Das programmatische Offline-Gehirn des Geräts. Auto: tritt zurück, wenn online oder ein Browser-Modell antwortet (gibt RAM frei). On: immer. Off: nie.",
         "Replies": "Antworten",
         "Show example prompts under replies.": "Beispielfragen unter den Antworten anzeigen.",
         "Summarises old turns to stay light.": "Fasst alte Runden zusammen, um leicht zu bleiben.",
@@ -2478,7 +2478,7 @@
         "Web search (agent)": "Websuche (Agent)",
         "Let the agent search the web.": "Erlaubt dem Agenten die Websuche.",
         "AI Models — Forge": "KI-Modelle — Forge",
-        "Install an AI model once: it then runs in YOUR browser, offline, no cloud. Source: the internet (CDN) first; with no network, the Cardputer SD. Every part is checksum-verified (SHA-256) and kept, so a dropped connection resumes by itself. One install at a time.": "Installiere ein KI-Modell einmal: es läuft dann in DEINEM Browser, offline, ohne Cloud. Quelle: zuerst das Internet (CDN); ohne Netz die Cardputer-SD. Jeder Teil wird per Prüfsumme (SHA-256) verifiziert und behalten, sodass eine unterbrochene Verbindung von selbst fortsetzt. Eine Installation zur Zeit.",
+        "Install an AI model once: it then runs in YOUR browser, offline, no cloud. Source: the internet (CDN) first; with no network, the device SD. Every part is checksum-verified (SHA-256) and kept, so a dropped connection resumes by itself. One install at a time.": "Installiere ein KI-Modell einmal: es läuft dann in DEINEM Browser, offline, ohne Cloud. Quelle: zuerst das Internet (CDN); ohne Netz die Geräte-SD. Jeder Teil wird per Prüfsumme (SHA-256) verifiziert und behalten, sodass eine unterbrochene Verbindung von selbst fortsetzt. Eine Installation zur Zeit.",
         "<li>Pick a model below — “GPU” needs WebGPU (faster), “CPU” runs anywhere.</li><li>Press <b>Install</b>: while it downloads the rest of NucleoOS waits — you can only watch or <b>cancel</b>.</li><li>When it finishes the model is ready offline: you can unplug the network.": "<li>Wähle unten ein Modell — „GPU“ braucht WebGPU (schneller), „CPU“ läuft überall.</li><li>Drücke <b>Installieren</b>: während des Downloads wartet der Rest von NucleoOS — du kannst nur zusehen oder <b>abbrechen</b>.</li><li>Am Ende ist das Modell offline bereit: du kannst das Netz trennen.",
         "Which engines run with the cable pulled. ✈ air-gapped · ↓ one download · ◌ needs weights · ! SD incomplete (re-sync) · ☁ cloud · ⊘ not here.": "Welche Engines mit gezogenem Kabel laufen. ✈ isoliert · ↓ ein Download · ◌ braucht Gewichte · ! SD unvollständig (neu sync.) · ☁ Cloud · ⊘ nicht hier.",
         "Deep SHA-256 verification of the weights on the SD.": "Tiefe SHA-256-Prüfung der Gewichte auf der SD.",
@@ -2550,7 +2550,7 @@
         "You": "Du",
         "Local GPU · WebLLM": "Lokale GPU · WebLLM",
         "Setting up ANIMA on this device": "ANIMA wird auf diesem Gerät eingerichtet",
-        "Copying ANIMA’s offline brain into this browser so it runs locally — fast, private, and it keeps working with the Cardputer off. One-time download.": "Kopiere ANIMAs Offline-Gehirn in diesen Browser, damit es lokal läuft — schnell, privat und auch bei ausgeschaltetem Cardputer. Einmaliger Download.",
+        "Copying ANIMA’s offline brain into this browser so it runs locally — fast, private, and it keeps working with the device off. One-time download.": "Kopiere ANIMAs Offline-Gehirn in diesen Browser, damit es lokal läuft — schnell, privat und auch bei ausgeschaltetem Gerät. Einmaliger Download.",
         "Cancel download": "Download abbrechen",
         "Cancelling…": "Breche ab…",
         "loading engine…": "lade Engine…",
@@ -2561,7 +2561,7 @@
         "Retry": "Erneut versuchen",
         "Use device": "Gerät verwenden",
         "Download ANIMA’s offline brain?": "ANIMAs Offline-Gehirn herunterladen?",
-        "To run ANIMA locally in this browser I need to download its brain (~88 MB) from the device, once. Then it works fast, private, and with the Cardputer off.": "Um ANIMA lokal in diesem Browser auszuführen, muss ich ihr Gehirn (~88 MB) einmal vom Gerät laden. Danach läuft es schnell, privat und bei ausgeschaltetem Cardputer.",
+        "To run ANIMA locally in this browser I need to download its brain (~88 MB) from the device, once. Then it works fast, private, and with the device off.": "Um ANIMA lokal in diesem Browser auszuführen, muss ich ihr Gehirn (~88 MB) einmal vom Gerät laden. Danach läuft es schnell, privat und bei ausgeschaltetem Gerät.",
         "Download (~88 MB)": "Herunterladen (~88 MB)",
         "capital of France": "Hauptstadt von Frankreich",
         "How ANIMA works": "Wie ANIMA funktioniert",
@@ -2600,7 +2600,7 @@
         "Stop / close": "Stopp / schließen",
         "current": "aktuell",
         "Dictate": "Diktieren",
-        "Cardputer mic": "Cardputer-Mikro",
+        "device mic": "Device-Mikro",
         "online model": "Online-Modell",
         "browser mic": "Browser-Mikro",
         "Stop dictation": "Diktat stoppen",
@@ -2634,10 +2634,10 @@
         "Browser voice": "Browser-Stimme",
         "Online AI key": "Online-KI-Schlüssel",
         "Model": "Modell",
-        "Weather and Wikipedia already work without a key. The key powers the online AI: better understanding, anti-error verification and \"Online\" mode. <b>Claude</b> answers straight from the browser (it doesn’t load the Cardputer). The key stays only on your device (SD), never in logs.": "Wetter und Wikipedia funktionieren bereits ohne Schlüssel. Der Schlüssel treibt die Online-KI an: besseres Verständnis, Anti-Fehler-Prüfung und „Online“-Modus. <b>Claude</b> antwortet direkt aus dem Browser (belastet den Cardputer nicht). Der Schlüssel bleibt nur auf deinem Gerät (SD), nie in Protokollen.",
+        "Weather and Wikipedia already work without a key. The key powers the online AI: better understanding, anti-error verification and \"Online\" mode. <b>Claude</b> answers straight from the browser (it doesn’t load the device). The key stays only on your device (SD), never in logs.": "Wetter und Wikipedia funktionieren bereits ohne Schlüssel. Der Schlüssel treibt die Online-KI an: besseres Verständnis, Anti-Fehler-Prüfung und „Online“-Modus. <b>Claude</b> antwortet direkt aus dem Browser (belastet das Gerät nicht). Der Schlüssel bleibt nur auf deinem Gerät (SD), nie in Protokollen.",
         "<kbd>⏎</kbd> send · <kbd>/</kbd> commands · <kbd>⌘K</kbd> palette · <kbd>?</kbd> help": "<kbd>⏎</kbd> senden · <kbd>/</kbd> Befehle · <kbd>⌘K</kbd> Palette · <kbd>?</kbd> Hilfe",
         "Choose workspace": "Arbeitsbereich wählen",
-        "ANIMA offline runs entirely in this browser (WebAssembly): it downloads the brain once from the device, then answers locally even without the Cardputer — the exact same answers.": "ANIMA offline läuft vollständig in diesem Browser (WebAssembly): es lädt das Gehirn einmal vom Gerät und antwortet dann lokal, auch ohne Cardputer — exakt dieselben Antworten.",
+        "ANIMA offline runs entirely in this browser (WebAssembly): it downloads the brain once from the device, then answers locally even without the device — the exact same answers.": "ANIMA offline läuft vollständig in diesem Browser (WebAssembly): es lädt das Gehirn einmal vom Gerät und antwortet dann lokal, auch ohne das Gerät — exakt dieselben Antworten.",
         "Download now": "Jetzt herunterladen",
         "Workspace: ": "Arbeitsbereich: ",
         "Workspace closed": "Arbeitsbereich geschlossen",
@@ -2733,7 +2733,7 @@
         "+ New folder": "+ Neuer Ordner",
         "Use this folder": "Diesen Ordner verwenden",
         "Show, under every reply, which tool ANIMA used to reason (engine, model, steps). Line = a collapsible one-liner; Tree = expanded.": "Zeigt unter jeder Antwort, welches Werkzeug ANIMA zum Schlussfolgern nutzte (Engine, Modell, Schritte). Zeile = einklappbare Einzeile; Baum = ausgeklappt.",
-        "ANIMA’s offline brain downloaded in this browser. Cached = it works even without the Cardputer.": "ANIMAs Offline-Gehirn, in diesem Browser geladen. Im Cache = funktioniert auch ohne Cardputer.",
+        "ANIMA’s offline brain downloaded in this browser. Cached = it works even without the device.": "ANIMAs Offline-Gehirn, in diesem Browser geladen. Im Cache = funktioniert auch ohne das Gerät.",
         "Re-download the brain from the device (if you updated it) and rebuild the local cache.": "Lädt das Gehirn erneut vom Gerät (falls aktualisiert) und baut den lokalen Cache neu auf.",
         "Download/load the model in the browser now (shows progress). It never downloads by itself: until it is installed, chat skips the local GPU.": "Lädt das Modell jetzt im Browser (zeigt Fortschritt). Es lädt sich nie von selbst: bis es installiert ist, überspringt der Chat die lokale GPU.",
         "Message": "Nachricht",
@@ -2745,10 +2745,10 @@
         "Context compacted in background (": "Kontext im Hintergrund verdichtet (",
         " turns)": " Runden)",
         "in use by ": "in Benutzung von ",
-        "The Cardputer mic is in use by ": "Das Cardputer-Mikro wird benutzt von ",
+        "The device mic is in use by ": "Das Geräte-Mikro wird benutzt von ",
         "another app": "einer anderen App",
         ". Stop it there, then try again.": ". Stoppe es dort und versuche es erneut.",
-        "The Cardputer mic is busy": "Das Cardputer-Mikro ist belegt",
+        "The device mic is busy": "Das Geräte-Mikro ist belegt",
         " (in use by ": " (in Benutzung von ",
         " (a recording is in progress)": " (eine Aufnahme läuft)",
         "PC · Multi-agent": "PC · Multi-Agent",
@@ -2774,9 +2774,9 @@
         "Could not create the folder": "Ordner konnte nicht erstellt werden"
       }
     };
-    Object.assign(ANIMA_L10N.es, { "Cardputer voice speed":"Velocidad de voz del Cardputer", "Local model (GPU)":"Modelo local (GPU)", "SD integrity":"Integridad de la SD", "Air-gap readiness":"Preparación air-gap", "Search conversations":"Buscar conversaciones", "Conversations (Ctrl/⌘⇧S)":"Conversaciones (Ctrl/⌘⇧S)", "Show/hide conversations":"Mostrar/ocultar conversaciones", "+ File":"+ Archivo" });
-    Object.assign(ANIMA_L10N.fr, { "Cardputer voice speed":"Vitesse de la voix du Cardputer", "Local model (GPU)":"Modèle local (GPU)", "SD integrity":"Intégrité SD", "Air-gap readiness":"Autonomie air-gap", "Search conversations":"Rechercher des conversations", "Conversations (Ctrl/⌘⇧S)":"Conversations (Ctrl/⌘⇧S)", "Show/hide conversations":"Afficher/masquer les conversations", "+ File":"+ Fichier" });
-    Object.assign(ANIMA_L10N.de, { "Cardputer voice speed":"Cardputer-Sprechtempo", "Local model (GPU)":"Lokales Modell (GPU)", "SD integrity":"SD-Integrität", "Air-gap readiness":"Air-Gap-Bereitschaft", "Search conversations":"Unterhaltungen suchen", "Conversations (Ctrl/⌘⇧S)":"Unterhaltungen (Ctrl/⌘⇧S)", "Show/hide conversations":"Unterhaltungen ein-/ausblenden", "+ File":"+ Datei" });
+    Object.assign(ANIMA_L10N.es, { "Device voice speed":"Velocidad de voz del dispositivo", "Local model (GPU)":"Modelo local (GPU)", "SD integrity":"Integridad de la SD", "Air-gap readiness":"Preparación air-gap", "Search conversations":"Buscar conversaciones", "Conversations (Ctrl/⌘⇧S)":"Conversaciones (Ctrl/⌘⇧S)", "Show/hide conversations":"Mostrar/ocultar conversaciones", "+ File":"+ Archivo" });
+    Object.assign(ANIMA_L10N.fr, { "Device voice speed":"Vitesse de la voix de l’appareil", "Local model (GPU)":"Modèle local (GPU)", "SD integrity":"Intégrité SD", "Air-gap readiness":"Autonomie air-gap", "Search conversations":"Rechercher des conversations", "Conversations (Ctrl/⌘⇧S)":"Conversations (Ctrl/⌘⇧S)", "Show/hide conversations":"Afficher/masquer les conversations", "+ File":"+ Fichier" });
+    Object.assign(ANIMA_L10N.de, { "Device voice speed":"Device-Sprechtempo", "Local model (GPU)":"Lokales Modell (GPU)", "SD integrity":"SD-Integrität", "Air-gap readiness":"Air-Gap-Bereitschaft", "Search conversations":"Unterhaltungen suchen", "Conversations (Ctrl/⌘⇧S)":"Unterhaltungen (Ctrl/⌘⇧S)", "Show/hide conversations":"Unterhaltungen ein-/ausblenden", "+ File":"+ Datei" });
     // Agent approval prompt · local GPU model consent · device actions (done / NOT done) · too-long question.
     Object.assign(ANIMA_L10N.es, {
       "The agent wants to run: ":"El agente quiere ejecutar: ", "Path: ":"Ruta: ", "Target: ":"Destino: ",
@@ -2788,15 +2788,15 @@
       "the event was not added":"el evento no se ha añadido", "the volume was not changed":"el volumen no se ha cambiado",
       "the brightness was not changed":"el brillo no se ha cambiado", "the file was not created":"el archivo no se ha creado",
       "the command was not carried out":"el comando no se ha ejecutado",
-      "This browser isn’t paired with the Cardputer (PIN needed)":"Este navegador no está emparejado con el Cardputer (hace falta el PIN)",
-      "The Cardputer is busy, try again in a moment":"El Cardputer está ocupado, inténtalo de nuevo en un momento",
-      "The request is too long for the Cardputer":"La petición es demasiado larga para el Cardputer",
-      "This Cardputer firmware can’t run it from the web (update it)":"El firmware de este Cardputer no puede ejecutarlo desde la web (actualízalo)",
-      "The Cardputer did not recognise it as a command":"El Cardputer no lo ha reconocido como comando",
-      "The Cardputer refused or could not do it":"El Cardputer lo ha rechazado o no ha podido hacerlo",
-      "I can’t reach the Cardputer":"No consigo conectar con el Cardputer",
-      "Volume":"Volumen", "Brightness":"Brillo", "Done on the Cardputer":"Hecho en el Cardputer",
-      "This question is too long for the Cardputer: shorten it and try again.":"La pregunta es demasiado larga para el Cardputer: acórtala e inténtalo de nuevo."
+      "This browser isn’t paired with the device (PIN needed)":"Este navegador no está emparejado con el dispositivo (hace falta el PIN)",
+      "The device is busy, try again in a moment":"El dispositivo está ocupado, inténtalo de nuevo en un momento",
+      "The request is too long for the device":"La petición es demasiado larga para el dispositivo",
+      "This device’s firmware can’t run it from the web (update it)":"El firmware de este dispositivo no puede ejecutarlo desde la web (actualízalo)",
+      "The device did not recognise it as a command":"El dispositivo no lo ha reconocido como comando",
+      "The device refused or could not do it":"El dispositivo lo ha rechazado o no ha podido hacerlo",
+      "I can’t reach the device":"No consigo conectar con el dispositivo",
+      "Volume":"Volumen", "Brightness":"Brillo", "Done on the device":"Hecho en el dispositivo",
+      "This question is too long for the device: shorten it and try again.":"La pregunta es demasiado larga para el dispositivo: acórtala e inténtalo de nuevo."
     });
     Object.assign(ANIMA_L10N.fr, {
       "The agent wants to run: ":"L’agent veut exécuter : ", "Path: ":"Chemin : ", "Target: ":"Cible : ",
@@ -2808,15 +2808,15 @@
       "the event was not added":"l’événement n’a pas été ajouté", "the volume was not changed":"le volume n’a pas été modifié",
       "the brightness was not changed":"la luminosité n’a pas été modifiée", "the file was not created":"le fichier n’a pas été créé",
       "the command was not carried out":"la commande n’a pas été exécutée",
-      "This browser isn’t paired with the Cardputer (PIN needed)":"Ce navigateur n’est pas associé au Cardputer (PIN requis)",
-      "The Cardputer is busy, try again in a moment":"Le Cardputer est occupé, réessayez dans un instant",
-      "The request is too long for the Cardputer":"La demande est trop longue pour le Cardputer",
-      "This Cardputer firmware can’t run it from the web (update it)":"Le firmware de ce Cardputer ne peut pas l’exécuter depuis le web (mettez-le à jour)",
-      "The Cardputer did not recognise it as a command":"Le Cardputer ne l’a pas reconnu comme une commande",
-      "The Cardputer refused or could not do it":"Le Cardputer l’a refusé ou n’a pas pu le faire",
-      "I can’t reach the Cardputer":"Je n’arrive pas à joindre le Cardputer",
-      "Volume":"Volume", "Brightness":"Luminosité", "Done on the Cardputer":"Fait sur le Cardputer",
-      "This question is too long for the Cardputer: shorten it and try again.":"La question est trop longue pour le Cardputer : raccourcissez-la et réessayez."
+      "This browser isn’t paired with the device (PIN needed)":"Ce navigateur n’est pas associé à l’appareil (PIN requis)",
+      "The device is busy, try again in a moment":"L’appareil est occupé, réessayez dans un instant",
+      "The request is too long for the device":"La demande est trop longue pour l’appareil",
+      "This device’s firmware can’t run it from the web (update it)":"Le firmware de cet appareil ne peut pas l’exécuter depuis le web (mettez-le à jour)",
+      "The device did not recognise it as a command":"L’appareil ne l’a pas reconnu comme une commande",
+      "The device refused or could not do it":"L’appareil l’a refusé ou n’a pas pu le faire",
+      "I can’t reach the device":"Je n’arrive pas à joindre l’appareil",
+      "Volume":"Volume", "Brightness":"Luminosité", "Done on the device":"Fait sur l’appareil",
+      "This question is too long for the device: shorten it and try again.":"La question est trop longue pour l’appareil : raccourcissez-la et réessayez."
     });
     Object.assign(ANIMA_L10N.de, {
       "The agent wants to run: ":"Der Agent möchte ausführen: ", "Path: ":"Pfad: ", "Target: ":"Ziel: ",
@@ -2828,15 +2828,15 @@
       "the event was not added":"der Termin wurde nicht hinzugefügt", "the volume was not changed":"die Lautstärke wurde nicht geändert",
       "the brightness was not changed":"die Helligkeit wurde nicht geändert", "the file was not created":"die Datei wurde nicht erstellt",
       "the command was not carried out":"der Befehl wurde nicht ausgeführt",
-      "This browser isn’t paired with the Cardputer (PIN needed)":"Dieser Browser ist nicht mit dem Cardputer gekoppelt (PIN nötig)",
-      "The Cardputer is busy, try again in a moment":"Der Cardputer ist beschäftigt, versuch es gleich noch einmal",
-      "The request is too long for the Cardputer":"Die Anfrage ist zu lang für den Cardputer",
-      "This Cardputer firmware can’t run it from the web (update it)":"Die Firmware dieses Cardputers kann das nicht aus dem Web ausführen (aktualisiere sie)",
-      "The Cardputer did not recognise it as a command":"Der Cardputer hat es nicht als Befehl erkannt",
-      "The Cardputer refused or could not do it":"Der Cardputer hat es abgelehnt oder konnte es nicht ausführen",
-      "I can’t reach the Cardputer":"Ich erreiche den Cardputer nicht",
-      "Volume":"Lautstärke", "Brightness":"Helligkeit", "Done on the Cardputer":"Auf dem Cardputer ausgeführt",
-      "This question is too long for the Cardputer: shorten it and try again.":"Die Frage ist zu lang für den Cardputer: kürze sie und versuch es noch einmal."
+      "This browser isn’t paired with the device (PIN needed)":"Dieser Browser ist nicht mit dem Gerät gekoppelt (PIN nötig)",
+      "The device is busy, try again in a moment":"Das Gerät ist beschäftigt, versuch es gleich noch einmal",
+      "The request is too long for the device":"Die Anfrage ist zu lang für das Gerät",
+      "This device’s firmware can’t run it from the web (update it)":"Die Firmware dieses Geräts kann das nicht aus dem Web ausführen (aktualisiere sie)",
+      "The device did not recognise it as a command":"Das Gerät hat es nicht als Befehl erkannt",
+      "The device refused or could not do it":"Das Gerät hat es abgelehnt oder konnte es nicht ausführen",
+      "I can’t reach the device":"Ich erreiche das Gerät nicht",
+      "Volume":"Lautstärke", "Brightness":"Helligkeit", "Done on the device":"Auf dem Gerät ausgeführt",
+      "This question is too long for the device: shorten it and try again.":"Die Frage ist zu lang für das Gerät: kürze sie und versuch es noch einmal."
     });
     function TR(it,en){ const l=lang; if(l==='it')return it; if(l==='en')return en; const o=ANIMA_L10N[l]; return (o&&o[en]!=null)?o[en]:en; }
     // Catalog strings — apps/anima/www/i18n.<lang>.json through the OS i18n engine, all five languages,
@@ -3738,7 +3738,7 @@
       if(c.kind==='create_file') return { icon:'≣', status:c.status||'ok', title:c.arg, sub:c.status==='warn'?t.fileExists:t.fileCreated,
         btn:c.status==='warn'?null:t.openFile, onClick:()=>handoffFile(c.arg) };
       if(c.kind==='add_event') return { icon:'◷', status:'ok', title:c.arg||t.eventAdded, sub:t.eventAdded, btn:t.openCal, onClick:()=>handoffApp('calendar') };
-      if(c.kind==='device_done') return { icon:'✓', status:'ok', title:c.arg==='set_volume'?TR('Volume', 'Volume'):TR('Luminosità', 'Brightness'), sub:TR('Eseguito sul Cardputer', 'Done on the Cardputer') };
+      if(c.kind==='device_done') return { icon:'✓', status:'ok', title:c.arg==='set_volume'?TR('Volume', 'Volume'):TR('Luminosità', 'Brightness'), sub:TR('Eseguito sul dispositivo', 'Done on the device') };
       if(c.kind==='not_done'){ const w=notDoneWhat(c.arg); return { icon:'⚠', status:'warn', title:w.charAt(0).toUpperCase()+w.slice(1), sub:notDoneWhy(c.why) }; }
       // Image generation is ISOLATED in Paint's Atelier (browser GPU): ANIMA explains in the reply and OFFERS
       // to open Paint — it never generates inline (keeps the generative skill from colliding with the chat).
@@ -3836,7 +3836,7 @@
     function provShow(onCancel){ const e=provEl();
       e.querySelector('.pi').textContent='⚡';
       e.querySelector('.pt').textContent = TR('Preparo ANIMA su questo dispositivo', 'Setting up ANIMA on this device');
-      e.querySelector('.pd').textContent = TR('Copio il cervello offline di ANIMA in questo browser per farlo girare in locale — veloce, privato e funziona anche col Cardputer spento. Scaricamento una tantum.', 'Copying ANIMA’s offline brain into this browser so it runs locally — fast, private, and it keeps working with the Cardputer off. One-time download.');
+      e.querySelector('.pd').textContent = TR('Copio il cervello offline di ANIMA in questo browser per farlo girare in locale — veloce, privato e funziona anche col dispositivo spento. Scaricamento una tantum.', 'Copying ANIMA’s offline brain into this browser so it runs locally — fast, private, and it keeps working with the device off. One-time download.');
       e.querySelector('.prov-tip').textContent = L('provTip');
       e.querySelector('.prov-card').classList.remove('tut');     // reset from a prior tutorial view
       e.querySelector('.prov-act').classList.remove('on');
@@ -3893,9 +3893,9 @@
         e.querySelector('.pi').textContent='⚡';
         e.querySelector('.pt').textContent = TR('Scaricare il cervello offline di ANIMA?', 'Download ANIMA’s offline brain?');
         const pd = e.querySelector('.pd');
-        const mkDesc = (sz) => TR('Per far girare ANIMA in locale in questo browser devo scaricare il suo cervello ('+sz+') dal dispositivo, una sola volta. Poi funziona veloce, privato e anche col Cardputer spento.', 'To run ANIMA locally in this browser I need to download its brain ('+sz+') from the device, once. Then it works fast, private, and with the Cardputer off.');
+        const mkDesc = (sz) => TR('Per far girare ANIMA in locale in questo browser devo scaricare il suo cervello ('+sz+') dal dispositivo, una sola volta. Poi funziona veloce, privato e anche col dispositivo spento.', 'To run ANIMA locally in this browser I need to download its brain ('+sz+') from the device, once. Then it works fast, private, and with the device off.');
         pd.textContent = mkDesc(TR('calcolo...', 'measuring...'));
-        e.querySelector('.prov-tip').innerHTML = TR('Niente parte senza il tuo OK. Senza cervello locale, ANIMA usa comunque il Cardputer e le altre menti.', 'Nothing downloads without your OK. Without the local brain, ANIMA still uses the Cardputer and the other minds.');
+        e.querySelector('.prov-tip').innerHTML = TR('Niente parte senza il tuo OK. Senza cervello locale, ANIMA usa comunque il dispositivo e le altre menti.', 'Nothing downloads without your OK. Without the local brain, ANIMA still uses the device and the other minds.');
         const act=e.querySelector('.prov-act'); act.classList.add('on');
         const yes=e.querySelector('.pretry'), no=e.querySelector('.pdev');
         yes.textContent = TR('Scarica', 'Download');
@@ -4642,13 +4642,13 @@
       return TR('il comando non è stato eseguito', 'the command was not carried out');
     }
     function notDoneWhy(why){
-      if(why==='unpaired') return TR('Questo browser non è associato al Cardputer (serve il PIN)', 'This browser isn’t paired with the Cardputer (PIN needed)');
-      if(why==='busy') return _devProfile==='web' ? L('devWebMode') : TR('Il Cardputer è occupato, riprova tra poco', 'The Cardputer is busy, try again in a moment');
-      if(why==='too_long') return TR('La richiesta è troppo lunga per il Cardputer', 'The request is too long for the Cardputer');
-      if(why==='unsupported') return TR('Il firmware di questo Cardputer non può eseguirlo dal web (aggiornalo)', 'This Cardputer firmware can’t run it from the web (update it)');
-      if(why==='mismatch') return TR('Il Cardputer non l’ha riconosciuto come comando', 'The Cardputer did not recognise it as a command');
-      if(why==='failed') return TR('Il Cardputer l’ha rifiutato o non ci è riuscito', 'The Cardputer refused or could not do it');
-      return TR('Non riesco a raggiungere il Cardputer', 'I can’t reach the Cardputer');
+      if(why==='unpaired') return TR('Questo browser non è associato al dispositivo (serve il PIN)', 'This browser isn’t paired with the device (PIN needed)');
+      if(why==='busy') return _devProfile==='web' ? L('devWebMode') : TR('Il dispositivo è occupato, riprova tra poco', 'The device is busy, try again in a moment');
+      if(why==='too_long') return TR('La richiesta è troppo lunga per il dispositivo', 'The request is too long for the device');
+      if(why==='unsupported') return TR('Il firmware di questo dispositivo non può eseguirlo dal web (aggiornalo)', 'This device’s firmware can’t run it from the web (update it)');
+      if(why==='mismatch') return TR('Il dispositivo non l’ha riconosciuto come comando', 'The device did not recognise it as a command');
+      if(why==='failed') return TR('Il dispositivo l’ha rifiutato o non ci è riuscito', 'The device refused or could not do it');
+      return TR('Non riesco a raggiungere il dispositivo', 'I can’t reach the device');
     }
     // An honest "NOT done" result. 'failed' keeps the device's own reply (it says why: PIN, file exists…).
     function notPerformed(r, why, tool){
@@ -5553,7 +5553,7 @@
         const aiWhy = _turnAiErr ? AI.explainAiError(_turnAiErr, lang) : '';
         const msg = aiWhy ? aiWhy + ' ' + (have ? UI[lang].dontknow : L('noEngine'))
           : why==='too_long'
-          ? TR('La domanda è troppo lunga per il Cardputer: accorciala e riprova.', 'This question is too long for the Cardputer: shorten it and try again.')
+          ? TR('La domanda è troppo lunga per il dispositivo: accorciala e riprova.', 'This question is too long for the device: shorten it and try again.')
           : (have || !why) ? UI[lang].dontknow
           : (why==='unreachable' ? UI[lang].offline : '⚠ '+notDoneWhy(why)+'.') + ' ' + L('noEngine');
         renderMd(body, msg); body.dataset.raw=msg; history.push({role:'bot',text:msg}); persist(); setDot('err');
@@ -5653,7 +5653,7 @@
         think.remove();
         const why = String((e && e.message) || e || '').slice(0, 140);
         const msg = TR('Questa risposta non è andata a buon fine', 'This answer didn’t go through') + (why ? ' ('+why+')' : '')
-          + TR('. Riprova tra un attimo: se il Cardputer si stava riavviando, ora è pronto.', '. Try again in a moment: if the Cardputer was restarting, it is ready now.');
+          + TR('. Riprova tra un attimo: se il dispositivo si stava riavviando, ora è pronto.', '. Try again in a moment: if the device was restarting, it is ready now.');
         const { body } = botShell(history.length, false);
         renderMd(body, msg); body.dataset.raw = msg;
         history.push({ role:'bot', text:msg }); persist(); setDot('err');
@@ -6126,7 +6126,7 @@
     function showVoiceInsecureHelp(){ sysMsg(L('voiceInsecure',{ origin:location.origin })); }
     const idleTitle=()=>{ const en=lang==='en'; const base=TR('Detta a voce', 'Dictate'); if(!voice) return base;
       const eff=effectiveSource();
-      const src = eff==='cardputer' ? (TR('mic Cardputer', 'Cardputer mic'))
+      const src = eff==='cardputer' ? (TR('mic del dispositivo', 'device mic'))
                 : voice.source==='online' ? (TR('modello online', 'online model'))
                 : voice.engine==='webspeech' ? 'cloud'
                 : (TR('mic browser', 'browser mic'));
@@ -6141,7 +6141,7 @@
         if(recording || micBtn.classList.contains('busy')){ voice.stop(); input.focus(); return; }
         // Mic Cardputer già preso da un'altra app: spiega CHI lo tiene invece di tentare e fallire.
         if(micBtn.classList.contains('held')){ const en=lang==='en';
-          sysMsg(TR('Il mic del Cardputer è in uso da ','The Cardputer mic is in use by ')+(micHolder||TR('un\'altra app','another app'))+TR('. Fermala lì e riprova.','. Stop it there, then try again.')); return; }
+          sysMsg(TR('Il mic del dispositivo è in uso da ','The device mic is in use by ')+(micHolder||TR('un\'altra app','another app'))+TR('. Fermala lì e riprova.','. Stop it there, then try again.')); return; }
         const src=effectiveSource();
         if(!src){ if(voice.reason==='insecure') showVoiceInsecureHelp();
           else sysMsg(TR('La dettatura non è disponibile ora.', 'Dictation is unavailable right now.')); return; }
@@ -6163,7 +6163,7 @@
           onerror(kind,who){ micBtn.classList.remove('busy'); delete micBtn.dataset.state; setRec(false); const en=lang==='en';
             sysMsg(kind==='denied'?(TR('Permesso microfono negato.', 'Microphone permission denied.'))
               :kind==='nomic'?(TR('Nessun microfono trovato.', 'No microphone found.'))
-              :kind==='busy'?(TR('Il mic del Cardputer è occupato','The Cardputer mic is busy')+(who?(TR(' (in uso da ',' (in use by ')+who+')'):TR(' (registrazione in corso)',' (a recording is in progress)'))+'.')
+              :kind==='busy'?(TR('Il mic del dispositivo è occupato','The device mic is busy')+(who?(TR(' (in uso da ',' (in use by ')+who+')'):TR(' (registrazione in corso)',' (a recording is in progress)'))+'.')
               :kind==='auth'?(TR('Dispositivo non accoppiato — inserisci il PIN in NucleoOS e riprova.', 'Device not paired — enter the PIN in NucleoOS, then retry.'))
               :kind==='model'?(TR('Modello vocale non disponibile: assente su SD e niente internet per il fallback.', 'Voice model unavailable: not on SD and no internet for the fallback.'))
               :(TR('Errore di dettatura.', 'Dictation error.'))); }
@@ -6512,7 +6512,7 @@
           + row('⌂', L('engPc'), !!(st.pc && !st.pc.cors),
               st.pc ? (st.pc.blocked ? L('engPcBlocked') : st.pc.cors ? L('engPcCors',{ server:st.pc.name }) : st.pc.name+' · '+(prettyModel(st.pc.model)||st.pc.model||'?')) : L('engPcNone'))
           + row('⬡', L('engBrowser'), st.browser, L(st.browser?'engBrowserOn':'engBrowserOff'))
-          + row('▣', 'Cardputer', st.device==='full' || st.device==='up', L(st.device==='web'?'engDevWeb':st.device==='full'?'engDevFull':st.device==='up'?'engDevUp':'engDevNone'))
+          + row('▣', 'Device', st.device==='full' || st.device==='up', L(st.device==='web'?'engDevWeb':st.device==='full'?'engDevFull':st.device==='up'?'engDevUp':'engDevNone'))
           + row('☁', 'Cloud', !!st.cloud && !priv, st.cloud ? (priv ? L('engCloudPriv',{ p:st.cloud }) : st.cloud) : L('engCloudNone'))
           +'</ul>'
           // Which PC model answers: Auto (the pipeline picks per task from what was MEASURED on this computer)
@@ -6620,7 +6620,7 @@
       try{ updateMeter(); }catch{}   // refresh the token-budget meter for the active mode
       { const e=$('s-l1'); if(e) e.textContent=(TR('AI offline (L1)', 'Offline AI (L1)')); }
       { const e=$('s-webvoice'); if(e) e.textContent=(TR('Voce browser', 'Browser voice')); }
-      { const e=$('s-ttsspeed'); if(e) e.textContent=TR('Velocità voce Cardputer','Cardputer voice speed'); }
+      { const e=$('s-ttsspeed'); if(e) e.textContent=TR('Velocità voce del dispositivo','Device voice speed'); }
       { const e=$('s-localmodel'); if(e) e.textContent=TR('Modello locale (GPU)','Local model (GPU)'); }
       { const e=$('s-verify'); if(e) e.textContent=TR('Integrità SD','SD integrity'); }
       { const e=$('h-readiness'); if(e) e.textContent=TR('Air-gap readiness','Air-gap readiness'); }
@@ -6631,7 +6631,7 @@
       { const txt=(id,s)=>{ const e=$(id); if(e) e.textContent=s; };
         txt('h-key', TR('Chiave IA online', 'Online AI key'));
         txt('s-provider','Provider'); txt('s-model', TR('Modello', 'Model'));
-        const kh=$('key-hint'); if(kh) kh.innerHTML = TR('Meteo e Wikipedia funzionano già senza chiave. La chiave serve all\'IA online: comprensione migliore, verifica anti-errore e modalità "Online". <b>Claude</b> risponde direttamente dal browser (non carica il Cardputer). La chiave resta solo sul tuo dispositivo (SD), mai nei log.', 'Weather and Wikipedia already work without a key. The key powers the online AI: better understanding, anti-error verification and "Online" mode. <b>Claude</b> answers straight from the browser (it doesn’t load the Cardputer). The key stays only on your device (SD), never in logs.'); }
+        const kh=$('key-hint'); if(kh) kh.innerHTML = TR('Meteo e Wikipedia funzionano già senza chiave. La chiave serve all\'IA online: comprensione migliore, verifica anti-errore e modalità "Online". <b>Claude</b> risponde direttamente dal browser (non carica il dispositivo). La chiave resta solo sul tuo dispositivo (SD), mai nei log.', 'Weather and Wikipedia already work without a key. The key powers the online AI: better understanding, anti-error verification and "Online" mode. <b>Claude</b> answers straight from the browser (it doesn’t load the device). The key stays only on your device (SD), never in logs.'); }
       // ---- static chrome OUTSIDE the settings panel's data-i18n loop, + attribute-only tooltips the loop
       //      can't reach (it only sets innerHTML). Localised here so they follow the live language toggle. --
       try{ const E=lang==='en';
@@ -6656,8 +6656,8 @@
           'Mostra, sotto ogni risposta, quale strumento ANIMA ha usato per ragionare (motore, modello, passi). Riga = una riga richiudibile; Albero = già espanso.',
           'Show, under every reply, which tool ANIMA used to reason (engine, model, steps). Line = a collapsible one-liner; Tree = expanded.');
         P('s-edge','title',
-          'Il cervello offline di ANIMA scaricato in questo browser. In cache = funziona anche senza il Cardputer.',
-          'ANIMA’s offline brain downloaded in this browser. Cached = it works even without the Cardputer.');
+          'Il cervello offline di ANIMA scaricato in questo browser. In cache = funziona anche senza il dispositivo.',
+          'ANIMA’s offline brain downloaded in this browser. Cached = it works even without the device.');
         { const e=$('edge-reload'); if(e) e.title=L('edgeReloadTip'); }
         P('localmodel-get','title',
           'Scarica/carica ora il modello nel browser (mostra il progresso). Non si scarica mai da solo: finché non è installato, la chat salta la GPU locale.',

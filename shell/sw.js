@@ -147,9 +147,12 @@ self.addEventListener('activate', (e) => {
   // Drop only STALE versions. Preserve the live shell cache, the live app cache, AND the Forge model
   // cache — the latter is content-addressed (/fc/<id>/<file>), NOT version-scoped, so wiping it on a
   // shell bump used to throw away GBs of SHA-verified model weights and force a full re-download.
+  // Only the shell's OWN old versions go ('nucleo-shell-v…' and their '-apps', the only names any release
+  // ever used): caches other code owns stay — WebLLM keeps a downloaded browser model (often > 1 GB) in
+  // 'webllm/model', and an OS update used to throw it away.
   const keep = new Set([CACHE, APP_CACHE, MODEL_CACHE, WALLPAPER_CACHE]);
   e.waitUntil(caches.keys().then((ks) =>
-    Promise.all(ks.filter((k) => !keep.has(k)).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+    Promise.all(ks.filter((k) => k.startsWith('nucleo-shell-') && !keep.has(k)).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 // Let the shell force-refresh the app cache without a full SW version bump — wired to the

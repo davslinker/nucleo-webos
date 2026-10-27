@@ -1,7 +1,8 @@
 {
   "id": "cast",
   "name": "NucleoCast",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "version_code": 1,
   "description": "Send the device's films and music to a TV over DLNA or Google Cast. The TV pulls the file straight off this device, so nothing is transcoded and playback costs the handheld almost nothing.",
   "category": "media",
   "runtime": "web",

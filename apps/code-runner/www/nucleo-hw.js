@@ -37,7 +37,7 @@ export const TTS_MAX_CHARS = 300;
 export const HW_CAPABILITIES = [
   {
     id: 'ir.send', ns: 'ir', action: 'send', kind: 'act', permission: 'device.ir', cap: 'device.ir',
-    summary: 'Send an infrared remote code through the Cardputer IR LED. Give protocol+address+command (e.g. protocol "nec"/"samsung"/"sony12"/"rc5"/"jvc") OR a raw[] microsecond list with a carrier.',
+    summary: 'Send an infrared remote code through the device IR LED. Give protocol+address+command (e.g. protocol "nec"/"samsung"/"sony12"/"rc5"/"jvc") OR a raw[] microsecond list with a carrier.',
     endpoint: { method: 'POST', path: '/api/ir/send' },
     args: { type: 'object', properties: {
       protocol: { type: 'string', description: 'nec|necext|samsung|sony12|sony15|sony20|rc5|jvc' },
@@ -68,14 +68,14 @@ export const HW_CAPABILITIES = [
   },
   {
     id: 'gpio.write', ns: 'gpio', action: 'write', kind: 'act', permission: 'device.gpio', cap: 'device.gpio',
-    summary: 'Drive a GPIO pin. pin = a safe header/Grove pin (1 or 2 on the Cardputer), value 0|1, mode "out" (default). Use for relays, LEDs, triggers on the Grove port.',
+    summary: 'Drive a GPIO pin. pin = a safe header/Grove pin (1 or 2 on the device), value 0|1, mode "out" (default). Use for relays, LEDs, triggers on the Grove port.',
     endpoint: { method: 'POST', path: '/api/gpio' },
     args: { type: 'object', properties: { pin: { type: 'number' }, value: { type: 'number', enum: [0, 1] }, mode: { type: 'string', enum: ['out'] } }, required: ['pin', 'value'] },
     guard: (a) => GPIO_WRITE_PINS.includes(a.pin) ? null : ('pin ' + a.pin + ' not writable — safe pins are ' + GPIO_WRITE_PINS.join(',')),
   },
   {
     id: 'gpio.read', ns: 'gpio', action: 'read', kind: 'read', permission: 'device.gpio', cap: 'device.gpio',
-    summary: 'Read a GPIO pin level (0|1). pin = a safe header pin (0, 1 or 2 on the Cardputer).',
+    summary: 'Read a GPIO pin level (0|1). pin = a safe header pin (0, 1 or 2 on the device).',
     endpoint: { method: 'GET', path: '/api/gpio', query: ['pin'] },
     args: { type: 'object', properties: { pin: { type: 'number' } }, required: ['pin'] },
     guard: (a) => GPIO_READ_PINS.includes(a.pin) ? null : ('pin ' + a.pin + ' not readable — safe pins are ' + GPIO_READ_PINS.join(',')),

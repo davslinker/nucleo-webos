@@ -6,8 +6,64 @@
  "apps_dir": "apps",
  "app_layout": "www",
  "gzip": {
-  "ext": [".html", ".css", ".js", ".mjs", ".json", ".svg", ".webmanifest", ".txt", ".map", ".xml"],
+  "ext": [
+   ".html",
+   ".css",
+   ".js",
+   ".mjs",
+   ".json",
+   ".svg",
+   ".webmanifest",
+   ".txt",
+   ".map",
+   ".xml"
+  ],
   "why": "server.py _static serves <file>.gz when the browser accepts gzip, no Range, and the twin is not older than the file (_gz_fresh): deploy must keep mtimes. Same extensions as tools/regen-gz.py."
  },
- "exclude": []
+ "exclude": [
+  {
+   "glob": "apps/anima/www/vosk/**",
+   "why": "the Handheld never shipped the Vosk speech models (ANIMA there listens through the browser): 90 MB it does not use"
+  },
+  {
+   "glob": "apps/paint/www/vendor/onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm",
+   "why": "the Handheld ships the ONNX runtime only in 7 MB pieces (.000-.003 + ort-wasm.manifest.json), which Paint loads first: the 23 MB whole file was never there"
+  },
+  {
+   "glob": "apps/arcade/**",
+   "why": "not in the Handheld registry (registry/apps.json there), so shown nowhere: add it there and drop this line to offer it"
+  },
+  {
+   "glob": "apps/authenticator/**",
+   "why": "not in the Handheld registry (registry/apps.json there), so shown nowhere: add it there and drop this line to offer it"
+  },
+  {
+   "glob": "apps/community/**",
+   "why": "not in the Handheld registry (registry/apps.json there), so shown nowhere: add it there and drop this line to offer it"
+  },
+  {
+   "glob": "apps/contacts/**",
+   "why": "not in the Handheld registry (registry/apps.json there), so shown nowhere: add it there and drop this line to offer it"
+  },
+  {
+   "glob": "apps/media-player/**",
+   "why": "not in the Handheld registry (registry/apps.json there), so shown nowhere: add it there and drop this line to offer it"
+  },
+  {
+   "glob": "apps/metronome/**",
+   "why": "not in the Handheld registry (registry/apps.json there), so shown nowhere: add it there and drop this line to offer it"
+  },
+  {
+   "glob": "apps/scoreboard/**",
+   "why": "not in the Handheld registry (registry/apps.json there), so shown nowhere: add it there and drop this line to offer it"
+  },
+  {
+   "glob": "apps/video-studio/**",
+   "why": "not in the Handheld registry (registry/apps.json there), so shown nowhere: add it there and drop this line to offer it"
+  },
+  {
+   "glob": "apps/weather/**",
+   "why": "not in the Handheld registry (registry/apps.json there), so shown nowhere: add it there and drop this line to offer it"
+  }
+ ]
 }
