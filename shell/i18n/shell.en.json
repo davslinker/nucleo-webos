@@ -41,6 +41,8 @@
   "win_restore": "Restore",
   "win_close": "Close",
   "win_no_route": "No web route declared.",
+  "win_check_failed": "This app does not match the signed package it was installed from, so it was not opened.",
+  "win_check_offline": "This app cannot be checked right now: the store is not answering. Try again shortly.",
   "ac_theme_title": "Dark mode",
   "ac_eco": "Eco",
   "ac_eco_title": "Eco mode",

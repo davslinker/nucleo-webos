@@ -59,6 +59,18 @@ I18N.setSenderGuard((e) => trustedSender(e));   // set-language obeys the same t
 // A window opened while its app's provenance is still undecided: if the reads are waiting out a backoff
 // (they failed), try again now rather than leave the user on a placeholder for up to a minute.
 WM.setOnTrustHold(() => { if (trustRetryTimer) retryTrustNow(); });
+// A store app whose frame loads its files from the network (/api/apps gives `verify`: the cloud's store
+// proxy) opens only if those files are still the package signed at install, which the device keeps as
+// <paths.apps>/<id>/.package.sig. Checked before every load; the checker is fetched only when needed.
+WM.setVerifier(async (app) => {
+  const dir = ((await Caps.info()).paths || {}).apps;
+  if (!dir) return 'failed';
+  const r = await fetch('/api/fs/read?path=' + encodeURIComponent(dir + '/' + app.id + '/.package.sig'), { cache: 'no-store' });
+  if (!r.ok) return 'failed';
+  const { verifyServed } = await import('./store-client.js');
+  try { await verifyServed({ sigText: await r.text(), base: app.verify }); return true; }
+  catch (e) { return e && e.code === 'network' ? 'offline' : 'failed'; }
+});
 
 // The OS-wide AI copilot is loaded lazily in initOS(); held here so OS-level handlers
 // (Escape, the unified search row) can talk to it. null until copilot.js initialises.
@@ -1075,7 +1087,12 @@ async function loadAppPermissions() {
   let n = 0, boxed = 0, waiting = 0;
   for (const a of state.apps) {
     const e = byIdReg.get(a.id);
-    if (e) {
+    if (a.store === true) {
+      // Installed from the Store: never an origin, whatever its id. The id alone used to decide, and a store
+      // app sharing an id with a built-in one (scoreboard, in the cloud build) got the built-in's trust.
+      if (!Array.isArray(a.permissions)) a.permissions = [];
+      a.trust = 'sandbox';
+    } else if (e) {
       a.permissions = Array.isArray(e.permissions) ? e.permissions : [];
       if (e.created_by) a.created_by = e.created_by;
       a.trust = e.created_by === 'agent' ? 'sandbox' : 'trusted';
@@ -1386,10 +1403,15 @@ async function refreshApps() {
       const prev = prevPerms.get(a.id);
       if (prev && Array.isArray(prev.p)) app.permissions = prev.p;
       if (prev && prev.c) app.created_by = prev.c;
-      if (prev && prev.t) app.trust = prev.t;
+      if (prev && prev.t && !a.store) app.trust = prev.t;
+      if (a.store === true) app.trust = 'sandbox';               // a Store app is never trusted, not even for a moment
       return app;
     });
     permsReady = null; beginLoadAppPermissions();   // and re-read the registry: the new app has its own
+    // An app that was listed and no longer is has been removed (Store ▸ Remove): its window would only
+    // show a 404 on the next reload. Only ids that were in the old list, so windows that never came from
+    // /api/apps are left alone.
+    for (const w of WM.list()) if (prevPerms.has(w.app.id) && !byId(w.app.id)) WM.close(w.app.id);
     // Surface any newly installed app in the Start grid (Windows-11 pins new apps automatically).
     let added = false;
     for (const a of state.apps) if (!state.startPins.includes(a.id)) { state.startPins.push(a.id); added = true; }
@@ -1790,6 +1812,13 @@ function wireMessages() {
     // An app window lost one of its own scripts/stylesheets while loading (the device reset the connection):
     // the window manager reloads it once. Trusted senders only — a sandboxed app never gets here.
     if (d.type === 'app-resource-failed') { WM.retryFrame(e.source); return; }
+    // The Store (or the agent) installed, updated or removed an app: the same refresh the device's own
+    // apps.changed event triggers. Trusted senders only, like the line above.
+    if (d.type === 'apps-changed') {
+      refreshApps();
+      try { navigator.serviceWorker?.controller?.postMessage({ type: 'flush-app-cache' }); } catch {}
+      return;
+    }
     // An app asking to close its own window (e.g. Paint "Esci") or update its title bar. Map the
     // posting iframe back to its window via contentWindow identity.
     if (d.type === 'close-window' || d.type === 'set-window-title') {

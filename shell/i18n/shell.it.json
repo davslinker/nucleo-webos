@@ -41,6 +41,8 @@
   "win_restore": "Ripristina",
   "win_close": "Chiudi",
   "win_no_route": "Nessuna pagina web dichiarata.",
+  "win_check_failed": "Questa app non corrisponde al pacchetto firmato con cui è stata installata: non la apro.",
+  "win_check_offline": "Non riesco a verificare questa app adesso: lo store non risponde. Riprova tra poco.",
   "ac_theme_title": "Modalità scura",
   "ac_eco": "Eco",
   "ac_eco_title": "Modalità Eco",

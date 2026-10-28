@@ -286,6 +286,18 @@ test('a huge completion is truncated before it re-enters the sandbox', async () 
 });
 
 // ── app record policy: a hostile manifest must be inert before the shell renders it ──────────────
+test('sanitizeApp: a store app served from elsewhere keeps its check, or loses its frame', () => {
+  const ok = sanitizeApp({ id: 'scoreboard', route: '/nucleo/store/web/apps/scoreboard/4/www/', verify: '/nucleo/store/web/apps/scoreboard/4/' });
+  assert.equal(ok.verify, '/nucleo/store/web/apps/scoreboard/4/');
+  assert.equal(ok.route, '/nucleo/store/web/apps/scoreboard/4/www/');
+  for (const bad of ['https://evil.test/x/', '//evil.test/x/', '/a/../b/', '/no-trailing-slash', '', 7, null]) {
+    const r = sanitizeApp({ id: 'x', route: '/r/', verify: bad });
+    assert.equal(r.verify, '', String(bad));
+    assert.equal(r.route, '', 'a malformed verify must not leave an unchecked frame: ' + String(bad));
+  }
+  assert.equal('verify' in sanitizeApp({ id: 'notepad', route: '/apps/notepad/' }), false);
+});
+
 test('sanitizeApp keeps a curated app record intact', () => {
   const a = sanitizeApp({ id: 'notepad', name: 'Notepad', route: '/apps/notepad/', icon: '/apps/notepad/icon.svg', enabled: true });
   assert.deepEqual(a, { id: 'notepad', name: 'Notepad', route: '/apps/notepad/', icon: '/apps/notepad/icon.svg', enabled: true });

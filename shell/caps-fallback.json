@@ -120,6 +120,7 @@
      "ai.relay",
      "anima.device",
      "anima.l1",
+     "apps.nap",
      "device.display",
      "device.fido",
      "device.gpio",
@@ -199,6 +200,17 @@
     ]
    },
    {
+    "since": "1.1.131",
+    "caps": [
+     "anima.device",
+     "apps.p4",
+     "diag",
+     "power",
+     "time.set",
+     "wifi.manage"
+    ]
+   },
+   {
     "since": "1.2.4",
     "caps": [
      "ai.relay",
@@ -207,6 +219,7 @@
      "anima.net",
      "anima.telegram",
      "anima.wake",
+     "apps.p4",
      "diag",
      "power",
      "time.set",
@@ -222,6 +235,7 @@
      "anima.net",
      "anima.telegram",
      "anima.wake",
+     "apps.p4",
      "clipboard.device",
      "diag",
      "power",
@@ -238,6 +252,7 @@
      "anima.net",
      "anima.telegram",
      "anima.wake",
+     "apps.p4",
      "clipboard.device",
      "diag",
      "power",

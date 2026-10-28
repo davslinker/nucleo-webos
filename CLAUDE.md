@@ -57,6 +57,10 @@ le correzioni alla web OS si fanno **qui**, mai nelle copie dei prodotti.
 - Testi neutri (27/10/2026, scelta del proprietario): ciò che legge l'utente o un modello dice "il
   dispositivo" in 5 lingue, mai "Cardputer" né il suo hardware; eccezione i formati del Video Studio.
   `tests/neutral-wording.test.mjs` in CI. Dettagli e test Cardputer da aggiornare: `docs/migration/apps.md`.
+- Store comune (27/10/2026): `apps/store` + `shell/store-client.js` (firme ECDSA anche in JS puro, filtro per
+  `requires`/capacità, sorgenti web/nap/p4). Handheld: installa in `/data/store-apps`. Cloud: proxy `<base>store/`
+  verso GitHub Pages (NucleoOS-Web `nginx_conf.py`) e verifica del pacchetto prima di ogni apertura (`verify`).
+  Regole in `docs/sandboxed-apps.md` ("Store apps"); le app dello store sono sempre isolate.
 - Fase 4 in corso: Handheld nel branch `switch-to-nucleo-webos` di NucleoOS-Handheld-Edition (build `profiles/handheld.json`,
   `webos.lock` + `tools/webos-sync.py`, `/api/system/caps` in server.py). Poi P4 e Cardputer, uno alla volta.
   Le fix alla web OS fatte nei prodotti nel frattempo vanno annotate in PENDING.md per non perderle.

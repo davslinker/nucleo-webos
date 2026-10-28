@@ -26,6 +26,9 @@ The edition columns show the newest firmware; older releases are in `shell/caps-
 | `anima.net` | device network mode for ANIMA | `/api/anima/net` |  |  | x |  | - | - |
 | `anima.telegram` | ANIMA's Telegram channel | `/api/anima/telegram` |  |  | x |  | - | - |
 | `anima.wake` | hands-free wake word | `/api/anima/wake` |  |  | x |  | - | - |
+| `apps.install` | the device serves /apps/<id>/ from <paths.apps>/<id>/www/ for apps the web OS store writes there through the file API, and lists them in /api/apps (they run sandboxed) | ( only) |  |  |  |  | - | store |
+| `apps.nap` | native modules (.nap) from the Cardputer store's native channel run on the device | (cardputer only) | x |  |  |  | - | store |
+| `apps.p4` | native apps from the P4 store (Lua / WASI engines, signed nucleoos-app-v1 packages) run on the device | (p4 only) |  |  | x |  | - | store |
 | `backup` | backup and restore | `/api/backup/restore` |  | x |  |  | - | settings |
 | `cast` | cast to a TV | `/api/cast/status` |  | x |  |  | cast | - |
 | `clipboard.device` | clipboard shared with the device | `/api/clipboard` |  |  | x |  | - | - |
@@ -61,7 +64,7 @@ The edition columns show the newest firmware; older releases are in `shell/caps-
 | `runtime.service` | apps with a native service on the device | (cardputer only) | x |  |  |  | automation-studio, swarm | - |
 | `seat.single` | one live browser session at a time | (cardputer only) | x |  |  |  | - | - |
 | `settings.boot` | settings the firmware applies at boot (brightness, volume, connectivity, IPv6, identity) | (cardputer only) | x |  |  |  | - | settings |
-| `store.native` | the edition's native store | `/api/store/list` |  | x |  |  | store | - |
+| `store.native` | the edition's native store | `/api/store/list` |  | x |  |  | - | store |
 | `time.set` | set the clock | `/api/time/set` | x | x | x |  | - | clock, terminal |
 | `usbnet` | internet from the PC over USB | `/api/usbnet/state` |  | x |  |  | - | - |
 | `vault.sealed` | AI keys never leave the device | `/api/anima/teacher` |  |  | x |  | - | settings |
@@ -94,7 +97,6 @@ Exceptions (a marker route exists but does not provide the capability):
 | nearby | device.link | - |
 | passkeys | device.fido | - |
 | roms | games.roms | - |
-| store | store.native | - |
 | swarm | runtime.service, device.link | - |
 | updates | ota | ota.firmware, ota.package |
 | voice-manager | device.voice | - |

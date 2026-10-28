@@ -1,7 +1,10 @@
 {
-  "requires": [
+  "requires": [],
+  "uses": [
+    "apps.install",
+    "apps.nap",
+    "apps.p4",
     "store.native"
   ],
-  "uses": [],
-  "notes": "Detection: nucleo-caps.js (Caps.has). Handheld native store: /api/store*, /api/session. Without Caps.has('store.native') the page says so and asks nothing."
+  "notes": "Core app on every edition (shell/store-client.js). Tabs from the device's capabilities: signed web apps everywhere, installable from the browser only with apps.install (folder from /api/system/caps paths.apps); the Cardputer store's native modules only with apps.nap, the P4 store only with apps.p4 (both shown, installed by the device's own store); the Handheld's system packages (system.html, /api/store*) only with store.native. Each app shown only where its catalog `requires` are all present."
 }

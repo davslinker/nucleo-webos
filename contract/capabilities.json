@@ -50,6 +50,30 @@
         "/api/anima/wake"
       ]
     },
+    "apps.install": {
+      "what": "the device serves /apps/<id>/ from <paths.apps>/<id>/www/ for apps the web OS store writes there through the file API, and lists them in /api/apps (they run sandboxed)",
+      "markers": []
+    },
+    "apps.nap": {
+      "what": "native modules (.nap) from the Cardputer store's native channel run on the device",
+      "markers": [],
+      "only": [
+        "cardputer"
+      ],
+      "code": {
+        "cardputer": "nucleo_native_forget"
+      }
+    },
+    "apps.p4": {
+      "what": "native apps from the P4 store (Lua / WASI engines, signed nucleoos-app-v1 packages) run on the device",
+      "markers": [],
+      "only": [
+        "p4"
+      ],
+      "code": {
+        "p4": "nv_store_pkg"
+      }
+    },
     "backup": {
       "what": "backup and restore",
       "markers": [

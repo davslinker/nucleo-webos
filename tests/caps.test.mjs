@@ -42,6 +42,15 @@ test('the device answer wins, and costs exactly one request', async () => {
   assert.deepEqual(d.log, ['/api/system/caps']);
 });
 
+test('paths: absolute local folders only, what a device gives is used to write and to fetch', async () => {
+  const paths = { apps: '/data/store-apps', store: '/nucleo/store/', up: '/data/../system', far: '//evil.test/x',
+    rel: 'data/x', url: 'https://evil.test/', 'Bad-Key': '/x', long: '/' + 'a'.repeat(300), num: 7 };
+  const c = await resolveCaps({ fetchFn: device({ caps: { api: 1, edition: 'web', caps: ['apps.install'], paths } }).fetchFn });
+  assert.deepEqual(c.paths, { apps: '/data/store-apps', store: '/nucleo/store' });
+  const none = await resolveCaps({ fetchFn: device({ caps: { api: 1, edition: 'web', caps: [] } }).fetchFn });
+  assert.deepEqual(none.paths, {});
+});
+
 test('every edition is recognised from the /api/status it sends today', () => {
   for (const [ed, s] of Object.entries(STATUS)) assert.equal(editionFromStatus(s), ed, ed);
   assert.equal(editionFromStatus({ os: 'Other', ota: { running: 'x' } }), null);

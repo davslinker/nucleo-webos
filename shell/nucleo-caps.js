@@ -68,7 +68,15 @@ function normalise(d, source) {
   if (d && d.limits && typeof d.limits === 'object') {
     for (const [k, v] of Object.entries(d.limits)) if (/^[a-z_]{1,32}$/.test(k) && Number.isInteger(v) && v >= 0) limits[k] = v;
   }
-  return { source, edition, version: typeof (d && d.version) === 'string' ? d.version : '', caps, limits };
+  // Where things live in the file API's namespace (paths.apps: the store's install folder). Absolute,
+  // no '..': a path the device gives is used to write, so nothing odd gets through.
+  const paths = {};
+  if (d && d.paths && typeof d.paths === 'object') {
+    for (const [k, v] of Object.entries(d.paths)) {
+      if (/^[a-z_]{1,32}$/.test(k) && typeof v === 'string' && /^\/(?!\/)[A-Za-z0-9._/-]{0,200}$/.test(v) && !v.split('/').includes('..')) paths[k] = v.replace(/\/+$/, '');
+    }
+  }
+  return { source, edition, version: typeof (d && d.version) === 'string' ? d.version : '', caps, limits, paths };
 }
 
 async function getJSON(fetchFn, url) {

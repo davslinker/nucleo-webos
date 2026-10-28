@@ -41,6 +41,8 @@
   "win_restore": "Restaurer",
   "win_close": "Fermer",
   "win_no_route": "Aucune page web déclarée.",
+  "win_check_failed": "Cette app ne correspond pas au paquet signé avec lequel elle a été installée : elle n’est pas ouverte.",
+  "win_check_offline": "Impossible de vérifier cette app pour l’instant : le store ne répond pas. Réessayez bientôt.",
   "ac_theme_title": "Mode sombre",
   "ac_eco": "Éco",
   "ac_eco_title": "Mode Éco",

@@ -41,6 +41,8 @@
   "win_restore": "Wiederherstellen",
   "win_close": "Schließen",
   "win_no_route": "Keine Webseite angegeben.",
+  "win_check_failed": "Diese App stimmt nicht mit dem signierten Paket überein, aus dem sie installiert wurde: Sie wird nicht geöffnet.",
+  "win_check_offline": "Diese App kann gerade nicht geprüft werden: Der Store antwortet nicht. Bitte gleich erneut versuchen.",
   "ac_theme_title": "Dunkelmodus",
   "ac_eco": "Eco",
   "ac_eco_title": "Eco-Modus",

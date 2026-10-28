@@ -53,6 +53,24 @@ Pushed by the shell to every app frame: `{type: 'nucleo.broker.event', event: 'l
 Everything else (files outside the app's corner, notifications, status, AI) stays behind the declared
 permissions described in `shell/appbroker.js`.
 
+## Store apps
+
+The Store (`apps/store`, checks in `shell/store-client.js`) installs signed web apps into `paths.apps`
+(`/api/system/caps`). The shell runs every app with `store: true` sandboxed, whatever its id. Two ways a
+backend serves them:
+
+- **From the device** (Handheld): `/apps/<id>/` serves `<paths.apps>/<id>/www/`, verified at install.
+- **From the store, through a proxy** (cloud, `paths.store`): a sandboxed frame is not controlled by the
+  service worker (measured), so its files come from `<paths.store>`, a same-origin proxy of GitHub Pages
+  (NucleoOS-Web `tools/nginx_conf.py`, `store_locations`). `/api/apps` gives `verify`, and the shell
+  re-checks the served package against the installed `.package.sig` before every load (`verifyServed`).
+  The proxied app files and `/nucleo-app.js` are public there: a sandboxed page never sends the
+  `SameSite=Strict` login cookie for its own files (measured).
+
+An app meant for the store loads `/nucleo-app.js` only: a module import of `/nucleo-i18n.js` or any other
+shell file does not work without an origin (the store's scoreboard 1.0.3 does it and stays in English;
+1.1.0 in `apps/scoreboard` is the channel version).
+
 ## Still open
 
 - **Microphone and camera** inside a frame without an origin: to be checked per browser. An app

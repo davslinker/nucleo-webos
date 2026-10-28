@@ -3,7 +3,7 @@
   "name": "Store",
   "version": "1.0.1",
   "version_code": 1,
-  "description": "Catalogo firmato di app, Port e giochi: installa, aggiorna e rimuove solo ciò che passa la verifica (firma ECDSA, sha256 di ogni file, scadenza del catalogo). Front end di /usr/local/bin/nucleos-store via /api/store.",
+  "description": "Lo store di NucleoOS, uguale su ogni dispositivo: app firmate (ECDSA P-256, SHA-256 di ogni file, catalogo con scadenza e anti-ritorno), solo quelle che questo dispositivo può usare. Le app web si installano da qui; le native dallo store del dispositivo.",
   "category": "system",
   "runtime": "web",
   "entry_service": "",
@@ -18,7 +18,8 @@
     "extensions": []
   },
   "subscribes": [
-    "store.changed"
+    "store.changed",
+    "apps.changed"
   ],
   "publishes": [],
   "power": {

@@ -47,6 +47,12 @@ export function sanitizeApp(a) {
   out.route = typeof a.route === 'string' && a.route.startsWith('/') ? samePath(a.route) : '';
   if (typeof a.web_route === 'string') out.web_route = a.web_route.startsWith('/') ? samePath(a.web_route) : '';
   if (typeof a.path === 'string') out.path = a.path.startsWith('/') ? samePath(a.path) : '';
+  // verify: where the signed package of a store app is served (a same-origin folder): the shell re-checks
+  // it before each load (wm.js setVerifier). A malformed one does not skip the check: the app loses its route.
+  if ('verify' in a) {
+    out.verify = typeof a.verify === 'string' && a.verify.startsWith('/') && a.verify.endsWith('/') ? samePath(a.verify) : '';
+    if (!out.verify) out.route = '';
+  }
   // An icon is a same-origin (relative or absolute) path, or an inline raster/SVG image. Remote URLs are
   // dropped: an icon that pings a third-party host would leak "this device is on" to anyone.
   const ic = typeof a.icon === 'string' ? a.icon.trim() : '';

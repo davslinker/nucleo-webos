@@ -103,9 +103,10 @@ class Builds(unittest.TestCase):
                 left = {a["id"] for a in self.info[ed]["left_out"]}
                 self.assertFalse(left & shipped)
                 self.assertIn("calculator", shipped)
-        # anchors that only change when an edition gains the capability
-        self.assertNotIn("store", set(os.listdir(self.apps_dir("cardputer"))))
-        self.assertIn("store", set(os.listdir(self.apps_dir("handheld"))))
+        # anchors that only change when an edition gains the capability. The Store is core since 27/10/2026:
+        # every edition ships it, and it shows only the sources and apps that edition can use.
+        for ed in EDITIONS:
+            self.assertIn("store", set(os.listdir(self.apps_dir(ed))), ed)
         self.assertNotIn("updates", set(os.listdir(self.apps_dir("p4"))))
         self.assertNotIn("nearby", set(os.listdir(self.apps_dir("web"))))
 

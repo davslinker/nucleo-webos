@@ -62,6 +62,16 @@ components:
           description: |
             Optional hints, e.g. `max_inflight` (concurrent requests the device handles well),
             `fs_write_max` (bytes per /api/fs/write).
+        paths:
+          type: object
+          additionalProperties: { type: string }
+          description: |
+            Optional. Where things live in the file API's namespace. `apps` (with the `apps.install`
+            capability): the folder the store installs into; an app's files go in `<apps>/<id>/www/`, its
+            signed package in `<apps>/<id>/.package.sig`, and the device serves it at `/apps/<id>/`.
+            `store` (with `apps.install`): a same-origin path where the Cardputer store is reachable (a proxy,
+            e.g. the cloud's `/nucleo/store/`); the Store reads catalogs there and the app list's `route` and
+            `verify` point there. Absolute, never `//host`.
     AuthStatus:
       type: object
       required: [paired]
@@ -91,6 +101,14 @@ components:
         icon: { type: string }
         enabled: { type: boolean }
         category: { type: string }
+        store: { type: boolean, description: "Installed from the Store: the shell always runs it sandboxed, whatever its id." }
+        verify:
+          type: string
+          description: |
+            Optional, store apps only: same-origin folder where the app's signed package is served when the
+            frame loads its files from the network (the cloud's store proxy). The shell re-checks it against
+            <paths.apps>/<id>/.package.sig before every load; a malformed value leaves the app without a frame.
+        permissions: { type: array, items: { type: string }, description: "Store apps: the signed manifest's permissions, granted through the broker." }
     Entry:
       type: object
       required: [name, type]
