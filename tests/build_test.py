@@ -176,6 +176,20 @@ class Builds(unittest.TestCase):
                 self.assertTrue(all(s.lstrip().startswith("<") and "\r" not in s for s in bundle.values()))
         self.assertNotIn("console", json.load(open(os.path.join(self.out["cardputer"], "www", "shell", "icons.json"), encoding="utf-8")))
 
+    def test_i18n_coverage_counts_the_shipped_catalogs(self):
+        # Settings > Language & Region reads it: one namespace per shell catalog and per shipped app with i18n
+        for ed in EDITIONS:
+            with self.subTest(ed):
+                p = self.prof[ed]
+                with open(os.path.join(self.out[ed], *[x for x in (p["shell_dir"], "i18n", "coverage.json") if x]), encoding="utf-8") as f:
+                    cov = json.load(f)
+                shipped = {a["id"] for a in self.info[ed]["apps"]}
+                self.assertTrue(set(cov["namespaces"]) - {"core", "shell"} <= shipped)
+                self.assertIn("shell", cov["namespaces"])
+                self.assertEqual(cov["totalKeys"], sum(cov["namespaces"].values()))
+                self.assertEqual(set(cov["extraCoverage"]), {"es", "fr", "de"})
+                self.assertEqual(cov["generated"], "tools/build.py")
+
     def test_text_files_have_lf(self):
         # a Windows checkout (CRLF) must build the same bytes as git holds, or the .gz twins and the
         # shell hash differ between machines

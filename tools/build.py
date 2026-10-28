@@ -237,6 +237,55 @@ def icon_bundle(src, apps):
     return json.dumps(dict({"_v": v}, **bundle), ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 
 
+COVERAGE_REQUIRED = ["en", "it"]          # same tiers as the Cardputer's tools/i18n-check.mjs and nucleo-i18n.js
+COVERAGE_EXTRA = ["es", "fr", "de"]
+
+
+def i18n_coverage(src, apps):
+    """shell/i18n/coverage.json for THIS build: what Settings > Language & Region reads (one small fetch, no
+    scanning of every catalog on the device). Born in the Cardputer's i18n gate, which wrote it into its own
+    shell; the build writes it from the catalogs it ships: the shell's (core, shell) and each shipped app's
+    www/i18n.<lang>.json. Same fields; `generated` names the tool, so a build stays reproducible."""
+    langs = COVERAGE_REQUIRED + COVERAGE_EXTRA
+    spaces = {}
+    shell_i18n = os.path.join(src, "shell", "i18n")
+    for f in sorted(os.listdir(shell_i18n)):
+        m = re.match(r"^([a-z0-9-]+)\.([a-z]{2})\.json$", f)
+        if m and m.group(2) in langs:
+            spaces.setdefault(m.group(1), {})[m.group(2)] = os.path.join(shell_i18n, f)
+    for app in sorted(apps):
+        for lang in langs:
+            p = os.path.join(src, "apps", app, "www", "i18n.%s.json" % lang)
+            if os.path.isfile(p):
+                spaces.setdefault(app, {})[lang] = p
+
+    def keys(path):
+        try:
+            return {k for k, v in read_json(path).items() if not k.startswith("_") and v not in ("", None)}
+        except (OSError, ValueError):
+            return set()
+    per_ns, have, total = {}, {l: 0 for l in COVERAGE_EXTRA}, 0
+    for ns in sorted(spaces):
+        base = keys(spaces[ns]["en"]) if "en" in spaces[ns] else set()
+        per_ns[ns] = len(base)
+        total += len(base)
+        for l in COVERAGE_EXTRA:
+            if l in spaces[ns]:
+                have[l] += len(base & keys(spaces[ns][l]))
+    manifest = {
+        "generated": "tools/build.py",
+        "base": "en",
+        "langs": langs,
+        "required": COVERAGE_REQUIRED,
+        "extra": COVERAGE_EXTRA,
+        "extraCoverage": {l: (round(100 * have[l] / total) if total else 0) for l in COVERAGE_EXTRA},
+        "surfaces": len(spaces),
+        "totalKeys": total,
+        "namespaces": per_ns,
+    }
+    return (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+
+
 def dest_of(path, prof):
     """Where a repository path lands in the output, per the profile's layout."""
     parts = path.split("/")
@@ -375,6 +424,8 @@ def build(profile, out, externals="default", src=ROOT, log=print):
             data = app_catalog(apps)
         if path == "shell/icons.json":
             data = icon_bundle(src, apps)
+        if path == "shell/i18n/coverage.json":
+            data = i18n_coverage(src, apps)
         if path.startswith("shell/"):
             shell_entries.append((path[len("shell/"):], sha256(data)))
         full = os.path.join(out, dest)
