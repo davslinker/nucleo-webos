@@ -580,6 +580,8 @@
     let playlistLoaded = false;
     let subTracks = [];          // [{label, lang, cues:[{start, end, html}]}]
     let activeSub = -1;          // index into subTracks, -1 = off
+    // Read-only view for the browser tests (like File Commander's window._fc): the parsed subtitle tracks.
+    window._vp = { get subTracks() { return subTracks.map((tr) => ({ label: tr.label, lang: tr.lang, cues: tr.cues.map((c) => [c.start, c.end, c.html]) })); } };
     let subScale = 1.0;          // intelligent-sizing multiplier
     const SUB_RE = /\.(srt|vtt|webvtt)$/i;
 
