@@ -6,5 +6,7 @@
  "apps_dir": "apps",
  "app_layout": "www",
  "gzip": null,
- "exclude": []
+ "exclude": [
+  {"glob": "apps/pdf-editor/**", "why": "a Store app (web channel, about 2 MB with pdf.js): installed from the Store, never built in"}
+ ]
 }

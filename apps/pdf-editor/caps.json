@@ -1,0 +1,5 @@
+{
+  "requires": [],
+  "uses": [],
+  "notes": "Browser-only: pdf.js renders in the page, stamps in NucleoApp.kv, files through NucleoApp.files (the OS Open/Save sheets: device storage or this computer). Shells without them: own file input and file.save; firmware without /nucleo-app.js: js/runtime-fallback.js (same-origin frame, download)."
+}

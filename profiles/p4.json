@@ -64,6 +64,10 @@
   {
    "glob": "apps/video-studio/**",
    "why": "not in the P4's app list (sd/web/apps.json): built, never shown"
+  },
+  {
+   "glob": "apps/pdf-editor/**",
+   "why": "a Store app (web channel, about 2 MB with pdf.js): installed from the Store, never built in"
   }
  ]
 }

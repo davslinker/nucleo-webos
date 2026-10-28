@@ -23,6 +23,7 @@ checked against the exact version shipped before any public release.
 | pl_mpeg | `apps/video-player/www/wasm/pl_mpeg.h` | MIT | decoder source, not shipped in the payload |
 | OpenCode (edit approach) | ported in `apps/anima/www/edit-replace.js` | MIT | file is `AGPL-3.0-or-later AND MIT`, notice kept |
 | DOSBox / js-dos | `apps/dosbox/www/vendor/` (README, checksums) | GPL-2.0-or-later (**to verify**) | binaries fetched at runtime |
+| pdf.js 5.4.296 | `apps/pdf-editor/www/vendor/pdfjs/` | Apache-2.0 | Mozilla; `LICENSE` next to the files. Rebuilt as classic scripts by `tools/vendor/pdfjs.mjs`, with the eval paths (`isEvalSupported`, `new Function`) cut out |
 
 Rule: a new third-party file gets a row here, its license text next to it, and a license compatible
 with the AGPL-3.0-or-later (CONTRIBUTING.md).

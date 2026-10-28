@@ -64,6 +64,10 @@
   {
    "glob": "apps/weather/**",
    "why": "not in the Handheld registry (registry/apps.json there), so shown nowhere: add it there and drop this line to offer it"
+  },
+  {
+   "glob": "apps/pdf-editor/**",
+   "why": "a Store app (web channel, about 2 MB with pdf.js): installed from the Store, never built in"
   }
  ]
 }
