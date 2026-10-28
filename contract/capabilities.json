@@ -7,6 +7,12 @@
         "/api/llm"
       ]
     },
+    "anima.conv": {
+      "what": "ANIMA's durable conversations on the device (list, history, context for browser turns; /api/anima/chat takes their id)",
+      "markers": [
+        "/api/anima/conv"
+      ]
+    },
     "anima.device": {
       "what": "ANIMA's brain runs on the device",
       "markers": [
@@ -30,6 +36,21 @@
       ],
       "not_on": {
         "handheld": "stub: always answers auto/false"
+      }
+    },
+    "anima.memory": {
+      "what": "ANIMA's user memory on the device (facts the user asked it to remember)",
+      "markers": [
+        "/api/anima/memory"
+      ]
+    },
+    "anima.models": {
+      "what": "the device lists the models its configured AI server offers",
+      "markers": [
+        "/api/anima/models"
+      ],
+      "not_on": {
+        "handheld": "lists the console's own local model files, not the configured AI server's models"
       }
     },
     "anima.net": {

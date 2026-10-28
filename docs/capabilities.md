@@ -20,9 +20,12 @@ The edition columns show the newest firmware; older releases are in `shell/caps-
 | Capability | What | Marked by | Cardputer | Handheld | P4 | Web | Required by | Used by |
 |---|---|---|---|---|---|---|---|---|
 | `ai.relay` | the device relays AI calls (and adds the key when it holds it) | `/api/llm` | x | x | x |  | - | - |
+| `anima.conv` | ANIMA's durable conversations on the device (list, history, context for browser turns; /api/anima/chat takes their id) | `/api/anima/conv` |  |  | x |  | - | - |
 | `anima.device` | ANIMA's brain runs on the device | `/api/anima` | x |  | x |  | miei-fatti | anima, code-runner, games, recorder, settings, spreadsheet, terminal |
 | `anima.heartbeat` | ANIMA's workspace and proactive checks | `/api/anima/hb` |  |  | x |  | - | - |
 | `anima.l1` | ANIMA's second offline tier, switchable | `/api/anima/l1` | x |  |  |  | - | settings |
+| `anima.memory` | ANIMA's user memory on the device (facts the user asked it to remember) | `/api/anima/memory` |  |  | x |  | - | - |
+| `anima.models` | the device lists the models its configured AI server offers | `/api/anima/models` |  |  | x |  | - | - |
 | `anima.net` | device network mode for ANIMA | `/api/anima/net` |  |  | x |  | - | - |
 | `anima.telegram` | ANIMA's Telegram channel | `/api/anima/telegram` |  |  | x |  | - | - |
 | `anima.wake` | hands-free wake word | `/api/anima/wake` |  |  | x |  | - | - |
@@ -76,6 +79,7 @@ Exceptions (a marker route exists but does not provide the capability):
 - `anima.device` on handheld: ANIMA lives in the browser; /api/anima answers none:true
 - `anima.device` on web: same
 - `anima.l1` on handheld: stub: always answers auto/false
+- `anima.models` on handheld: lists the console's own local model files, not the configured AI server's models
 - `device.display` on p4: /api/display answers compositor statistics, not screen control
 - `device.identity` on web: read-only answer
 - `device.pad` on web: stub: no physical pad

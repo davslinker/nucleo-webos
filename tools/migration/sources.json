@@ -6,7 +6,12 @@
       "shell": "web/shell",
       "apps": "apps",
       "apps_layout": "www",
-      "merged": "7f9c5b7d"
+      "merged": "7f9c5b7d",
+      "ref": "main",
+      "switch": {
+        "branch": "switch-to-nucleo-webos",
+        "lock": "webos.lock"
+      }
     },
     "handheld": {
       "repo": "NucleoOS-Handheld-Edition",
@@ -15,14 +20,22 @@
       "apps_layout": "www",
       "merged": "373d36c",
       "ref": "main",
-      "switch": {"branch": "switch-to-nucleo-webos", "lock": "webos.lock"}
+      "switch": {
+        "branch": "switch-to-nucleo-webos",
+        "lock": "webos.lock"
+      }
     },
     "p4": {
       "repo": "NucleoOS-P4",
       "shell": "sd/web",
       "apps": "sd/web/apps",
       "apps_layout": "flat",
-      "merged": "ed362041"
+      "merged": "ed362041",
+      "ref": "main",
+      "switch": {
+        "branch": "switch-to-nucleo-webos",
+        "lock": "webos.lock"
+      }
     }
   }
 }

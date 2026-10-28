@@ -98,7 +98,11 @@ become an explicit field of `/api/system/caps` (phase 3).
 - Long-press on Maximize (Snap layouts, from HH) also fires the click; on touch a plain tap opens
   the flyout after 350 ms. Needs a click guard.
 - The P4 copilot's conversation store, memory drawer, slash commands and 10-minute online timeout
-  were not ported (CP keeps single-turn cloud chat). Decide whether they are generic.
+  were ported into `shell/copilot.js` on 28/10/2026, gated by capabilities (`anima.conv`, `anima.memory`,
+  `anima.net`, `anima.models`; `tests/copilot-features.test.mjs`): without them the copilot stays the
+  single-turn bar. The 10 minutes apply to the device's conversation turn (`Mode.STEP_MS.chat`). Left out:
+  the P4 WASM-SDK prompt block, the footer status line, and the device-network mode as the order of the
+  ladder (`/mode` sets the device's own mode; the copilot keeps its Auto/Private ladder). Not tried on a device.
 - `listModels` has different contracts in CP and P4; P4 apps that use it must be adapted (phase 2).
 - `whisperKey()` returns the placeholder on P4: apps that call Groq directly must go through
   `AI.viaProxy`.

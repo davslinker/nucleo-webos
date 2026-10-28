@@ -34,7 +34,7 @@ jobs:
         with:
           node-version: "22"
       - name: Broker, sandboxed apps, capabilities, migrations, store client
-        run: node --test tests/appbroker.test.mjs tests/sandboxed-apps.test.mjs tests/caps.test.mjs tests/migrations.test.mjs tests/neutral-wording.test.mjs tests/sw-update.test.mjs tests/boot-fetch.test.mjs tests/store-client.test.mjs tests/i18n-shape.test.mjs
+        run: node --test tests/appbroker.test.mjs tests/sandboxed-apps.test.mjs tests/caps.test.mjs tests/migrations.test.mjs tests/neutral-wording.test.mjs tests/sw-update.test.mjs tests/boot-fetch.test.mjs tests/store-client.test.mjs tests/i18n-shape.test.mjs tests/copilot-features.test.mjs
       - name: Capability table and docs are current, apps name known capabilities
         run: python tools/contract/gen_caps.py --check
       - name: No contract change breaks devices already in users' hands (docs/compatibility.md)

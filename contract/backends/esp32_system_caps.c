@@ -29,8 +29,8 @@ static const int MAX_INFLIGHT = 2;
 #elif defined(NUCLEO_EDITION_P4)
 static const char *const EDITION = "p4";
 static const char *const CAPS[] = {
-    "ai.relay", "anima.device", "anima.heartbeat", "anima.net", "anima.telegram", "anima.wake",
-    "clipboard.device", "diag", "power", "time.set", "vault.sealed", "wifi.manage",
+    "ai.relay", "anima.conv", "anima.device", "anima.heartbeat", "anima.memory", "anima.models",
+    "anima.net", "anima.telegram", "anima.wake", "clipboard.device", "diag", "power", "time.set", "vault.sealed", "wifi.manage",
 };
 static const int MAX_INFLIGHT = 4;
 #else

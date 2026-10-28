@@ -704,7 +704,7 @@
     }
    ],
    "head": {
-    "commit": "b5238758",
+    "commit": "d643b1c7",
     "caps": [
      "ai.relay",
      "anima.device",
@@ -753,7 +753,9 @@
     {
      "version": "1.1.119",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "diag",
       "power",
       "time.set",
@@ -765,7 +767,9 @@
     {
      "version": "1.1.120",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "diag",
       "power",
       "time.set",
@@ -777,7 +781,9 @@
     {
      "version": "1.1.121",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "diag",
       "power",
       "time.set",
@@ -789,7 +795,9 @@
     {
      "version": "1.1.122",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "diag",
       "power",
       "time.set",
@@ -801,7 +809,9 @@
     {
      "version": "1.1.123",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "diag",
       "power",
       "time.set",
@@ -813,7 +823,9 @@
     {
      "version": "1.1.124",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "diag",
       "power",
       "time.set",
@@ -825,7 +837,9 @@
     {
      "version": "1.1.125",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "diag",
       "power",
       "time.set",
@@ -837,7 +851,9 @@
     {
      "version": "1.1.126",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "diag",
       "power",
       "time.set",
@@ -849,7 +865,9 @@
     {
      "version": "1.1.127",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "diag",
       "power",
       "time.set",
@@ -861,7 +879,9 @@
     {
      "version": "1.1.128",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "diag",
       "power",
       "time.set",
@@ -873,7 +893,9 @@
     {
      "version": "1.1.131",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -886,7 +908,9 @@
     {
      "version": "1.1.132",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -899,7 +923,9 @@
     {
      "version": "1.1.133",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -912,7 +938,9 @@
     {
      "version": "1.1.134",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -925,7 +953,9 @@
     {
      "version": "1.1.135",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -938,7 +968,9 @@
     {
      "version": "1.1.136",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -951,7 +983,9 @@
     {
      "version": "1.1.137",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -964,7 +998,9 @@
     {
      "version": "1.1.138",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -977,7 +1013,9 @@
     {
      "version": "1.1.140",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -990,7 +1028,9 @@
     {
      "version": "1.1.141",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -1003,7 +1043,9 @@
     {
      "version": "1.1.142",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -1016,7 +1058,9 @@
     {
      "version": "1.1.143",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -1029,7 +1073,9 @@
     {
      "version": "1.1.144",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -1042,7 +1088,9 @@
     {
      "version": "1.1.146",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -1055,7 +1103,9 @@
     {
      "version": "1.1.147",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -1068,7 +1118,9 @@
     {
      "version": "1.1.148",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -1081,7 +1133,9 @@
     {
      "version": "1.1.149",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -1094,7 +1148,9 @@
     {
      "version": "1.1.150",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -1107,7 +1163,9 @@
     {
      "version": "1.1.151",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -1120,7 +1178,9 @@
     {
      "version": "1.1.152",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -1133,7 +1193,9 @@
     {
      "version": "1.1.153",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -1146,7 +1208,9 @@
     {
      "version": "1.1.154",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -1159,7 +1223,9 @@
     {
      "version": "1.1.155",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -1172,7 +1238,9 @@
     {
      "version": "1.1.156",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -1185,7 +1253,9 @@
     {
      "version": "1.1.157",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -1198,7 +1268,9 @@
     {
      "version": "1.1.158",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -1211,7 +1283,9 @@
     {
      "version": "1.1.159",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -1224,7 +1298,9 @@
     {
      "version": "1.1.160",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -1237,7 +1313,9 @@
     {
      "version": "1.1.161",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -1250,7 +1328,9 @@
     {
      "version": "1.1.162",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -1263,7 +1343,9 @@
     {
      "version": "1.1.163",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -1276,7 +1358,9 @@
     {
      "version": "1.1.164",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -1289,7 +1373,9 @@
     {
      "version": "1.1.165",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -1302,7 +1388,9 @@
     {
      "version": "1.1.166",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -1315,7 +1403,9 @@
     {
      "version": "1.1.167",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -1328,7 +1418,9 @@
     {
      "version": "1.2.1",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -1341,7 +1433,9 @@
     {
      "version": "1.2.3",
      "caps": [
+      "anima.conv",
       "anima.device",
+      "anima.memory",
       "apps.p4",
       "diag",
       "power",
@@ -1355,8 +1449,11 @@
      "version": "1.2.4",
      "caps": [
       "ai.relay",
+      "anima.conv",
       "anima.device",
       "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
       "anima.net",
       "anima.telegram",
       "anima.wake",
@@ -1373,8 +1470,11 @@
      "version": "1.2.5",
      "caps": [
       "ai.relay",
+      "anima.conv",
       "anima.device",
       "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
       "anima.net",
       "anima.telegram",
       "anima.wake",
@@ -1391,8 +1491,11 @@
      "version": "1.2.6",
      "caps": [
       "ai.relay",
+      "anima.conv",
       "anima.device",
       "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
       "anima.net",
       "anima.telegram",
       "anima.wake",
@@ -1409,8 +1512,11 @@
      "version": "1.2.7",
      "caps": [
       "ai.relay",
+      "anima.conv",
       "anima.device",
       "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
       "anima.net",
       "anima.telegram",
       "anima.wake",
@@ -1427,8 +1533,11 @@
      "version": "1.2.8",
      "caps": [
       "ai.relay",
+      "anima.conv",
       "anima.device",
       "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
       "anima.net",
       "anima.telegram",
       "anima.wake",
@@ -1445,8 +1554,11 @@
      "version": "1.2.9",
      "caps": [
       "ai.relay",
+      "anima.conv",
       "anima.device",
       "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
       "anima.net",
       "anima.telegram",
       "anima.wake",
@@ -1463,8 +1575,11 @@
      "version": "1.2.10",
      "caps": [
       "ai.relay",
+      "anima.conv",
       "anima.device",
       "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
       "anima.net",
       "anima.telegram",
       "anima.wake",
@@ -1481,8 +1596,11 @@
      "version": "1.2.11",
      "caps": [
       "ai.relay",
+      "anima.conv",
       "anima.device",
       "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
       "anima.net",
       "anima.telegram",
       "anima.wake",
@@ -1500,8 +1618,11 @@
      "version": "1.2.13",
      "caps": [
       "ai.relay",
+      "anima.conv",
       "anima.device",
       "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
       "anima.net",
       "anima.telegram",
       "anima.wake",
@@ -1519,8 +1640,11 @@
      "version": "1.2.17",
      "caps": [
       "ai.relay",
+      "anima.conv",
       "anima.device",
       "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
       "anima.net",
       "anima.telegram",
       "anima.wake",
@@ -1538,8 +1662,11 @@
      "version": "1.2.22",
      "caps": [
       "ai.relay",
+      "anima.conv",
       "anima.device",
       "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
       "anima.net",
       "anima.telegram",
       "anima.wake",
@@ -1557,8 +1684,11 @@
      "version": "1.2.23",
      "caps": [
       "ai.relay",
+      "anima.conv",
       "anima.device",
       "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
       "anima.net",
       "anima.telegram",
       "anima.wake",
@@ -1576,8 +1706,11 @@
      "version": "1.2.25",
      "caps": [
       "ai.relay",
+      "anima.conv",
       "anima.device",
       "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
       "anima.net",
       "anima.telegram",
       "anima.wake",
@@ -1595,8 +1728,11 @@
      "version": "1.2.29",
      "caps": [
       "ai.relay",
+      "anima.conv",
       "anima.device",
       "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
       "anima.net",
       "anima.telegram",
       "anima.wake",
@@ -1614,8 +1750,11 @@
      "version": "1.2.30",
      "caps": [
       "ai.relay",
+      "anima.conv",
       "anima.device",
       "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
       "anima.net",
       "anima.telegram",
       "anima.wake",
@@ -1633,8 +1772,11 @@
      "version": "1.2.33",
      "caps": [
       "ai.relay",
+      "anima.conv",
       "anima.device",
       "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
       "anima.net",
       "anima.telegram",
       "anima.wake",
@@ -1652,8 +1794,11 @@
      "version": "1.2.42",
      "caps": [
       "ai.relay",
+      "anima.conv",
       "anima.device",
       "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
       "anima.net",
       "anima.telegram",
       "anima.wake",
@@ -1671,8 +1816,11 @@
      "version": "1.2.58",
      "caps": [
       "ai.relay",
+      "anima.conv",
       "anima.device",
       "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
       "anima.net",
       "anima.telegram",
       "anima.wake",
@@ -1690,8 +1838,11 @@
      "version": "1.2.59",
      "caps": [
       "ai.relay",
+      "anima.conv",
       "anima.device",
       "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
       "anima.net",
       "anima.telegram",
       "anima.wake",
@@ -1709,8 +1860,11 @@
      "version": "1.2.60",
      "caps": [
       "ai.relay",
+      "anima.conv",
       "anima.device",
       "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
       "anima.net",
       "anima.telegram",
       "anima.wake",
@@ -1728,8 +1882,11 @@
      "version": "1.2.61",
      "caps": [
       "ai.relay",
+      "anima.conv",
       "anima.device",
       "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
       "anima.net",
       "anima.telegram",
       "anima.wake",
@@ -1747,8 +1904,11 @@
      "version": "1.2.66",
      "caps": [
       "ai.relay",
+      "anima.conv",
       "anima.device",
       "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
       "anima.net",
       "anima.telegram",
       "anima.wake",
@@ -1766,8 +1926,11 @@
      "version": "1.2.69",
      "caps": [
       "ai.relay",
+      "anima.conv",
       "anima.device",
       "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
       "anima.net",
       "anima.telegram",
       "anima.wake",
@@ -1785,8 +1948,11 @@
      "version": "1.2.75",
      "caps": [
       "ai.relay",
+      "anima.conv",
       "anima.device",
       "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
       "anima.net",
       "anima.telegram",
       "anima.wake",
@@ -1804,8 +1970,11 @@
      "version": "1.2.94",
      "caps": [
       "ai.relay",
+      "anima.conv",
       "anima.device",
       "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
       "anima.net",
       "anima.telegram",
       "anima.wake",
@@ -1823,8 +1992,11 @@
      "version": "1.2.95",
      "caps": [
       "ai.relay",
+      "anima.conv",
       "anima.device",
       "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
       "anima.net",
       "anima.telegram",
       "anima.wake",
@@ -1842,8 +2014,11 @@
      "version": "1.2.97",
      "caps": [
       "ai.relay",
+      "anima.conv",
       "anima.device",
       "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
       "anima.net",
       "anima.telegram",
       "anima.wake",
@@ -1861,8 +2036,11 @@
      "version": "1.2.118",
      "caps": [
       "ai.relay",
+      "anima.conv",
       "anima.device",
       "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
       "anima.net",
       "anima.telegram",
       "anima.wake",
@@ -1881,8 +2059,11 @@
      "version": "1.2.144",
      "caps": [
       "ai.relay",
+      "anima.conv",
       "anima.device",
       "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
       "anima.net",
       "anima.telegram",
       "anima.wake",
@@ -1901,8 +2082,11 @@
      "version": "1.2.149",
      "caps": [
       "ai.relay",
+      "anima.conv",
       "anima.device",
       "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
       "anima.net",
       "anima.telegram",
       "anima.wake",
@@ -1921,8 +2105,11 @@
      "version": "1.2.189",
      "caps": [
       "ai.relay",
+      "anima.conv",
       "anima.device",
       "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
       "anima.net",
       "anima.telegram",
       "anima.wake",
@@ -1942,8 +2129,11 @@
     "commit": "ed362041",
     "caps": [
      "ai.relay",
+     "anima.conv",
      "anima.device",
      "anima.heartbeat",
+     "anima.memory",
+     "anima.models",
      "anima.net",
      "anima.telegram",
      "anima.wake",
