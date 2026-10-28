@@ -207,6 +207,36 @@ def app_catalog(apps):
     return (json.dumps({"generated": "tools/build.py", "apps": out}, indent=1, ensure_ascii=False) + "\n").encode("utf-8")
 
 
+def icon_bundle(src, apps):
+    """shell/icons.json for THIS build: every shipped app's SVG icon in one file, { "_v": sha1-12, "<id>": svg }.
+
+    Born on the Cardputer (tools/gen-icon-bundle.mjs there): ~30 icon GETs against a small device httpd made a
+    cold desktop trickle in for seconds; one bundle fetch, kept by the shell (IconBundle in shell.js), paints
+    them at once. Every edition benefits, so the build writes it from the apps it really ships. Same rules as
+    the original: a relative icon is apps/<id>/www/<icon>, /apps/<x>/<rest> is apps/<x>/www/<rest>, data:/http
+    and card paths are skipped, only SVG, at most 64 KB each, LF line ends (reproducible on every OS)."""
+    bundle = {}
+    for app, m in sorted(apps.items()):
+        icon = m.get("icon")
+        if not isinstance(icon, str) or not icon or re.match(r"^(data:|https?:)", icon):
+            continue
+        mm = re.match(r"^/apps/([^/]+)/(.+)$", icon)
+        if mm:
+            rel = os.path.join("apps", mm.group(1), "www", mm.group(2))
+        elif not icon.startswith("/"):
+            rel = os.path.join("apps", app, "www", icon)
+        else:
+            continue
+        full = os.path.join(src, rel)
+        if not rel.lower().endswith(".svg") or not os.path.isfile(full) or os.path.getsize(full) > 64 * 1024:
+            continue
+        with open(full, encoding="utf-8") as f:
+            bundle[app] = f.read().replace("\r\n", "\n")
+    body = json.dumps(bundle, ensure_ascii=False, separators=(",", ":"))
+    v = hashlib.sha1(body.encode("utf-8")).hexdigest()[:12]
+    return json.dumps(dict({"_v": v}, **bundle), ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+
+
 def dest_of(path, prof):
     """Where a repository path lands in the output, per the profile's layout."""
     parts = path.split("/")
@@ -343,6 +373,8 @@ def build(profile, out, externals="default", src=ROOT, log=print):
             data = data.replace(b"\r\n", b"\n")      # what git stores (.gitattributes eol=lf): same bytes on every OS
         if path == "shell/app-catalog.json":
             data = app_catalog(apps)
+        if path == "shell/icons.json":
+            data = icon_bundle(src, apps)
         if path.startswith("shell/"):
             shell_entries.append((path[len("shell/"):], sha256(data)))
         full = os.path.join(out, dest)

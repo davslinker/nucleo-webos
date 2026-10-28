@@ -157,6 +157,21 @@ class Builds(unittest.TestCase):
                     listed = set(json.load(f)["apps"])
                 self.assertEqual(listed, {a["id"] for a in self.info[ed]["apps"]})
 
+    def test_icon_bundle_holds_the_shipped_apps_icons(self):
+        # one fetch paints every launcher icon (shell.js IconBundle): only the apps this build ships, SVG only
+        for ed in EDITIONS:
+            with self.subTest(ed):
+                p = self.prof[ed]
+                with open(os.path.join(self.out[ed], *[x for x in (p["shell_dir"], "icons.json") if x]), encoding="utf-8") as f:
+                    bundle = json.load(f)
+                v = bundle.pop("_v")
+                self.assertRegex(v, r"^[0-9a-f]{12}$")
+                shipped = {a["id"] for a in self.info[ed]["apps"]}
+                self.assertTrue(set(bundle) <= shipped, set(bundle) - shipped)
+                self.assertIn("store", bundle)
+                self.assertTrue(all(s.lstrip().startswith("<") and "\r" not in s for s in bundle.values()))
+        self.assertNotIn("console", json.load(open(os.path.join(self.out["cardputer"], "www", "shell", "icons.json"), encoding="utf-8")))
+
     def test_text_files_have_lf(self):
         # a Windows checkout (CRLF) must build the same bytes as git holds, or the .gz twins and the
         # shell hash differ between machines
