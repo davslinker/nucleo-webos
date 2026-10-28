@@ -6,8 +6,76 @@
  "apps_dir": "apps",
  "app_layout": "flat",
  "gzip": {
-  "ext": [".html", ".js", ".mjs", ".css", ".json", ".svg", ".webmanifest", ".txt", ".md", ".wasm"],
+  "ext": [
+   ".html",
+   ".js",
+   ".mjs",
+   ".css",
+   ".json",
+   ".svg",
+   ".webmanifest",
+   ".txt",
+   ".md",
+   ".wasm"
+  ],
   "why": "nv_web keeps the .gz twin in its PSRAM cache and serves it first, raw to gzip-less clients (nv_web.cpp h_static). Same extensions as tools/ci/check_web_gz.py, plus .wasm as sd/web ships today."
  },
- "exclude": []
+ "exclude": [
+  {
+   "glob": "apps/*/www/**/models/**",
+   "why": "heavy optional asset, installable in-app; also kept out of the P4 repo (sd/web is committed there)"
+  },
+  {
+   "glob": "apps/*/www/**/vendor/onnxruntime-web/**",
+   "why": "heavy optional asset, installable in-app; also kept out of the P4 repo (sd/web is committed there)"
+  },
+  {
+   "glob": "apps/*/www/**/vendor/ffmpeg/**",
+   "why": "heavy optional asset, installable in-app; also kept out of the P4 repo (sd/web is committed there)"
+  },
+  {
+   "glob": "apps/*/www/**/vendor/wllama/**",
+   "why": "heavy optional asset, installable in-app; also kept out of the P4 repo (sd/web is committed there)"
+  },
+  {
+   "glob": "apps/*/www/**/forge/vendor/**",
+   "why": "heavy optional asset, installable in-app; also kept out of the P4 repo (sd/web is committed there)"
+  },
+  {
+   "glob": "apps/anima/www/vosk/**",
+   "why": "in-browser speech for ANIMA's own page, which the P4 does not list (its voice is on the device)"
+  },
+  {
+   "glob": "**/*.{pcm,gguf,npy,onnx}",
+   "why": "heavy optional asset, installable in-app; also kept out of the P4 repo (sd/web is committed there)"
+  },
+  {
+   "glob": "apps/arcade/**",
+   "why": "not in the P4's app list (sd/web/apps.json): built, never shown"
+  },
+  {
+   "glob": "apps/community/**",
+   "why": "not in the P4's app list (sd/web/apps.json): built, never shown"
+  },
+  {
+   "glob": "apps/dos-importer/**",
+   "why": "not in the P4's app list (sd/web/apps.json): built, never shown"
+  },
+  {
+   "glob": "apps/dosbox/**",
+   "why": "not in the P4's app list (sd/web/apps.json): built, never shown"
+  },
+  {
+   "glob": "apps/paint/**",
+   "why": "not in the P4's app list (sd/web/apps.json): built, never shown"
+  },
+  {
+   "glob": "apps/scoreboard/**",
+   "why": "not in the P4's app list (sd/web/apps.json): built, never shown"
+  },
+  {
+   "glob": "apps/video-studio/**",
+   "why": "not in the P4's app list (sd/web/apps.json): built, never shown"
+  }
+ ]
 }
