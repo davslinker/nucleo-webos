@@ -215,6 +215,12 @@
         "/api/fs/copy"
       ]
     },
+    "fs.mounts": {
+      "what": "the device lists its storage mounts (GET /api/fs/mounts: name, writable, media_alt)",
+      "markers": [
+        "/api/fs/mounts"
+      ]
+    },
     "fs.stat": {
       "what": "file details, including the server trash flag",
       "markers": [

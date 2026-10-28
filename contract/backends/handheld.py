@@ -11,7 +11,7 @@
 # checked here, so a console without the binary or the module never claims the feature.
 # apps.install: the store's web apps live in /data/store-apps (STORE_APPS_VPATH), served and listed by server.py.
 
-HANDHELD_CAPS = ["ai.relay", "apps.install", "backup", "cast", "device.display", "device.identity", "device.pad", "device.tts", "device.volume", "diag", "fs.copy", "fs.stat", "games.library", "games.roms", "mail.smtp", "ota", "ota.package", "pairing.pin", "pairing.speak", "peers", "power", "pty", "store.native", "time.set", "usbnet", "wallpaper.device", "wifi.manage"]
+HANDHELD_CAPS = ["ai.relay", "apps.install", "backup", "cast", "device.display", "device.identity", "device.pad", "device.tts", "device.volume", "diag", "fs.copy", "fs.mounts", "fs.stat", "games.library", "games.roms", "mail.smtp", "ota", "ota.package", "pairing.pin", "pairing.speak", "peers", "power", "pty", "store.native", "time.set", "usbnet", "wallpaper.device", "wifi.manage"]
 
 
 def api_system_caps():

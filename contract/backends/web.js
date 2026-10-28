@@ -6,7 +6,7 @@
 //
 // The browser edition has no device hardware: only what the service worker really does itself.
 
-const WEB_CAPS = ['fs.copy', 'fs.stat', 'games.library', 'games.roms'];
+const WEB_CAPS = ['fs.copy', 'fs.mounts', 'fs.stat', 'games.library', 'games.roms'];
 
 //    case '/api/system/caps': {
 //      const s = await stato();

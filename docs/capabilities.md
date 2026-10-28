@@ -49,6 +49,7 @@ The edition columns show the newest firmware; older releases are in `shell/caps-
 | `diag` | diagnostics: CPU, memory, logs | `/api/diag`, `/api/heap` | x | x | x |  | - | log-viewer, settings, system-monitor, terminal |
 | `fs.append` | resumable append on /api/fs/write (?append=1&at=N, 409 with the real size on mismatch) | (cardputer only) | x |  |  |  | - | video-studio |
 | `fs.copy` | server-side copy | `/api/fs/copy` |  | x |  | x | - | - |
+| `fs.mounts` | the device lists its storage mounts (GET /api/fs/mounts: name, writable, media_alt) | `/api/fs/mounts` |  | x |  | x | - | dj, video-player |
 | `fs.stat` | file details, including the server trash flag | `/api/fs/stat` |  | x |  | x | - | file-commander |
 | `games.library` | game library, launch, saves, cheats | `/api/library` |  | x |  | x | console, library | agent, anima, settings |
 | `games.native-save` | saves shared with a native game | `/api/game/costellazioni/save` | x |  |  |  | - | games |

@@ -133,6 +133,17 @@ test('a changed file, a foreign key or an older catalog: refused, and the instal
   await assert.rejects(storeWith(k, fakeStore(k, { serial: 5 }), dev3, ['apps.install']).catalog('web'), (e) => e.code === 'rollback');
 });
 
+test('rollback floor: kept on a file API that does not create parent folders (the Cardputer)', async () => {
+  const k = keypair();
+  const dev = fakeDevice();
+  const dirs = new Set(['/system']);
+  const write = dev.writeBytes;
+  dev.mkdir = async (p) => { dirs.add(p); };
+  dev.writeBytes = async (p, b) => { if (!dirs.has(p.slice(0, p.lastIndexOf('/')))) throw new Error('500'); return write(p, b); };
+  await storeWith(k, fakeStore(k, { serial: 9 }), dev, ['apps.install']).catalog('web');
+  await assert.rejects(storeWith(k, fakeStore(k, { serial: 5 }), dev, ['apps.install']).catalog('web'), (e) => e.code === 'rollback');
+});
+
 test('paths.store: the Cardputer store through a same-origin proxy, nothing else moved', () => {
   const moved = viaStore(SOURCES, '/nucleo/store');
   assert.equal(moved.find((x) => x.id === 'web').base, '/nucleo/store/web/');

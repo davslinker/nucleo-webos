@@ -1,5 +1,7 @@
 {
   "requires": [],
-  "uses": [],
+  "uses": [
+    "fs.mounts"
+  ],
   "notes": "Browser-only decoding (native <video>, AVI/MJPEG and MPEG-1 via lazy-loaded JS/WASM, ~160 KB fetched only when such a file is opened). Media sources are detected from /api/fs/mounts + listings: data/ convention (Cardputer, Handheld), flat card /Video,/DCIM (P4), media_alt (Handheld only, '' elsewhere). No device capability."
 }
