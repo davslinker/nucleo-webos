@@ -23,50 +23,38 @@
  "exclude": [
   {
    "glob": "apps/*/www/**/models/**",
-   "why": "heavy optional asset, installable in-app; also kept out of the P4 repo (sd/web is committed there)"
+   "why": "heavy runtime or model the app fetches from its CDN when it is not on the card (Vosk, WebLLM/wllama, ONNX); also kept out of the P4 repo, which commits sd/web"
   },
   {
    "glob": "apps/*/www/**/vendor/onnxruntime-web/**",
-   "why": "heavy optional asset, installable in-app; also kept out of the P4 repo (sd/web is committed there)"
+   "why": "heavy runtime or model the app fetches from its CDN when it is not on the card (Vosk, WebLLM/wllama, ONNX); also kept out of the P4 repo, which commits sd/web"
   },
   {
    "glob": "apps/*/www/**/vendor/ffmpeg/**",
-   "why": "heavy optional asset, installable in-app; also kept out of the P4 repo (sd/web is committed there)"
+   "why": "heavy runtime or model the app fetches from its CDN when it is not on the card (Vosk, WebLLM/wllama, ONNX); also kept out of the P4 repo, which commits sd/web"
   },
   {
    "glob": "apps/*/www/**/vendor/wllama/**",
-   "why": "heavy optional asset, installable in-app; also kept out of the P4 repo (sd/web is committed there)"
+   "why": "heavy runtime or model the app fetches from its CDN when it is not on the card (Vosk, WebLLM/wllama, ONNX); also kept out of the P4 repo, which commits sd/web"
   },
   {
    "glob": "apps/*/www/**/forge/vendor/**",
-   "why": "heavy optional asset, installable in-app; also kept out of the P4 repo (sd/web is committed there)"
+   "why": "heavy runtime or model the app fetches from its CDN when it is not on the card (Vosk, WebLLM/wllama, ONNX); also kept out of the P4 repo, which commits sd/web"
   },
   {
    "glob": "apps/anima/www/vosk/**",
    "why": "in-browser speech for ANIMA's own page, which the P4 does not list (its voice is on the device)"
   },
   {
-   "glob": "**/*.{pcm,gguf,npy,onnx}",
-   "why": "heavy optional asset, installable in-app; also kept out of the P4 repo (sd/web is committed there)"
+   "glob": "apps/arcade/www/emulatorjs/cores/**",
+   "why": "EmulatorJS cores (18 MB): the player probes the SD first and fetches the exact core from cdn.emulatorjs.org when it is absent"
   },
   {
-   "glob": "apps/arcade/**",
-   "why": "not in the P4's app list (sd/web/apps.json): built, never shown"
+   "glob": "**/*.{pcm,gguf,npy,onnx}",
+   "why": "heavy runtime or model the app fetches from its CDN when it is not on the card (Vosk, WebLLM/wllama, ONNX); also kept out of the P4 repo, which commits sd/web"
   },
   {
    "glob": "apps/community/**",
-   "why": "not in the P4's app list (sd/web/apps.json): built, never shown"
-  },
-  {
-   "glob": "apps/dos-importer/**",
-   "why": "not in the P4's app list (sd/web/apps.json): built, never shown"
-  },
-  {
-   "glob": "apps/dosbox/**",
-   "why": "not in the P4's app list (sd/web/apps.json): built, never shown"
-  },
-  {
-   "glob": "apps/paint/**",
    "why": "not in the P4's app list (sd/web/apps.json): built, never shown"
   },
   {
