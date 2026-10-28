@@ -61,6 +61,7 @@ le correzioni alla web OS si fanno **qui**, mai nelle copie dei prodotti.
   `requires`/capacità, sorgenti web/nap/p4). Handheld: installa in `/data/store-apps`. Cloud: proxy `<base>store/`
   verso GitHub Pages (NucleoOS-Web `nginx_conf.py`) e verifica del pacchetto prima di ogni apertura (`verify`).
   Regole in `docs/sandboxed-apps.md` ("Store apps"); le app dello store sono sempre isolate.
-- Fase 4 in corso: Handheld nel branch `switch-to-nucleo-webos` di NucleoOS-Handheld-Edition (build `profiles/handheld.json`,
-  `webos.lock` + `tools/webos-sync.py`, `/api/system/caps` in server.py). Poi P4 e Cardputer, uno alla volta.
-  Le fix alla web OS fatte nei prodotti nel frattempo vanno annotate in PENDING.md per non perderle.
+- Fase 4: Cardputer (NucleoOs) e P4 passati il 28/10/2026, su `main` con `webos.lock` + `tools/webos-sync.py`
+  (profili `cardputer`/`p4`; il P4 tiene fuori i pacchetti pesanti, che le app scaricano dal CDN). Handheld nel branch
+  `switch-to-nucleo-webos` di NucleoOS-Handheld-Edition, non ancora unito. Le fix alla web OS fatte nei prodotti
+  vanno annotate in PENDING.md per non perderle.
