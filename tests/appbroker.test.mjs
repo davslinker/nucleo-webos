@@ -13,7 +13,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normPath, resolveAppPath, methodAllowed, METHODS, createBroker, sanitizeApp } from '../shell/appbroker.js';
+import { normPath, resolveAppPath, methodAllowed, METHODS, createBroker, sanitizeApp, saveName } from '../shell/appbroker.js';
 
 const APP = ['storage.app'];
 const SHARED = ['storage.shared'];
@@ -66,7 +66,7 @@ test('a forged app id cannot widen the root', () => {
 
 test('the method vocabulary is a closed set, gated by declaration', () => {
   assert.deepEqual(METHODS, ['fs.read', 'fs.write', 'fs.list', 'notify', 'sys.info', 'sys.status', 'ai.ask', 'ai.complete',
-    'app.i18n', 'kv.get', 'kv.set', 'kv.remove', 'kv.all', 'sys.caps']);
+    'app.i18n', 'kv.get', 'kv.set', 'kv.remove', 'kv.all', 'sys.caps', 'file.save', 'file.open', 'file.launch']);
   assert.equal(methodAllowed('fs.read', APP), true);
   assert.equal(methodAllowed('notify', APP), false, 'notify needs system.notify');
   assert.equal(methodAllowed('notify', ['system.notify']), true);
@@ -325,4 +325,108 @@ test('sanitizeApp strips control characters and bounds the name', () => {
   assert.equal(sanitizeApp({ id: 'e', name: 'a\u0000b\nc' }).name, 'abc');
   assert.equal(sanitizeApp({ id: 'e', name: 'x'.repeat(500) }).name.length, 80);
   assert.equal(sanitizeApp({ id: 'e' }).name, 'e', 'missing name falls back to the id');
+});
+
+// ── file.save: a download from the shell's origin, for frames that have no allow-downloads ──
+test('file.save names: no path, no reserved characters, only inert types', () => {
+  assert.equal(saveName('contratto firmato.pdf'), 'contratto firmato.pdf');
+  assert.equal(saveName('../../etc/x.pdf'), 'x.pdf');
+  assert.equal(saveName('C:\\Users\\a\\b.png'), 'b.png');
+  assert.equal(saveName('a<b>:"c|?*.txt'), 'abc.txt');
+  for (const bad of ['x.html', 'x.svg', 'x.exe', 'x.js', 'noext', '.pdf', '', null]) {
+    assert.equal(saveName(bad), null, 'must refuse: ' + bad);
+  }
+});
+
+test('file.save needs no declaration, hands the bytes to the shell and is rate limited', async () => {
+  const got = [];
+  const source = { postMessage: (m) => got.push(m) };
+  const handler = createBroker({ findApp: (s) => (s === source ? { id: 'x', permissions: [] } : null),
+    download: async (name, mime, bytes) => got.push({ name, mime, len: bytes.byteLength }) });
+  const call = async (args) => { await handler({ data: { type: 'nucleo.broker', id: 1, method: 'file.save', args }, source, origin: 'null' }); return got.splice(0); };
+  const ok = await call({ name: 'out.pdf', data: new Uint8Array([37, 80, 68, 70]) });
+  assert.deepEqual(ok[0], { name: 'out.pdf', mime: 'application/pdf', len: 4 });
+  assert.equal(ok[1].ok, true);
+  const busy = await call({ name: 'again.pdf', data: new Uint8Array(1) });
+  assert.equal(busy.length, 1, 'a second save right away never reaches the download');
+  assert.equal(busy[0].error, 'busy');
+});
+
+test('file.save refuses bad names, bad data and a shell without downloads', async () => {
+  const sent = [];
+  const source = { postMessage: (m) => sent.push(m) };
+  let n = 0;
+  const handler = createBroker({ findApp: () => ({ id: 'x', permissions: [] }), download: async () => { n++; } });
+  for (const args of [{ name: 'a.html', data: 'x' }, { name: 'a.pdf', data: 42 }, { name: 'a.pdf' }]) {
+    sent.length = 0;
+    await handler({ data: { type: 'nucleo.broker', id: 1, method: 'file.save', args }, source, origin: 'null' });
+    assert.equal(sent[0].ok, false);
+  }
+  assert.equal(n, 0);
+  const bare = createBroker({ findApp: () => ({ id: 'x', permissions: [] }) });
+  sent.length = 0;
+  await bare({ data: { type: 'nucleo.broker', id: 1, method: 'file.save', args: { name: 'a.pdf', data: 'x' } }, source, origin: 'null' });
+  assert.equal(sent[0].error, 'unsupported');
+});
+
+// ── file.open / file.save / file.launch through the OS sheet: the user's choice is the only grant ──
+test('file.save with the Save sheet: the sheet decides, a cancel writes nothing, one sheet at a time', async () => {
+  const sent = [];
+  const source = { postMessage: (m) => sent.push(m) };
+  let answer = { where: 'device', path: '/data/Documents/out.pdf', name: 'out.pdf' };
+  let release;
+  const seen = [];
+  const changed = [];
+  const handler = createBroker({ findApp: () => ({ id: 'x', permissions: [] }), onFsChange: (p) => changed.push(p),
+    pickSave: async (app, o) => { seen.push({ id: app.id, name: o.name, mime: o.mime, len: o.bytes.byteLength }); if (release) await release; return answer; } });
+  const call = async (args) => { sent.length = 0; await handler({ data: { type: 'nucleo.broker', id: 1, method: 'file.save', args }, source, origin: 'null' }); return sent[0]; };
+  const r = await call({ name: 'out.pdf', data: new Uint8Array(5) });
+  assert.deepEqual(r && { ok: r.ok, where: r.where, name: r.name }, { ok: true, where: 'device', name: 'out.pdf' });
+  assert.equal('path' in r, false, 'the app is not told where on the device');
+  assert.deepEqual(seen[0], { id: 'x', name: 'out.pdf', mime: 'application/pdf', len: 5 });
+  assert.deepEqual(changed, ['/data/Documents/out.pdf']);
+  answer = null;
+  assert.equal((await call({ name: 'out.pdf', data: 'x' })).error, 'cancelled');
+  // a second sheet while one is up is refused, not queued
+  answer = { where: 'download', name: 'a.pdf' };
+  let open; release = new Promise((r2) => { open = r2; });
+  const first = handler({ data: { type: 'nucleo.broker', id: 2, method: 'file.save', args: { name: 'a.pdf', data: 'x' } }, source, origin: 'null' });
+  sent.length = 0;
+  await handler({ data: { type: 'nucleo.broker', id: 3, method: 'file.save', args: { name: 'b.pdf', data: 'x' } }, source, origin: 'null' });
+  assert.equal(sent[0].error, 'busy');
+  open(); await first;
+});
+
+test('file.open: only what the user picked, names without paths, types sanitised', async () => {
+  const sent = [];
+  const source = { postMessage: (m) => sent.push(m) };
+  let asked = null;
+  let files = [{ name: '../x/contratto.pdf', bytes: new ArrayBuffer(3), path: '/data/Documents/contratto.pdf' }, { name: 'C:\\a\\b.pdf', bytes: new ArrayBuffer(1) }];
+  const handler = createBroker({ findApp: () => ({ id: 'x', permissions: [] }), pickOpen: async (app, o) => { asked = o; return files; } });
+  const call = async (args) => { sent.length = 0; await handler({ data: { type: 'nucleo.broker', id: 1, method: 'file.open', args }, source, origin: 'null' }); return sent[0]; };
+  const r = await call({ types: ['.PDF', 'pdf', '../x', 'a b', 7, 'toolongextension'], multiple: 1 });
+  assert.deepEqual(asked, { types: ['pdf', '7'], multiple: true });
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.files.map((f) => [f.name, f.where, f.data.byteLength]), [['contratto.pdf', 'device', 3], ['b.pdf', 'local', 1]]);
+  assert.equal(JSON.stringify(r).includes('/data'), false, 'no device path crosses into the sandbox');
+  files = null;
+  assert.equal((await call({})).error, 'cancelled');
+  const bare = createBroker({ findApp: () => ({ id: 'x', permissions: [] }) });
+  sent.length = 0;
+  await bare({ data: { type: 'nucleo.broker', id: 1, method: 'file.open', args: {} }, source, origin: 'null' });
+  assert.equal(sent[0].error, 'unsupported');
+});
+
+test('file.launch: the file the shell opened the app with, or nothing', async () => {
+  const sent = [];
+  const source = { postMessage: (m) => sent.push(m) };
+  const handler = createBroker({ findApp: () => ({ id: 'pdf-editor', permissions: [] }),
+    launchFile: async (app) => (app.id === 'pdf-editor' ? { name: 'a.pdf', bytes: new ArrayBuffer(2) } : null) });
+  await handler({ data: { type: 'nucleo.broker', id: 1, method: 'file.launch', args: { path: '/data/anima/teacher.json' } }, source, origin: 'null' });
+  assert.equal(sent[0].ok, true);
+  assert.equal(sent[0].file.name, 'a.pdf', 'an app-supplied path is ignored: only the grant counts');
+  const none = createBroker({ findApp: () => ({ id: 'x', permissions: [] }) });
+  sent.length = 0;
+  await none({ data: { type: 'nucleo.broker', id: 1, method: 'file.launch', args: {} }, source, origin: 'null' });
+  assert.deepEqual([sent[0].ok, sent[0].file], [true, null]);
 });

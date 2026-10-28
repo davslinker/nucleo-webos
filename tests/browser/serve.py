@@ -83,8 +83,21 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 self.wfile.write(data[a:b + 1])
                 return
             return self.send(200, data)
-        if u.path == "/api/test/sd":                       # for the harness: what is on the "SD" now
-            out = {str(p.relative_to(SD)).replace(os.sep, "/"): p.read_text("utf-8") for p in SD.rglob("*") if p.is_file()}
+        if u.path == "/api/fs/list":
+            f = sd_path(q.get("path", [""])[0])
+            if not f or not f.is_dir():
+                return self.send(404, b"not found")
+            entries = [{"name": c.name, "type": "dir" if c.is_dir() else "file", "size": c.stat().st_size if c.is_file() else 0}
+                       for c in sorted(f.iterdir())]
+            return self.send(200, json.dumps({"entries": entries}).encode(), "application/json")
+        if u.path == "/api/test/sd":                       # for the harness: what is on the "SD" now (binary: its size)
+            def show(p):
+                b = p.read_bytes()
+                try:
+                    return b.decode("utf-8") if not b.startswith(b"%PDF") else {"bytes": len(b)}
+                except UnicodeDecodeError:
+                    return {"bytes": len(b)}
+            out = {str(p.relative_to(SD)).replace(os.sep, "/"): show(p) for p in SD.rglob("*") if p.is_file()}
             return self.send(200, json.dumps(out).encode(), "application/json")
         self.static(u.path)
 

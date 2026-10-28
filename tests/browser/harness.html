@@ -6,7 +6,7 @@
 <title>Sandboxed app harness</title>
 <style>
   body { font: 14px system-ui, sans-serif; margin: 12px; background: #0b1020; color: #e8eefc; }
-  iframe { width: 100%; height: 520px; border: 1px solid #33477a; border-radius: 8px; background: #0e1830; }
+  iframe { width: 100%; height: 78vh; min-height: 520px; border: 1px solid #33477a; border-radius: 8px; background: #0e1830; }
   #probe { display: none; }
   pre { background: #16223f; padding: 8px; border-radius: 6px; white-space: pre-wrap; }
   button, select { font: inherit; }
@@ -19,28 +19,59 @@
   <label><input type="checkbox" id="light"> light theme</label>
   <button id="reload">Reload the app window</button>
 </p>
-<iframe id="app" sandbox="allow-scripts allow-forms allow-modals" src="/apps/scoreboard/"></iframe>
+<!-- ?app=<id> picks the app (default scoreboard) -->
+<iframe id="app" sandbox="allow-scripts allow-forms allow-modals"></iframe>
 <iframe id="probe" sandbox="allow-scripts" src="/probe.html"></iframe>
 <pre id="log"></pre>
 <script type="module">
   import { createBroker, brokerEvent, themeInfo } from '/appbroker.js';
+  import { createFileDialog } from '/filedialog.js';
   const state = { lang: 'it', theme: { theme: 'dark', accent: '#4ea1ff', fontSize: '14px' } };
-  const frames = new Map([[document.getElementById('app'), { id: 'scoreboard', permissions: [] }],
+  const appId = (new URLSearchParams(location.search).get('app') || 'scoreboard').replace(/[^a-z0-9-]/g, '');
+  const frames = new Map([[document.getElementById('app'), { id: appId, permissions: [] }],
                           [document.getElementById('probe'), { id: 'probe', permissions: [] }]]);
   const calls = [];
+  // ?sheet=1: the shell's Open/Save sheet (filedialog.js) over this server's /api/fs, strings from the shell's
+  // catalogs; ?launch=/data/x.pdf: the file the app was "opened with".
+  const qs = new URLSearchParams(location.search);
+  let strings = {};
+  const loadStrings = async () => {
+    const parts = await Promise.all(['/i18n/core.en.json', '/i18n/shell.en.json', '/i18n/core.' + state.lang + '.json', '/i18n/shell.' + state.lang + '.json']
+      .map((u) => fetch(u).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))));
+    strings = Object.assign({}, ...parts);
+  };
+  await loadStrings();
+  const tr = (k, v) => String(strings[k] == null ? k : strings[k]).replace(/\{(\w+)\}/g, (m, x) => (v && x in v ? v[x] : m));
+  const sheet = createFileDialog({ t: tr, remember: (k, v) => { sessionStorage.setItem('fd.' + k, v); }, recall: (k) => sessionStorage.getItem('fd.' + k) });
+  const sheetDeps = qs.get('sheet') ? {
+    pickOpen: (app, o) => sheet.open({ appId: app.id, appName: app.id, types: o.types, multiple: o.multiple }),
+    pickSave: (app, o) => sheet.save({ appId: app.id, appName: app.id, name: o.name, bytes: o.bytes, mime: o.mime }),
+    launchFile: async () => {
+      const p = qs.get('launch');
+      if (!p) return null;
+      const r = await fetch('/api/fs/read?path=' + encodeURIComponent(p));
+      return r.ok ? { name: p.split('/').pop(), bytes: await r.arrayBuffer() } : null;
+    },
+  } : {};
   const broker = createBroker({
+    ...sheetDeps,
     findApp: (src) => { for (const [f, app] of frames) if (f.contentWindow === src) return app; return null; },
     getLang: () => state.lang,
     getTheme: () => state.theme,
+    // file.save: kept for the test to inspect instead of downloaded
+    download: (name, mime, bytes) => { window.__test.saved.push({ name, mime, bytes: bytes.slice() }); },
   });
-  window.__test = { calls, probe: null, state };
+  window.__test = { calls, probe: null, state, saved: [] };
   window.addEventListener('message', (e) => {
     if (e.data && e.data.type === 'nucleo.broker') calls.push(e.data.method);
     if (e.data && e.data.type === 'probe') window.__test.probe = e.data.out;
   });
   window.addEventListener('message', broker);
+  // the sheet uses the shell's own styles (os-files, os-dialog-btn)
+  if (qs.get('sheet')) document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="/style.css"><style>body{overflow:auto!important}</style>');
+  document.getElementById('app').src = '/apps/' + appId + '/';
   const push = (msg) => { for (const f of frames.keys()) f.contentWindow && f.contentWindow.postMessage(msg, '*'); };
-  document.getElementById('lang').addEventListener('change', (e) => { state.lang = e.target.value; push(brokerEvent('lang', { lang: state.lang })); });
+  document.getElementById('lang').addEventListener('change', async (e) => { state.lang = e.target.value; await loadStrings(); push(brokerEvent('lang', { lang: state.lang })); });
   document.getElementById('light').addEventListener('change', (e) => { state.theme.theme = e.target.checked ? 'light' : 'dark'; push(brokerEvent('theme', { theme: themeInfo(state.theme) })); });
   document.getElementById('reload').addEventListener('click', () => { const f = document.getElementById('app'); f.src = f.src; });
   window.__test.setLang = (l) => { const s = document.getElementById('lang'); s.value = l; s.dispatchEvent(new Event('change')); };

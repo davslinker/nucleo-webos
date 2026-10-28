@@ -46,6 +46,23 @@ So such an app reaches the OS only through the shell's broker (`shell/appbroker.
 | `sys.info` | `lang`, `theme` (mode, accent, font size: sanitised) | — |
 | `app.i18n` `{lang?}` | the merged flat strings: core, then the app's own, English under the language | own catalogs only; a malformed `lang` falls back to the OS language; cached per app and language |
 | `kv.get` `{key}` / `kv.set` `{key, value}` / `kv.remove` `{key}` / `kv.all` | the app's own state, in `/data/apps/<id>/kv.json` on the device | 64 KB, 256 keys, keys `[A-Za-z0-9][A-Za-z0-9._-]{0,63}`, JSON values; writes coalesced, one device request at a time |
+| `file.open` `{types, multiple}` | the files the user picked in the shell's **Open sheet**: `[{name, data, where}]` (`where`: `device` or `local`), never a path | types: up to 16 extensions; 64 MB per file, 32 files; one sheet at a time (`busy`); `cancelled` when the user closes it |
+| `file.save` `{name, data}` | the shell's **Save sheet**: the user picks a folder of the device or the download; `{name, where}` | name: no path, extension pdf/png/jpg/jpeg/webp/txt/csv/json/md; data: bytes or text, 64 MB. A shell from before the sheet downloads at once (one save every 1.5 s); one from before `file.save` answers `denied: file.save`: say so, do not fail silently |
+| `file.launch` | the file the user opened the app WITH (desktop, File Commander, Recent: `openFile` in the shell), `{name, data}` or `null` | only while the app's frame still shows that file; an app-supplied path is ignored |
+
+### Files, the same on every edition
+
+`NucleoApp.files.open({ types, multiple })`, `.save(name, data)` and `.launched()` wrap the three methods
+above (null = cancelled). The sheets are `shell/filedialog.js`: the device side browses `/data` through
+`/api/fs/list|read|write|mkdir`, which every edition implements, so an app never asks which edition it runs
+on; OS folders (`/data/anima`, `/data/agent`, `/data/apps`, `/data/store-apps`) are never shown. The other
+side is the computer or phone the OS is used from: a file input and a download, made in the shell because a
+frame without an origin may do neither. The Save sheet opens where the app last saved, else where its file
+came from. Opened on its own (no shell), `NucleoApp.files` falls back to a file input and a download.
+
+An app that must also run on shells from before `NucleoApp.files` checks for it and keeps its own
+`<input type="file">` (inputs work in the sandbox) for opening; for saving it has only `file.save`, or
+nothing, and says so (Editor PDF suggests Print, "Save as PDF").
 
 Pushed by the shell to every app frame: `{type: 'nucleo.broker.event', event: 'lang', lang}` and
 `{…, event: 'theme', theme}`.
