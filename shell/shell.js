@@ -124,7 +124,7 @@ const glyph = (a) => {
 // One-fetch icon bundle — the cure for the cold-paint icon trickle. ~32 per-icon GETs against the
 // single-task, 4-socket, PSRAM-less httpd each pay RTT + SD fopen + chunked stream, and the pool
 // below rightly caps them at 3 concurrent to protect the server — so a cold desktop took many
-// seconds to fill in. tools/gen-icon-bundle.mjs packs every repo app icon into /icons.json
+// seconds to fill in. tools/build.py packs the icons of every app it ships into /icons.json
 // (~4 KB gz): ONE request replaces the burst, and localStorage keeps the previous bundle so repeat
 // boots paint every icon instantly with ZERO network (stale-while-revalidate: the fresh bundle is
 // fetched in the background and wins from the next hydration on). Apps missing from the bundle

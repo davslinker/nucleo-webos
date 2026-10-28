@@ -61,16 +61,10 @@
   "toast_net_err": "Erreur réseau : {name}",
   "toast_no_app": "Impossible d'ouvrir le fichier : aucune application disponible",
   "toast_model_install": "⬇ Installation du modèle — terminez-la ou annulez-la dans la fenêtre {win}",
-  "toast_video_studio": [
-    [
-      "one",
-      "Cette vidéo doit être convertie avec Video Studio (companion PC) : {names}"
-    ],
-    [
-      "other",
-      "Ces vidéos doivent être converties avec Video Studio (companion PC) : {names}"
-    ]
-  ],
+  "toast_video_studio": {
+    "one": "Cette vidéo doit être convertie avec Video Studio (companion PC) : {names}",
+    "other": "Ces vidéos doivent être converties avec Video Studio (companion PC) : {names}"
+  },
   "toast_lang_changed": "Langue: Français",
   "ctx_show_in_folder": "Afficher dans le dossier",
   "ctx_new_file_shortcut": "Nouveau raccourci vers un fichier…",
@@ -233,16 +227,10 @@
   "nc_remove": "Retirer",
   "nc_ask_anima": "Demander à ANIMA",
   "nc_reminder": "Rappel",
-  "nc_digest_count": [
-    [
-      "one",
-      "{n} notification"
-    ],
-    [
-      "other",
-      "{n} notifications"
-    ]
-  ],
+  "nc_digest_count": {
+    "one": "{n} notification",
+    "other": "{n} notifications"
+  },
   "nc_digest_cal": "{n} calendrier",
   "nc_digest_unread": "{n} non lues",
   "nc_src_calendar": "Calendrier",
@@ -344,16 +332,10 @@
   "notify_act_anima": "Demander à ANIMA",
   "notify_reminder": "Rappel",
   "notify_reminder_at": "Rappel · {time}",
-  "notify_digest_count": [
-    [
-      "one",
-      "{count} notification"
-    ],
-    [
-      "other",
-      "{count} notifications"
-    ]
-  ],
+  "notify_digest_count": {
+    "one": "{count} notification",
+    "other": "{count} notifications"
+  },
   "notify_digest_calendar": "{count} agenda",
   "notify_digest_anima": "{count} ANIMA",
   "notify_digest_unread": "{count} à lire",

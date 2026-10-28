@@ -61,16 +61,10 @@
   "toast_net_err": "Network error: {name}",
   "toast_no_app": "Can't open the file: no app available",
   "toast_model_install": "⬇ Installing model — finish or cancel it in the {win} window",
-  "toast_video_studio": [
-    [
-      "one",
-      "This video needs converting with Video Studio (PC companion): {names}"
-    ],
-    [
-      "other",
-      "These videos need converting with Video Studio (PC companion): {names}"
-    ]
-  ],
+  "toast_video_studio": {
+    "one": "This video needs converting with Video Studio (PC companion): {names}",
+    "other": "These videos need converting with Video Studio (PC companion): {names}"
+  },
   "toast_lang_changed": "Language: English",
   "ctx_show_in_folder": "Show in folder",
   "ctx_new_file_shortcut": "New file shortcut…",
@@ -233,16 +227,10 @@
   "nc_remove": "Remove",
   "nc_ask_anima": "Ask ANIMA",
   "nc_reminder": "Reminder",
-  "nc_digest_count": [
-    [
-      "one",
-      "{n} notification"
-    ],
-    [
-      "other",
-      "{n} notifications"
-    ]
-  ],
+  "nc_digest_count": {
+    "one": "{n} notification",
+    "other": "{n} notifications"
+  },
   "nc_digest_cal": "{n} calendar",
   "nc_digest_unread": "{n} unread",
   "nc_src_calendar": "Calendar",
@@ -344,16 +332,10 @@
   "notify_act_anima": "Ask ANIMA",
   "notify_reminder": "Reminder",
   "notify_reminder_at": "Reminder · {time}",
-  "notify_digest_count": [
-    [
-      "one",
-      "{count} notification"
-    ],
-    [
-      "other",
-      "{count} notifications"
-    ]
-  ],
+  "notify_digest_count": {
+    "one": "{count} notification",
+    "other": "{count} notifications"
+  },
   "notify_digest_calendar": "{count} calendar",
   "notify_digest_anima": "{count} ANIMA",
   "notify_digest_unread": "{count} unread",

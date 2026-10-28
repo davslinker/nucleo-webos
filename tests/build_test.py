@@ -143,6 +143,10 @@ class Builds(unittest.TestCase):
                     self.assertLess(len(packed), len(raw), t)
                     self.assertEqual(packed[4:8], b"\0\0\0\0", f"{t}: gzip mtime must be 0")
                     self.assertEqual(packed[3] & 0x08, 0, f"{t}: no file name in the gzip header")
+                # build.json is written last, and gets its twin too
+                bj = "/".join(x for x in (self.prof[ed]["shell_dir"], "build.json") if x)
+                if ".json" in self.prof[ed]["gzip"]["ext"]:
+                    self.assertIn(bj + ".gz", self.files[ed])
                 # the big shell files have their twin
                 sw = "/".join(x for x in (self.prof[ed]["shell_dir"], "shell.js") if x)
                 self.assertIn(sw + ".gz", self.files[ed])
@@ -224,7 +228,8 @@ class Builds(unittest.TestCase):
                     self.assertIn("version_code", a)
                 self.assertTrue(all(e["status"] in ("skipped", "excluded", "app not in this build")
                                     for e in info["externals"]))
-                self.assertEqual(info["files"], len(self.files[ed]) - 1)      # build.json itself is not counted
+                own = 1 + any(p.endswith("build.json.gz") for p in self.files[ed])
+                self.assertEqual(info["files"], len(self.files[ed]) - own)   # build.json (and its twin) not counted
         # one shell version everywhere; the hash after it follows each edition's shell content (its app catalog
         # lists the apps that edition ships, so editions differ there)
         bases = {self.info[ed]["shell"]["cache"].rsplit("-", 1)[0] for ed in EDITIONS}

@@ -61,16 +61,10 @@
   "toast_net_err": "Error de red: {name}",
   "toast_no_app": "No se puede abrir el archivo: no hay ninguna aplicación disponible",
   "toast_model_install": "⬇ Instalando modelo — complétalo o cancélalo en la ventana {win}",
-  "toast_video_studio": [
-    [
-      "one",
-      "Este vídeo debe convertirse con Video Studio (companion para PC): {names}"
-    ],
-    [
-      "other",
-      "Estos vídeos deben convertirse con Video Studio (companion para PC): {names}"
-    ]
-  ],
+  "toast_video_studio": {
+    "one": "Este vídeo debe convertirse con Video Studio (companion para PC): {names}",
+    "other": "Estos vídeos deben convertirse con Video Studio (companion para PC): {names}"
+  },
   "toast_lang_changed": "Idioma: Español",
   "ctx_show_in_folder": "Mostrar en la carpeta",
   "ctx_new_file_shortcut": "Nuevo acceso directo a archivo…",
@@ -233,16 +227,10 @@
   "nc_remove": "Quitar",
   "nc_ask_anima": "Pregunta a ANIMA",
   "nc_reminder": "Recordatorio",
-  "nc_digest_count": [
-    [
-      "one",
-      "{n} notificación"
-    ],
-    [
-      "other",
-      "{n} notificaciones"
-    ]
-  ],
+  "nc_digest_count": {
+    "one": "{n} notificación",
+    "other": "{n} notificaciones"
+  },
   "nc_digest_cal": "{n} calendario",
   "nc_digest_unread": "{n} sin leer",
   "nc_src_calendar": "Calendario",
@@ -344,16 +332,10 @@
   "notify_act_anima": "Preguntar a ANIMA",
   "notify_reminder": "Recordatorio",
   "notify_reminder_at": "Recordatorio · {time}",
-  "notify_digest_count": [
-    [
-      "one",
-      "{count} notificación"
-    ],
-    [
-      "other",
-      "{count} notificaciones"
-    ]
-  ],
+  "notify_digest_count": {
+    "one": "{count} notificación",
+    "other": "{count} notificaciones"
+  },
   "notify_digest_calendar": "{count} calendario",
   "notify_digest_anima": "{count} ANIMA",
   "notify_digest_unread": "{count} sin leer",

@@ -61,16 +61,10 @@
   "toast_net_err": "Errore di rete: {name}",
   "toast_no_app": "Impossibile aprire il file: nessuna applicazione disponibile",
   "toast_model_install": "⬇ Installazione modello — completala o annullala nella finestra {win}",
-  "toast_video_studio": [
-    [
-      "one",
-      "Questo video va convertito col Video Studio (companion sul PC): {names}"
-    ],
-    [
-      "other",
-      "Questi video vanno convertiti col Video Studio (companion sul PC): {names}"
-    ]
-  ],
+  "toast_video_studio": {
+    "one": "Questo video va convertito col Video Studio (companion sul PC): {names}",
+    "other": "Questi video vanno convertiti col Video Studio (companion sul PC): {names}"
+  },
   "toast_lang_changed": "Lingua: Italiano",
   "ctx_show_in_folder": "Mostra nella cartella",
   "ctx_new_file_shortcut": "Nuovo collegamento a file…",
@@ -233,16 +227,10 @@
   "nc_remove": "Rimuovi",
   "nc_ask_anima": "Chiedi ad ANIMA",
   "nc_reminder": "Promemoria",
-  "nc_digest_count": [
-    [
-      "one",
-      "{n} notifica"
-    ],
-    [
-      "other",
-      "{n} notifiche"
-    ]
-  ],
+  "nc_digest_count": {
+    "one": "{n} notifica",
+    "other": "{n} notifiche"
+  },
   "nc_digest_cal": "{n} calendario",
   "nc_digest_unread": "{n} da leggere",
   "nc_src_calendar": "Calendario",
@@ -344,16 +332,10 @@
   "notify_act_anima": "Chiedi ad ANIMA",
   "notify_reminder": "Promemoria",
   "notify_reminder_at": "Promemoria · {time}",
-  "notify_digest_count": [
-    [
-      "one",
-      "{count} notifica"
-    ],
-    [
-      "other",
-      "{count} notifiche"
-    ]
-  ],
+  "notify_digest_count": {
+    "one": "{count} notifica",
+    "other": "{count} notifiche"
+  },
   "notify_digest_calendar": "{count} calendario",
   "notify_digest_anima": "{count} ANIMA",
   "notify_digest_unread": "{count} da leggere",

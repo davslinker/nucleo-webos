@@ -464,6 +464,15 @@ def build(profile, out, externals="default", src=ROOT, log=print):
     os.makedirs(os.path.dirname(bj), exist_ok=True)
     with open(bj, "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(info, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
+    # build.json is written last (it describes the rest), so its twin too: a device that serves <file>.gz first
+    # would otherwise send the raw 14 KB, and the Cardputer's gz check wants a twin for every .json
+    if gz and bj.lower().endswith(tuple(e.lower() for e in gz["ext"])):
+        with open(bj, "rb") as f:
+            raw = f.read()
+        packed = gzip_bytes(raw)
+        if len(packed) < len(raw):
+            with open(bj + ".gz", "wb") as f:
+                f.write(packed)
 
     # report
     log(f"{prof['edition']}: {len(apps)} apps, {len(files)} files, {total / 1048576:.1f} MB, {twins} .gz twins -> {out}")

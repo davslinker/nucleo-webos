@@ -61,16 +61,10 @@
   "toast_net_err": "Netzwerkfehler: {name}",
   "toast_no_app": "Datei kann nicht geöffnet werden: keine App verfügbar",
   "toast_model_install": "⬇ Modell wird installiert — schließe es ab oder brich es im Fenster {win} ab",
-  "toast_video_studio": [
-    [
-      "one",
-      "Dieses Video muss mit Video Studio (PC-Companion) konvertiert werden: {names}"
-    ],
-    [
-      "other",
-      "Diese Videos müssen mit Video Studio (PC-Companion) konvertiert werden: {names}"
-    ]
-  ],
+  "toast_video_studio": {
+    "one": "Dieses Video muss mit Video Studio (PC-Companion) konvertiert werden: {names}",
+    "other": "Diese Videos müssen mit Video Studio (PC-Companion) konvertiert werden: {names}"
+  },
   "toast_lang_changed": "Sprache: Deutsch",
   "ctx_show_in_folder": "Im Ordner anzeigen",
   "ctx_new_file_shortcut": "Neue Dateiverknüpfung…",
@@ -233,16 +227,10 @@
   "nc_remove": "Entfernen",
   "nc_ask_anima": "ANIMA fragen",
   "nc_reminder": "Erinnerung",
-  "nc_digest_count": [
-    [
-      "one",
-      "{n} Benachrichtigung"
-    ],
-    [
-      "other",
-      "{n} Benachrichtigungen"
-    ]
-  ],
+  "nc_digest_count": {
+    "one": "{n} Benachrichtigung",
+    "other": "{n} Benachrichtigungen"
+  },
   "nc_digest_cal": "{n} Kalender",
   "nc_digest_unread": "{n} ungelesen",
   "nc_src_calendar": "Kalender",
@@ -344,16 +332,10 @@
   "notify_act_anima": "ANIMA fragen",
   "notify_reminder": "Erinnerung",
   "notify_reminder_at": "Erinnerung · {time}",
-  "notify_digest_count": [
-    [
-      "one",
-      "{count} Benachrichtigung"
-    ],
-    [
-      "other",
-      "{count} Benachrichtigungen"
-    ]
-  ],
+  "notify_digest_count": {
+    "one": "{count} Benachrichtigung",
+    "other": "{count} Benachrichtigungen"
+  },
   "notify_digest_calendar": "{count} Kalender",
   "notify_digest_anima": "{count} ANIMA",
   "notify_digest_unread": "{count} ungelesen",
