@@ -14,12 +14,12 @@
   "claimed_but_missing": [
    "games.native-save:/api/game/costellazioni/save"
   ],
-  "sim_log": "[auth] pairing PIN (shown on Cardputer screen): 525767\nNucleoOS device simulator on http://localhost:5599\n"
+  "sim_log": "[auth] pairing PIN (shown on Cardputer screen): 256798\nNucleoOS device simulator on http://localhost:5599\n"
  },
  {
   "edition": "cardputer",
   "rev": "v0.5.0",
-  "base": "http://127.0.0.1:58777",
+  "base": "http://127.0.0.1:58262",
   "core_ok": true,
   "core_failed": [],
   "version": "0.0.0+0.gnogit",
@@ -33,7 +33,7 @@
  {
   "edition": "cardputer",
   "rev": "v0.7.0",
-  "base": "http://127.0.0.1:63619",
+  "base": "http://127.0.0.1:49187",
   "core_ok": true,
   "core_failed": [],
   "version": "0.0.0+0.gnogit",
@@ -47,7 +47,7 @@
  {
   "edition": "cardputer",
   "rev": "v0.7.2",
-  "base": "http://127.0.0.1:64849",
+  "base": "http://127.0.0.1:56310",
   "core_ok": true,
   "core_failed": [],
   "version": "0.0.0+0.gnogit",
@@ -61,7 +61,7 @@
  {
   "edition": "cardputer",
   "rev": "v0.7.5",
-  "base": "http://127.0.0.1:64747",
+  "base": "http://127.0.0.1:52178",
   "core_ok": true,
   "core_failed": [],
   "version": "0.0.0+0.gnogit",
@@ -75,7 +75,21 @@
  {
   "edition": "cardputer",
   "rev": "v0.8.0",
-  "base": "http://127.0.0.1:59616",
+  "base": "http://127.0.0.1:63615",
+  "core_ok": true,
+  "core_failed": [],
+  "version": "0.0.0+0.gnogit",
+  "recognised": true,
+  "source": "fallback",
+  "caps": 21,
+  "claimed_but_missing": [
+   "games.native-save:/api/game/costellazioni/save"
+  ]
+ },
+ {
+  "edition": "cardputer",
+  "rev": "v0.8.1",
+  "base": "http://127.0.0.1:52207",
   "core_ok": true,
   "core_failed": [],
   "version": "0.0.0+0.gnogit",
@@ -89,7 +103,7 @@
  {
   "edition": "handheld",
   "rev": "670fc59",
-  "base": "http://127.0.0.1:50833",
+  "base": "http://127.0.0.1:57359",
   "core_ok": true,
   "core_failed": [],
   "version": "3.1.0",
@@ -101,7 +115,7 @@
  {
   "edition": "handheld",
   "rev": "92ffb06",
-  "base": "http://127.0.0.1:63621",
+  "base": "http://127.0.0.1:53278",
   "core_ok": true,
   "core_failed": [],
   "version": "3.1.0",
@@ -115,7 +129,7 @@
  {
   "edition": "handheld",
   "rev": "ba869a5",
-  "base": "http://127.0.0.1:56068",
+  "base": "http://127.0.0.1:58159",
   "core_ok": true,
   "core_failed": [],
   "version": "3.1.0",

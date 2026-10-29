@@ -22,7 +22,8 @@ whichever edition runs it. Nobody writes `fetch('/api/fs/…')` by hand any more
   replaced only once the move is sure (the Cardputer refuses, the P4 replaces, the Handheld answers 400:
   nobody has to know).
 - **One error vocabulary**: `FsError.code` ∈ `not-found exists no-space denied offline too-large bad-path
-  unsupported failed`; `FsError.status` is the device's HTTP answer (0 when there was none).
+  unsupported failed`; `FsError.status` is the device's HTTP answer (0 when there was none), `FsError.reason` what the
+  device itself said (its JSON `error` or a one-line message, e.g. the Web edition's `r2_locked`).
 
 ## API for system apps
 

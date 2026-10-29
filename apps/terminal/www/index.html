@@ -625,6 +625,7 @@
           if (!entries.length && !(await statPath(path))) { emit('ls: no such directory: ' + path, 'err'); return; }
         } catch (e) {
           if (!e || e.code === 'offline') emit('ls: cannot reach the file API (running outside the OS?)', 'err');
+          else if (e.code === 'denied') emit('ls: not paired (' + (e.status || 401) + ')', 'err');
           else emit('ls: failed to list directory (' + e.code + ')', 'err');
           return;
         }

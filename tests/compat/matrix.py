@@ -23,8 +23,8 @@ SIMULATOR_GAPS = {"games.native-save"}
 # Core checks where an OLD simulator differed from the firmware of the same release (verified in the firmware
 # source at that tag): the firmware is what users run, so these are not failures.
 SIMULATOR_CORE_GAPS = {("v0.2.0", "GET /api/fs/list of a missing folder → 404")}   # v0.2.0 firmware: list_get answers 404
-CARDPUTER_TAGS = ["v0.2.0", "v0.5.0", "v0.7.0", "v0.7.2", "v0.7.5", "v0.8.0"]
-QUICK_TAGS = ["v0.2.0", "v0.8.0"]
+CARDPUTER_TAGS = ["v0.2.0", "v0.5.0", "v0.7.0", "v0.7.2", "v0.7.5", "v0.8.0", "v0.8.1"]
+QUICK_TAGS = ["v0.2.0", "v0.8.1"]
 
 
 def free_port():

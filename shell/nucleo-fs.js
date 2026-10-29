@@ -30,8 +30,13 @@ import Caps from './nucleo-caps.js';
 
 // code: what happened, in the vocabulary below; status: the device's HTTP answer when there was one (0 when the
 // request never got an answer), for apps that already show "failed (507)" to the user.
+// reason: what the device itself said, when it said something short and specific — its JSON {error} or a
+// one-line message ("r2_locked", "protected system file", "destination exists"): an edition's own cases
+// (the Web edition's encrypted cloud drive, a protected file) reach the app without a route of its own.
 export class FsError extends Error {
-  constructor(code, detail, status = 0) { super(code + (detail ? ': ' + detail : '')); this.code = code; this.detail = detail || ''; this.status = status; }
+  constructor(code, detail, status = 0, reason = '') {
+    super(code + (detail ? ': ' + detail : '')); this.code = code; this.detail = detail || ''; this.status = status; this.reason = reason;
+  }
 }
 
 // Full literal routes (the browser edition's build rewrites absolute "/api/" strings under its base path).
@@ -108,15 +113,24 @@ export function createFs({ fetchFn, caps = () => Caps.info(), onChange = null,
       }
     } finally { release(); }
   }
-  function fail(r, what) {
+  async function reasonOf(r) {
+    try {
+      const t = (await (r.clone ? r.clone() : r).text()).trim();
+      if (!t || t.length > 300) return '';
+      try { const j = JSON.parse(t); if (j && typeof j.error === 'string') return j.error.slice(0, 80); } catch {}
+      return /^[^<{\n]{1,120}$/.test(t) ? t : '';
+    } catch { return ''; }
+  }
+  async function fail(r, what) {
     const st = r.status;
-    if (st === 404) throw new FsError('not-found', what, st);
-    if (st === 401 || st === 403) throw new FsError('denied', what, st);
-    if (st === 409) throw new FsError('exists', what, st);
-    if (st === 413) throw new FsError('too-large', what, st);
-    if (st === 507) throw new FsError('no-space', what, st);
-    if (BUSY.has(st)) throw new FsError('offline', what, st);
-    throw new FsError('failed', what, st);
+    const why = r.text ? await reasonOf(r) : '';
+    if (st === 404) throw new FsError('not-found', what, st, why);
+    if (st === 401 || st === 403) throw new FsError('denied', what, st, why);
+    if (st === 409) throw new FsError('exists', what, st, why);
+    if (st === 413) throw new FsError('too-large', what, st, why);
+    if (st === 507) throw new FsError('no-space', what, st, why);
+    if (BUSY.has(st)) throw new FsError('offline', what, st, why);
+    throw new FsError('failed', what, st, why);
   }
   const changed = (p) => { if (onChange) { try { onChange(p); } catch {} } };
   // Absolute paths only; the root itself only where reading it makes sense (listing, stat).
@@ -131,7 +145,7 @@ export function createFs({ fetchFn, caps = () => Caps.info(), onChange = null,
     const p = checkPath(path);
     const r = await req(R.read + encodeURIComponent(p), {}, { retry: true });
     if (r.status === 404) return null;
-    if (!r.ok) fail(r, p);
+    if (!r.ok) await fail(r, p);
     return new Uint8Array(await r.arrayBuffer());
   }
   // Bytes [start, end] (inclusive) of a file: a Range read where the backend honours it, else a slice.
@@ -139,7 +153,7 @@ export function createFs({ fetchFn, caps = () => Caps.info(), onChange = null,
     const p = checkPath(path);
     const r = await req(R.read + encodeURIComponent(p), { headers: { Range: 'bytes=' + start + '-' + end } }, { retry: true });
     if (r.status === 404) return null;
-    if (!r.ok) fail(r, p);
+    if (!r.ok) await fail(r, p);
     const b = new Uint8Array(await r.arrayBuffer());
     return r.status === 206 ? b : b.subarray(start, end + 1);
   }
@@ -158,7 +172,7 @@ export function createFs({ fetchFn, caps = () => Caps.info(), onChange = null,
     const p = checkPath(dir, true);
     const r = await req(R.list + encodeURIComponent(p), {}, { retry: true });
     if (r.status === 404) return [];
-    if (!r.ok) fail(r, p);
+    if (!r.ok) await fail(r, p);
     const j = await r.json().catch(() => null);
     return ((j && j.entries) || []).filter((e) => e && typeof e.name === 'string')
       // name/type/size normalised; whatever else the device says (mtime, protected, has_subdirs, trash) passes through
@@ -180,7 +194,7 @@ export function createFs({ fetchFn, caps = () => Caps.info(), onChange = null,
           const { ok, exists, ...rest } = j;
           return { ...rest, size: Number(j.size) || 0 };
         }
-      } else if (!ABSENT.has(r.status)) fail(r, p);
+      } else if (!ABSENT.has(r.status)) await fail(r, p);
     }
     const e = (await listAll(dirOf(p))).find((x) => x.name === nameOf(p));
     if (!e) return null;
@@ -227,8 +241,8 @@ export function createFs({ fetchFn, caps = () => Caps.info(), onChange = null,
       if (madeDirs.has(acc)) continue;
       const r = await req(R.mkdir + encodeURIComponent(acc), { method: 'POST' });
       if (!r.ok && r.status !== 409) {
-        if (r.status === 401 || r.status === 403) fail(r, acc);
-        if (!(await exists(acc).catch(() => false))) fail(r, acc);
+        if (r.status === 401 || r.status === 403) await fail(r, acc);
+        if (!(await exists(acc).catch(() => false))) await fail(r, acc);
       }
       madeDirs.add(acc);
     }
@@ -241,7 +255,7 @@ export function createFs({ fetchFn, caps = () => Caps.info(), onChange = null,
       const t = await r.text().catch(() => '');
       if (/free space|no space|disk full|ENOSPC/i.test(t)) throw new FsError('no-space', what, 500);
     }
-    fail(r, what);
+    await fail(r, what);
   }
   async function post(url, body) {
     const r = await req(url, { method: 'POST', body }, { ms: Math.max(timeoutMs, 120000) });
@@ -362,7 +376,7 @@ export function createFs({ fetchFn, caps = () => Caps.info(), onChange = null,
         await remove(tmp).catch(() => {});
         if (ABSENT.has(r.status)) noMove = true;
         if (ABSENT.has(r.status) || r.status === 403) { await upload(p, bytes, null, info); changed(p); return { path: p, bytes: size }; }
-        fail(r, p);
+        await fail(r, p);
       }
     }
     const r2 = await moveRaw(tmp, p);
@@ -370,7 +384,7 @@ export function createFs({ fetchFn, caps = () => Caps.info(), onChange = null,
       if (old) await moveRaw(old, p).catch(() => {});       // the previous version goes back where it was
       if (ABSENT.has(r2.status) && !old) { noMove = true; await remove(tmp).catch(() => {}); await upload(p, bytes, null, info); changed(p); return { path: p, bytes: size }; }
       await remove(tmp).catch(() => {});
-      fail(r2, p);
+      await fail(r2, p);
     }
     if (old) await remove(old).catch(() => {});
     changed(p);
@@ -385,7 +399,7 @@ export function createFs({ fetchFn, caps = () => Caps.info(), onChange = null,
     forgetDirs(p);
     const r = await req(R.remove + encodeURIComponent(p), { method: 'POST' });
     if (r.status === 404) return false;
-    if (!r.ok) fail(r, p);
+    if (!r.ok) await fail(r, p);
     changed(p);
     return true;
   }
@@ -401,10 +415,10 @@ export function createFs({ fetchFn, caps = () => Caps.info(), onChange = null,
     if (there) {
       old = joinPath(dirOf(b), tmpName());
       const r = await moveRaw(b, old);
-      if (!r.ok) fail(r, b);
+      if (!r.ok) await fail(r, b);
     }
     const r = await moveRaw(a, b);
-    if (!r.ok) { if (old) await moveRaw(old, b).catch(() => {}); fail(r, a); }
+    if (!r.ok) { if (old) await moveRaw(old, b).catch(() => {}); await fail(r, a); }
     if (old) await remove(old).catch(() => {});
     forgetDirs(a);
     changed(a); changed(b);
@@ -419,7 +433,7 @@ export function createFs({ fetchFn, caps = () => Caps.info(), onChange = null,
       await mkdirp(dirOf(b));
       const r = await req(R.copy + encodeURIComponent(a) + '&to=' + encodeURIComponent(b), { method: 'POST' }, { ms: 120000 });
       if (r.ok) { changed(b); return { path: b }; }
-      if (!ABSENT.has(r.status)) fail(r, a);
+      if (!ABSENT.has(r.status)) await fail(r, a);
     }
     const bytes = await read(a);
     if (bytes == null) throw new FsError('not-found', a);

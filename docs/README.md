@@ -19,6 +19,7 @@ Start with **[core.md](core.md)**: how to write an app once for every device, an
 | [build.md](build.md) | building the web OS for one edition (`tools/build.py`, `profiles/`) |
 | [compatibility.md](compatibility.md) | the promise to devices on old firmware, and the checks before a release |
 | [migrations.md](migrations.md) | moving stored data to a new format without losing any |
+| [testing.md](testing.md) | the test layers, what each covers on which edition, how to run them |
 | [../contract/README.md](../contract/README.md) | the `/api` contract every backend serves, and conformance tests |
 
 ## History

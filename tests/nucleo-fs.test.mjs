@@ -213,3 +213,12 @@ test('two saves of the same file at once: both land in order, nothing left behin
     assert.deepEqual([...d.files.keys()], ['/data/n.txt'], dialect);
   }
 });
+
+test('an error carries what the device itself said (its JSON error, or a short message)', async () => {
+  const answers = { '/api/fs/list': () => new Response('{"ok":false,"error":"r2_locked"}', { status: 403 }),
+    '/api/fs/read': () => new Response('protected system file', { status: 403 }) };
+  const fs = createFs({ fetchFn: async (u) => (answers[new URL(u, 'http://d').pathname] || (() => new Response('', { status: 500 })))(),
+    caps: async () => ({ caps: [], limits: {} }) });
+  await assert.rejects(fs.list('/r2/Foto'), (e) => e.code === 'denied' && e.status === 403 && e.reason === 'r2_locked');
+  await assert.rejects(fs.read('/system/x'), (e) => e.code === 'denied' && e.reason === 'protected system file');
+});
