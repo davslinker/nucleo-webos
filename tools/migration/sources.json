@@ -6,7 +6,7 @@
       "shell": "web/shell",
       "apps": "apps",
       "apps_layout": "www",
-      "merged": "345ada66",
+      "merged": "4299130f",
       "ref": "main",
       "switch": {
         "branch": "switch-to-nucleo-webos",
@@ -18,7 +18,7 @@
       "shell": "nucleos-webos/shell",
       "apps": "nucleos-webos/apps",
       "apps_layout": "www",
-      "merged": "89da4e8e",
+      "merged": "4eb5a599",
       "ref": "main",
       "switch": {
         "branch": "switch-to-nucleo-webos",
@@ -30,7 +30,7 @@
       "shell": "sd/web",
       "apps": "sd/web/apps",
       "apps_layout": "flat",
-      "merged": "f18f43d4",
+      "merged": "78a80655",
       "ref": "main",
       "switch": {
         "branch": "switch-to-nucleo-webos",

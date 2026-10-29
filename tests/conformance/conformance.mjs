@@ -13,7 +13,8 @@
 
 const VOCAB_URL = new URL('../../contract/capabilities.json', import.meta.url);
 
-export async function runConformance({ base = '', fetchFn = fetch, cookie = '', readOnly = false, vocab = null } = {}) {
+// coreUrl: where this page loads the core file layer from (a browser page of a build: '<base>/nucleo-fs.js').
+export async function runConformance({ base = '', fetchFn = fetch, cookie = '', readOnly = false, vocab = null, coreUrl = '' } = {}) {
   const results = [];
   const rec = (level, name, ok, detail = '') => results.push({ level, name, ok: !!ok, detail: String(detail || '') });
   const headers = cookie ? { cookie } : {};
@@ -122,8 +123,10 @@ export async function runConformance({ base = '', fetchFn = fetch, cookie = '', 
   // same move rule on every edition, big writes, no temporary file left behind. The routes above can each be fine
   // while their combination is not (a move that refuses an existing target, a listing without sizes).
   if (!readOnly) await safe('core file layer', async () => {
-    const { createFs } = await import('../../shell/nucleo-fs.js');
-    const fs = createFs({ fetchFn: (u, o = {}) => fetchFn(base + u, { ...o, headers: { ...headers, ...(o.headers || {}) } }),
+    const { createFs } = await import(coreUrl || '../../shell/nucleo-fs.js');
+    // A build served under a base path (the Web edition's /nucleo/) already has it in the core's routes.
+    const at = (u) => (base && u.startsWith(base + '/') ? u : base + u);
+    const fs = createFs({ fetchFn: (u, o = {}) => fetchFn(at(u), { ...o, headers: { ...headers, ...(o.headers || {}) } }),
       caps: async () => ({ caps: (caps && caps.caps) || [], limits: (caps && caps.limits) || {} }) });
     const dir = '/data/.conformance-fs-' + Math.random().toString(36).slice(2, 8);
     const raw = async () => { const r = await call('GET', '/api/fs/list?path=' + encodeURIComponent(dir)); return (r.json && r.json.entries) || []; };
