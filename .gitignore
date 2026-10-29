@@ -12,3 +12,6 @@ node_modules/
 Thumbs.db
 # unRAR license is not free software: never in this repository (docs/migration/external-resources.json)
 libunrar*
+
+# Git Bash / MSYS crash dumps
+*.stackdump
