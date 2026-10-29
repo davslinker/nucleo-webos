@@ -18,7 +18,7 @@
       "shell": "nucleos-webos/shell",
       "apps": "nucleos-webos/apps",
       "apps_layout": "www",
-      "merged": "705f7271",
+      "merged": "89da4e8e",
       "ref": "main",
       "switch": {
         "branch": "switch-to-nucleo-webos",
@@ -30,7 +30,7 @@
       "shell": "sd/web",
       "apps": "sd/web/apps",
       "apps_layout": "flat",
-      "merged": "0e31362f",
+      "merged": "f18f43d4",
       "ref": "main",
       "switch": {
         "branch": "switch-to-nucleo-webos",
