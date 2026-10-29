@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>App smoke test</title>
+<style>
+  body { font: 14px system-ui, sans-serif; margin: 12px; background: #0b1020; color: #e8eefc; }
+  iframe { width: 960px; height: 640px; border: 1px solid #33477a; }
+  .ok { color: #6fdc8c; } .ko { color: #ff7b7b; }
+  pre { background: #16223f; padding: 8px; border-radius: 6px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<!-- Opens every app of the shell's catalog in turn (same origin, as the shell runs them) and records the
+     JavaScript errors each one throws while it starts: a module that no longer loads, a name left behind by a
+     refactor. python tests/browser/serve.py, then /smoke.html in Chrome; ?apps=a,b for a subset.
+     window.__smoke = { done, results: { id: [errors] } } for a driver. -->
+<p id="state">starting…</p>
+<pre id="out"></pre>
+<div id="host"></div>
+<script type="module">
+  const q = new URLSearchParams(location.search);
+  let ids = (q.get('apps') || '').split(',').filter(Boolean);
+  if (!ids.length) {
+    const cat = await fetch('/app-catalog.json').then((r) => r.json()).catch(() => null);
+    ids = cat && cat.apps ? Object.keys(cat.apps) : [];
+  }
+  const results = {};
+  window.__smoke = { done: false, results };
+  const out = document.getElementById('out');
+  for (const id of ids) {
+    document.getElementById('state').textContent = id + ' (' + (Object.keys(results).length + 1) + '/' + ids.length + ')';
+    const errs = [];
+    const f = document.createElement('iframe');
+    let watched = null;
+    // The frame's window is replaced when the page commits: hook every new one as early as possible.
+    const watch = setInterval(() => {
+      const w = f.contentWindow;
+      if (!w || w === watched) return;
+      watched = w;
+      try {
+        w.addEventListener('error', (e) => { if (e.message) errs.push(String(e.message).slice(0, 160)); });
+        w.addEventListener('unhandledrejection', (e) => errs.push('rejection: ' + String((e.reason && (e.reason.message || e.reason)) || '').slice(0, 160)));
+      } catch {}
+    }, 2);
+    f.src = '/apps/' + id + '/';
+    document.getElementById('host').appendChild(f);
+    await new Promise((r) => { f.onload = r; setTimeout(r, 8000); });
+    await new Promise((r) => setTimeout(r, 2000));
+    clearInterval(watch);
+    // network failures of the test device's missing routes are not the app's fault: keep script errors only
+    results[id] = errs.filter((m) => !/Failed to fetch|NetworkError|status of 404/i.test(m));
+    out.innerHTML += `<span class="${results[id].length ? 'ko' : 'ok'}">${results[id].length ? 'KO' : 'ok'}  ${id}</span>${results[id].length ? '  ' + results[id].join(' | ').replace(/</g, '&lt;') : ''}\n`;
+    f.remove();
+  }
+  const bad = Object.entries(results).filter(([, e]) => e.length);
+  document.getElementById('state').textContent = bad.length ? bad.length + ' app(s) with errors' : 'every app started without a script error';
+  window.__smoke.done = true;
+</script>
+</body>
+</html>

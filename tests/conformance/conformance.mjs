@@ -118,6 +118,47 @@ export async function runConformance({ base = '', fetchFn = fetch, cookie = '', 
     rec('required', 'POST /api/fs/delete (empty folder)', del2.status === 200, del2.status);
   });
 
+  // The core file layer (shell/nucleo-fs.js) on THIS backend: what every app relies on — the atomic replace, the
+  // same move rule on every edition, big writes, no temporary file left behind. The routes above can each be fine
+  // while their combination is not (a move that refuses an existing target, a listing without sizes).
+  if (!readOnly) await safe('core file layer', async () => {
+    const { createFs } = await import('../../shell/nucleo-fs.js');
+    const fs = createFs({ fetchFn: (u, o = {}) => fetchFn(base + u, { ...o, headers: { ...headers, ...(o.headers || {}) } }),
+      caps: async () => ({ caps: (caps && caps.caps) || [], limits: (caps && caps.limits) || {} }) });
+    const dir = '/data/.conformance-fs-' + Math.random().toString(36).slice(2, 8);
+    const raw = async () => { const r = await call('GET', '/api/fs/list?path=' + encodeURIComponent(dir)); return (r.json && r.json.entries) || []; };
+    try {
+      await fs.write(dir + '/sub/doc.txt', 'one');
+      rec('required', 'core: write makes the folders', (await fs.readText(dir + '/sub/doc.txt')) === 'one');
+      await fs.write(dir + '/sub/doc.txt', 'two ✓ longer');
+      rec('required', 'core: atomic replace of an existing file', (await fs.readText(dir + '/sub/doc.txt')) === 'two ✓ longer');
+      const left = (await (async () => { const r = await call('GET', '/api/fs/list?path=' + encodeURIComponent(dir + '/sub')); return (r.json && r.json.entries) || []; })()).map((e) => e.name);
+      rec('required', 'core: no temporary file left after a replace', left.length === 1 && left[0] === 'doc.txt', left.join(','));
+      await Promise.all([fs.write(dir + '/q.txt', 'a'), fs.write(dir + '/q.txt', 'b'), fs.write(dir + '/q.txt', 'c')]);
+      rec('required', 'core: saves of one file at once land in order', (await fs.readText(dir + '/q.txt')) === 'c');
+      await fs.write(dir + '/x.txt', 'X');
+      let refused = false;
+      try { await fs.move(dir + '/x.txt', dir + '/q.txt'); } catch (e) { refused = e.code === 'exists'; }
+      rec('required', 'core: move onto an existing file is refused without overwrite', refused);
+      await fs.move(dir + '/x.txt', dir + '/q.txt', { overwrite: true });
+      rec('required', 'core: move with overwrite replaces it', (await fs.readText(dir + '/q.txt')) === 'X' && !(await fs.exists(dir + '/x.txt')));
+      const big = new Uint8Array(300 * 1024).map((_, i) => (i * 31) & 255);
+      await fs.write(dir + '/big.bin', big);
+      const back = await fs.read(dir + '/big.bin');
+      rec('required', 'core: a 300 KB write reads back identical' + ((caps && caps.caps || []).includes('fs.append') ? ' (resumable appends)' : ''),
+        !!back && back.byteLength === big.byteLength && back.every((v, i) => v === big[i]), back ? back.byteLength : 'null');
+      const st = await fs.stat(dir + '/big.bin');
+      rec('required', 'core: stat gives type and size', !!st && st.type === 'file' && st.size === big.byteLength, JSON.stringify(st));
+      rec('required', 'core: uniquePath counts up', (await fs.uniquePath(dir, 'q.txt')) === dir + '/q (2).txt');
+      rec('required', 'core: a missing file reads as null, a missing folder lists as []',
+        (await fs.read(dir + '/nope')) === null && (await fs.list(dir + '/nope')).length === 0);
+    } finally {
+      for (const p of [dir + '/sub/doc.txt', dir + '/sub', dir + '/q.txt', dir + '/x.txt', dir + '/big.bin']) await fs.remove(p).catch(() => {});
+      for (const e of await raw().catch(() => [])) await call('POST', '/api/fs/delete?path=' + encodeURIComponent(dir + '/' + e.name)).catch(() => {});
+      await call('POST', '/api/fs/delete?path=' + encodeURIComponent(dir)).catch(() => {});
+    }
+  });
+
   const failed = results.filter((r) => r.level === 'required' && !r.ok);
   return { ok: failed.length === 0, caps, results };
 }

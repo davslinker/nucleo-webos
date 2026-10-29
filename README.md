@@ -10,15 +10,18 @@ NucleoOS edition implements. One source, every edition:
 | [NucleoOS P4](https://github.com/indecenti/NucleoOS-P4) | Guition ESP32-P4 7" | firmware, C++ |
 | [NucleoOS Web](https://github.com/Index-Hub/NucleoOS-Web) | any browser | service worker |
 
-> **Status: being set up.** The shell and apps are being merged here from the three editions
-> that carry a copy today. Until that is done, the editions keep their own copies.
+Every edition runs this web OS from its pinned copy (`webos.lock`, `tools/webos-sync.py`), so an app written
+here runs on all of them. **To write one, start with [docs/core.md](docs/core.md)**: the core modules (files,
+OS services, strings, capabilities) carry every difference between the devices; the documentation index is
+[docs/README.md](docs/README.md).
 
 ## How it fits together
 
 - **`contract/`**: the `/api` specification and the capabilities schema (`/api/system/caps`).
   A backend that passes `conformance/` can run this web OS.
 - **`shell/`, `apps/`, `i18n/`, `icons/`**: the code every edition shares, in five languages
-  (it, en, es, fr, de).
+  (it, en, es, fr, de). The core modules apps build on are in `shell/`: `nucleo-fs.js` (files),
+  `nucleo-shell.js` (the OS around an app), `nucleo-app.js` (store apps), `nucleo-i18n.js`, `nucleo-caps.js`.
 - **`profiles/`**: what each edition includes and how it is built (apps, base path, compression,
   size budgets).
 - **`overlays/`**: the few files that must differ per edition. The number should only go down.

@@ -43,7 +43,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def static(self, path):
-        if path in ("/harness.html", "/probe.html"):
+        if path in ("/harness.html", "/probe.html", "/smoke.html"):
             f = HERE / path[1:]
         elif path.startswith("/apps/"):
             parts = path.split("/")[2:]
@@ -109,6 +109,23 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if u.path == "/api/fs/write" and f:
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_bytes(body)
+            return self.send(200, b"ok")
+        if u.path == "/api/fs/delete" and f:
+            if f.is_file():
+                f.unlink()
+            elif f.is_dir() and not any(f.iterdir()):     # like the devices: a file or an EMPTY folder
+                f.rmdir()
+            else:
+                return self.send(404 if not f.exists() else 409, b"not found" if not f.exists() else b"not empty")
+            return self.send(200, b"ok")
+        if u.path == "/api/fs/move":
+            a, b = sd_path(q.get("from", [""])[0]), sd_path(q.get("to", [""])[0])
+            if not a or not b or not a.is_file():
+                return self.send(404, b"not found")
+            if b.exists():                                 # like the Handheld: no silent replace
+                return self.send(400, b"destination exists")
+            b.parent.mkdir(parents=True, exist_ok=True)
+            a.rename(b)
             return self.send(200, b"ok")
         if u.path == "/api/fs/mkdir" and f:
             f.mkdir(parents=True, exist_ok=True)

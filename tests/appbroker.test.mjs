@@ -66,7 +66,8 @@ test('a forged app id cannot widen the root', () => {
 
 test('the method vocabulary is a closed set, gated by declaration', () => {
   assert.deepEqual(METHODS, ['fs.read', 'fs.write', 'fs.list', 'notify', 'sys.info', 'sys.status', 'ai.ask', 'ai.complete',
-    'app.i18n', 'kv.get', 'kv.set', 'kv.remove', 'kv.all', 'sys.caps', 'file.save', 'file.open', 'file.launch']);
+    'app.i18n', 'kv.get', 'kv.set', 'kv.remove', 'kv.all', 'sys.caps', 'file.save', 'file.open', 'file.launch', 'file.write',
+    'appfs.read', 'appfs.write', 'appfs.list', 'appfs.remove']);
   assert.equal(methodAllowed('fs.read', APP), true);
   assert.equal(methodAllowed('notify', APP), false, 'notify needs system.notify');
   assert.equal(methodAllowed('notify', ['system.notify']), true);
@@ -119,7 +120,7 @@ test('a denied path never reaches the network', async () => {
 
 test('an allowed read is served, and only the declared path is fetched', async () => {
   let url = null;
-  const h = harness({ id: 'todo', permissions: APP }, async (u) => { url = u; return { ok: true, text: async () => '[1,2]' }; });
+  const h = harness({ id: 'todo', permissions: APP }, async (u) => { url = u; return new Response('[1,2]'); });
   const r = await h.call('fs.read', { path: '/data/apps/todo/items.json' });
   assert.equal(r.ok, true);
   assert.equal(r.content, '[1,2]');
@@ -138,7 +139,7 @@ test('brokered calls are SERIALISED — the device never sees two at once', asyn
   const fetchFn = async () => {
     live++; peak = Math.max(peak, live);
     await new Promise((r) => setTimeout(r, 5));
-    live--; return { ok: true, text: async () => 'x' };
+    live--; return new Response('x');
   };
   const source = { postMessage() {} };
   const handler = createBroker({ fetchFn, findApp: () => ({ id: 'todo', permissions: APP }) });
@@ -383,8 +384,9 @@ test('file.save with the Save sheet: the sheet decides, a cancel writes nothing,
   const r = await call({ name: 'out.pdf', data: new Uint8Array(5) });
   assert.deepEqual(r && { ok: r.ok, where: r.where, name: r.name }, { ok: true, where: 'device', name: 'out.pdf' });
   assert.equal('path' in r, false, 'the app is not told where on the device');
+  assert.match(r.handle, /^h[0-9a-f]{32}$/, 'a handle for "Save" next time, instead of the path');
   assert.deepEqual(seen[0], { id: 'x', name: 'out.pdf', mime: 'application/pdf', len: 5 });
-  assert.deepEqual(changed, ['/data/Documents/out.pdf']);
+  assert.deepEqual(changed, [], 'the sheet writes through the core file layer, which reports its own changes');
   answer = null;
   assert.equal((await call({ name: 'out.pdf', data: 'x' })).error, 'cancelled');
   // a second sheet while one is up is refused, not queued

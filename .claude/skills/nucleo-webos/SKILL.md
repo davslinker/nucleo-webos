@@ -36,19 +36,22 @@ must keep working and keep updating. Every rule below exists because of that.
 6. **App versions only go up**, above anything any edition shipped (`tools/app_versions.py`).
 7. **Channel apps are born sandboxed**: no localStorage, no module imports from `/…`, no direct `/api`;
    use `/nucleo-app.js` (`NucleoApp.kv`, `.t`, `.caps`, `.onLang`, `.onTheme`) — `docs/sandboxed-apps.md`.
-8. **Five languages** (it, en, es, fr, de) for every user-facing string, same keys in all five files.
+8. **The disk through one layer.** System apps and the shell use `import fs from '/nucleo-fs.js'`, store apps
+   `NucleoApp.files`; never `fetch('/api/fs/…')` by hand (atomic replace, space check, resumable writes and
+   one error vocabulary live there, `docs/files.md`). `tests/files-layer.test.mjs` refuses new direct calls.
+9. **Five languages** (it, en, es, fr, de) for every user-facing string, same keys in all five files.
    Text shown to the user or sent to a model says **"the device"** (il dispositivo, el dispositivo,
    l'appareil, das Gerät), never an edition's name or its hardware (no "Cardputer", no "512 KB"): the same
    text runs on every edition (`tests/neutral-wording.test.mjs`). Only a format named after a screen
    ("Cardputer 240×135") keeps the name.
-9. **Licensing**: own code is AGPL-3.0-or-later with an SPDX header; third-party code stays in `vendor/`,
+10. **Licensing**: own code is AGPL-3.0-or-later with an SPDX header; third-party code stays in `vendor/`,
    `emulatorjs/`, `vosk/` with its license and a row in `THIRD_PARTY.md`; nothing non-free (libunrar is
    kept out on purpose); contributions only under the CLA. Do not edit LICENSE, COMMERCIAL.md, CLA.md,
    TRADEMARKS.md unless the owner asks.
-10. **No secrets or personal data, ever** — not in code, comments, examples or commits.
+11. **No secrets or personal data, ever** — not in code, comments, examples or commits.
     `tools/check_secrets.py` runs before every commit (pre-commit hook) and in CI; the owner's private
     word list lives outside every repo (`~/.nucleo/sensitive-words.txt`).
-11. **Commits** are authored by the owner's git identity only: no Claude/Anthropic attribution anywhere.
+12. **Commits** are authored by the owner's git identity only: no Claude/Anthropic attribution anywhere.
     Never push without the owner's explicit go-ahead.
 
 ## Before calling a change done

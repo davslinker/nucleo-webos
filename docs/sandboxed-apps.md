@@ -49,8 +49,12 @@ So such an app reaches the OS only through the shell's broker (`shell/appbroker.
 | `file.open` `{types, multiple}` | the files the user picked in the shell's **Open sheet**: `[{name, data, where}]` (`where`: `device` or `local`), never a path | types: up to 16 extensions; 64 MB per file, 32 files; one sheet at a time (`busy`); `cancelled` when the user closes it |
 | `file.save` `{name, data}` | the shell's **Save sheet**: the user picks a folder of the device or the download; `{name, where}` | name: no path, extension pdf/png/jpg/jpeg/webp/txt/csv/json/md; data: bytes or text, 64 MB. A shell from before the sheet downloads at once (one save every 1.5 s); one from before `file.save` answers `denied: file.save`: say so, do not fail silently |
 | `file.launch` | the file the user opened the app WITH (desktop, File Commander, Recent: `openFile` in the shell), `{name, data}` or `null` | only while the app's frame still shows that file; an app-supplied path is ignored |
+| `file.write` `{handle, data}` | "Save": rewrites the file a handle stands for (from `file.open`, `file.save` to the device or `file.launch`), no sheet | handles are per app and per shell session; another app's handle, or a path, is `bad handle`; 64 MB |
+| `appfs.read|write|list|remove` `{name, data}` | the app's own binary files in `/data/apps/<id>/files/` | flat names `[A-Za-z0-9][A-Za-z0-9._-]*`, 16 MB per file, 512 files, 64 MB in all |
 
 ### Files, the same on every edition
+
+The whole picture, system apps included: `docs/files.md`.
 
 `NucleoApp.files.open({ types, multiple })`, `.save(name, data)` and `.launched()` wrap the three methods
 above (null = cancelled). The sheets are `shell/filedialog.js`: the device side browses `/data` through

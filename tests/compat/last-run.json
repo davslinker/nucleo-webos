@@ -2,12 +2,24 @@
  {
   "edition": "cardputer",
   "rev": "v0.2.0",
-  "error": "simulator did not start"
+  "base": "http://127.0.0.1:5599",
+  "core_ok": false,
+  "core_failed": [
+   "GET /api/fs/list of a missing folder \u00e2\u2020\u2019 404"
+  ],
+  "version": "0.1.0",
+  "recognised": true,
+  "source": "fallback",
+  "caps": 21,
+  "claimed_but_missing": [
+   "games.native-save:/api/game/costellazioni/save"
+  ],
+  "sim_log": "[auth] pairing PIN (shown on Cardputer screen): 525767\nNucleoOS device simulator on http://localhost:5599\n"
  },
  {
   "edition": "cardputer",
   "rev": "v0.5.0",
-  "base": "http://127.0.0.1:57723",
+  "base": "http://127.0.0.1:58777",
   "core_ok": true,
   "core_failed": [],
   "version": "0.0.0+0.gnogit",
@@ -21,7 +33,7 @@
  {
   "edition": "cardputer",
   "rev": "v0.7.0",
-  "base": "http://127.0.0.1:53228",
+  "base": "http://127.0.0.1:63619",
   "core_ok": true,
   "core_failed": [],
   "version": "0.0.0+0.gnogit",
@@ -35,7 +47,7 @@
  {
   "edition": "cardputer",
   "rev": "v0.7.2",
-  "base": "http://127.0.0.1:49727",
+  "base": "http://127.0.0.1:64849",
   "core_ok": true,
   "core_failed": [],
   "version": "0.0.0+0.gnogit",
@@ -49,7 +61,21 @@
  {
   "edition": "cardputer",
   "rev": "v0.7.5",
-  "base": "http://127.0.0.1:58965",
+  "base": "http://127.0.0.1:64747",
+  "core_ok": true,
+  "core_failed": [],
+  "version": "0.0.0+0.gnogit",
+  "recognised": true,
+  "source": "fallback",
+  "caps": 21,
+  "claimed_but_missing": [
+   "games.native-save:/api/game/costellazioni/save"
+  ]
+ },
+ {
+  "edition": "cardputer",
+  "rev": "v0.8.0",
+  "base": "http://127.0.0.1:59616",
   "core_ok": true,
   "core_failed": [],
   "version": "0.0.0+0.gnogit",
@@ -62,40 +88,40 @@
  },
  {
   "edition": "handheld",
-  "rev": "bc3393c",
-  "base": "http://127.0.0.1:62406",
+  "rev": "670fc59",
+  "base": "http://127.0.0.1:50833",
   "core_ok": true,
   "core_failed": [],
   "version": "3.1.0",
   "recognised": true,
-  "source": "fallback",
-  "caps": 26,
+  "source": "device",
+  "caps": 25,
   "claimed_but_missing": []
  },
  {
   "edition": "handheld",
-  "rev": "f7921cd",
-  "base": "http://127.0.0.1:56237",
+  "rev": "92ffb06",
+  "base": "http://127.0.0.1:63621",
   "core_ok": true,
   "core_failed": [],
   "version": "3.1.0",
   "recognised": true,
   "source": "fallback",
-  "caps": 26,
+  "caps": 27,
   "claimed_but_missing": [
    "peers:/api/peers"
   ]
  },
  {
   "edition": "handheld",
-  "rev": "4d77fff",
-  "base": "http://127.0.0.1:55315",
+  "rev": "ba869a5",
+  "base": "http://127.0.0.1:56068",
   "core_ok": true,
   "core_failed": [],
   "version": "3.1.0",
   "recognised": true,
   "source": "fallback",
-  "caps": 26,
+  "caps": 27,
   "claimed_but_missing": [
    "games.roms:/api/roms/systems",
    "peers:/api/peers",

@@ -151,6 +151,25 @@ class Builds(unittest.TestCase):
                 sw = "/".join(x for x in (self.prof[ed]["shell_dir"], "shell.js") if x)
                 self.assertIn(sw + ".gz", self.files[ed])
 
+    def test_core_modules_ship_on_every_edition(self):
+        # The layers every app builds on (docs/core.md): an edition without one of them has apps that cannot
+        # load. Where the device serves compressed twins (Cardputer, P4) each has its .gz too.
+        core = ["nucleo-fs.js", "nucleo-shell.js", "filedialog.js", "nucleo-app.js", "nucleo-caps.js", "nucleo-i18n.js", "appbroker.js"]
+        for ed in EDITIONS:
+            with self.subTest(ed):
+                for m in core:
+                    path = "/".join(x for x in (self.prof[ed]["shell_dir"], m) if x)
+                    self.assertIn(path, self.files[ed], m)
+                    if self.prof[ed].get("gzip") and ".js" in self.prof[ed]["gzip"]["ext"]:
+                        self.assertIn(path + ".gz", self.files[ed], m + " twin")
+
+    def test_store_only_apps_are_never_built_in(self):
+        # A Store app (store.json, published to the web channel) is installed from the Store; built in, it would cost
+        # every device its size (the PDF Editor is ~2 MB) and pin a version the Store could no longer update.
+        for ed in EDITIONS:
+            with self.subTest(ed):
+                self.assertNotIn("pdf-editor", set(os.listdir(self.apps_dir(ed))))
+
     def test_app_catalog_lists_exactly_the_shipped_apps(self):
         # the shell trusts only the apps in this catalog: a shipped app missing from it runs sandboxed and broken
         for ed in EDITIONS:

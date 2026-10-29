@@ -64,3 +64,8 @@ le correzioni alla web OS si fanno **qui**, mai nelle copie dei prodotti.
 - Fase 4 fatta il 28/10/2026: Cardputer (NucleoOs), P4 e Handheld usano la web OS comune, su `main` con
   `webos.lock` + `tools/webos-sync.py` (profili `cardputer`/`p4`/`handheld`; il P4 tiene fuori i pacchetti pesanti,
   che le app scaricano dal CDN). NucleoOS-Web si rigenera dall'Handheld. Le copie nei prodotti non si toccano a mano.
+- Core delle app (28-29/10/2026): il disco passa SOLO da `shell/nucleo-fs.js` (scrittura atomica, spazio, a pezzi,
+  code per percorso, stesso "sposta" su ogni edizione) e da `NucleoApp.files` per le app dello store (finestra
+  Apri/Salva unica `shell/filedialog.js`, handle, cartella privata); `tests/files-layer.test.mjs` rifiuta nuove
+  chiamate dirette. L'OS intorno a un'app di sistema è `shell/nucleo-shell.js` (tema, stato, apri app/file,
+  finestre di dialogo, appunti). Guida unica: `docs/core.md`, indice `docs/README.md`.

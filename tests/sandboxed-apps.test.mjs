@@ -25,9 +25,22 @@ function fakeDevice(files = {}) {
       if (u.pathname === '/api/fs/read') return fs.has(path) ? new Response(fs.get(path)) : new Response('no', { status: 404 });
       if (u.pathname === '/api/fs/write') {
         if (failWrites) return new Response('full', { status: 507 });
-        fs.set(path, String(opts.body)); return new Response('ok');
+        fs.set(path, typeof opts.body === 'string' ? opts.body : await new Response(opts.body).text()); return new Response('ok');
       }
       if (u.pathname === '/api/fs/mkdir') return new Response('ok');
+      // what the core file layer (nucleo-fs.js) needs for its atomic replace
+      if (u.pathname === '/api/fs/list') {
+        const dir = path.replace(/\/+$/, '');
+        const entries = [...fs.keys()].filter((k) => k.startsWith(dir + '/') && !k.slice(dir.length + 1).includes('/'))
+          .map((k) => ({ name: k.slice(dir.length + 1), type: 'file', size: new TextEncoder().encode(fs.get(k)).byteLength }));
+        return Response.json({ entries });
+      }
+      if (u.pathname === '/api/fs/move') {
+        const from = u.searchParams.get('from'), to = u.searchParams.get('to');
+        if (!fs.has(from) || fs.has(to)) return new Response('no', { status: 400 });
+        fs.set(to, fs.get(from)); fs.delete(from); return new Response('ok');
+      }
+      if (u.pathname === '/api/fs/delete') return fs.delete(path) ? new Response('ok') : new Response('no', { status: 404 });
       return fs.has(u.pathname) ? new Response(fs.get(u.pathname)) : new Response('no', { status: 404 });
     } finally { inflight--; }
   };
@@ -194,4 +207,46 @@ test('pushed events carry only what they name', () => {
   assert.deepEqual(brokerEvent('lang', { lang: 'fr' }), { type: 'nucleo.broker.event', event: 'lang', lang: 'fr' });
   assert.deepEqual(brokerEvent('theme', { theme: themeInfo({ theme: 'dark', accent: '#abcdef', fontSize: '15px' }) }),
     { type: 'nucleo.broker.event', event: 'theme', theme: { mode: 'dark', accent: '#abcdef', fontSize: '15px' } });
+});
+
+// ── file.write handles and appfs.*: through the core file layer ─────────────────────────────────────────
+test('file.write: only a handle the user granted to THIS app writes, and only that file', async () => {
+  const dev = fakeDevice({ '/data/Documents/a.pdf': 'old' });
+  const apps = new Map();
+  const broker = createBroker({ fetchFn: dev.fetchFn, findApp: (src) => apps.get(src) || null,
+    pickOpen: async () => [{ name: 'a.pdf', bytes: new TextEncoder().encode('old').buffer, path: '/data/Documents/a.pdf' }] });
+  const frame = (id) => {
+    const replies = new Map(); let n = 0;
+    const src = { postMessage: (m) => replies.set(m.id, m) };
+    apps.set(src, { id, permissions: [] });
+    return async (method, args) => { const id2 = ++n; await broker({ data: { type: 'nucleo.broker', id: id2, method, args }, source: src }); return replies.get(id2); };
+  };
+  const pdf = frame('pdf-editor'), other = frame('scoreboard');
+  const opened = await pdf('file.open', { types: ['pdf'] });
+  const h = opened.files[0].handle;
+  assert.match(h, /^h[0-9a-f]{32}$/);
+  assert.equal((await other('file.write', { handle: h, data: 'stolen' })).error, 'bad handle', 'another app cannot use it');
+  assert.equal((await pdf('file.write', { handle: 'h' + '0'.repeat(32), data: 'x' })).error, 'bad handle');
+  assert.equal((await pdf('file.write', { handle: '/data/Documents/a.pdf', data: 'x' })).error, 'bad handle', 'a path is not a handle');
+  const ok = await pdf('file.write', { handle: h, data: 'new signed' });
+  assert.deepEqual([ok.ok, ok.name, ok.where], [true, 'a.pdf', 'device']);
+  assert.equal(dev.fs.get('/data/Documents/a.pdf'), 'new signed');
+  assert.deepEqual([...dev.fs.keys()], ['/data/Documents/a.pdf'], 'atomic: no temporary file left');
+});
+
+test('appfs: an app\'s own binary files, confined, bounded and listed', async () => {
+  const dev = fakeDevice({ '/data/apps/other/files/secret.png': 'NOT YOURS' });
+  const call = harness(dev).frame('pdf-editor');
+  for (const name of ['../other/files/secret.png', 'a/b.png', '.hidden', '', null, 'x'.repeat(97)]) {
+    assert.equal((await call('appfs.write', { name, data: 'x' })).error, 'bad name', JSON.stringify(name));
+  }
+  assert.equal((await call('appfs.write', { name: 'firma-1.png', data: new Uint8Array([80, 78, 71, 33]) })).ok, true);   // ASCII: the fake device keeps text
+  assert.equal(dev.fs.has('/data/apps/pdf-editor/files/firma-1.png'), true);
+  const back = await call('appfs.read', { name: 'firma-1.png' });
+  assert.equal(back.data.byteLength, 4);
+  assert.equal((await call('appfs.read', { name: 'nope.png' })).data, null);
+  assert.deepEqual((await call('appfs.list')).entries.map((e) => e.name), ['firma-1.png']);
+  assert.equal((await call('appfs.remove', { name: 'firma-1.png' })).removed, true);
+  assert.deepEqual((await call('appfs.list')).entries, []);
+  assert.equal(dev.fs.get('/data/apps/other/files/secret.png'), 'NOT YOURS');
 });

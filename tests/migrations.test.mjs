@@ -28,10 +28,24 @@ function fakeDevice(files = {}) {
       return fs.has(path) ? new Response(fs.get(path)) : new Response('no', { status: 404 });
     }
     if (u.pathname === '/api/fs/write') {
-      if (fail.write.has(path)) return new Response('full', { status: 507 });
-      fs.set(path, String(opts.body)); return new Response('ok');
+      // a write to the core layer's temporary twin of a failing file fails too (nucleo-fs.js writes atomically)
+      const tmpOfFailing = /\/\.~nfs[a-z0-9]{5}$/.test(path) && [...fail.write].some((f) => f.slice(0, f.lastIndexOf('/')) === path.slice(0, path.lastIndexOf('/')));
+      if (fail.write.has(path) || tmpOfFailing) return new Response('full', { status: 507 });
+      fs.set(path, typeof opts.body === 'string' ? opts.body : await new Response(opts.body).text()); return new Response('ok');
     }
     if (u.pathname === '/api/fs/mkdir') return new Response('ok');
+    if (u.pathname === '/api/fs/list') {
+      const dir = path.replace(/\/+$/, '');
+      const entries = [...fs.keys()].filter((k) => k.startsWith(dir + '/') && !k.slice(dir.length + 1).includes('/'))
+        .map((k) => ({ name: k.slice(dir.length + 1), type: 'file', size: new TextEncoder().encode(fs.get(k)).byteLength }));
+      return Response.json({ entries });
+    }
+    if (u.pathname === '/api/fs/move') {
+      const from = u.searchParams.get('from'), to = u.searchParams.get('to');
+      if (!fs.has(from) || fs.has(to)) return new Response('no', { status: 400 });
+      fs.set(to, fs.get(from)); fs.delete(from); return new Response('ok');
+    }
+    if (u.pathname === '/api/fs/delete') return fs.delete(path) ? new Response('ok') : new Response('no', { status: 404 });
     return new Response('no', { status: 404 });
   };
   return { fs, log, fail, fetchFn, reads: (p) => log.filter((l) => l === 'GET /api/fs/read ' + p).length };
