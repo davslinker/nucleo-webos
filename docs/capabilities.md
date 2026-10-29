@@ -57,7 +57,7 @@ The edition columns show the newest firmware; older releases are in `shell/caps-
 | `games.native-save` | saves shared with a native game | `/api/game/costellazioni/save` | x |  |  |  | - | games |
 | `games.play` | start a ROM on the device's own emulator (Solo boot) | `/api/play` |  |  |  |  | - | - |
 | `games.roms` | ROM management | `/api/roms/systems`, `/api/roms/*` |  | x |  | x | roms | - |
-| `host.session` | the web OS runs behind a hosting server's own sign-in (a hosted edition: password + passkey): the power menu offers Sign out, which ends the server session and clears everything the site left in this browser, and Lock, a real lock the server enforces until the passkey signs again (/api/host/*) | `/api/host/session` |  |  |  |  | - | - |
+| `host.session` | the web OS runs behind a hosting server's own sign-in (a hosted edition: password + passkey): the power menu offers Sign out, which ends the server session and clears everything the site left in this browser, and Lock, a real lock the server enforces until the passkey signs again (/api/host/*) | `/api/host/session` |  |  |  | x | - | - |
 | `mail.smtp` | send e-mail from the device | `/api/mail/send` | x | x |  |  | mail | - |
 | `net.proxy` | fetch a URL through the device | `/api/proxy` | x |  |  |  | - | browser |
 | `ota` | any update of the device software (ota.firmware or ota.package) | `/api/ota`, `/api/update` | x | x |  |  | updates | - |

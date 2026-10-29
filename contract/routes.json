@@ -906,6 +906,18 @@
    "/api/gamemode": [
     "ANY"
    ],
+   "/api/host/lock": [
+    "ANY"
+   ],
+   "/api/host/session": [
+    "ANY"
+   ],
+   "/api/host/unlock": [
+    "ANY"
+   ],
+   "/api/host/unlock/options": [
+    "ANY"
+   ],
    "/api/lang": [
     "ANY"
    ],
@@ -1282,6 +1294,21 @@
    "settings",
    "system-monitor",
    "terminal"
+  ],
+  "/api/host": [
+   "shell"
+  ],
+  "/api/host/lock": [
+   "shell"
+  ],
+  "/api/host/session": [
+   "shell"
+  ],
+  "/api/host/unlock": [
+   "shell"
+  ],
+  "/api/host/unlock/options": [
+   "shell"
   ],
   "/api/ir": [
    "terminal"
