@@ -1,9 +1,0 @@
-{
-  "requires": [
-    "runtime.service"
-  ],
-  "uses": [
-    "device.ir"
-  ],
-  "notes": "Manifest-only Cardputer service app (runtime: service, entry_service automation_main): needs the Cardputer's native service micro-VM; subscribes to ir.received. runtime.service is a NEW capability name (no existing one fits)."
-}

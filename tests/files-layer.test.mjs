@@ -10,15 +10,17 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
-const ROUTE = /\/api\/fs\/(read|write|list|mkdir|delete|move|copy|stat|mounts)\b/;
+// Also a route built by concatenation ('/api/fs/' + op), which the first pattern alone never saw.
+const ROUTE = /\/api\/fs\/(read|write|list|mkdir|delete|move|copy|stat|mounts)\b|['"`]\/api\/fs\/['"`]\s*\+/;
 // Files that keep their own access, and why.
 const ALLOWED = new Map([
   ['shell/nucleo-fs.js', 'the layer itself'],
   ['shell/sw.js', 'the service worker routes the requests, it does not make them'],
   ['shell/ai.js', 'the key vault: its own endpoint and rules'],
-  ['shell/ai-keys.js', 'the key vault and the ANIMA workspace behind it'],
   ['shell/migrations.js', 'takes an injected fetchFn so every migration is testable without a browser'],
   ['shell/boot-fetch.js', 'boot reads with their own retries before anything else is loaded'],
+  ['apps/anima/www/fsclient.js', "ANIMA's confined workspace client: a layer of its own, behind the device throttle"],
+  ['apps/agent/www/runtime.js', 'publish_app only: the human-gated write into /apps and the registry, behind the Agent throttle'],
 ]);
 const SKIP_DIR = /(^|[\\/])(vendor|emulatorjs|vosk|node_modules|models)([\\/]|$)/;
 

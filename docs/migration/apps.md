@@ -1,7 +1,7 @@
 # Apps merge (phase 2)
 
 Merged on 2026-10-27 into `apps/`: 55 apps from the three editions, plus `scoreboard` (the first channel
-app). Script: `tools/migration/merge_apps.py`. Sources, git HEAD only:
+app). Script: `tools/migration/merge_apps.py`, removed once the merge was done (git history, 121667b). Sources, git HEAD only:
 
 | Edition | Copy | Commit |
 |---|---|---|
@@ -86,9 +86,8 @@ header (`THIRD_PARTY.md`). `anima/www/edit-replace.js`, a port of MIT code, is
 
 ## Open points
 
-- **Versions**: several apps have the same `version_code` in different editions with different
-  content. At the first release from this repository every app gets a version above the highest
-  any edition shipped, or devices with that number will not update.
+- ~~**Versions**~~ (resolved 2026-10-28, release 0d83be0): every app is above anything an edition shipped;
+  `python tools/app_versions.py check` lists the ones whose code changed since their last shipped version.
 - **`www/wasm/`** in video-player holds decoder sources and build scripts: keep them out of the payload.
 - **Texts that said "Cardputer"** (resolved 2026-10-27, owner's choice: neutral wording): every
   user-visible string and every model prompt now says "the device" (il dispositivo, the device, el
@@ -99,8 +98,7 @@ header (`THIRD_PARTY.md`). `anima/www/edit-replace.js`, a port of MIT code, is
   code values (`data-vs="cardputer"`), i18n key names, comments, and ANIMA recognising "cardputer" in what
   the user types. `tests/neutral-wording.test.mjs` refuses a new one. Recorder's device source got its own
   key (`srcDeviceName`). The three Cardputer-only Settings scenes got es/fr/de.
-  **When the Cardputer switches**: its host tests `anima-live-status`, `games-catalog-i18n` (with
-  `registry/games.json`: Costellazioni's description) and `terminal-commands` still expect the old words.
+  The Cardputer's host tests moved here (`tests/suite/`, ca773ac) with the neutral words.
 - **Two "model on the PC" engines** (CP `ai-engines.js`, HH `pc-llm.js`): both kept, to be unified.
 - **Visible changes**: miei-fatti requires `anima.device`, so the Handheld build would drop it (on HH it
   only shows a neutral "pending" state). updates requires `ota`, so it leaves P4 and Web. The
@@ -108,21 +106,19 @@ header (`THIRD_PARTY.md`). `anima/www/edit-replace.js`, a port of MIT code, is
   two sources).
 - **nucleo-play fallback** (games): when WebRTC fails it relays over `/api/fs`, ~3 reads and 4 writes per
   second per player: heavy on a Cardputer.
-- **HH-only apps** (console, library, roms, store, cast) and nearby, voice-manager do not detect a
-  missing device themselves: they rely on `requires` keeping them out of other editions' builds.
-- Settings detects the Handheld from `/api/backup/restore` and the Cardputer from `ota.running`:
-  replace with `/api/system/caps` in phase 3.
+- ~~HH-only apps not detecting a missing device~~ and ~~Settings detecting editions by probes~~ (resolved in
+  phase 3): every one decides with `Caps.has()` and says "not available on this device"
+  (`contract/README.md`, "Probes replaced").
 
 Detailed logs (every hunk, every decision) were kept outside the repository during the merge; the
 decisions that matter are in this file and in each app's `caps.json`.
 
 ## Catch-ups
 
-An edition keeps editing its own copy until it switches (phase 4). `python tools/migration/drift.py`
-says what it committed since its last merge (`tools/migration/sources.json`); `catchup.py EDITION`
-brings it in with the same 3-way method; `drift.py --record EDITION` moves the mark. Uncommitted work
-is never taken: it waits in `PENDING.md`. **No edition switches while drift.py reports committed
-changes of any edition.**
+Every edition switched (phase 4, 2026-10-28): `tools/migration/sources.json` marks them `switched` and
+`python tools/migration/drift.py` only reports which nucleo-webos commit each `webos.lock` pins. For an edition
+that ever edits its copy again: `catchup.py EDITION` brings the change in with the same 3-way method and
+`drift.py --record EDITION` moves the mark; uncommitted work is never taken, it waits in `PENDING.md`.
 
 | Date | Edition | From → to | What came in | Notes |
 |---|---|---|---|---|

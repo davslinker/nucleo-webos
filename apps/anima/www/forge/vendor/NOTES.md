@@ -4,8 +4,8 @@ Offline-first runtime libs for the M4 (local-LLM) engines, served from the SD by
 Resolution is **SD-first → CDN fallback** via `forge/lib-resolver.js` (a HEAD probe decides per file,
 so a partially-provisioned SD still works online). Host-gated by `forge-lib-resolver.test.mjs`.
 
-- **web-llm.js** — `@mlc-ai/web-llm` flattened ESM bundle (jsdelivr `+esm`). `forge-demo.html` →
-  `importWebLLM` imports this LOCALLY first, CDN only if absent. Removes the 6 MB lib CDN dependency.
+- **web-llm.js** — `@mlc-ai/web-llm` flattened ESM bundle (jsdelivr `+esm`). `importWebLLM`
+  imports this LOCALLY first, CDN only if absent. Removes the 6 MB lib CDN dependency.
 - **Qwen2-0.5B-Instruct-q4f16_1_cs1k-webgpu.wasm** — the per-model WebLLM `model_lib` for
   `Qwen2.5-Coder-0.5B-Instruct-q4f16_1-MLC` (the cs1k base lib, v0_2_84). `createWebLLM` builds the
   appConfig through `webllmAppConfig()` which overrides `model_lib` to this local file when present.

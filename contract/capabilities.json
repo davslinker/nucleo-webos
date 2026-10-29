@@ -382,6 +382,29 @@
       "markers": [
         "/api/wifi/scan"
       ]
+    },
+    "downloads.companion": {
+      "what": "the device serves the companion apps at /downloads/ (NucleoConnect for Windows, NucleoMind for Android); shipped by every Cardputer release since 0.2.0",
+      "markers": [],
+      "only": [
+        "cardputer"
+      ]
+    },
+    "cloud.archive": {
+      "what": "the encrypted cloud archive (Cloudflare R2 or any S3-compatible bucket): the /r2 drive of the core file layer, encrypted in the browser, one archive per user (docs/cloud-archive.md)",
+      "markers": [
+        "/api/archive/status"
+      ]
+    },
+    "users.multi": {
+      "what": "accounts with an administrator: each signed-in user has their own /data and settings, routes are allowed by role (contract/roles.json, docs/multiuser.md)",
+      "markers": [
+        "/api/users"
+      ]
+    },
+    "users.quota": {
+      "what": "a disk quota per user: a write that would go over it answers 507 (no-space)",
+      "markers": []
     }
   }
 }

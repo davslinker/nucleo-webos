@@ -1,0 +1,94 @@
+{
+ "format": 1,
+ "lang": "it",
+ "topics": [
+  {
+   "id": "desktop",
+   "title": "Desktop, Start e finestre",
+   "md": "Il desktop parte con poche icone: **File Commander**, **Cestino**, **ANIMA** e **Guida**. Tutte le altre app sono nel menu **Start**.\n\n## Start\n- Il pulsante in basso a sinistra della barra apre Start. Scrivi subito per cercare app, file e impostazioni.\n- **Aggiunte** mostra le app che hai fissato. **Tutte le app** le elenca per categoria: tocca una categoria per vedere solo quella.\n- In fondo a Start: il tuo nome (o quello del dispositivo), il pulsante **Impostazioni** e il pulsante di **alimentazione** (blocca, esci, riavvia dove il dispositivo lo consente).\n\n## Finestre\n- Trascina la barra del titolo per spostare una finestra; trascinala su un bordo dello schermo per affiancarla.\n- La ✕ la chiude, anche `Ctrl` + `W`. `Esc` non chiude mai una finestra: chiude menu e pannelli del sistema.\n- `Alt` + `Tab` passa da una finestra all'altra.\n\n## Barra delle applicazioni\nLe app aperte compaiono nella barra. Con il tasto destro su un'app in Start puoi fissarla alla barra, a Start o al desktop.\n",
+   "icon": "🖥️"
+  },
+  {
+   "id": "apps",
+   "title": "App e Store",
+   "md": "## Dove sono le app\nTutte le app installate sono in **Start › Tutte le app**, divise per categoria: Sistema, Produttività, Foto musica e video, Giochi, Strumenti, Rete e comunicazione.\n\n## Un'app sul desktop\nTasto destro (o tieni premuto) su un'app in Start, poi **Aggiungi al desktop**. Dallo stesso menu la togli dal desktop, la fissi a Start o alla barra.\n\n## Lo Store\nApri **Store** da Start per avere altre app. Ogni pacchetto è firmato e il sistema controlla la firma prima di installarlo e, dove serve, prima di ogni apertura. Lo Store mostra solo le app adatte a questo dispositivo.\n\nPer togliere un'app installata dallo Store: tasto destro su di lei in Start, poi **Disinstalla**. Le app di sistema non si possono disinstallare.\n",
+   "icon": "🧩",
+   "app": "store"
+  },
+  {
+   "id": "files",
+   "title": "File e Cestino",
+   "md": "## File Commander\n**File Commander** è il gestore dei file: cartelle, copia, sposta, rinomina, anteprime. Aprire un file lo passa all'app associata al suo tipo.\n\n## Il Cestino\n- Un file eliminato da File Commander o dal desktop va nel **Cestino**, da dove puoi ripristinarlo nella sua cartella.\n- Il Cestino tiene gli ultimi 20 elementi: quando ne arriva uno nuovo, il più vecchio viene eliminato davvero.\n- Una cartella eliminata da File Commander non passa dal Cestino: il sistema te lo dice prima di farlo.\n- Dal Cestino puoi **Ripristinare** un elemento o tutti, oppure **Svuotare il cestino** (non si torna indietro).\n\nL'icona del Cestino resta sempre sul desktop: non si può togliere.\n",
+   "icon": "🗂️",
+   "app": "file-commander"
+  },
+  {
+   "id": "settings",
+   "title": "Impostazioni",
+   "md": "Apri **Impostazioni** dal pulsante a forma di ingranaggio in fondo a Start, o da Start › Tutte le app.\n\n- **Aspetto**: tema chiaro o scuro, sfondo, dimensione delle icone.\n- **Rete**: le connessioni del dispositivo, dove può gestirle.\n- **IA / Modelli**: i fornitori e le chiavi per ANIMA, o un modello che gira nel browser.\n- **Account**: le persone che usano il dispositivo, dove ce ne può essere più d'una.\n- **Aggiornamenti**: la versione installata e quelle nuove.\n- **Info**: il dispositivo, la versione, lo spazio.\n\nLa lingua si cambia nelle impostazioni ed è la stessa per tutto il sistema e per tutte le app.\n",
+   "icon": "⚙️",
+   "app": "settings"
+  },
+  {
+   "id": "keyboard",
+   "title": "Scorciatoie da tastiera",
+   "md": "## Sistema\n- `Win` (premuto da solo): apre o chiude Start\n- `Ctrl` + `Spazio`: ANIMA, da qualunque punto\n- `Alt` + `Tab`: passa da una finestra all'altra\n- `Win` + frecce: affianca la finestra attiva\n- `Ctrl` + `Alt` + `L`: blocca lo schermo\n- `Ctrl` + `W`: chiude la finestra attiva\n- `Ctrl` + `Maiusc` + `V`: cronologia degli appunti\n- `Esc`: chiude menu e pannelli del sistema\n\n## Desktop\n- Frecce: si muovono tra le icone; `Invio` apre\n- `F2`: rinomina l'icona selezionata\n- `Canc`: elimina la selezione (i file vanno nel Cestino)\n- `Ctrl` + `A`: seleziona tutto\n\n## Documenti\n- `Ctrl` + `S` salva, `Ctrl` + `Maiusc` + `S` salva con nome, `Ctrl` + `O` apre, `Ctrl` + `N` nuovo\n",
+   "icon": "⌨️"
+  },
+  {
+   "id": "accounts",
+   "title": "Account",
+   "md": "Su questo dispositivo possono lavorare fino a cinque persone, ognuna con il suo account.\n\n## Cosa è di ciascuno\nOgni persona ha i propri documenti, le proprie impostazioni, il proprio desktop, il proprio Cestino e il proprio archivio nel cloud. Nessuno vede i file degli altri.\n\n## Amministratore\nIl primo account è l'amministratore. Da **Impostazioni › Account** crea e toglie gli account, reimposta le password e decide chi è amministratore.\n\n## Entrare e uscire\n- All'apertura il sistema chiede nome e password.\n- Per uscire: pulsante di alimentazione in fondo a Start › **Esci**.\n- Una password data dall'amministratore va cambiata al primo accesso.\n\nDopo alcuni tentativi sbagliati l'accesso si blocca per un po': protegge le password da chi prova a indovinarle.\n",
+   "icon": "👥",
+   "requires": [
+    "users.multi"
+   ]
+  },
+  {
+   "id": "cloud-archive",
+   "title": "Archivio cifrato nel cloud",
+   "md": "Il disco **/r2** in File Commander è il tuo archivio nel cloud.\n\n- I file vengono cifrati nel browser prima di partire: il servizio cloud vede solo dati illeggibili.\n- La password dell'archivio non lascia mai il dispositivo e non si può recuperare: conservala. Alla creazione ricevi una chiave di recupero.\n- Con più account, ognuno ha il suo archivio separato.\n- Se qualcuno riporta l'archivio a una versione vecchia, il sistema se ne accorge e te lo dice.\n",
+   "icon": "☁️",
+   "requires": [
+    "cloud.archive"
+   ]
+  },
+  {
+   "id": "anima",
+   "title": "ANIMA",
+   "md": "**ANIMA** è l'assistente del sistema. Aprila dal desktop o con `Ctrl` + `Spazio` da qualunque punto.\n\n- Risponde a domande, scrive e riassume testi, apre app e file per te.\n- Per funzionare usa un fornitore di IA con la tua chiave (Impostazioni › IA / Modelli) o un modello che gira nel browser, senza che i dati lascino il computer.\n- Prima di fare qualcosa che modifica i tuoi file o il dispositivo, chiede conferma.\n",
+   "icon": "✨",
+   "app": "anima"
+  },
+  {
+   "id": "updates",
+   "title": "Aggiornamenti",
+   "md": "**Impostazioni › Aggiornamenti** mostra la versione installata e controlla se ce n'è una nuova. Quando c'è, il sistema te lo segnala e la installi da lì.\n\n- Un aggiornamento porta insieme sistema, app incluse e questo manuale: il manuale descrive sempre la versione che hai.\n- Le app dello Store si aggiornano dallo Store.\n- I tuoi file e le tue impostazioni restano dove sono.\n",
+   "icon": "⬆️",
+   "any": [
+    "ota",
+    "ota.firmware",
+    "ota.package"
+   ]
+  },
+  {
+   "id": "games",
+   "title": "Giochi",
+   "md": "- **Libreria** raccoglie i giochi del dispositivo, con copertine e ultimi giocati.\n- I giochi recenti compaiono anche in cima a Start e nel pulsante giochi della barra.\n- I salvataggi restano sul dispositivo.\n",
+   "icon": "🎮",
+   "requires": [
+    "games.library"
+   ]
+  },
+  {
+   "id": "terminal",
+   "title": "Terminale",
+   "md": "**Terminale** apre una shell vera sul dispositivo. Serve a chi conosce la riga di comando: i comandi agiscono direttamente sul sistema, senza le protezioni delle app.\n\n- `Ctrl` + `C` interrompe il comando in corso.\n- Le pagine dei comandi del dispositivo, quando ci sono, si trovano in questo manuale sotto **Comandi del terminale**.\n",
+   "icon": "⌨",
+   "app": "terminal",
+   "requires": [
+    "pty"
+   ]
+  }
+ ]
+}

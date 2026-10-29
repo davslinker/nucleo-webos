@@ -24,7 +24,7 @@
 <iframe id="probe" sandbox="allow-scripts" src="/probe.html"></iframe>
 <pre id="log"></pre>
 <script type="module">
-  import { createBroker, brokerEvent, themeInfo } from '/appbroker.js';
+  import { createBroker, brokerEvent, themeInfo, brokerToken, withToken } from '/appbroker.js';
   import { createFileDialog } from '/filedialog.js';
   const state = { lang: 'it', theme: { theme: 'dark', accent: '#4ea1ff', fontSize: '14px' } };
   const appId = (new URLSearchParams(location.search).get('app') || 'scoreboard').replace(/[^a-z0-9-]/g, '');
@@ -55,7 +55,8 @@
   } : {};
   const broker = createBroker({
     ...sheetDeps,
-    findApp: (src) => { for (const [f, app] of frames) if (f.contentWindow === src) return app; return null; },
+    // as shell.js: the frame, and the token of its window (wm.js), or the page it was navigated to gets nothing
+    findApp: (src, e) => { for (const [f, app] of frames) if (f.contentWindow === src) return f.dataset.nb && e && e.data && e.data.nb === f.dataset.nb ? app : (f.dataset.nb ? null : app); return null; },
     getLang: () => state.lang,
     getTheme: () => state.theme,
     // file.save: kept for the test to inspect instead of downloaded
@@ -69,7 +70,9 @@
   window.addEventListener('message', broker);
   // the sheet uses the shell's own styles (os-files, os-dialog-btn)
   if (qs.get('sheet')) document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="/style.css"><style>body{overflow:auto!important}</style>');
-  document.getElementById('app').src = '/apps/' + appId + '/';
+  const appFrame = document.getElementById('app');
+  appFrame.dataset.nb = brokerToken();
+  appFrame.src = withToken('/apps/' + appId + '/', appFrame.dataset.nb);
   const push = (msg) => { for (const f of frames.keys()) f.contentWindow && f.contentWindow.postMessage(msg, '*'); };
   document.getElementById('lang').addEventListener('change', async (e) => { state.lang = e.target.value; await loadStrings(); push(brokerEvent('lang', { lang: state.lang })); });
   document.getElementById('light').addEventListener('change', (e) => { state.theme.theme = e.target.checked ? 'light' : 'dark'; push(brokerEvent('theme', { theme: themeInfo(state.theme) })); });

@@ -1,0 +1,16 @@
+{
+ "_doc": "The user manual shown by the Help app. One Markdown file per topic and language in docs/user/<lang>/<id>.md; this file says the order and when a topic applies to the device: every capability in `requires`, at least one in `any`, the app `app` installed. tools/gen_help.py builds shell/help/<lang>.json from them (--check in CI). Guide: docs/user/README.md.",
+ "topics": [
+  {"id": "desktop", "icon": "🖥️"},
+  {"id": "apps", "icon": "🧩", "app": "store"},
+  {"id": "files", "icon": "🗂️", "app": "file-commander"},
+  {"id": "settings", "icon": "⚙️", "app": "settings"},
+  {"id": "keyboard", "icon": "⌨️"},
+  {"id": "accounts", "icon": "👥", "requires": ["users.multi"]},
+  {"id": "cloud-archive", "icon": "☁️", "requires": ["cloud.archive"]},
+  {"id": "anima", "icon": "✨", "app": "anima"},
+  {"id": "updates", "icon": "⬆️", "any": ["ota", "ota.firmware", "ota.package"]},
+  {"id": "games", "icon": "🎮", "requires": ["games.library"]},
+  {"id": "terminal", "icon": "⌨", "app": "terminal", "requires": ["pty"]}
+ ]
+}

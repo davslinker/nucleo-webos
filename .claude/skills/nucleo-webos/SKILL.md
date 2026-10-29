@@ -25,6 +25,8 @@ must keep working and keep updating. Every rule below exists because of that.
    after. Browser features (getUserMedia, Gamepad API, WebGPU) are not capabilities. New capability:
    `contract/capabilities.json` first, then `python tools/contract/versions.py` and
    `python tools/contract/gen_caps.py`. Declare `requires`/`uses` in `apps/<id>/caps.json`.
+   A new `/api` route also gets its role in `contract/roles.json` (public / user / admin) for devices with
+   accounts: `python tools/contract/check_roles.py`. Never widen the public set without saying why.
 2. **Never delete a feature of one edition, never switch it on everywhere.** Gate it.
 3. **The contract only grows** (`contract/api.yaml`, `docs/compatibility.md`). No removed path, method,
    parameter or field; no new required parameter; no removed capability (`"deprecated": true`). Removing
@@ -61,6 +63,8 @@ python tools/check_spdx.py
 python tools/check_secrets.py
 python tools/contract/gen_caps.py --check
 python tools/contract/check_compat.py
+python tools/contract/check_roles.py
+python tools/contract/extract_routes.py --check   # needs the edition repos next to this one: not in CI
 node --test tests/*.test.mjs
 python tests/build_test.py                       # if the build or an app's files changed
 python tools/migration/drift.py                  # nothing committed by an edition left behind
@@ -85,5 +89,6 @@ release" and `docs/build.md`. Say plainly what was not verified (no device, no b
 | Sandboxed apps runtime | `shell/appbroker.js`, `shell/nucleo-app.js`, `docs/sandboxed-apps.md` |
 | Build per edition, versions | `tools/build.py`, `profiles/`, `tools/app_versions.py`, `docs/build.md` |
 | Data migrations | `shell/migrations.js`, `docs/migrations.md` |
+| Accounts, roles, per-user files | `docs/multiuser.md`, `contract/roles.json`, `contract/backends/users.py` |
 | Merges and catch-ups | `tools/migration/`, `docs/migration/` |
 | Web apps channel (signed) | `../nucleoos-webapps-store` (`docs/format.md`, `docs/client.md`) |

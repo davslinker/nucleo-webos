@@ -38,6 +38,10 @@ jobs:
         run: node --test tests/*.test.mjs tests/suite/*.test.mjs
       - name: Capability table and docs are current, apps name known capabilities
         run: python tools/contract/gen_caps.py --check
+      - name: The Help manual is built from docs/user, every topic in all five languages
+        run: python tools/gen_help.py --check
+      - name: Every /api route has a role for devices with accounts (contract/roles.json, docs/multiuser.md)
+        run: python tools/contract/check_roles.py
       - name: No contract change breaks devices already in users' hands (docs/compatibility.md)
         run: |
           if git rev-parse -q --verify HEAD~1 >/dev/null; then python tools/contract/check_compat.py --base HEAD~1; fi

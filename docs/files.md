@@ -44,11 +44,18 @@ await fs.write(path, data, { onProgress, overwrite = true, atomic = true, mkdir 
 fs.write(path, small, { keepalive: true })   // the one write that survives the page closing (≤ 64 KB, not atomic)
 await fs.writeText(path, text) / fs.writeJSON(path, value, { pretty })
 await fs.remove(path)          // true | false (absent)
+await fs.trash(path)           // to the Recycle Bin: the entry the Recycle Bin app restores ({ orig, trash, name, ts })
+await fs.trashIndex()          // the Recycle Bin's index, null when unreadable (never treated as empty)
 await fs.move(from, to, { overwrite })
 await fs.copy(from, to, { overwrite, onProgress })
 await fs.uniquePath(dir, name) // "file (2).txt"
 fs.onChange(fn)                // after every change this page made
 ```
+
+A delete the person can regret goes through `fs.trash`, not `fs.remove`: the entry is written before the file moves,
+a move across two disks becomes copy-then-remove, any failure leaves the file where it was, and the 20 newest stay
+(`/system/.trash`; with accounts each person's own `/system/config/.trash`; the device's own bin where `fs.stat`
+reports `trash`). Folders and the user's own top folders are refused (`denied`). Tests: `tests/trash.test.mjs`.
 
 Not through this layer, on purpose: the key vault (`/data/anima/teacher.json`, `shell/ai.js`, `ai-keys.js`:
 it has its own endpoint and rules), the service worker, and code with a test-injected `fetchFn`

@@ -27,7 +27,8 @@ MAX_BYTES = 8 * 1024 * 1024
 SECRETS = [
     ("private key", re.compile(rb"-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----\s*(?:\n)?[A-Za-z0-9+/]{40}")),   # a header alone is a placeholder
     ("GitHub token", re.compile(rb"\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,})")),
-    ("AWS key", re.compile(rb"\bAKIA[0-9A-Z]{16}\b")),
+    # AKIAIOSFODNN7EXAMPLE is the key of AWS's own documentation, used by signature test vectors: it opens nothing
+    ("AWS key", re.compile(rb"\bAKIA(?!IOSFODNN7EXAMPLE\b)[0-9A-Z]{16}\b")),
     ("Anthropic key", re.compile(rb"\bsk-ant-[A-Za-z0-9_-]{20,}")),
     ("OpenAI key", re.compile(rb"\bsk-(?:proj-)?[A-Za-z0-9]{32,}")),
     ("Groq key", re.compile(rb"\bgsk_[A-Za-z0-9]{20,}")),
@@ -35,7 +36,8 @@ SECRETS = [
     ("xAI key", re.compile(rb"\bxai-[A-Za-z0-9]{30,}")),
     ("Slack token", re.compile(rb"\bxox[abprs]-[A-Za-z0-9-]{10,}")),
     ("Telegram bot token", re.compile(rb"\b\d{8,10}:AA[A-Za-z0-9_-]{33}\b")),
-    ("home folder path", re.compile(rb"(?:[A-Za-z]:\\\\?Users\\\\?|/c/Users/|/Users/)(?!Public\b|Default\b|<|\$|%|\{)[A-Za-z0-9._-]{2,}", re.I)),
+    # not glued to a word before it: a route such as /api/users/create is not a home folder
+    ("home folder path", re.compile(rb"(?<![A-Za-z0-9_.-])(?:[A-Za-z]:\\\\?Users\\\\?|/c/Users/|/Users/)(?!Public\b|Default\b|<|\$|%|\{|\.)[A-Za-z0-9._-]{2,}", re.I)),
 ]
 EMAIL = re.compile(rb"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 

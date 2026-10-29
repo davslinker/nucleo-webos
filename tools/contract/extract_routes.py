@@ -2,16 +2,26 @@
 """Extract the /api routes every NucleoOS backend registers, and the ones the shared web OS calls.
 
 Reads the source of the four backends (Cardputer firmware, Handheld server.py, P4 nv_web, Web service
-worker) from their repositories next to this one, and nucleo-webos' shell/ and apps/. Writes a JSON
-inventory that contract/api.yaml and the conformance suite are checked against.
+worker) from their repositories next to this one - their COMMITTED state (HEAD), never another session's
+uncommitted work - and nucleo-webos' shell/ and apps/ as they are on disk. Writes the inventory that
+contract/roles.json, the capability tables and the conformance suite are checked against.
 
-    python tools/contract/extract_routes.py [ROOT] > contract/routes.json
+    python tools/contract/extract_routes.py            writes contract/routes.json
+    python tools/contract/extract_routes.py --check    fails if contract/routes.json is out of date
+    python tools/contract/extract_routes.py --worktree read the editions' files on disk instead of HEAD
+    [--root DIR]                                       where the edition repositories are (default: next to this one)
+
+Needs the edition repositories, so it runs on a developer's machine, not in CI. After a change: run
+check_roles.py (a new route needs a role), then versions.py and gen_caps.py.
 """
-import json, os, re, sys
+import io, json, os, re, shutil, subprocess, sys, tarfile, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEBOS = os.path.normpath(os.path.join(HERE, "..", ".."))
-ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(WEBOS, ".."))
+_args = sys.argv[1:]
+ROOT = os.path.abspath(_args[_args.index("--root") + 1] if "--root" in _args else os.path.join(WEBOS, ".."))
+WORKTREE = "--worktree" in _args
+_TMP = []
 SKIP_DIRS = {"managed_components", "build", ".git", "node_modules", "vendor", "emulatorjs", "vosk"}
 
 
@@ -99,14 +109,52 @@ def client():
     return out
 
 
-backends = {
-    "cardputer": esp_idf(os.path.join(ROOT, "NucleoOs", "firmware", "components")),
-    "handheld": handheld(os.path.join(ROOT, "NucleoOS-Handheld-Edition", "nucleos-webos", "server.py")),
-    "p4": esp_idf(os.path.join(ROOT, "NucleoOS-P4", "components")),
-    "web": service_worker(os.path.join(ROOT, "NucleoOS-Web", "porta", "sw.js")),
-}
-used = client()
-json.dump({
-    "backends": {b: {p: sorted(m) for p, m in sorted(r.items())} for b, r in backends.items()},
-    "used_by": {p: sorted(s) for p, s in sorted(used.items())},
-}, sys.stdout, indent=1)
+def committed(repo, sub):
+    """`sub` of the repository as committed at HEAD, in a temporary folder (the working tree may hold another
+    session's unfinished work)."""
+    r = os.path.join(ROOT, repo)
+    if WORKTREE:
+        return os.path.join(r, sub)
+    out = subprocess.run(["git", "-C", r, "archive", "--format=tar", "HEAD", sub], capture_output=True)
+    if out.returncode != 0:
+        sys.exit("cannot read %s:%s at HEAD: %s" % (repo, sub, out.stderr.decode(errors="replace").strip()))
+    tmp = tempfile.mkdtemp(prefix="nucleo-routes-")
+    _TMP.append(tmp)
+    with tarfile.open(fileobj=io.BytesIO(out.stdout)) as tar:
+        for m in tar.getmembers():          # plain files and folders only, inside the temporary folder
+            if (m.isfile() or m.isdir()) and not m.name.startswith(("/", "..")) and ".." not in m.name.split("/"):
+                tar.extract(m, tmp)
+    return os.path.join(tmp, sub)
+
+
+def build():
+    try:
+        backends = {
+            "cardputer": esp_idf(committed("NucleoOs", "firmware/components")),
+            "handheld": handheld(committed("NucleoOS-Handheld-Edition", "nucleos-webos/server.py")),
+            "p4": esp_idf(committed("NucleoOS-P4", "components")),
+            "web": service_worker(committed("NucleoOS-Web", "porta/sw.js")),
+        }
+    finally:
+        for t in _TMP:
+            shutil.rmtree(t, ignore_errors=True)
+    used = client()
+    return json.dumps({
+        "backends": {b: {p: sorted(m) for p, m in sorted(r.items())} for b, r in backends.items()},
+        "used_by": {p: sorted(s) for p, s in sorted(used.items())},
+    }, indent=1) + "\n"
+
+
+if __name__ == "__main__":
+    text = build()
+    path = os.path.join(WEBOS, "contract", "routes.json")
+    if "--check" in _args:
+        with open(path, encoding="utf-8") as f:
+            if f.read() != text:
+                sys.exit("contract/routes.json is out of date: run tools/contract/extract_routes.py, then check_roles.py, "
+                         "versions.py and gen_caps.py")
+        print("routes: ok")
+    else:
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+        print("contract/routes.json written")

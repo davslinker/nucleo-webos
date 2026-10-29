@@ -2,6 +2,7 @@
 // Conformance: does a backend serve the core of contract/api.yaml the way the shared web OS needs it?
 //
 //   node tests/conformance/conformance.mjs http://127.0.0.1:8080 [--cookie "name=value"] [--read-only] [--json]
+//                                          [--users-admin name:password]   (users.multi: creates and erases 2 accounts)
 //
 // Works against any backend: the Cardputer simulator or a real board, the Handheld's server.py, a P4 board,
 // or anything else that claims to be NucleoOS. File checks run inside /data/.conformance-<random>/ and remove it
@@ -166,6 +167,93 @@ export async function runConformance({ base = '', fetchFn = fetch, cookie = '', 
   return { ok: failed.length === 0, caps, results };
 }
 
+// Accounts (capability users.multi, docs/multiuser.md): two throw-away users must not see each other's files, a
+// user must not reach an administrator's routes, signing out must end the session. Needs an administrator's name
+// and password; creates and ERASES two accounts named conf-*. Node only (a page cannot read Set-Cookie).
+export async function runUsersConformance({ base = '', fetchFn = fetch, admin = '', password = '' } = {}) {
+  const results = [];
+  const rec = (level, name, ok, detail = '') => results.push({ level, name, ok: !!ok, detail: String(detail || '') });
+  const call = async (method, path, { body, cookie, headers = {} } = {}) => {
+    const h = { ...headers };
+    if (cookie) h.cookie = cookie;
+    if (body !== undefined && typeof body !== 'string') { h['content-type'] = 'application/json'; body = JSON.stringify(body); }
+    const r = await fetchFn(base + path, { method, headers: h, body, cache: 'no-store', redirect: 'manual' });
+    const text = await r.text();
+    let json = null;
+    try { json = JSON.parse(text); } catch {}
+    const set = (r.headers.getSetCookie ? r.headers.getSetCookie() : []).map((c) => c.split(';')[0]).find((c) => /^(__Host-)?nucleo_user=./.test(c));
+    return { status: r.status, text, json, cookie: set || '' };
+  };
+  const q = encodeURIComponent;
+  const tag = Math.random().toString(36).slice(2, 7);
+  const made = [];
+  let adminCookie = '';
+  try {
+    const caps = (await call('GET', '/api/system/caps')).json;
+    if (!caps || !(caps.caps || []).includes('users.multi')) { rec('warning', 'accounts', false, 'no users.multi on this device: skipped'); return { ok: true, results }; }
+    const st = (await call('GET', '/api/auth/status')).json || {};
+    rec('required', 'auth/status says accounts are on', st.multi === true && st.setup === false, JSON.stringify(st).slice(0, 120));
+    const bad = await call('POST', '/api/auth/login', { body: { user: admin, password: password + '-wrong' } });
+    rec('required', 'a wrong password is refused (401 bad_credentials)', bad.status === 401 && bad.json && bad.json.error === 'bad_credentials', bad.status + ' ' + bad.text.slice(0, 80));
+    const ghost = await call('POST', '/api/auth/login', { body: { user: 'conf-nobody-' + tag, password: 'whatever 123' } });
+    rec('required', 'an unknown name gets the same answer as a wrong password', ghost.status === bad.status && ghost.json && ghost.json.error === 'bad_credentials', ghost.status);
+    const li = await call('POST', '/api/auth/login', { body: { user: admin, password } });
+    adminCookie = li.cookie;
+    rec('required', 'the administrator signs in (cookie set)', li.status === 200 && !!adminCookie, li.status + ' ' + li.text.slice(0, 80));
+    if (!adminCookie) return { ok: false, results };
+    const list = (await call('GET', '/api/users', { cookie: adminCookie })).json || {};
+    if ((list.users || []).length + 2 > (list.max || 5)) { rec('warning', 'accounts', false, 'no room for two test accounts: isolation checks skipped'); return finish(); }
+    const pw = 'Conf ' + tag + ' pass!';
+    for (const who of ['a', 'b']) {
+      const c = await call('POST', '/api/users/create', { cookie: adminCookie, body: { name: 'conf-' + who + '-' + tag, password: pw } });
+      if (c.json && c.json.user) made.push(c.json.user.id);
+      rec('required', 'the administrator creates an account', c.status === 200 && c.json && c.json.user && c.json.user.role === 'user', c.status + ' ' + c.text.slice(0, 80));
+    }
+    if (made.length < 2) return finish();
+    const A = (await call('POST', '/api/auth/login', { body: { user: 'conf-a-' + tag, password: pw } })).cookie;
+    const B = (await call('POST', '/api/auth/login', { body: { user: 'conf-b-' + tag, password: pw } })).cookie;
+    rec('required', 'both accounts sign in', !!A && !!B);
+    const me = (await call('GET', '/api/auth/status', { cookie: A })).json || {};
+    rec('required', 'auth/status names the signed-in user', me.paired === true && me.user && me.user.id === made[0] && me.user.role === 'user', JSON.stringify(me.user || null));
+    const dir = '/data/.conformance-users-' + tag;
+    const file = dir + '/secret.txt';
+    await call('POST', '/api/fs/mkdir?path=' + q(dir), { cookie: A });
+    const w = await call('POST', '/api/fs/write?path=' + q(file), { cookie: A, body: 'only for A ' + tag });
+    rec('required', 'a user writes in their own /data', w.status === 200, w.status);
+    const ra = await call('GET', '/api/fs/read?path=' + q(file), { cookie: A });
+    rec('required', 'and reads it back', ra.status === 200 && ra.text === 'only for A ' + tag, ra.status);
+    const rb = await call('GET', '/api/fs/read?path=' + q(file), { cookie: B });
+    rec('required', 'another user does not see it at the same path', rb.status === 404 && !rb.text.includes(tag), rb.status);
+    const lb = await call('GET', '/api/fs/list?path=' + q('/data'), { cookie: B });
+    rec('required', "another user's /data does not list it", !lb.text.includes('.conformance-users-' + tag), lb.status);
+    const rad = await call('GET', '/api/fs/read?path=' + q(file), { cookie: adminCookie });
+    rec('required', "the administrator does not see a user's files either", rad.status === 404 && !rad.text.includes(tag), rad.status);
+    const anon = await call('GET', '/api/fs/list?path=' + q('/data'));
+    rec('required', 'no session: the file API answers 401', anon.status === 401, anon.status);
+    const forb = await call('GET', '/api/users', { cookie: A });
+    rec('required', "a user cannot reach the administrator's routes (403)", forb.status === 403, forb.status);
+    const cs = await call('POST', '/api/fs/mkdir?path=' + q(dir + '/x'), { cookie: A, headers: { origin: 'https://evil.example' } });
+    rec('required', 'a POST from another site is refused (403 bad_origin)', cs.status === 403 && cs.json && cs.json.error === 'bad_origin', cs.status);
+    await call('POST', '/api/fs/delete?path=' + q(file), { cookie: A });
+    await call('POST', '/api/fs/delete?path=' + q(dir), { cookie: A });
+    const out = await call('POST', '/api/auth/logout', { cookie: A });
+    const after = await call('GET', '/api/fs/list?path=' + q('/data'), { cookie: A });
+    rec('required', 'after sign-out the old cookie is refused', out.status === 200 && after.status === 401, out.status + ' / ' + after.status);
+  } catch (e) {
+    rec('required', 'accounts', false, 'threw: ' + (e && e.message || e));
+  }
+  return finish();
+
+  async function finish() {
+    for (const id of made) {
+      const d = await call('POST', '/api/users/delete', { cookie: adminCookie, body: { id, data: 'erase', confirm_password: password } }).catch(() => null);
+      rec('required', 'the test account is erased', d && d.status === 200, d ? d.status + ' ' + d.text.slice(0, 80) : 'no answer');
+    }
+    if (adminCookie) await call('POST', '/api/auth/logout', { cookie: adminCookie }).catch(() => {});
+    return { ok: results.every((r) => r.level !== 'required' || r.ok), results };
+  }
+}
+
 // ── command line ──
 const isMain = typeof process !== 'undefined' && process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/').split('/').pop());
 if (isMain) {
@@ -176,6 +264,13 @@ if (isMain) {
   const { readFile } = await import('node:fs/promises');
   const vocab = JSON.parse(await readFile(VOCAB_URL, 'utf8')).caps;
   const out = await runConformance({ base, cookie: ci >= 0 ? args[ci + 1] : '', readOnly: args.includes('--read-only'), vocab });
+  const ui = args.indexOf('--users-admin');
+  if (ui >= 0) {
+    const [admin, ...rest] = String(args[ui + 1] || '').split(':');
+    const u = await runUsersConformance({ base, admin, password: rest.join(':') });
+    out.results.push(...u.results);
+    out.ok = out.ok && u.ok;
+  }
   if (args.includes('--json')) console.log(JSON.stringify(out, null, 1));
   else {
     for (const r of out.results) console.log(`${r.ok ? 'ok  ' : r.level === 'required' ? 'FAIL' : 'warn'}  ${r.name}${r.detail && !r.ok ? '  — ' + r.detail : ''}`);

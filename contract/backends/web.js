@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 // Reference implementation of GET /api/system/caps for NucleoOS Web (porta/sw.js, the service worker).
 //
-// How to apply (NucleoOS-Web, phase 4 — not done from nucleo-webos): add the case below to the /api switch
-// of porta/sw.js, next to `case '/api/status'`, and rebuild. `stato()` already reads the version.
+// Applied: porta/sw.js of NucleoOS-Web answers this route (its /api switch). Kept here as the reference: a new
+// capability of the browser edition goes there AND here.
 //
 // The browser edition has no device hardware: only what the service worker really does itself.
 

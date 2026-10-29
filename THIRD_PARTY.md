@@ -10,8 +10,7 @@ checked against the exact version shipped before any public release.
 | Component | Where | License | Notes |
 |---|---|---|---|
 | acorn | `apps/code-runner/www/vendor/acorn.mjs` | MIT | license text in `acorn.LICENSE` |
-| three.js, GLTFLoader, BufferGeometryUtils | `apps/games/www/vendor/` | MIT | **to verify**: add the license text next to the files |
-| three-postfx | `apps/games/www/vendor/three-postfx.js` | **to verify** | |
+| three.js r160 | `apps/games/www/vendor/three.module.min.js` | MIT | text in `three.LICENSE.txt` next to it (the unused GLTFLoader, BufferGeometryUtils, three-postfx and .glb models were removed 29/10/2026) |
 | ONNX Runtime Web | `apps/paint/www/vendor/onnxruntime-web/` (wasm: external resource) | MIT | Microsoft; add the license text |
 | LAME (lame.min.js) | `apps/recorder/www/vendor/lame.min.js` | LGPL | **to verify**: which build, license text |
 | ffmpeg.wasm | `apps/video-studio/www/vendor/ffmpeg/` (core: external resource) | MIT wrapper; core LGPL or GPL by build | **to verify**: the core's build options decide LGPL vs GPL |

@@ -1,0 +1,62 @@
+# Changelog
+
+What changes for the people who use NucleoOS, then for the people who build on it. Each edition's release notes
+point here for the web OS. Format: newest first; an entry names the edition when it does not apply to all.
+
+## Unreleased
+
+### For users
+- **Accounts** (devices that support them: handheld consoles, the cloud): each person has their own files, settings,
+  assistant and cloud archive; an administrator manages them in Settings › Accounts. A device updated to accounts asks
+  once who will use it; "Only me" keeps everything as it is. Sign-in replaces the PIN once accounts are on.
+- **Encrypted cloud archive** (Cloud R2) as a drive of every app's file layer, one archive per person, readable only
+  with their own phrase.
+- **The desktop starts without the device**: two modules it needs at start were not kept for offline use.
+- Every app has its own icon (fifteen system apps showed an emoji or a letter).
+- The Agent can save what it learned again, and the Copilot's dictation works again (two broken internal links).
+- Archives with `..\` or drive letters in their entry names can no longer write outside the chosen folder.
+- Companion app downloads appear only on devices that offer them.
+- **A first desktop with only the essentials**: File Commander, Recycle Bin, ANIMA and Help. Every other app is in
+  Start; an app installed later still gets its icon once, and an icon removed stays removed.
+- **Start by category**: "All apps" groups apps (System, Productivity, Photos music and video, Games, Tools, Network)
+  with a chip per category; the first grid holds twelve chosen apps instead of every app; right-click → "Add to
+  desktop". At the bottom: the person's name on devices with accounts, a Settings button, and a power menu (lock,
+  sign out, restart only where the device can).
+- **Recycle Bin for every delete**: a file deleted from the desktop goes to the Recycle Bin like one deleted in File
+  Commander (each person has their own); its icon can no longer be removed from the desktop.
+- **Setup wizard**: a step that shows where the apps are, how to put one on the desktop and the Store, with an option
+  to open the Store at the end. The language chosen in the first step is kept for the account created in the wizard
+  (Settings showed English afterwards).
+- **Help, a manual for this device**: written in git in five languages and shipped with the web OS, so it always
+  matches the version installed; topics that do not apply to the device (accounts, cloud archive, games, terminal...)
+  are not shown. The made-up list of terminal commands shown on devices without their own pages is gone.
+- Clicking the desktop no longer redraws every icon (they flickered on each click, and a double click could miss).
+- The empty "Continue" game button and "Recent games" header no longer show on devices without games.
+
+### Security
+- The desktop runs under a Content-Security-Policy and refuses to run inside another site's frame.
+- A store app's frame that navigates elsewhere loses its access to the device (per-frame broker token).
+- Store apps can no longer reach other apps' data, store apps' code or SSH hosts through the shared storage permission.
+- Code Runner's sandbox: nested workers and other network channels are closed.
+- The Browser app accepts navigation only from its own tabs, and only to web addresses.
+- The browser-side model library is pinned to one release instead of whatever is published next.
+- On devices with accounts: sign-in throttling, HttpOnly SameSite cookies, Origin checks, roles checked on the device
+  for every route, a file space per person (`SECURITY.md`).
+
+### For developers
+- Core modules: `nucleo-user.js` (who is using it, the same answer on every edition), `nucleo-archive.js`.
+- Contract: capabilities `users.multi`, `users.quota`, `cloud.archive`, `downloads.companion`; routes `/api/auth/*`,
+  `/api/users*`, `/api/archive/*`; `contract/roles.json` (who may call each route) with `check_roles.py`.
+- Backend modules for every Python backend: `contract/backends/users.py`, `contract/backends/archive.py`.
+- `contract/routes.json` is extracted from each edition's committed source only (`extract_routes.py --check`).
+- Guards: `tests/hygiene.test.mjs` (no new emoji, narrated history or Italian comments), `tests/sw-precache.test.mjs`,
+  `tests/app-urls.test.mjs`, `tests/associations-seed.test.mjs`; `files-layer` also catches concatenated routes.
+- Removed: the manifest-only `swarm` and `automation-studio` apps, unused three.js files and models, the retired
+  `forge-demo.html`, `shell/wallpaper.png`, the finished phase 1 and 2 merge scripts.
+- `docs/architecture.md`, `docs/multiuser.md`, `docs/cloud-archive.md`, `SECURITY.md`, `.editorconfig`.
+- User manual: `docs/user/` (topics.json + `<lang>/<id>.md`), built into `shell/help/<lang>.json` by
+  `tools/gen_help.py` (`--check` in CI). Guide: `docs/user/README.md`.
+- Core Recycle Bin: `fs.trash(path)` in `shell/nucleo-fs.js` (index first, copy across disks, rollback on failure,
+  20 newest kept, per person with accounts, the device's own bin where it has one); `tests/trash.test.mjs`.
+- `ensureOnboarding({ openApp, onDone })`; a global `[hidden]` rule in the shell stylesheet.
+- `contract/roles.json`: `/api/evilportal/templates` (now committed by the Cardputer) is admin.

@@ -19,8 +19,8 @@
 #if defined(NUCLEO_EDITION_CARDPUTER)
 static const char *const EDITION = "cardputer";
 static const char *const CAPS[] = {
-    "ai.relay", "anima.device", "anima.l1", "device.display", "device.fido", "device.gpio",
-    "device.ir", "device.link", "device.mic", "device.tts", "device.voice", "diag",
+    "ai.relay", "anima.device", "anima.l1", "apps.nap", "device.display", "device.fido", "device.gpio",
+    "device.ir", "device.link", "device.mic", "device.tts", "device.voice", "diag", "downloads.companion",
     "fs.append", "games.native-save", "mail.smtp", "net.proxy", "ota", "ota.firmware",
     "pairing.sessions", "power", "runtime.service", "seat.single", "settings.boot", "time.set",
     "wifi.manage",
@@ -30,7 +30,7 @@ static const int MAX_INFLIGHT = 2;
 static const char *const EDITION = "p4";
 static const char *const CAPS[] = {
     "ai.relay", "anima.conv", "anima.device", "anima.heartbeat", "anima.memory", "anima.models",
-    "anima.net", "anima.telegram", "anima.wake", "clipboard.device", "diag", "power", "time.set", "vault.sealed", "wifi.manage",
+    "anima.net", "anima.telegram", "anima.wake", "apps.p4", "clipboard.device", "diag", "power", "time.set", "vault.sealed", "wifi.manage",
 };
 static const int MAX_INFLIGHT = 4;
 #else

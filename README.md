@@ -17,16 +17,20 @@ OS services, strings, capabilities) carry every difference between the devices; 
 
 ## How it fits together
 
-- **`contract/`**: the `/api` specification and the capabilities schema (`/api/system/caps`).
-  A backend that passes `conformance/` can run this web OS.
+- **`contract/`**: the `/api` specification, the capabilities, who may call what on a device with accounts
+  (`roles.json`), and `backends/users.py`, the accounts module. A backend that passes `tests/conformance/` can run
+  this web OS.
 - **`shell/`, `apps/`, `i18n/`, `icons/`**: the code every edition shares, in five languages
   (it, en, es, fr, de). The core modules apps build on are in `shell/`: `nucleo-fs.js` (files),
-  `nucleo-shell.js` (the OS around an app), `nucleo-app.js` (store apps), `nucleo-i18n.js`, `nucleo-caps.js`.
-- **`profiles/`**: what each edition includes and how it is built (apps, base path, compression,
-  size budgets).
-- **`overlays/`**: the few files that must differ per edition. The number should only go down.
-- **`anima/`**: intents and test phrases shared by every ANIMA implementation.
-- **`tools/`**: build and checks.
+  `nucleo-shell.js` (the OS around an app), `nucleo-app.js` (store apps), `nucleo-i18n.js`, `nucleo-caps.js`,
+  `nucleo-user.js` (who is using it).
+- **`profiles/`**: what each edition includes and how it is built (apps, base path, compression, an optional
+  size budget).
+- **`overlays/`**: reserved for files that would have to differ per edition. Empty, and `tools/build.py` does not
+  apply overlays: differences go through capabilities and profiles.
+- **`anima/`**: reserved for the intents and test phrases every ANIMA implementation will share
+  (`../PIANO-BASE-COMUNE.md`). Empty for now.
+- **`tools/`**: build and checks; **`tests/`**: unit, suite, conformance, compatibility (`docs/testing.md`).
 
 Each edition pins a version of this repository in `webos.lock` and never edits its copy by hand.
 

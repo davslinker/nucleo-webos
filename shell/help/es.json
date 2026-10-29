@@ -1,0 +1,94 @@
+{
+ "format": 1,
+ "lang": "es",
+ "topics": [
+  {
+   "id": "desktop",
+   "title": "Escritorio, Inicio y ventanas",
+   "md": "El escritorio empieza con pocos iconos: **File Commander**, **Papelera**, **ANIMA** y **Ayuda**. Todas las demás apps están en el menú **Inicio**.\n\n## Inicio\n- El botón a la izquierda de la barra de tareas abre Inicio. Escribe enseguida para buscar apps, archivos y ajustes.\n- **Ancladas** muestra las apps que has anclado. **Todas las aplicaciones** las lista por categoría: toca una categoría para ver solo esa.\n- Al pie de Inicio: tu nombre (o el del dispositivo), el botón **Ajustes** y el botón de **encendido** (bloquear, cerrar sesión, reiniciar donde el dispositivo lo permite).\n\n## Ventanas\n- Arrastra la barra de título para mover una ventana; llévala a un borde de la pantalla para acoplarla.\n- La ✕ la cierra, y también `Ctrl` + `W`. `Esc` nunca cierra una ventana: cierra los menús y paneles del sistema.\n- `Alt` + `Tab` cambia de ventana.\n\n## Barra de tareas\nLas apps abiertas aparecen en la barra. Con clic derecho sobre una app en Inicio la anclas a la barra, a Inicio o al escritorio.\n",
+   "icon": "🖥️"
+  },
+  {
+   "id": "apps",
+   "title": "Apps y la Tienda",
+   "md": "## Dónde están las apps\nTodas las apps instaladas están en **Inicio › Todas las aplicaciones**, por categoría: Sistema, Productividad, Fotos música y vídeo, Juegos, Herramientas, Red y mensajería.\n\n## Una app en el escritorio\nClic derecho (o mantén pulsado) sobre una app en Inicio y luego **Añadir al escritorio**. El mismo menú la quita del escritorio o la ancla a Inicio o a la barra.\n\n## La Tienda\nAbre la **Tienda** desde Inicio para tener más apps. Cada paquete está firmado y el sistema comprueba la firma antes de instalarlo y, donde hace falta, antes de cada apertura. La Tienda solo muestra las apps adecuadas para este dispositivo.\n\nPara quitar una app instalada desde la Tienda: clic derecho sobre ella en Inicio y luego **Desinstalar**. Las apps del sistema no se pueden desinstalar.\n",
+   "icon": "🧩",
+   "app": "store"
+  },
+  {
+   "id": "files",
+   "title": "Archivos y Papelera",
+   "md": "## File Commander\n**File Commander** es el gestor de archivos: carpetas, copiar, mover, renombrar, vistas previas. Al abrir un archivo se pasa a la app asociada a su tipo.\n\n## La Papelera\n- Un archivo eliminado en File Commander o en el escritorio va a la **Papelera**, desde donde puedes restaurarlo a su carpeta.\n- La Papelera guarda los últimos 20 elementos: cuando llega uno nuevo, el más antiguo se elimina definitivamente.\n- Una carpeta eliminada en File Commander no pasa por la Papelera: el sistema te lo dice antes de hacerlo.\n- En la Papelera puedes **Restaurar** un elemento o todos, o **Vaciar la papelera** (no se puede deshacer).\n\nEl icono de la Papelera siempre está en el escritorio: no se puede quitar.\n",
+   "icon": "🗂️",
+   "app": "file-commander"
+  },
+  {
+   "id": "settings",
+   "title": "Ajustes",
+   "md": "Abre **Ajustes** con el botón del engranaje al pie de Inicio, o desde Inicio › Todas las aplicaciones.\n\n- **Apariencia**: tema claro u oscuro, fondo, tamaño de los iconos.\n- **Red**: las conexiones del dispositivo, donde puede gestionarlas.\n- **IA / Modelos**: proveedores y claves para ANIMA, o un modelo que funciona en el navegador.\n- **Cuentas**: las personas que usan el dispositivo, donde puede haber más de una.\n- **Actualizaciones**: la versión instalada y las nuevas.\n- **Información**: el dispositivo, la versión, el espacio.\n\nEl idioma se cambia en Ajustes y es el mismo para todo el sistema y todas las apps.\n",
+   "icon": "⚙️",
+   "app": "settings"
+  },
+  {
+   "id": "keyboard",
+   "title": "Atajos de teclado",
+   "md": "## Sistema\n- `Win` (pulsada sola): abre o cierra Inicio\n- `Ctrl` + `Espacio`: ANIMA, desde cualquier sitio\n- `Alt` + `Tab`: cambia de ventana\n- `Win` + flechas: acopla la ventana activa\n- `Ctrl` + `Alt` + `L`: bloquea la pantalla\n- `Ctrl` + `W`: cierra la ventana activa\n- `Ctrl` + `Mayús` + `V`: historial del portapapeles\n- `Esc`: cierra los menús y paneles del sistema\n\n## Escritorio\n- Flechas: se mueven entre los iconos; `Intro` abre\n- `F2`: renombra el icono seleccionado\n- `Supr`: elimina la selección (los archivos van a la Papelera)\n- `Ctrl` + `A`: selecciona todo\n\n## Documentos\n- `Ctrl` + `S` guarda, `Ctrl` + `Mayús` + `S` guarda como, `Ctrl` + `O` abre, `Ctrl` + `N` nuevo\n",
+   "icon": "⌨️"
+  },
+  {
+   "id": "accounts",
+   "title": "Cuentas",
+   "md": "En este dispositivo pueden trabajar hasta cinco personas, cada una con su cuenta.\n\n## Lo que es de cada uno\nCada persona tiene sus documentos, su configuración, su escritorio, su Papelera y su archivo en la nube. Nadie ve los archivos de los demás.\n\n## Administrador\nLa primera cuenta es la del administrador. En **Ajustes › Cuentas** crea y quita cuentas, restablece contraseñas y decide quién más es administrador.\n\n## Entrar y salir\n- Al abrir, el sistema pide nombre y contraseña.\n- Para salir: el botón de encendido al pie de Inicio › **Cerrar sesión**.\n- Una contraseña puesta por el administrador se cambia en el primer acceso.\n\nTras varios intentos fallidos el acceso se pausa un rato: protege las contraseñas de quien intenta adivinarlas.\n",
+   "icon": "👥",
+   "requires": [
+    "users.multi"
+   ]
+  },
+  {
+   "id": "cloud-archive",
+   "title": "Archivo cifrado en la nube",
+   "md": "La unidad **/r2** de File Commander es tu archivo en la nube.\n\n- Los archivos se cifran en el navegador antes de salir: el servicio en la nube solo ve datos ilegibles.\n- La contraseña del archivo nunca sale del dispositivo y no se puede recuperar: guárdala bien. Al crear el archivo recibes una clave de recuperación.\n- Con varias cuentas, cada persona tiene su propio archivo.\n- Si alguien devuelve el archivo a una versión antigua, el sistema lo detecta y te avisa.\n",
+   "icon": "☁️",
+   "requires": [
+    "cloud.archive"
+   ]
+  },
+  {
+   "id": "anima",
+   "title": "ANIMA",
+   "md": "**ANIMA** es el asistente del sistema. Ábrela desde el escritorio, o con `Ctrl` + `Espacio` desde cualquier sitio.\n\n- Responde preguntas, escribe y resume textos, abre apps y archivos por ti.\n- Funciona con un proveedor de IA y tu propia clave (Ajustes › IA / Modelos) o con un modelo que funciona en el navegador, sin que tus datos salgan del ordenador.\n- Antes de algo que cambie tus archivos o el dispositivo, te pide confirmación.\n",
+   "icon": "✨",
+   "app": "anima"
+  },
+  {
+   "id": "updates",
+   "title": "Actualizaciones",
+   "md": "**Ajustes › Actualizaciones** muestra la versión instalada y comprueba si hay una nueva. Cuando la hay, el sistema te avisa y la instalas desde ahí.\n\n- Una actualización trae juntos el sistema, sus apps incluidas y este manual: el manual siempre describe la versión que tienes.\n- Las apps de la Tienda se actualizan desde la Tienda.\n- Tus archivos y tu configuración se quedan donde están.\n",
+   "icon": "⬆️",
+   "any": [
+    "ota",
+    "ota.firmware",
+    "ota.package"
+   ]
+  },
+  {
+   "id": "games",
+   "title": "Juegos",
+   "md": "- **Biblioteca** reúne los juegos del dispositivo, con portadas y los jugados recientemente.\n- Los juegos recientes también aparecen arriba en Inicio y en el botón de juegos de la barra.\n- Las partidas guardadas se quedan en el dispositivo.\n",
+   "icon": "🎮",
+   "requires": [
+    "games.library"
+   ]
+  },
+  {
+   "id": "terminal",
+   "title": "Terminal",
+   "md": "**Terminal** abre una shell real en el dispositivo. Es para quien conoce la línea de comandos: los comandos actúan directamente sobre el sistema, sin las protecciones de las apps.\n\n- `Ctrl` + `C` detiene el comando en curso.\n- Las páginas de los comandos del propio dispositivo, cuando las tiene, están en este manual en **Comandos de terminal**.\n",
+   "icon": "⌨",
+   "app": "terminal",
+   "requires": [
+    "pty"
+   ]
+  }
+ ]
+}

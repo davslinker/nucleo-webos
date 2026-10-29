@@ -1,0 +1,94 @@
+{
+ "format": 1,
+ "lang": "en",
+ "topics": [
+  {
+   "id": "desktop",
+   "title": "Desktop, Start and windows",
+   "md": "The desktop starts with a few icons: **File Commander**, **Recycle Bin**, **ANIMA** and **Help**. Every other app is in the **Start** menu.\n\n## Start\n- The button at the left of the taskbar opens Start. Type straight away to search apps, files and settings.\n- **Pinned** shows the apps you pinned. **All apps** lists them by category: tap a category to see only that one.\n- At the bottom of Start: your name (or the device's), the **Settings** button and the **power** button (lock, sign out, restart where the device allows it).\n\n## Windows\n- Drag the title bar to move a window; drag it to a screen edge to snap it.\n- The ✕ closes it, and so does `Ctrl` + `W`. `Esc` never closes a window: it closes system menus and panels.\n- `Alt` + `Tab` switches between windows.\n\n## Taskbar\nOpen apps show in the taskbar. Right-click an app in Start to pin it to the taskbar, to Start or to the desktop.\n",
+   "icon": "🖥️"
+  },
+  {
+   "id": "apps",
+   "title": "Apps and the Store",
+   "md": "## Where the apps are\nEvery installed app is in **Start › All apps**, by category: System, Productivity, Photos music and video, Games, Tools, Network and messaging.\n\n## An app on the desktop\nRight-click (or press and hold) an app in Start, then **Add to desktop**. The same menu removes it from the desktop or pins it to Start or the taskbar.\n\n## The Store\nOpen **Store** from Start for more apps. Every package is signed, and the system checks the signature before installing it and, where needed, before every launch. The Store only shows apps that suit this device.\n\nTo remove an app installed from the Store: right-click it in Start, then **Uninstall**. System apps cannot be uninstalled.\n",
+   "icon": "🧩",
+   "app": "store"
+  },
+  {
+   "id": "files",
+   "title": "Files and the Recycle Bin",
+   "md": "## File Commander\n**File Commander** is the file manager: folders, copy, move, rename, previews. Opening a file hands it to the app associated with its type.\n\n## The Recycle Bin\n- A file deleted in File Commander or on the desktop goes to the **Recycle Bin**, where you can restore it to its folder.\n- The Recycle Bin keeps the last 20 items: when a new one arrives, the oldest is deleted for good.\n- A folder deleted in File Commander does not go through the Recycle Bin: the system tells you before doing it.\n- In the Recycle Bin you can **Restore** one item or all of them, or **Empty bin** (it cannot be undone).\n\nThe Recycle Bin icon always stays on the desktop: it cannot be removed.\n",
+   "icon": "🗂️",
+   "app": "file-commander"
+  },
+  {
+   "id": "settings",
+   "title": "Settings",
+   "md": "Open **Settings** with the gear button at the bottom of Start, or from Start › All apps.\n\n- **Appearance**: light or dark theme, wallpaper, icon size.\n- **Network**: the device's connections, where it can manage them.\n- **AI / Models**: providers and keys for ANIMA, or a model that runs in the browser.\n- **Accounts**: the people who use the device, where there can be more than one.\n- **Updates**: the installed version and new ones.\n- **About**: the device, the version, the space.\n\nThe language is changed in Settings and is the same for the whole system and every app.\n",
+   "icon": "⚙️",
+   "app": "settings"
+  },
+  {
+   "id": "keyboard",
+   "title": "Keyboard shortcuts",
+   "md": "## System\n- `Win` (pressed alone): opens or closes Start\n- `Ctrl` + `Space`: ANIMA, from anywhere\n- `Alt` + `Tab`: switches between windows\n- `Win` + arrows: snaps the active window\n- `Ctrl` + `Alt` + `L`: locks the screen\n- `Ctrl` + `W`: closes the active window\n- `Ctrl` + `Shift` + `V`: clipboard history\n- `Esc`: closes system menus and panels\n\n## Desktop\n- Arrows: move between icons; `Enter` opens\n- `F2`: renames the selected icon\n- `Delete`: deletes the selection (files go to the Recycle Bin)\n- `Ctrl` + `A`: selects all\n\n## Documents\n- `Ctrl` + `S` saves, `Ctrl` + `Shift` + `S` saves as, `Ctrl` + `O` opens, `Ctrl` + `N` new\n",
+   "icon": "⌨️"
+  },
+  {
+   "id": "accounts",
+   "title": "Accounts",
+   "md": "Up to five people can work on this device, each with their own account.\n\n## What belongs to each person\nEveryone has their own documents, settings, desktop, Recycle Bin and cloud archive. Nobody sees anyone else's files.\n\n## Administrator\nThe first account is the administrator. In **Settings › Accounts** they create and remove accounts, reset passwords and decide who else is an administrator.\n\n## Signing in and out\n- On opening, the system asks for a name and password.\n- To sign out: the power button at the bottom of Start › **Sign out**.\n- A password set by the administrator must be changed at the first sign-in.\n\nAfter a few wrong attempts sign-in pauses for a while: it protects passwords from anyone trying to guess them.\n",
+   "icon": "👥",
+   "requires": [
+    "users.multi"
+   ]
+  },
+  {
+   "id": "cloud-archive",
+   "title": "Encrypted cloud archive",
+   "md": "The **/r2** drive in File Commander is your archive in the cloud.\n\n- Files are encrypted in the browser before they leave: the cloud service only sees unreadable data.\n- The archive password never leaves the device and cannot be recovered: keep it safe. When you create the archive you get a recovery key.\n- With more than one account, each person has a separate archive.\n- If someone rolls the archive back to an old version, the system notices and tells you.\n",
+   "icon": "☁️",
+   "requires": [
+    "cloud.archive"
+   ]
+  },
+  {
+   "id": "anima",
+   "title": "ANIMA",
+   "md": "**ANIMA** is the system assistant. Open it from the desktop, or with `Ctrl` + `Space` from anywhere.\n\n- It answers questions, writes and summarises text, opens apps and files for you.\n- It works with an AI provider and your own key (Settings › AI / Models) or with a model that runs in the browser, without your data leaving the computer.\n- Before doing anything that changes your files or the device, it asks you to confirm.\n",
+   "icon": "✨",
+   "app": "anima"
+  },
+  {
+   "id": "updates",
+   "title": "Updates",
+   "md": "**Settings › Updates** shows the installed version and checks for a new one. When there is one, the system tells you and you install it from there.\n\n- An update brings the system, its built-in apps and this manual together: the manual always describes the version you have.\n- Store apps update from the Store.\n- Your files and settings stay where they are.\n",
+   "icon": "⬆️",
+   "any": [
+    "ota",
+    "ota.firmware",
+    "ota.package"
+   ]
+  },
+  {
+   "id": "games",
+   "title": "Games",
+   "md": "- **Library** gathers the device's games, with covers and recently played.\n- Recent games also show at the top of Start and in the games button of the taskbar.\n- Saves stay on the device.\n",
+   "icon": "🎮",
+   "requires": [
+    "games.library"
+   ]
+  },
+  {
+   "id": "terminal",
+   "title": "Terminal",
+   "md": "**Terminal** opens a real shell on the device. It is for people who know the command line: commands act directly on the system, without the protection apps have.\n\n- `Ctrl` + `C` stops the running command.\n- The device's own command pages, when it has them, are in this manual under **Terminal commands**.\n",
+   "icon": "⌨",
+   "app": "terminal",
+   "requires": [
+    "pty"
+   ]
+  }
+ ]
+}

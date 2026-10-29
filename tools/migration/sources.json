@@ -8,8 +8,9 @@
       "apps_layout": "www",
       "merged": "3a48e6eb",
       "ref": "main",
+      "switched": true,
       "switch": {
-        "branch": "switch-to-nucleo-webos",
+        "branch": "main",
         "lock": "webos.lock"
       }
     },
@@ -20,8 +21,9 @@
       "apps_layout": "www",
       "merged": "4eb5a599",
       "ref": "main",
+      "switched": true,
       "switch": {
-        "branch": "switch-to-nucleo-webos",
+        "branch": "main",
         "lock": "webos.lock"
       }
     },
@@ -32,8 +34,9 @@
       "apps_layout": "flat",
       "merged": "78a80655",
       "ref": "main",
+      "switched": true,
       "switch": {
-        "branch": "switch-to-nucleo-webos",
+        "branch": "main",
         "lock": "webos.lock"
       }
     }

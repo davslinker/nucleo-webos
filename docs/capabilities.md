@@ -35,18 +35,20 @@ The edition columns show the newest firmware; older releases are in `shell/caps-
 | `backup` | backup and restore | `/api/backup/restore` |  | x |  |  | - | settings |
 | `cast` | cast to a TV | `/api/cast/status` |  | x |  |  | cast | - |
 | `clipboard.device` | clipboard shared with the device | `/api/clipboard` |  |  | x |  | - | - |
+| `cloud.archive` | the encrypted cloud archive (Cloudflare R2 or any S3-compatible bucket): the /r2 drive of the core file layer, encrypted in the browser, one archive per user (docs/cloud-archive.md) | `/api/archive/status` |  |  |  |  | - | - |
 | `device.display` | screen on/off and brightness | `/api/display`, `/api/brightness` | x | x |  |  | - | agent, anima, code-runner, dictation, settings, terminal |
 | `device.fido` | FIDO security key | `/api/fido/status` | x |  |  |  | passkeys | - |
 | `device.gpio` | GPIO pins | `/api/gpio` | x |  |  |  | - | agent, anima, code-runner, terminal |
 | `device.identity` | device name and time zone, editable live | `/api/device` |  | x |  |  | - | settings |
-| `device.ir` | infrared transmitter | `/api/ir/send` | x |  |  |  | ir-remote | agent, anima, automation-studio, code-runner, settings, terminal |
-| `device.link` | ESP-NOW link between devices | `/api/link/status` | x |  |  |  | nearby, swarm | terminal |
+| `device.ir` | infrared transmitter | `/api/ir/send` | x |  |  |  | ir-remote | agent, anima, code-runner, settings, terminal |
+| `device.link` | ESP-NOW link between devices | `/api/link/status` | x |  |  |  | nearby | terminal |
 | `device.mic` | the device's own microphone | `/api/rec/status` | x |  |  |  | dictation | anima, metronome, recorder |
 | `device.pad` | the console's physical joypad (NucleoPad) | `/api/pad/state` |  | x |  |  | - | console, games |
 | `device.tts` | speech from the device speaker | `/api/tts` | x | x |  |  | - | agent, anima, code-runner, settings, terminal |
 | `device.voice` | on-device voice commands | `/api/voice/learn` | x |  |  |  | voice-manager | settings |
 | `device.volume` | speaker volume | `/api/volume` |  | x |  |  | - | agent, anima, code-runner, settings |
 | `diag` | diagnostics: CPU, memory, logs | `/api/diag`, `/api/heap` | x | x | x |  | - | log-viewer, settings, system-monitor, terminal |
+| `downloads.companion` | the device serves the companion apps at /downloads/ (NucleoConnect for Windows, NucleoMind for Android); shipped by every Cardputer release since 0.2.0 | (cardputer only) | x |  |  |  | - | - |
 | `fs.append` | resumable append on /api/fs/write (?append=1&at=N, 409 with the real size on mismatch) | (cardputer only) | x |  |  |  | - | video-studio |
 | `fs.copy` | server-side copy | `/api/fs/copy` |  | x |  | x | - | - |
 | `fs.mounts` | the device lists its storage mounts (GET /api/fs/mounts: name, writable, media_alt) | `/api/fs/mounts` |  | x |  | x | - | dj, video-player |
@@ -65,12 +67,14 @@ The edition columns show the newest firmware; older releases are in `shell/caps-
 | `peers` | other devices on the network | `/api/peers` |  | x |  |  | - | settings |
 | `power` | reboot | `/api/reboot` | x | x | x |  | - | settings, terminal |
 | `pty` | a real shell on the device | `/api/pty` |  | x |  |  | - | ssh, terminal |
-| `runtime.service` | apps with a native service on the device | (cardputer only) | x |  |  |  | automation-studio, swarm | - |
+| `runtime.service` | apps with a native service on the device | (cardputer only) | x |  |  |  | - | - |
 | `seat.single` | one live browser session at a time | (cardputer only) | x |  |  |  | - | - |
 | `settings.boot` | settings the firmware applies at boot (brightness, volume, connectivity, IPv6, identity) | (cardputer only) | x |  |  |  | - | settings |
 | `store.native` | the edition's native store | `/api/store/list` |  | x |  |  | - | store |
 | `time.set` | set the clock | `/api/time/set` | x | x | x |  | - | clock, terminal |
 | `usbnet` | internet from the PC over USB | `/api/usbnet/state` |  | x |  |  | - | - |
+| `users.multi` | accounts with an administrator: each signed-in user has their own /data and settings, routes are allowed by role (contract/roles.json, docs/multiuser.md) | `/api/users` |  |  |  |  | - | - |
+| `users.quota` | a disk quota per user: a write that would go over it answers 507 (no-space) | ( only) |  |  |  |  | - | - |
 | `vault.sealed` | AI keys never leave the device | `/api/anima/teacher` |  |  | x |  | - | settings |
 | `wallpaper.device` | built-in device wallpapers | `/api/wallpaper/builtin*` |  | x |  |  | - | settings |
 | `wifi.manage` | Wi-Fi scan and saved networks | `/api/wifi/scan` | x | x | x |  | wifi-scanner | agent, anima, code-runner, settings, terminal |
@@ -91,7 +95,6 @@ Exceptions (a marker route exists but does not provide the capability):
 
 | App | Requires | Uses |
 |---|---|---|
-| automation-studio | runtime.service | device.ir |
 | cast | cast | - |
 | console | games.library | device.pad |
 | dictation | device.mic | device.display |
@@ -102,7 +105,6 @@ Exceptions (a marker route exists but does not provide the capability):
 | nearby | device.link | - |
 | passkeys | device.fido | - |
 | roms | games.roms | - |
-| swarm | runtime.service, device.link | - |
 | updates | ota | ota.firmware, ota.package |
 | voice-manager | device.voice | - |
 | wifi-scanner | wifi.manage | - |

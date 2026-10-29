@@ -1,0 +1,94 @@
+{
+ "format": 1,
+ "lang": "fr",
+ "topics": [
+  {
+   "id": "desktop",
+   "title": "Bureau, Démarrer et fenêtres",
+   "md": "Le bureau commence avec quelques icônes : **File Commander**, **Corbeille**, **ANIMA** et **Aide**. Toutes les autres applications sont dans le menu **Démarrer**.\n\n## Démarrer\n- Le bouton à gauche de la barre des tâches ouvre Démarrer. Tapez tout de suite pour chercher des applications, des fichiers et des réglages.\n- **Épinglé** montre les applications que vous avez épinglées. **Toutes les applications** les classe par catégorie : touchez une catégorie pour ne voir qu'elle.\n- En bas de Démarrer : votre nom (ou celui de l'appareil), le bouton **Réglages** et le bouton **marche/arrêt** (verrouiller, se déconnecter, redémarrer là où l'appareil le permet).\n\n## Fenêtres\n- Faites glisser la barre de titre pour déplacer une fenêtre ; amenez-la sur un bord de l'écran pour l'ancrer.\n- Le ✕ la ferme, tout comme `Ctrl` + `W`. `Échap` ne ferme jamais une fenêtre : il ferme les menus et panneaux du système.\n- `Alt` + `Tab` passe d'une fenêtre à l'autre.\n\n## Barre des tâches\nLes applications ouvertes apparaissent dans la barre. Un clic droit sur une application dans Démarrer l'épingle à la barre, à Démarrer ou au bureau.\n",
+   "icon": "🖥️"
+  },
+  {
+   "id": "apps",
+   "title": "Applications et Store",
+   "md": "## Où sont les applications\nToutes les applications installées sont dans **Démarrer › Toutes les applications**, par catégorie : Système, Productivité, Photos musique et vidéo, Jeux, Outils, Réseau et messagerie.\n\n## Une application sur le bureau\nClic droit (ou appui long) sur une application dans Démarrer, puis **Ajouter au bureau**. Le même menu la retire du bureau ou l'épingle à Démarrer ou à la barre.\n\n## Le Store\nOuvrez le **Store** depuis Démarrer pour d'autres applications. Chaque paquet est signé, et le système vérifie la signature avant de l'installer et, si nécessaire, avant chaque ouverture. Le Store ne montre que les applications adaptées à cet appareil.\n\nPour retirer une application installée depuis le Store : clic droit dessus dans Démarrer, puis **Désinstaller**. Les applications du système ne se désinstallent pas.\n",
+   "icon": "🧩",
+   "app": "store"
+  },
+  {
+   "id": "files",
+   "title": "Fichiers et Corbeille",
+   "md": "## File Commander\n**File Commander** est le gestionnaire de fichiers : dossiers, copier, déplacer, renommer, aperçus. Ouvrir un fichier le confie à l'application associée à son type.\n\n## La Corbeille\n- Un fichier supprimé dans File Commander ou sur le bureau va dans la **Corbeille**, d'où vous pouvez le restaurer dans son dossier.\n- La Corbeille garde les 20 derniers éléments : quand un nouveau arrive, le plus ancien est supprimé pour de bon.\n- Un dossier supprimé dans File Commander ne passe pas par la Corbeille : le système vous le dit avant de le faire.\n- Dans la Corbeille vous pouvez **Restaurer** un élément ou tous, ou **Vider la corbeille** (c'est définitif).\n\nL'icône de la Corbeille reste toujours sur le bureau : on ne peut pas la retirer.\n",
+   "icon": "🗂️",
+   "app": "file-commander"
+  },
+  {
+   "id": "settings",
+   "title": "Réglages",
+   "md": "Ouvrez les **Réglages** avec le bouton en forme d'engrenage en bas de Démarrer, ou depuis Démarrer › Toutes les applications.\n\n- **Apparence** : thème clair ou sombre, fond d'écran, taille des icônes.\n- **Réseau** : les connexions de l'appareil, là où il peut les gérer.\n- **IA / Modèles** : fournisseurs et clés pour ANIMA, ou un modèle qui tourne dans le navigateur.\n- **Comptes** : les personnes qui utilisent l'appareil, là où il peut y en avoir plusieurs.\n- **Mises à jour** : la version installée et les nouvelles.\n- **À propos** : l'appareil, la version, l'espace.\n\nLa langue se change dans les Réglages et vaut pour tout le système et toutes les applications.\n",
+   "icon": "⚙️",
+   "app": "settings"
+  },
+  {
+   "id": "keyboard",
+   "title": "Raccourcis clavier",
+   "md": "## Système\n- `Win` (seule) : ouvre ou ferme Démarrer\n- `Ctrl` + `Espace` : ANIMA, de n'importe où\n- `Alt` + `Tab` : passe d'une fenêtre à l'autre\n- `Win` + flèches : ancre la fenêtre active\n- `Ctrl` + `Alt` + `L` : verrouille l'écran\n- `Ctrl` + `W` : ferme la fenêtre active\n- `Ctrl` + `Maj` + `V` : historique du presse-papiers\n- `Échap` : ferme les menus et panneaux du système\n\n## Bureau\n- Flèches : se déplacent entre les icônes ; `Entrée` ouvre\n- `F2` : renomme l'icône sélectionnée\n- `Suppr` : supprime la sélection (les fichiers vont dans la Corbeille)\n- `Ctrl` + `A` : sélectionne tout\n\n## Documents\n- `Ctrl` + `S` enregistre, `Ctrl` + `Maj` + `S` enregistre sous, `Ctrl` + `O` ouvre, `Ctrl` + `N` nouveau\n",
+   "icon": "⌨️"
+  },
+  {
+   "id": "accounts",
+   "title": "Comptes",
+   "md": "Jusqu'à cinq personnes peuvent travailler sur cet appareil, chacune avec son compte.\n\n## Ce qui appartient à chacun\nChaque personne a ses documents, ses paramètres, son bureau, sa Corbeille et son archive dans le cloud. Personne ne voit les fichiers des autres.\n\n## Administrateur\nLe premier compte est l'administrateur. Dans **Réglages › Comptes**, il crée et retire des comptes, réinitialise les mots de passe et décide qui d'autre est administrateur.\n\n## Se connecter et se déconnecter\n- À l'ouverture, le système demande un nom et un mot de passe.\n- Pour se déconnecter : le bouton marche/arrêt en bas de Démarrer › **Se déconnecter**.\n- Un mot de passe donné par l'administrateur se change à la première connexion.\n\nAprès quelques essais ratés, la connexion se met en pause un moment : cela protège les mots de passe de ceux qui essaient de les deviner.\n",
+   "icon": "👥",
+   "requires": [
+    "users.multi"
+   ]
+  },
+  {
+   "id": "cloud-archive",
+   "title": "Archive chiffrée dans le cloud",
+   "md": "Le lecteur **/r2** de File Commander est votre archive dans le cloud.\n\n- Les fichiers sont chiffrés dans le navigateur avant de partir : le service cloud ne voit que des données illisibles.\n- Le mot de passe de l'archive ne quitte jamais l'appareil et ne peut pas être récupéré : gardez-le bien. À la création, vous recevez une clé de récupération.\n- Avec plusieurs comptes, chaque personne a sa propre archive.\n- Si quelqu'un ramène l'archive à une ancienne version, le système s'en aperçoit et vous prévient.\n",
+   "icon": "☁️",
+   "requires": [
+    "cloud.archive"
+   ]
+  },
+  {
+   "id": "anima",
+   "title": "ANIMA",
+   "md": "**ANIMA** est l'assistant du système. Ouvrez-la depuis le bureau, ou avec `Ctrl` + `Espace` de n'importe où.\n\n- Elle répond aux questions, écrit et résume des textes, ouvre des applications et des fichiers pour vous.\n- Elle fonctionne avec un fournisseur d'IA et votre propre clé (Réglages › IA / Modèles) ou avec un modèle qui tourne dans le navigateur, sans que vos données quittent l'ordinateur.\n- Avant toute action qui modifie vos fichiers ou l'appareil, elle demande votre accord.\n",
+   "icon": "✨",
+   "app": "anima"
+  },
+  {
+   "id": "updates",
+   "title": "Mises à jour",
+   "md": "**Réglages › Mises à jour** montre la version installée et vérifie s'il y en a une nouvelle. Quand c'est le cas, le système vous prévient et vous l'installez depuis là.\n\n- Une mise à jour apporte ensemble le système, ses applications intégrées et ce manuel : le manuel décrit toujours la version que vous avez.\n- Les applications du Store se mettent à jour depuis le Store.\n- Vos fichiers et vos paramètres restent où ils sont.\n",
+   "icon": "⬆️",
+   "any": [
+    "ota",
+    "ota.firmware",
+    "ota.package"
+   ]
+  },
+  {
+   "id": "games",
+   "title": "Jeux",
+   "md": "- **Bibliothèque** rassemble les jeux de l'appareil, avec les jaquettes et les derniers joués.\n- Les jeux récents apparaissent aussi en haut de Démarrer et dans le bouton jeux de la barre.\n- Les sauvegardes restent sur l'appareil.\n",
+   "icon": "🎮",
+   "requires": [
+    "games.library"
+   ]
+  },
+  {
+   "id": "terminal",
+   "title": "Terminal",
+   "md": "**Terminal** ouvre un vrai shell sur l'appareil. Il s'adresse à ceux qui connaissent la ligne de commande : les commandes agissent directement sur le système, sans les protections des applications.\n\n- `Ctrl` + `C` arrête la commande en cours.\n- Les pages des commandes de l'appareil, quand il en a, sont dans ce manuel sous **Commandes du terminal**.\n",
+   "icon": "⌨",
+   "app": "terminal",
+   "requires": [
+    "pty"
+   ]
+  }
+ ]
+}

@@ -6,8 +6,9 @@ What a backend must serve for the shared web OS to run on it, and how a device s
 |---|---|
 | `api.yaml` | OpenAPI 3.1: the **core** every backend serves, and `GET /api/system/caps` |
 | `capabilities.json` | the capability vocabulary: for each name, the routes that mark it and the documented exceptions |
-| `routes.json` | GENERATED: routes each backend registers today, and the ones the web OS calls (`tools/contract/extract_routes.py`) |
-| `backends/` | reference implementations of `/api/system/caps` for each backend |
+| `routes.json` | GENERATED from each edition's COMMITTED source (never another session's unfinished work): routes each backend registers, and the ones the web OS calls. `python tools/contract/extract_routes.py` (`--check` to see if it is stale; needs the edition repositories, so not in CI) |
+| `backends/` | reference implementations of `/api/system/caps` for each backend; `users.py`, the accounts module every backend with `users.multi` imports |
+| `roles.json` | who may call each route on a device with accounts (public / user / admin, admin by default); `tools/contract/check_roles.py` keeps it complete |
 
 Generated from these: `shell/caps-fallback.json` (`tools/contract/gen_caps.py`) and the tables in
 `docs/capabilities.md`.
@@ -30,24 +31,42 @@ free) is still read from the feature's own endpoint, after the capability says i
 node tests/conformance/conformance.mjs http://<device> [--cookie "name=value"] [--read-only]
 ```
 
-19 checks: `/api/system/caps` shape and names, status, pairing state, apps, associations, an honest 404
-for unknown routes, ANIMA, and the full file API inside a throw-away folder (`--read-only` skips it).
+32 checks: `/api/system/caps` shape and names, status, pairing state, apps, associations, an honest 404
+for unknown routes, ANIMA, the file API inside a throw-away folder and the core file layer (`nucleo-fs.js`) on
+that backend (`--read-only` skips the last two groups).
 
-Results on 2026-10-27 (all run locally, none on hardware):
+Results (all run locally, none on hardware):
 
-| Backend | How it was run | Required checks | `/api/system/caps` |
+| Backend | When, how | Required checks | `/api/system/caps` |
 |---|---|---|---|
-| Cardputer | its device simulator (`tools/serve-shell.mjs` from a copy of the repo) | all pass | missing (fallback) |
-| Handheld | the real `server.py` on a throw-away tree (`tests/conformance/start_handheld.py`) | all pass | missing (fallback); with `backends/handheld.py` applied to a copy: **passes** |
-| Web | a build of NucleoOS Web in Chrome, the suite run inside the page | all pass | missing (fallback); with `backends/web.js` applied to a copy: **passes** |
-| P4 | — | not run | no simulator: needs a board on the network |
+| Handheld | 2026-10-29, the real `server.py` at Handheld 4eb5a59 on a throw-away tree (`tests/conformance/start_handheld.py`) | 32/32 | **served** (since a3aac0e) |
+| Cardputer | 2026-10-27, its device simulator (`tools/serve-shell.mjs` from a copy of the repo) | all pass | not served: the fallback table |
+| Web | 2026-10-27, a build of NucleoOS Web in Chrome, the suite run inside the page | all pass | served since NucleoOS-Web c441745; suite not re-run since |
+| P4 | — | not run | not served; no simulator: needs a board on the network |
 
 The edition fingerprint used by the fallback was checked against the live `/api/status` of the
 Cardputer simulator, the Handheld server and the Web build, not only against copied shapes.
 
+## Accounts (users.multi)
+
+A device with accounts (docs/multiuser.md) imports `backends/users.py`: it answers the `/api/auth/*` and
+`/api/users*` routes, decides every other route by `roles.json` (`gate`), and turns the file API's logical paths
+into the signed-in user's own folders (`resolve`). The wiring, in 150 lines: `tests/conformance/users_ref_server.py`.
+
+```sh
+node tests/conformance/conformance.mjs http://<device> --users-admin name:password
+```
+
+adds 18 checks: wrong password and unknown name answered alike, two throw-away accounts that cannot see each
+other's files (nor can the administrator), 401 without a session, 403 on administrator routes for a user, 403
+for a cross-site POST, the cookie dead after sign-out. It creates and erases two `conf-*` accounts. On such a
+device the core checks above need `--cookie` of a signed-in user: without one, protected and unknown routes
+answer 401 before 404. Run on 2026-10-29 against the reference wiring only (`tests/users-conformance.test.mjs`,
+in CI); no edition has accounts yet.
+
 ## Probes replaced
 
-The shell and all 56 apps now decide device features with `Caps.has()` (sandboxed apps: `NucleoApp.caps.has`).
+The shell and every app decide device features with `Caps.has()` (sandboxed apps: `NucleoApp.caps.has`).
 Before, the shell and the apps sent their own probes (`/api/rec/status`, `/api/pad/state`, `/api/pty/caps`,
 `/api/backup/restore`, the `ota` block of `/api/status`...). Now a missing capability means no request at all,
 and apps that assumed their device (nearby, voice-manager, cast, console, library, roms, store, passkeys, mail,

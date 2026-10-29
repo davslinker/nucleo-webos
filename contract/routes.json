@@ -34,6 +34,11 @@
    "/api/display": [
     "POST"
    ],
+   "/api/evilportal/templates": [
+    "DELETE",
+    "GET",
+    "POST"
+   ],
    "/api/fido/cred/delete": [
     "POST"
    ],
@@ -534,6 +539,9 @@
    "/api/sysart": [
     "GET"
    ],
+   "/api/system/caps": [
+    "GET"
+   ],
    "/api/time/set": [
     "POST"
    ],
@@ -973,6 +981,9 @@
    "/api/status": [
     "ANY"
    ],
+   "/api/system/caps": [
+    "ANY"
+   ],
    "/api/tts": [
     "ANY"
    ],
@@ -1012,6 +1023,12 @@
    "shell",
    "terminal"
   ],
+  "/api/anima/chat": [
+   "shell"
+  ],
+  "/api/anima/conv": [
+   "shell"
+  ],
   "/api/anima/hb": [
    "shell"
   ],
@@ -1022,6 +1039,12 @@
    "anima",
    "settings",
    "terminal"
+  ],
+  "/api/anima/memory": [
+   "shell"
+  ],
+  "/api/anima/models": [
+   "shell"
   ],
   "/api/anima/net": [
    "shell"
@@ -1044,13 +1067,38 @@
   "/api/apps": [
    "agent",
    "anima",
+   "help",
    "settings",
    "shell",
    "terminal"
   ],
+  "/api/archive": [
+   "shell"
+  ],
+  "/api/archive/object": [
+   "shell"
+  ],
+  "/api/archive/sign": [
+   "shell"
+  ],
   "/api/associations": [
    "shell",
    "terminal"
+  ],
+  "/api/auth": [
+   "settings"
+  ],
+  "/api/auth/login": [
+   "shell"
+  ],
+  "/api/auth/logout": [
+   "shell"
+  ],
+  "/api/auth/password": [
+   "shell"
+  ],
+  "/api/auth/setup": [
+   "shell"
   ],
   "/api/auth/status": [
    "browser",
@@ -1154,15 +1202,10 @@
   "/api/fs": [
    "agent",
    "anima",
-   "archive-manager",
-   "code-runner",
    "file-commander",
    "games",
-   "notepad",
    "paint",
-   "recycle-bin",
-   "shell",
-   "terminal"
+   "shell"
   ],
   "/api/fs/copy": [
    "shell"
@@ -1170,132 +1213,53 @@
   "/api/fs/delete": [
    "anima",
    "games",
-   "recorder",
-   "shell",
-   "video-studio",
-   "voice-manager"
+   "shell"
   ],
   "/api/fs/list": [
    "anima",
    "arcade",
    "archive-manager",
-   "console",
-   "dj",
-   "dosbox",
    "file-commander",
-   "games",
-   "help",
-   "media-player",
-   "nearby",
-   "photo-viewer",
-   "recorder",
-   "settings",
    "shell",
    "terminal",
-   "video-player",
-   "voice-manager"
+   "video-player"
   ],
   "/api/fs/mkdir": [
    "anima",
-   "arcade",
-   "archive-manager",
-   "browser",
-   "contacts",
-   "dictation",
-   "dos-importer",
-   "games",
-   "ir-remote",
-   "qr",
-   "recorder",
-   "shell",
-   "ssh",
-   "terminal"
+   "shell"
   ],
   "/api/fs/mounts": [
    "dj",
+   "shell",
    "video-player"
   ],
   "/api/fs/move": [
    "file-commander",
-   "recorder",
-   "recycle-bin",
-   "shell",
-   "terminal",
-   "video-studio"
+   "shell"
   ],
   "/api/fs/read": [
    "agent",
    "anima",
    "arcade",
-   "archive-manager",
-   "authenticator",
-   "calculator",
-   "calendar",
-   "clock",
-   "code-runner",
    "console",
-   "contacts",
-   "dj",
-   "dosbox",
-   "file-commander",
    "games",
-   "help",
-   "ir-remote",
    "library",
-   "log-viewer",
-   "mail",
-   "media-player",
-   "miei-fatti",
-   "notepad",
    "paint",
-   "photo-viewer",
-   "qr",
-   "radio",
    "recorder",
-   "recycle-bin",
    "settings",
    "shell",
-   "spreadsheet",
-   "ssh",
-   "tasks",
-   "terminal",
-   "unit-converter",
-   "video-player",
-   "wifi-scanner"
+   "video-player"
   ],
   "/api/fs/stat": [
-   "file-commander"
+   "file-commander",
+   "shell"
   ],
   "/api/fs/write": [
    "agent",
    "anima",
-   "arcade",
-   "archive-manager",
-   "authenticator",
-   "browser",
-   "calendar",
-   "clock",
-   "code-runner",
-   "console",
-   "contacts",
    "dictation",
-   "dos-importer",
-   "file-commander",
-   "games",
-   "ir-remote",
-   "miei-fatti",
-   "notepad",
-   "paint",
-   "qr",
-   "radio",
-   "recorder",
    "settings",
-   "shell",
-   "spreadsheet",
-   "ssh",
-   "tasks",
-   "terminal",
-   "video-studio"
+   "shell"
   ],
   "/api/game/costellazioni/save": [
    "games"
@@ -1449,6 +1413,9 @@
   "/api/nowplaying": [
    "radio"
   ],
+  "/api/onboard": [
+   "shell"
+  ],
   "/api/ota": [
    "settings",
    "shell",
@@ -1596,7 +1563,6 @@
    "anima",
    "clock",
    "code-runner",
-   "help",
    "log-viewer",
    "qr",
    "settings",
@@ -1660,6 +1626,27 @@
   ],
   "/api/usbnet/state": [
    "shell"
+  ],
+  "/api/users": [
+   "settings"
+  ],
+  "/api/users/audit": [
+   "settings"
+  ],
+  "/api/users/create": [
+   "settings"
+  ],
+  "/api/users/delete": [
+   "settings"
+  ],
+  "/api/users/sessions": [
+   "settings"
+  ],
+  "/api/users/sessions/revoke": [
+   "settings"
+  ],
+  "/api/users/update": [
+   "settings"
   ],
   "/api/voice/always": [
    "settings"

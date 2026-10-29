@@ -1,0 +1,94 @@
+{
+ "format": 1,
+ "lang": "de",
+ "topics": [
+  {
+   "id": "desktop",
+   "title": "Desktop, Start und Fenster",
+   "md": "Der Desktop beginnt mit wenigen Symbolen: **File Commander**, **Papierkorb**, **ANIMA** und **Hilfe**. Alle anderen Apps sind im **Start**-Menü.\n\n## Start\n- Die Schaltfläche links in der Taskleiste öffnet Start. Tippe sofort, um Apps, Dateien und Einstellungen zu suchen.\n- **Angeheftet** zeigt die Apps, die du angeheftet hast. **Alle Apps** listet sie nach Kategorie: Tippe auf eine Kategorie, um nur diese zu sehen.\n- Unten in Start: dein Name (oder der des Geräts), die Schaltfläche **Einstellungen** und die **Ein/Aus**-Schaltfläche (sperren, abmelden, neu starten, wo das Gerät es erlaubt).\n\n## Fenster\n- Ziehe die Titelleiste, um ein Fenster zu verschieben; zieh es an einen Bildschirmrand, um es anzudocken.\n- Das ✕ schließt es, ebenso `Strg` + `W`. `Esc` schließt nie ein Fenster: Es schließt Menüs und Bereiche des Systems.\n- `Alt` + `Tab` wechselt zwischen Fenstern.\n\n## Taskleiste\nGeöffnete Apps erscheinen in der Taskleiste. Mit Rechtsklick auf eine App in Start heftest du sie an die Taskleiste, an Start oder auf den Desktop.\n",
+   "icon": "🖥️"
+  },
+  {
+   "id": "apps",
+   "title": "Apps und Store",
+   "md": "## Wo die Apps sind\nAlle installierten Apps sind in **Start › Alle Apps**, nach Kategorie: System, Produktivität, Fotos Musik und Video, Spiele, Werkzeuge, Netzwerk und Nachrichten.\n\n## Eine App auf dem Desktop\nRechtsklick (oder lange drücken) auf eine App in Start, dann **Zum Desktop hinzufügen**. Dasselbe Menü entfernt sie vom Desktop oder heftet sie an Start oder die Taskleiste.\n\n## Der Store\nÖffne den **Store** über Start für weitere Apps. Jedes Paket ist signiert, und das System prüft die Signatur vor der Installation und, wo nötig, vor jedem Start. Der Store zeigt nur Apps, die zu diesem Gerät passen.\n\nEine aus dem Store installierte App entfernen: Rechtsklick auf sie in Start, dann **Deinstallieren**. System-Apps lassen sich nicht deinstallieren.\n",
+   "icon": "🧩",
+   "app": "store"
+  },
+  {
+   "id": "files",
+   "title": "Dateien und Papierkorb",
+   "md": "## File Commander\n**File Commander** ist die Dateiverwaltung: Ordner, kopieren, verschieben, umbenennen, Vorschauen. Eine geöffnete Datei geht an die App, die zu ihrem Typ gehört.\n\n## Der Papierkorb\n- Eine in File Commander oder auf dem Desktop gelöschte Datei kommt in den **Papierkorb**, von wo du sie in ihren Ordner wiederherstellen kannst.\n- Der Papierkorb behält die letzten 20 Elemente: Kommt ein neues hinzu, wird das älteste endgültig gelöscht.\n- Ein in File Commander gelöschter Ordner geht nicht über den Papierkorb: Das System sagt es dir vorher.\n- Im Papierkorb kannst du ein Element oder alle **Wiederherstellen** oder den **Papierkorb leeren** (das lässt sich nicht rückgängig machen).\n\nDas Papierkorb-Symbol bleibt immer auf dem Desktop: Es lässt sich nicht entfernen.\n",
+   "icon": "🗂️",
+   "app": "file-commander"
+  },
+  {
+   "id": "settings",
+   "title": "Einstellungen",
+   "md": "Öffne die **Einstellungen** mit der Zahnrad-Schaltfläche unten in Start oder über Start › Alle Apps.\n\n- **Darstellung**: helles oder dunkles Design, Hintergrund, Symbolgröße.\n- **Netzwerk**: die Verbindungen des Geräts, wo es sie verwalten kann.\n- **KI / Modelle**: Anbieter und Schlüssel für ANIMA oder ein Modell, das im Browser läuft.\n- **Konten**: die Personen, die das Gerät nutzen, wo es mehrere geben kann.\n- **Updates**: die installierte Version und neue Versionen.\n- **Info**: das Gerät, die Version, der Speicherplatz.\n\nDie Sprache wird in den Einstellungen geändert und gilt für das ganze System und alle Apps.\n",
+   "icon": "⚙️",
+   "app": "settings"
+  },
+  {
+   "id": "keyboard",
+   "title": "Tastenkürzel",
+   "md": "## System\n- `Win` (allein gedrückt): öffnet oder schließt Start\n- `Strg` + `Leertaste`: ANIMA, von überall\n- `Alt` + `Tab`: wechselt zwischen Fenstern\n- `Win` + Pfeiltasten: dockt das aktive Fenster an\n- `Strg` + `Alt` + `L`: sperrt den Bildschirm\n- `Strg` + `W`: schließt das aktive Fenster\n- `Strg` + `Umschalt` + `V`: Verlauf der Zwischenablage\n- `Esc`: schließt Menüs und Bereiche des Systems\n\n## Desktop\n- Pfeiltasten: wechseln zwischen Symbolen; `Eingabe` öffnet\n- `F2`: benennt das ausgewählte Symbol um\n- `Entf`: löscht die Auswahl (Dateien kommen in den Papierkorb)\n- `Strg` + `A`: wählt alles aus\n\n## Dokumente\n- `Strg` + `S` speichert, `Strg` + `Umschalt` + `S` speichert unter, `Strg` + `O` öffnet, `Strg` + `N` neu\n",
+   "icon": "⌨️"
+  },
+  {
+   "id": "accounts",
+   "title": "Konten",
+   "md": "Bis zu fünf Personen können an diesem Gerät arbeiten, jede mit ihrem eigenen Konto.\n\n## Was jedem gehört\nJede Person hat eigene Dokumente, Einstellungen, einen eigenen Desktop, Papierkorb und ein eigenes Archiv in der Cloud. Niemand sieht die Dateien der anderen.\n\n## Administrator\nDas erste Konto ist der Administrator. Unter **Einstellungen › Konten** legt er Konten an und entfernt sie, setzt Passwörter zurück und bestimmt, wer noch Administrator ist.\n\n## Anmelden und abmelden\n- Beim Öffnen fragt das System nach Name und Passwort.\n- Zum Abmelden: Ein/Aus-Schaltfläche unten in Start › **Abmelden**.\n- Ein vom Administrator vergebenes Passwort wird bei der ersten Anmeldung geändert.\n\nNach einigen falschen Versuchen pausiert die Anmeldung eine Weile: Das schützt Passwörter vor Leuten, die sie erraten wollen.\n",
+   "icon": "👥",
+   "requires": [
+    "users.multi"
+   ]
+  },
+  {
+   "id": "cloud-archive",
+   "title": "Verschlüsseltes Archiv in der Cloud",
+   "md": "Das Laufwerk **/r2** in File Commander ist dein Archiv in der Cloud.\n\n- Dateien werden im Browser verschlüsselt, bevor sie losgehen: Der Cloud-Dienst sieht nur unlesbare Daten.\n- Das Archiv-Passwort verlässt nie das Gerät und lässt sich nicht wiederherstellen: Bewahre es gut auf. Beim Anlegen erhältst du einen Wiederherstellungsschlüssel.\n- Bei mehreren Konten hat jede Person ihr eigenes Archiv.\n- Setzt jemand das Archiv auf einen alten Stand zurück, bemerkt das System es und sagt es dir.\n",
+   "icon": "☁️",
+   "requires": [
+    "cloud.archive"
+   ]
+  },
+  {
+   "id": "anima",
+   "title": "ANIMA",
+   "md": "**ANIMA** ist der Assistent des Systems. Öffne ihn über den Desktop oder mit `Strg` + `Leertaste` von überall.\n\n- Er beantwortet Fragen, schreibt und fasst Texte zusammen, öffnet Apps und Dateien für dich.\n- Er arbeitet mit einem KI-Anbieter und deinem eigenen Schlüssel (Einstellungen › KI / Modelle) oder mit einem Modell im Browser, ohne dass deine Daten den Computer verlassen.\n- Vor allem, was deine Dateien oder das Gerät verändert, fragt er nach deiner Zustimmung.\n",
+   "icon": "✨",
+   "app": "anima"
+  },
+  {
+   "id": "updates",
+   "title": "Updates",
+   "md": "**Einstellungen › Updates** zeigt die installierte Version und prüft, ob es eine neue gibt. Wenn ja, sagt es dir das System, und du installierst sie dort.\n\n- Ein Update bringt System, mitgelieferte Apps und dieses Handbuch zusammen: Das Handbuch beschreibt immer die Version, die du hast.\n- Apps aus dem Store werden über den Store aktualisiert.\n- Deine Dateien und Einstellungen bleiben, wo sie sind.\n",
+   "icon": "⬆️",
+   "any": [
+    "ota",
+    "ota.firmware",
+    "ota.package"
+   ]
+  },
+  {
+   "id": "games",
+   "title": "Spiele",
+   "md": "- **Bibliothek** sammelt die Spiele des Geräts, mit Covern und zuletzt gespielten.\n- Zuletzt gespielte Spiele erscheinen auch oben in Start und in der Spiele-Schaltfläche der Taskleiste.\n- Spielstände bleiben auf dem Gerät.\n",
+   "icon": "🎮",
+   "requires": [
+    "games.library"
+   ]
+  },
+  {
+   "id": "terminal",
+   "title": "Terminal",
+   "md": "**Terminal** öffnet eine echte Shell auf dem Gerät. Es ist für alle, die die Kommandozeile kennen: Befehle wirken direkt auf das System, ohne den Schutz der Apps.\n\n- `Strg` + `C` bricht den laufenden Befehl ab.\n- Die Befehlsseiten des Geräts selbst, wenn es welche hat, stehen in diesem Handbuch unter **Terminal-Befehle**.\n",
+   "icon": "⌨",
+   "app": "terminal",
+   "requires": [
+    "pty"
+   ]
+  }
+ ]
+}

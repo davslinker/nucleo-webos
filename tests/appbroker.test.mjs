@@ -13,7 +13,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normPath, resolveAppPath, methodAllowed, METHODS, createBroker, sanitizeApp, saveName } from '../shell/appbroker.js';
+import { normPath, resolveAppPath, methodAllowed, METHODS, createBroker, sanitizeApp, saveName, brokerToken, withToken } from '../shell/appbroker.js';
 
 const APP = ['storage.app'];
 const SHARED = ['storage.shared'];
@@ -51,6 +51,16 @@ test('storage.shared reaches the user area but never the system', () => {
   for (const p of ['/system/config/settings.json', '/apps/anima/www/index.html', '/www/shell/shell.js', '/']) {
     assert.equal(resolveAppPath('x', SHARED, p), null, 'must refuse: ' + p);
   }
+});
+
+test("storage.shared never reaches another app's data, a store app's code, or SSH hosts", () => {
+  for (const p of ['/data/apps/notepad/kv.json', '/data/apps/', '/data/store-apps/pdf-editor/www/app.js',
+    '/data/store-apps/x/.package.sig', '/data/ssh/hosts.json', '/data/Documents/../apps/notepad/kv.json']) {
+    assert.equal(resolveAppPath('x', SHARED, p), null, 'must refuse: ' + p);
+  }
+  // its own corner still needs storage.app, and with it the app keeps it
+  assert.equal(resolveAppPath('x', ['storage.app', 'storage.shared'], '/data/apps/x/kv.json'), '/data/apps/x/kv.json');
+  assert.equal(resolveAppPath('x', ['storage.app', 'storage.shared'], '/data/apps/y/kv.json'), null);
 });
 
 test('an app with no storage permission reaches nothing at all', () => {
@@ -108,6 +118,24 @@ function harness(app, fetchFn) {
 test('an unknown caller is refused — identity is the source, never the origin', async () => {
   const h = harness(null, async () => { throw new Error('must not fetch'); });
   assert.deepEqual(await h.call('fs.read', { path: '/data/apps/x/a' }), { type: 'nucleo.broker.reply', id: 1, ok: false, error: 'unknown caller' });
+});
+
+test('a sandboxed frame is told apart from a page it was navigated to: the token travels with the message', async () => {
+  const t = brokerToken();
+  assert.match(t, /^[0-9a-f]{32}$/);
+  assert.notEqual(t, brokerToken());
+  assert.equal(withToken('/apps/x/', t), '/apps/x/#nucleo-broker=' + t);
+  assert.equal(withToken('/apps/x/#view=2', t), '/apps/x/#view=2&nucleo-broker=' + t);
+  assert.equal(withToken('/apps/x/', ''), '/apps/x/');
+  const sent = [];
+  const source = { postMessage: (m) => sent.push(m) };
+  // findApp as shell.js wires it: the frame AND its token
+  const handler = createBroker({ fetchFn: async () => ({ ok: true, json: async () => ({}) }),
+    findApp: (s, e) => (s === source && e.data.nb === t ? { id: 'x', permissions: [] } : null) });
+  await handler({ data: { type: 'nucleo.broker', id: 1, method: 'sys.info', args: {} }, source, origin: 'null' });
+  assert.equal(sent[0].error, 'unknown caller', 'no token: the navigated page gets nothing');
+  await handler({ data: { type: 'nucleo.broker', id: 2, method: 'sys.info', args: {}, nb: t }, source, origin: 'null' });
+  assert.notEqual(sent[1].error, 'unknown caller');
 });
 
 test('a denied path never reaches the network', async () => {

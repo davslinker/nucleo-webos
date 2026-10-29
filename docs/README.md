@@ -1,6 +1,7 @@
 # Documentation
 
 Start with **[core.md](core.md)**: how to write an app once for every device, and which core module does what.
+The rules that keep it that way: **[architecture.md](architecture.md)**.
 
 ## Writing apps
 
@@ -11,6 +12,7 @@ Start with **[core.md](core.md)**: how to write an app once for every device, an
 | [shell-services.md](shell-services.md) | `/nucleo-shell.js`: theme, device status, opening apps and files, dialogs, toasts, clipboard — and what comes next |
 | [sandboxed-apps.md](sandboxed-apps.md) | store apps without an origin: `/nucleo-app.js`, the broker's methods and limits |
 | [capabilities.md](capabilities.md) | GENERATED: the capability vocabulary and which edition has what |
+| [user/README.md](user/README.md) | the user manual the Help app shows: written here in five languages, filtered by what the device can do |
 
 ## Shipping
 
@@ -21,6 +23,9 @@ Start with **[core.md](core.md)**: how to write an app once for every device, an
 | [migrations.md](migrations.md) | moving stored data to a new format without losing any |
 | [testing.md](testing.md) | the test layers, what each covers on which edition, how to run them |
 | [../contract/README.md](../contract/README.md) | the `/api` contract every backend serves, and conformance tests |
+| [multiuser.md](multiuser.md) | accounts and administrator: per-user file spaces, roles, sign-in, Settings › Accounts, the wizard step |
+| [cloud-archive.md](cloud-archive.md) | the encrypted cloud archive (Cloudflare R2): the `/r2` drive, one archive per user, relay or signed URLs |
+| [shell-cache-log.md](shell-cache-log.md) | why the service worker's cache version was rolled, version by version |
 
 ## History
 

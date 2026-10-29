@@ -135,7 +135,8 @@ test('an old firmware is never told about a feature its release did not have', (
   assert.ok(!capsForVersion(p4, '1.1.60').includes('anima.device'), 'device ANIMA arrived in 1.1.119');
   assert.ok(capsForVersion(p4, '1.2.189').includes('vault.sealed'));
   assert.ok(!capsForVersion(cp, '0.7.5').includes('fs.append'), 'no released Cardputer has resumable writes');
-  assert.ok(capsForVersion(cp, '0.7.6').includes('fs.append'), 'firmware newer than the last release has them');
+  assert.ok(capsForVersion(cp, '0.8.0').includes('fs.append'), 'resumable writes shipped in 0.8.0 (contract/versions.json)');
+  assert.ok(!capsForVersion(cp, '0.7.6').includes('fs.append'), 'a build between 0.7.5 and 0.8.0 gets what 0.7.5 had');
   assert.ok(!capsForVersion(cp, '0.7.1').includes('pairing.sessions') && capsForVersion(cp, '0.7.2').includes('pairing.sessions'));
 });
 

@@ -33,7 +33,62 @@ components:
       in: cookie
       name: nucleo_session
       description: Set by POST /api/pair when the device asks for a PIN. A device in "open" mode needs none.
+    account:
+      type: apiKey
+      in: cookie
+      name: nucleo_user
+      description: |
+        Capability `users.multi`: set by POST /api/auth/login or /api/auth/setup. Over HTTPS it is named
+        `__Host-nucleo_user` (Secure, Path=/, no Domain). HttpOnly, SameSite=Strict. On such a device every
+        /api route and /ws is allowed by the role of the signed-in user (contract/roles.json, deny-by-default) and
+        the file API's logical paths resolve inside that user's own space (docs/multiuser.md). Unchanged from a
+        device without accounts: the web OS's static files stay public (an old cached shell must be able to
+        update itself), the device's own services on loopback act as its owner without a cookie, and a route
+        marked "signed" (a TV fetching a cast URL) keeps checking its own signature. /api/auth/status then also
+        answers `required: true` and `auth: "account"`, so a web OS older than accounts shows its lock instead of
+        a desktop whose every request fails. Behind a base path (the cloud's /nucleo/) the routes are the same
+        after it.
   schemas:
+    UserPublic:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string, pattern: "^u[0-9]{1,6}$" }
+        name: { type: string, minLength: 1, maxLength: 32 }
+        avatar: { type: string, pattern: "^[a-z0-9-]{1,24}$" }
+    UserSelf:
+      type: object
+      required: [id, name, role]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        role: { enum: [admin, user] }
+        avatar: { type: string }
+        must_change: { type: boolean, description: "An admin reset the password: until it is changed only /api/auth/* answers." }
+    UserAdmin:
+      type: object
+      required: [id, name, role, disabled]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        role: { enum: [admin, user] }
+        avatar: { type: string }
+        disabled: { type: boolean }
+        quota: { type: [integer, "null"], description: "Bytes; null = no quota." }
+        used: { type: [integer, "null"], description: "Bytes in the user's space, when known." }
+        created: { type: integer }
+        active: { type: boolean, description: "Has a live session now." }
+    Session:
+      type: object
+      required: [id, current]
+      properties:
+        id: { type: string, description: "Public id for revoking; never the cookie's value." }
+        user: { type: string }
+        created: { type: integer }
+        seen: { type: integer }
+        ip: { type: string }
+        ua: { type: string }
+        current: { type: boolean }
     Caps:
       type: object
       required: [api, edition, version, caps]
@@ -61,6 +116,7 @@ components:
           additionalProperties: { type: integer }
           description: |
             Optional hints, e.g. `max_inflight` (concurrent requests the device handles well),
+            `users_max` and `users_active_max` (users.multi: accounts, and users signed in at once),
             `fs_write_max` (bytes per /api/fs/write).
         paths:
           type: object
@@ -78,7 +134,14 @@ components:
       properties:
         paired: { type: boolean, description: "This client may call protected routes." }
         required: { type: boolean, description: "Cardputer and P4 form: a PIN is needed." }
-        auth: { enum: [pin, open], description: "Handheld form of the same fact." }
+        auth: { enum: [pin, open, account], description: "Handheld form of the same fact; \"account\" with users.multi." }
+        multi: { type: boolean, description: "users.multi: accounts are on. `paired` then means: signed in." }
+        setup: { type: boolean, description: "users.multi: no administrator exists yet (POST /api/auth/setup)." }
+        user: { $ref: "#/components/schemas/UserSelf" }
+        users:
+          type: array
+          items: { $ref: "#/components/schemas/UserPublic" }
+          description: Names for the sign-in screen, only where the device lists them (off in the cloud).
     Status:
       type: object
       required: [os, version]
@@ -251,3 +314,242 @@ paths:
       summary: What the device-side ANIMA can do (empty or none where it lives in the browser).
       responses:
         "200": { description: ANIMA capabilities, content: { application/json: { schema: { type: object } } } }
+
+  # ── Accounts (capability users.multi, docs/multiuser.md) ──────────────────────────────────────────────────
+  # Every answer below is JSON. A refusal is {"ok": false, "error": <code>} with one of: bad_request,
+  # bad_origin (403: a POST whose Origin is another site), signin_required (401), forbidden (403: the role is not
+  # enough), must_change (403: change the password first), bad_credentials (401: same answer for an unknown name
+  # and a wrong password), disabled (403), locked (429, with retry_after seconds), active_limit (409: too many
+  # users signed in at once), users_max (409), name_taken (409), last_admin (409: there must always be an enabled
+  # administrator), weak_password (400), already_set_up (409), proof_required (403), not_found (404),
+  # not_set_up (409: no administrator yet), no_space (507: over the user's quota), accounts_on (409: the old
+  # /api/pair* routes, which prove nothing once accounts are on).
+  /api/auth/setup:
+    post:
+      summary: Create the first administrator and switch accounts on (public, needs a proof of possession).
+      description: |
+        Accepted once, while `setup` is true in /api/auth/status. The proof is physical presence (the
+        console itself, the USB cable), the pairing PIN read on the device (`pin`), or the one-time setup token
+        the cloud installer prints (`token`). Signs the new administrator in (sets the cookie). The device's
+        existing /data and settings become the administrator's.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, password]
+              properties:
+                name: { type: string }
+                password: { type: string, minLength: 8 }
+                pin: { type: string }
+                token: { type: string }
+      responses:
+        "200": { description: "{ok, user}", content: { application/json: { schema: { type: object } } } }
+  /api/auth/login:
+    post:
+      summary: Sign in (public). Sets the account cookie.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [user, password]
+              properties:
+                user: { type: string, description: "Name (any case) or id." }
+                password: { type: string }
+                remember: { type: boolean, description: "30 days instead of 12 hours of inactivity." }
+      responses:
+        "200": { description: "{ok, user}", content: { application/json: { schema: { type: object } } } }
+  /api/auth/logout:
+    post:
+      summary: Sign out this browser (its session is revoked on the device).
+      security: [{ account: [] }]
+      responses:
+        "200": { description: "{ok}" }
+  /api/auth/password:
+    post:
+      summary: Change one's own password. Every other session of the user is revoked; this one gets a new cookie.
+      security: [{ account: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [old, new]
+              properties:
+                old: { type: string }
+                new: { type: string, minLength: 8 }
+      responses:
+        "200": { description: "{ok}" }
+  /api/users:
+    get:
+      summary: The accounts (administrator).
+      security: [{ account: [] }]
+      responses:
+        "200":
+          description: Accounts and limits
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [users]
+                properties:
+                  users: { type: array, items: { $ref: "#/components/schemas/UserAdmin" } }
+                  max: { type: integer }
+                  active_max: { type: integer }
+  /api/users/create:
+    post:
+      summary: Create an account (administrator).
+      security: [{ account: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, password]
+              properties:
+                name: { type: string }
+                password: { type: string, minLength: 8 }
+                role: { enum: [admin, user] }
+                quota: { type: [integer, "null"] }
+                avatar: { type: string }
+      responses:
+        "200": { description: "{ok, user}" }
+  /api/users/update:
+    post:
+      summary: Change an account (administrator). `password` resets it and asks the user to change it at sign-in.
+      security: [{ account: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id]
+              properties:
+                id: { type: string }
+                name: { type: string }
+                role: { enum: [admin, user] }
+                disabled: { type: boolean }
+                quota: { type: [integer, "null"] }
+                avatar: { type: string }
+                password: { type: string, minLength: 8 }
+      responses:
+        "200": { description: "{ok, user}" }
+  /api/users/delete:
+    post:
+      summary: Delete an account (administrator). Its files are archived on the device unless `data` is "erase".
+      description: "\"erase\" removes the files for good and needs the administrator's own password in `confirm_password`."
+      security: [{ account: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id]
+              properties:
+                id: { type: string }
+                data: { enum: [archive, erase] }
+                confirm_password: { type: string }
+      responses:
+        "200": { description: "{ok}" }
+  /api/users/sessions:
+    get:
+      summary: Sessions. A user sees their own; an administrator sees everyone's.
+      security: [{ account: [] }]
+      responses:
+        "200":
+          description: Sessions
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sessions]
+                properties:
+                  sessions: { type: array, items: { $ref: "#/components/schemas/Session" } }
+  /api/users/sessions/revoke:
+    post:
+      summary: Close a session by its public id (one's own, or anyone's for an administrator).
+      security: [{ account: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id]
+              properties:
+                id: { type: string }
+      responses:
+        "200": { description: "{ok}" }
+  /api/users/audit:
+    get:
+      summary: The last account events (administrator) - sign-ins, failures, accounts changed.
+      security: [{ account: [] }]
+      parameters: [{ name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 500 } }]
+      responses:
+        "200": { description: "{events: [...]}" }
+
+  # ── Encrypted cloud archive (capability cloud.archive, docs/cloud-archive.md) ─────────────────────────────────
+  # The browser encrypts everything; the backend only stores (relay) or signs (sign) opaque objects. Object names:
+  # ^(b/[0-9a-f]{32}|indice|chiave|recupero)$. On a device with accounts every route acts on the signed-in user's own
+  # archive (their prefix on the bucket, their cap); a user can never name another user's objects.
+  /api/archive/status:
+    get:
+      summary: Whether an archive bucket is configured, and how the browser reaches it.
+      security: [{ account: [] }, { pairing: [] }, {}]
+      responses:
+        "200":
+          description: Status
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [configured, mode]
+                properties:
+                  configured: { type: boolean }
+                  mode: { enum: [relay, sign], description: "relay: objects through /api/archive/object; sign: the browser fetches signed bucket URLs from /api/archive/sign." }
+                  used: { type: [integer, "null"], description: "Bytes this user's archive takes, when known." }
+                  cap: { type: [integer, "null"], description: "Bytes this user's archive may take." }
+                  objects: { type: [integer, "null"] }
+                  piece_max: { type: integer }
+        "409": { description: No bucket configured on this device }
+  /api/archive/object/{name}:
+    get:
+      summary: An object's bytes (relay mode).
+      security: [{ account: [] }, { pairing: [] }, {}]
+      parameters: [{ name: name, in: path, required: true, schema: { type: string, pattern: "^(b/[0-9a-f]{32}|indice|chiave|recupero)$" } }]
+      responses:
+        "200": { description: The ciphertext }
+        "404": { description: No such object }
+    post:
+      summary: Store an object (relay mode). Body at least 28 bytes (IV + tag), at most piece_max.
+      security: [{ account: [] }, { pairing: [] }, {}]
+      parameters: [{ name: name, in: path, required: true, schema: { type: string } }]
+      requestBody: { content: { application/octet-stream: { schema: { type: string, format: binary } } } }
+      responses:
+        "200": { description: Stored }
+        "413": { description: Larger than piece_max }
+        "507": { description: Over this user's cap }
+  /api/archive/delete:
+    post:
+      summary: Delete up to 200 objects (relay mode).
+      security: [{ account: [] }, { pairing: [] }, {}]
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, required: [names], properties: { names: { type: array, maxItems: 200, items: { type: string } } } }
+      responses:
+        "200": { description: "{ok, removed}" }
+  /api/archive/sign:
+    post:
+      summary: A short-lived signed URL for ONE object of this user's archive (sign mode), for the browser to fetch itself.
+      description: |
+        For devices that cannot carry 8 MiB pieces (Cardputer, P4): the device keeps the bucket credentials and only
+        computes an AWS SigV4 query signature (valid at most 5 minutes) for the exact object key under this user's
+        prefix. The bucket's CORS must allow the device's origins for GET, PUT and DELETE.
+      security: [{ account: [] }, { pairing: [] }, {}]
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, required: [method, name], properties: { method: { enum: [GET, PUT, DELETE] }, name: { type: string } } }
+      responses:
+        "200": { description: "{url, method, headers, expires}" }

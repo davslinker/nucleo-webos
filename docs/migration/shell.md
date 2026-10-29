@@ -14,7 +14,7 @@ HH (from 2026-07-17) and P4 (from 2026-07-05) copied their files from CP and the
 their own. For each file the copied CP version was found in CP's history (closest match to the
 other edition's first commit).
 
-`tools/migration/merge3.py` starts from CP's current file (the most evolved) and applies only what
+`tools/migration/merge3.py` (removed once the merge was done: git history, 121667b) starts from CP's current file (the most evolved) and applies only what
 HH and P4 changed **after** copying: base = their first committed version, theirs = their current
 one. So the adaptations they made when importing are not replayed as deletions of CP code.
 

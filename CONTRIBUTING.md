@@ -58,6 +58,5 @@ No code under "noncommercial", "no derivatives" or other non-free terms.
 
 ## Security
 
-Do not report vulnerabilities in public issues; email the maintainer (address in
-[COMMERCIAL.md](COMMERCIAL.md)). Never commit keys, tokens, passwords, network names, home
-addresses or personal data, not even in comments or examples.
+Do not report vulnerabilities in public issues: see [SECURITY.md](SECURITY.md). Never commit keys,
+tokens, passwords, network names, home addresses or personal data, not even in comments or examples.

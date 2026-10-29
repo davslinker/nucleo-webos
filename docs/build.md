@@ -43,12 +43,12 @@ not rewritten here (`base` is recorded in `build.json`).
 An app ships when every capability in its `caps.json` `requires` is in the edition's **newest** row of
 `shell/caps-fallback.json`. The build prints the others with what they miss. Today:
 
-- Cardputer: all but cast, console, library, roms, store.
-- Handheld: all but automation-studio, dictation, ir-remote, miei-fatti, nearby, passkeys, swarm, voice-manager.
-- P4: all but automation-studio, cast, console, dictation, ir-remote, library, mail, nearby, passkeys, roms,
-  store, swarm, updates, voice-manager.
-- Web: all but automation-studio, cast, dictation, ir-remote, mail, miei-fatti, nearby, passkeys, store, swarm,
-  updates, voice-manager, wifi-scanner.
+- Cardputer: all but cast, console, library, roms.
+- Handheld: all but dictation, ir-remote, miei-fatti, nearby, passkeys, voice-manager.
+- P4: all but cast, console, dictation, ir-remote, library, mail, nearby, passkeys, roms, updates,
+  voice-manager.
+- Web: all but cast, dictation, ir-remote, mail, miei-fatti, nearby, passkeys, updates, voice-manager,
+  wifi-scanner.
 
 ## Never shipped
 

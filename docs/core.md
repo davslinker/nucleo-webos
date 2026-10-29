@@ -17,6 +17,7 @@ edition — and it will drift from the others.
 | Theme, device status, open an app or a file, window title, dialogs, toasts, clipboard | `import os from '/nucleo-shell.js'` | `NucleoApp.onTheme`, `NucleoApp.caps` | [shell-services.md](shell-services.md) |
 | Strings in five languages | `import I18N from '/nucleo-i18n.js'` | `NucleoApp.t` | [sandboxed-apps.md](sandboxed-apps.md) |
 | Does this device have X (mic, joypad, IR, terminal…)? | `import Caps from '/nucleo-caps.js'` | `NucleoApp.caps.has` | [capabilities.md](capabilities.md) |
+| Who is using it (accounts, role), on every edition | `import User from '/nucleo-user.js'` | — (a store app never learns who the person is) | [multiuser.md](multiuser.md) |
 | Small app settings and state | a JSON file through `fs` | `NucleoApp.kv` (64 KB) | [sandboxed-apps.md](sandboxed-apps.md) |
 | A route that needs pairing (401) | `/nucleo-pair.js` (`ensurePaired`, `pairedFetch`) | — (the broker is paired) | the module header |
 | The device's single microphone | `/micgate.js` | not yet | the module header |
