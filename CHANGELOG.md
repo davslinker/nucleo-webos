@@ -3,7 +3,9 @@
 What changes for the people who use NucleoOS, then for the people who build on it. Each edition's release notes
 point here for the web OS. Format: newest first; an entry names the edition when it does not apply to all.
 
-## Unreleased
+## 1.0.0 — 2026-10-29
+
+The first numbered web OS (docs/versions.md): core API level 3.
 
 ### For users
 - **Accounts** (devices that support them: handheld consoles, the cloud): each person has their own files, settings,
