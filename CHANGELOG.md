@@ -30,6 +30,12 @@ point here for the web OS. Format: newest first; an entry names the edition when
 - **Help, a manual for this device**: written in git in five languages and shipped with the web OS, so it always
   matches the version installed; topics that do not apply to the device (accounts, cloud archive, games, terminal...)
   are not shown. The made-up list of terminal commands shown on devices without their own pages is gone.
+- **Terminal commands in the manual, in five languages, for every device**: the 68 command pages (once the
+  Cardputer's own) ship with the web OS, rewritten for any device, and show only where the command exists (`wifi`
+  where the device manages Wi-Fi, none where the Terminal opens the system's own shell). `man` reads the same pages.
+  `uname -a` reports the device's edition and version instead of a fixed machine name, `df` the file system the
+  device reports instead of "SDCard", `cat` accepts a quoted name with spaces, and `man` says when a command is not
+  available on this device.
 - Clicking the desktop no longer redraws every icon (they flickered on each click, and a double click could miss).
 - The empty "Continue" game button and "Recent games" header no longer show on devices without games.
 
@@ -58,5 +64,8 @@ point here for the web OS. Format: newest first; an entry names the edition when
   `tools/gen_help.py` (`--check` in CI). Guide: `docs/user/README.md`.
 - Core Recycle Bin: `fs.trash(path)` in `shell/nucleo-fs.js` (index first, copy across disks, rollback on failure,
   20 newest kept, per person with accounts, the device's own bin where it has one); `tests/trash.test.mjs`.
+- `docs/user/commands/<id>.json`: one Terminal command page, five languages, `requires`/`any` as the Terminal's
+  `CAP_OF`, `unless: [pty]` added by `gen_help.py`, which also refuses a page that names one device or its hardware.
+  Help no longer reads `/system/registry/manual`; the Terminal's `man` falls back to it.
 - `ensureOnboarding({ openApp, onDone })`; a global `[hidden]` rule in the shell stylesheet.
 - `contract/roles.json`: `/api/evilportal/templates` (now committed by the Cardputer) is admin.

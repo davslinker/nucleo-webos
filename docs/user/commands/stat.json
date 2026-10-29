@@ -1,0 +1,34 @@
+{
+ "id": "stat",
+ "category": "terminal",
+ "it": {
+  "title": "stat - Mostra tipo, dimensione e stato di protezione di una voce",
+  "synopsis": "stat <path>",
+  "description": "Dice che cosa è un singolo file o cartella, senza elencare tutta la cartella che lo contiene.",
+  "details": "NOME\n  stat - Mostra tipo, dimensione e stato di protezione di una voce\n\nSINTASSI\n  stat <path>\n\nDESCRIZIONE\n  Dice che cosa è un singolo file o cartella, senza elencare tutta la cartella che lo contiene. Stampa il percorso, il tipo (file o dir), la dimensione in byte e in forma leggibile (\"-\" per una cartella) e se la voce è protetta.\n\nOPZIONI\n  <percorso>\n    Il file o la cartella da descrivere.\n\nCOSTO PER IL DISPOSITIVO\n  Una GET /api/fs/stat sui dispositivi che la offrono; sugli altri una GET /api/fs/list sulla cartella PADRE, da cui stat prende la voce.\n\nNOTE\n  stat non mostra una data di modifica: la riga \"modified\" dice che il dispositivo non la riporta, invece di inventarne una.\n\nVEDERE ANCHE\n  ls(1), du(1), tree(1)\n\nESEMPI\n  stat /data/notes.txt\n  stat /apps/terminal"
+ },
+ "en": {
+  "title": "stat - Show the type, size and lock state of one entry",
+  "synopsis": "stat <path>",
+  "description": "Reports what a single file or directory is, without listing the whole folder it lives in.",
+  "details": "NAME\n  stat - Show the type, size and lock state of one entry\n\nSYNOPSIS\n  stat <path>\n\nDESCRIPTION\n  Reports what a single file or directory is, without listing the whole folder it lives in. Prints the path, the type (file or dir), the size in bytes and in readable form (\"-\" for a directory) and whether the entry is protected.\n\nOPTIONS\n  <path>\n    The file or directory to describe.\n\nDEVICE COST\n  One GET /api/fs/stat on devices that offer it; on the others one GET /api/fs/list on the PARENT directory, from which stat picks the entry.\n\nNOTES\n  stat does not show a modification time: the \"modified\" line says the device does not report one, rather than inventing it.\n\nSEE ALSO\n  ls(1), du(1), tree(1)\n\nEXAMPLES\n  stat /data/notes.txt\n  stat /apps/terminal"
+ },
+ "es": {
+  "title": "stat - Mostrar el tipo, el tamaño y el estado de bloqueo de una entrada",
+  "synopsis": "stat <path>",
+  "description": "Informa de qué es un único archivo o directorio, sin listar toda la carpeta en la que se encuentra.",
+  "details": "NOMBRE\n  stat - Mostrar el tipo, el tamaño y el estado de bloqueo de una entrada\n\nSINOPSIS\n  stat <path>\n\nDESCRIPCIÓN\n  Informa de qué es un único archivo o directorio, sin listar toda la carpeta en la que se encuentra. Imprime la ruta, el tipo (file o dir), el tamaño en bytes y en forma legible (\"-\" para un directorio) y si la entrada está protegida.\n\nOPCIONES\n  <path>\n    El archivo o directorio que se va a describir.\n\nCOSTE PARA EL DISPOSITIVO\n  Un GET /api/fs/stat en los dispositivos que lo ofrecen; en los demás, un GET /api/fs/list sobre el directorio PADRE, del que stat toma la entrada.\n\nNOTAS\n  stat no muestra una hora de modificación: la línea \"modified\" indica que el dispositivo no la informa, en lugar de inventarla.\n\nVÉASE TAMBIÉN\n  ls(1), du(1), tree(1)\n\nEJEMPLOS\n  stat /data/notes.txt\n  stat /apps/terminal"
+ },
+ "fr": {
+  "title": "stat - Afficher le type, la taille et l'état de verrouillage d'une entrée",
+  "synopsis": "stat <path>",
+  "description": "Indique ce qu'est un fichier ou un répertoire unique, sans lister tout le dossier qui le contient.",
+  "details": "NOM\n  stat - Afficher le type, la taille et l'état de verrouillage d'une entrée\n\nSYNOPSIS\n  stat <path>\n\nDESCRIPTION\n  Indique ce qu'est un fichier ou un répertoire unique, sans lister tout le dossier qui le contient. Affiche le chemin, le type (file ou dir), la taille en octets et sous forme lisible (« - » pour un répertoire) et si l'entrée est protégée.\n\nOPTIONS\n  <path>\n    Le fichier ou le répertoire à décrire.\n\nCOÛT POUR L'APPAREIL\n  Un GET /api/fs/stat sur les appareils qui le proposent ; sur les autres, un GET /api/fs/list sur le répertoire PARENT, dont stat extrait l'entrée.\n\nNOTES\n  stat n'affiche pas d'heure de modification : la ligne « modified » indique que l'appareil ne la rapporte pas, au lieu d'en inventer une.\n\nVOIR AUSSI\n  ls(1), du(1), tree(1)\n\nEXEMPLES\n  stat /data/notes.txt\n  stat /apps/terminal"
+ },
+ "de": {
+  "title": "stat - Typ, Größe und Sperrstatus eines Eintrags anzeigen",
+  "synopsis": "stat <path>",
+  "description": "Meldet, was eine einzelne Datei oder ein Verzeichnis ist, ohne den ganzen Ordner aufzulisten, in dem es liegt.",
+  "details": "NAME\n  stat - Typ, Größe und Sperrstatus eines Eintrags anzeigen\n\nÜBERSICHT\n  stat <path>\n\nBESCHREIBUNG\n  Meldet, was eine einzelne Datei oder ein Verzeichnis ist, ohne den ganzen Ordner aufzulisten, in dem es liegt. Gibt den Pfad, den Typ (file oder dir), die Größe in Bytes und in lesbarer Form (\"-\" bei einem Verzeichnis) aus und ob der Eintrag geschützt ist.\n\nOPTIONEN\n  <path>\n    Die zu beschreibende Datei oder das Verzeichnis.\n\nGERÄTEKOSTEN\n  Ein GET /api/fs/stat auf Geräten, die es anbieten; auf den anderen ein GET /api/fs/list auf dem ÜBERGEORDNETEN Verzeichnis, aus dem stat den Eintrag nimmt.\n\nANMERKUNGEN\n  stat zeigt keine Änderungszeit: Die Zeile \"modified\" sagt, dass das Gerät keine meldet, statt eine zu erfinden.\n\nSIEHE AUCH\n  ls(1), du(1), tree(1)\n\nBEISPIELE\n  stat /data/notes.txt\n  stat /apps/terminal"
+ }
+}

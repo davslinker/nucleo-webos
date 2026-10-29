@@ -1,0 +1,34 @@
+{
+ "id": "rm",
+ "category": "terminal",
+ "it": {
+  "title": "rm - Rimuovi file o directory",
+  "synopsis": "rm <path>",
+  "description": "Elimina definitivamente un file o una cartella vuota, senza passare dal Cestino.",
+  "details": "NOME\n  rm - Rimuovi file o directory.\n\nSINTASSI\n  rm <percorso>\n\nDESCRIZIONE\n  Elimina definitivamente un file o una cartella vuota dalla memoria del dispositivo. L'elemento non passa dal Cestino e non si può recuperare. Se riesce stampa \"removed <percorso>\". La cartella /data stessa non si può rimuovere.\n\nOPZIONI\n  <percorso>\n    Il file o la cartella vuota da rimuovere.\n\nARCHITETTURA E BASSO LIVELLO\n  Passa dallo strato file del sistema, che invia POST /api/fs/delete?path=<percorso>. Una cartella che contiene ancora qualcosa viene rifiutata dal dispositivo.\n\nCODICI DI RITORNO\n  0\n    Successo. Elemento eliminato.\n  1\n    Eliminazione non riuscita: l'elemento non esiste, la cartella non è vuota, permesso negato, dispositivo non associato o API dei file non raggiungibile.\n\nCONFORMITÀ A\n  Estensione NucleoOS compatibile con POSIX.\n\nAUTORE\n  NucleoOS Core Devs.\n\nVEDERE ANCHE\n  cp(1), mv(1), mkdir(1)\n\nESEMPI AVANZATI\n  rm /data/temp_log.txt\n  rm /data/empty_dir"
+ },
+ "en": {
+  "title": "rm - Remove file or directory",
+  "synopsis": "rm <path>",
+  "description": "Permanently delete a file or an empty folder, without going through the Recycle Bin.",
+  "details": "NAME\n  rm - Remove file or directory.\n\nSYNOPSIS\n  rm <path>\n\nDESCRIPTION\n  Permanently deletes a file or an empty folder from the device's storage. The item does not go to the Recycle Bin and cannot be recovered. On success it prints \"removed <path>\". The /data folder itself cannot be removed.\n\nOPTIONS\n  <path>\n    The file or empty folder to delete.\n\nSYSTEM ARCHITECTURE\n  Goes through the system file layer, which sends POST /api/fs/delete?path=<path>. A folder that still contains anything is refused by the device.\n\nEXIT CODES\n  0\n    Success. Item deleted.\n  1\n    Deletion failed: the item does not exist, the folder is not empty, permission denied, device not paired, or file API unreachable.\n\nCONFORMING TO\n  NucleoOS extension compatible with POSIX.\n\nAUTHOR\n  NucleoOS Core Devs.\n\nSEE ALSO\n  cp(1), mv(1), mkdir(1)\n\nADVANCED EXAMPLES\n  rm /data/temp_log.txt\n  rm /data/empty_dir"
+ },
+ "es": {
+  "title": "rm - Eliminar un archivo o directorio",
+  "synopsis": "rm <path>",
+  "description": "Eliminar permanentemente un archivo o una carpeta vacía, sin pasar por la Papelera de reciclaje.",
+  "details": "NOMBRE\n  rm - Eliminar un archivo o directorio.\n\nSINOPSIS\n  rm <path>\n\nDESCRIPCIÓN\n  Elimina permanentemente un archivo o una carpeta vacía del almacenamiento del dispositivo. El elemento no pasa por la Papelera de reciclaje y no se puede recuperar. Si lo consigue, imprime \"removed <ruta>\". La carpeta /data en sí no se puede eliminar.\n\nOPCIONES\n  <path>\n    El archivo o la carpeta vacía que se va a eliminar.\n\nARQUITECTURA DEL SISTEMA\n  Pasa por la capa de archivos del sistema, que envía POST /api/fs/delete?path=<path>. El dispositivo rechaza una carpeta que todavía contiene algo.\n\nCÓDIGOS DE SALIDA\n  0\n    Éxito. Elemento eliminado.\n  1\n    Falló el borrado: el elemento no existe, la carpeta no está vacía, permiso denegado, dispositivo no vinculado o API de archivos inaccesible.\n\nCONFORME A\n  Extensión de NucleoOS compatible con POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nVÉASE TAMBIÉN\n  cp(1), mv(1), mkdir(1)\n\nEJEMPLOS AVANZADOS\n  rm /data/temp_log.txt\n  rm /data/empty_dir"
+ },
+ "fr": {
+  "title": "rm - Supprimer un fichier ou un répertoire",
+  "synopsis": "rm <path>",
+  "description": "Supprimer définitivement un fichier ou un dossier vide, sans passer par la Corbeille.",
+  "details": "NOM\n  rm - Supprimer un fichier ou un répertoire.\n\nSYNOPSIS\n  rm <path>\n\nDESCRIPTION\n  Supprime définitivement un fichier ou un dossier vide du stockage de l'appareil. L'élément ne passe pas par la Corbeille et ne peut pas être récupéré. En cas de succès, affiche \"removed <chemin>\". Le dossier /data lui-même ne peut pas être supprimé.\n\nOPTIONS\n  <path>\n    Le fichier ou le dossier vide à supprimer.\n\nARCHITECTURE SYSTÈME\n  Passe par la couche fichiers du système, qui envoie POST /api/fs/delete?path=<path>. Un dossier qui contient encore quelque chose est refusé par l'appareil.\n\nCODES DE RETOUR\n  0\n    Succès. Élément supprimé.\n  1\n    Échec de suppression : l'élément n'existe pas, le dossier n'est pas vide, permission refusée, appareil non associé ou API des fichiers injoignable.\n\nCONFORMITÉ\n  Extension NucleoOS compatible POSIX.\n\nAUTEUR\n  NucleoOS Core Devs.\n\nVOIR AUSSI\n  cp(1), mv(1), mkdir(1)\n\nEXEMPLES AVANCÉS\n  rm /data/temp_log.txt\n  rm /data/empty_dir"
+ },
+ "de": {
+  "title": "rm - Datei oder Verzeichnis entfernen",
+  "synopsis": "rm <path>",
+  "description": "Eine Datei oder einen leeren Ordner dauerhaft löschen, ohne Umweg über den Papierkorb.",
+  "details": "NAME\n  rm - Datei oder Verzeichnis entfernen.\n\nÜBERSICHT\n  rm <path>\n\nBESCHREIBUNG\n  Löscht eine Datei oder einen leeren Ordner dauerhaft aus dem Speicher des Geräts. Der Eintrag landet nicht im Papierkorb und lässt sich nicht wiederherstellen. Bei Erfolg wird \"removed <Pfad>\" ausgegeben. Der Ordner /data selbst kann nicht entfernt werden.\n\nOPTIONEN\n  <path>\n    Die zu löschende Datei oder der zu löschende leere Ordner.\n\nSYSTEMARCHITEKTUR\n  Läuft über die Dateischicht des Systems, die POST /api/fs/delete?path=<path> sendet. Einen Ordner, der noch etwas enthält, lehnt das Gerät ab.\n\nEXIT-CODES\n  0\n    Erfolg. Eintrag gelöscht.\n  1\n    Löschen fehlgeschlagen: Der Eintrag existiert nicht, der Ordner ist nicht leer, Zugriff verweigert, Gerät nicht gekoppelt oder Datei-API nicht erreichbar.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  cp(1), mv(1), mkdir(1)\n\nERWEITERTE BEISPIELE\n  rm /data/temp_log.txt\n  rm /data/empty_dir"
+ }
+}

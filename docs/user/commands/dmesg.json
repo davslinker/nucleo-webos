@@ -1,0 +1,37 @@
+{
+ "id": "dmesg",
+ "category": "system",
+ "requires": [
+  "diag"
+ ],
+ "it": {
+  "title": "dmesg - Mostra il log di sistema del dispositivo",
+  "synopsis": "dmesg [-l E|W|I|D|V]",
+  "description": "Stampa i messaggi recenti del log di sistema del dispositivo.",
+  "details": "NOME\n  dmesg - Mostra il log di sistema del dispositivo.\n\nSINTASSI\n  dmesg [-l E|W|I|D|V]\n\nDESCRIZIONE\n  Recupera i messaggi recenti del log di sistema del dispositivo e li stampa così come sono. Che cosa contiene il log e quanto indietro arriva dipende dal dispositivo.\n\nOPZIONI\n  -l LIVELLO\n    Chiede solo i messaggi di quel livello o più gravi: E (errore), W (avviso), I (informazione), D (debug), V (dettagliato). Il filtro lo applica il dispositivo; un dispositivo che non lo supporta restituisce il log intero.\n\nARCHITETTURA E BASSO LIVELLO\n  Esegue GET '/api/logs' (con '?level=X' se si usa -l). Dove ci sono account utente il log è riservato a un amministratore. Messaggi di errore: 'dmesg: not paired (401)', 'dmesg: failed to read logs (status N)', 'dmesg: device unreachable'.\n\nCODICI DI RITORNO\n  0\n    Successo. Log stampati.\n  1\n    Browser non abbinato, richiesta rifiutata o dispositivo non raggiungibile.\n\nCONFORMITÀ A\n  Estensione NucleoOS compatibile con POSIX.\n\nAUTORE\n  NucleoOS Core Devs.\n\nVEDERE ANCHE\n  status(1), reboot(1)\n\nESEMPI AVANZATI\n  dmesg\n  dmesg -l W\n  dmesg | grep wifi"
+ },
+ "en": {
+  "title": "dmesg - Print the device's system log",
+  "synopsis": "dmesg [-l E|W|I|D|V]",
+  "description": "Print the recent messages of the device's system log.",
+  "details": "NAME\n  dmesg - Print the device's system log.\n\nSYNOPSIS\n  dmesg [-l E|W|I|D|V]\n\nDESCRIPTION\n  Fetches the recent messages of the device's system log and prints them as they are. What the log contains and how far back it goes depend on the device.\n\nOPTIONS\n  -l LEVEL\n    Ask only for messages of that level or more severe: E (error), W (warning), I (info), D (debug), V (verbose). The device does the filtering; a device that does not support it returns the whole log.\n\nSYSTEM ARCHITECTURE\n  Issues GET '/api/logs' (with '?level=X' when -l is given). Where there are user accounts, the log is reserved to an administrator. Error messages: 'dmesg: not paired (401)', 'dmesg: failed to read logs (status N)', 'dmesg: device unreachable'.\n\nEXIT CODES\n  0\n    Success. Logs printed.\n  1\n    Browser not paired, request refused or device unreachable.\n\nCONFORMING TO\n  NucleoOS extension compatible with POSIX.\n\nAUTHOR\n  NucleoOS Core Devs.\n\nSEE ALSO\n  status(1), reboot(1)\n\nADVANCED EXAMPLES\n  dmesg\n  dmesg -l W\n  dmesg | grep wifi"
+ },
+ "es": {
+  "title": "dmesg - Imprimir el registro del sistema del dispositivo",
+  "synopsis": "dmesg [-l E|W|I|D|V]",
+  "description": "Imprimir los mensajes recientes del registro del sistema del dispositivo.",
+  "details": "NOMBRE\n  dmesg - Imprimir el registro del sistema del dispositivo.\n\nSINOPSIS\n  dmesg [-l E|W|I|D|V]\n\nDESCRIPCIÓN\n  Obtiene los mensajes recientes del registro del sistema del dispositivo y los imprime tal cual. Lo que contiene el registro y hasta dónde llega dependen del dispositivo.\n\nOPCIONES\n  -l NIVEL\n    Pide solo los mensajes de ese nivel o más graves: E (error), W (aviso), I (información), D (depuración), V (detallado). El filtro lo aplica el dispositivo; un dispositivo que no lo admite devuelve el registro completo.\n\nARQUITECTURA DEL SISTEMA\n  Emite GET '/api/logs' (con '?level=X' si se usa -l). Donde hay cuentas de usuario, el registro está reservado a un administrador. Mensajes de error: 'dmesg: not paired (401)', 'dmesg: failed to read logs (status N)', 'dmesg: device unreachable'.\n\nCÓDIGOS DE SALIDA\n  0\n    Éxito. Registros impresos.\n  1\n    Navegador no emparejado, petición rechazada o dispositivo inalcanzable.\n\nCONFORME A\n  Extensión de NucleoOS compatible con POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nVÉASE TAMBIÉN\n  status(1), reboot(1)\n\nEJEMPLOS AVANZADOS\n  dmesg\n  dmesg -l W\n  dmesg | grep wifi"
+ },
+ "fr": {
+  "title": "dmesg - Afficher le journal système de l'appareil",
+  "synopsis": "dmesg [-l E|W|I|D|V]",
+  "description": "Afficher les messages récents du journal système de l'appareil.",
+  "details": "NOM\n  dmesg - Afficher le journal système de l'appareil.\n\nSYNOPSIS\n  dmesg [-l E|W|I|D|V]\n\nDESCRIPTION\n  Récupère les messages récents du journal système de l'appareil et les affiche tels quels. Le contenu du journal et la période qu'il couvre dépendent de l'appareil.\n\nOPTIONS\n  -l NIVEAU\n    Ne demande que les messages de ce niveau ou plus graves : E (erreur), W (avertissement), I (information), D (débogage), V (détaillé). C'est l'appareil qui filtre ; un appareil qui ne le gère pas renvoie le journal entier.\n\nARCHITECTURE SYSTÈME\n  Émet GET '/api/logs' (avec '?level=X' si -l est donné). Là où il y a des comptes utilisateurs, le journal est réservé à un administrateur. Messages d'erreur : 'dmesg: not paired (401)', 'dmesg: failed to read logs (status N)', 'dmesg: device unreachable'.\n\nCODES DE RETOUR\n  0\n    Succès. Journaux affichés.\n  1\n    Navigateur non appairé, requête refusée ou appareil injoignable.\n\nCONFORMITÉ\n  Extension NucleoOS compatible POSIX.\n\nAUTEUR\n  NucleoOS Core Devs.\n\nVOIR AUSSI\n  status(1), reboot(1)\n\nEXEMPLES AVANCÉS\n  dmesg\n  dmesg -l W\n  dmesg | grep wifi"
+ },
+ "de": {
+  "title": "dmesg - Systemprotokoll des Geräts ausgeben",
+  "synopsis": "dmesg [-l E|W|I|D|V]",
+  "description": "Die neuesten Meldungen des Systemprotokolls des Geräts ausgeben.",
+  "details": "NAME\n  dmesg - Systemprotokoll des Geräts ausgeben.\n\nÜBERSICHT\n  dmesg [-l E|W|I|D|V]\n\nBESCHREIBUNG\n  Ruft die neuesten Meldungen des Systemprotokolls des Geräts ab und gibt sie unverändert aus. Was das Protokoll enthält und wie weit es zurückreicht, hängt vom Gerät ab.\n\nOPTIONEN\n  -l STUFE\n    Fragt nur Meldungen dieser Stufe oder schwerwiegendere ab: E (Fehler), W (Warnung), I (Info), D (Debug), V (ausführlich). Das Gerät filtert selbst; ein Gerät, das das nicht unterstützt, liefert das ganze Protokoll.\n\nSYSTEMARCHITEKTUR\n  Sendet GET '/api/logs' (mit '?level=X', wenn -l angegeben ist). Wo es Benutzerkonten gibt, ist das Protokoll einem Administrator vorbehalten. Fehlermeldungen: 'dmesg: not paired (401)', 'dmesg: failed to read logs (status N)', 'dmesg: device unreachable'.\n\nEXIT-CODES\n  0\n    Erfolg. Logs ausgegeben.\n  1\n    Browser nicht gekoppelt, Anfrage abgelehnt oder Gerät nicht erreichbar.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  status(1), reboot(1)\n\nERWEITERTE BEISPIELE\n  dmesg\n  dmesg -l W\n  dmesg | grep wifi"
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "id": "ota",
+ "category": "terminal",
+ "any": [
+  "ota",
+  "ota.firmware",
+  "ota.package"
+ ],
+ "it": {
+  "title": "ota - Mostra lo slot in esecuzione, il prossimo e lo stato di rollback",
+  "synopsis": "ota [status]",
+  "description": "Da leggere prima e dopo un aggiornamento: quale copia installata del sistema (slot) è in esecuzione, in quale finirebbe il prossimo aggiornamento, lo stato della copia attuale e se il ritorno automatico alla versione precedente (rollback) è attivo.",
+  "details": "NOME\n  ota - Mostra lo slot in esecuzione, il prossimo e lo stato di rollback\n\nSINTASSI\n  ota [status]\n\nDESCRIZIONE\n  Da leggere prima e dopo un aggiornamento: quale copia installata del sistema (slot) è in esecuzione, in quale finirebbe il prossimo aggiornamento, lo stato della copia attuale e se il ritorno automatico alla versione precedente (rollback) è attivo.\n  Stampa una riga sola: running <slot>  next <slot>  state <stato>  rollback on|off. Un campo che il dispositivo non riporta compare come '?'.\n\nOPZIONI\n  status\n    L'unico argomento accettato; è anche il predefinito. Qualsiasi altro argomento viene rifiutato con un errore.\n\nCOSTO PER IL DISPOSITIVO\n  Una GET /api/status.\n\nNOTE\n  Installare un aggiornamento volutamente NON è possibile da qui: il dispositivo si riavvia appena l'aggiornamento è scritto, quindi un percorso sbagliato richiamato dalla cronologia sarebbe un aggiornamento irreversibile a un tasto di distanza. Gli aggiornamenti passano dalla procedura di aggiornamento del sistema.\n\nVEDERE ANCHE\n  status(1), reboot(1), diag(1)\n\nESEMPI\n  ota"
+ },
+ "en": {
+  "title": "ota - Show the running slot, the next slot and the rollback state",
+  "synopsis": "ota [status]",
+  "description": "The thing to read before and after an update: which installed copy of the system (slot) is running, which one the next update would go to, the state of the current copy, and whether automatic return to the previous version (rollback) is on.",
+  "details": "NAME\n  ota - Show the running slot, the next slot and the rollback state\n\nSYNOPSIS\n  ota [status]\n\nDESCRIPTION\n  The thing to read before and after an update: which installed copy of the system (slot) is running, which one the next update would go to, the state of the current copy, and whether automatic return to the previous version (rollback) is on.\n  It prints a single line: running <slot>  next <slot>  state <state>  rollback on|off. A field the device does not report is shown as '?'.\n\nOPTIONS\n  status\n    The only accepted argument; it is also the default. Any other argument is refused with an error.\n\nDEVICE COST\n  One GET /api/status.\n\nNOTES\n  Installing an update is deliberately NOT possible here: the device restarts as soon as an update is written, so a mistyped path recalled from history would be an irreversible update one keystroke away. Updates go through the system's own update procedure.\n\nSEE ALSO\n  status(1), reboot(1), diag(1)\n\nEXAMPLES\n  ota"
+ },
+ "es": {
+  "title": "ota - Mostrar la ranura en ejecución, la siguiente y el estado de reversión",
+  "synopsis": "ota [status]",
+  "description": "Lo que hay que leer antes y después de una actualización: qué copia instalada del sistema (ranura) está en ejecución, en cuál caería la próxima actualización, el estado de la copia actual y si la vuelta automática a la versión anterior (reversión) está activada.",
+  "details": "NOMBRE\n  ota - Mostrar la ranura en ejecución, la siguiente y el estado de reversión\n\nSINOPSIS\n  ota [status]\n\nDESCRIPCIÓN\n  Lo que hay que leer antes y después de una actualización: qué copia instalada del sistema (ranura) está en ejecución, en cuál caería la próxima actualización, el estado de la copia actual y si la vuelta automática a la versión anterior (reversión) está activada.\n  Imprime una sola línea: running <ranura>  next <ranura>  state <estado>  rollback on|off. Un campo que el dispositivo no indica aparece como '?'.\n\nOPCIONES\n  status\n    El único argumento aceptado; también es el valor por defecto. Cualquier otro argumento se rechaza con un error.\n\nCOSTE PARA EL DISPOSITIVO\n  Un GET /api/status.\n\nNOTAS\n  Instalar una actualización NO es posible aquí, a propósito: el dispositivo se reinicia en cuanto se escribe la actualización, así que una ruta mal escrita recuperada del historial sería una actualización irreversible a una pulsación de distancia. Las actualizaciones pasan por el procedimiento de actualización del propio sistema.\n\nVÉASE TAMBIÉN\n  status(1), reboot(1), diag(1)\n\nEJEMPLOS\n  ota"
+ },
+ "fr": {
+  "title": "ota - Afficher le slot actif, le prochain slot et l'état du rollback",
+  "synopsis": "ota [status]",
+  "description": "Ce qu'il faut lire avant et après une mise à jour : quelle copie installée du système (slot) est active, sur laquelle irait la prochaine mise à jour, l'état de la copie actuelle, et si le retour automatique à la version précédente (rollback) est activé.",
+  "details": "NOM\n  ota - Afficher le slot actif, le prochain slot et l'état du rollback\n\nSYNOPSIS\n  ota [status]\n\nDESCRIPTION\n  Ce qu'il faut lire avant et après une mise à jour : quelle copie installée du système (slot) est active, sur laquelle irait la prochaine mise à jour, l'état de la copie actuelle, et si le retour automatique à la version précédente (rollback) est activé.\n  Affiche une seule ligne : running <slot>  next <slot>  state <état>  rollback on|off. Un champ que l'appareil ne fournit pas est affiché comme '?'.\n\nOPTIONS\n  status\n    Le seul argument accepté ; c'est aussi la valeur par défaut. Tout autre argument est refusé avec une erreur.\n\nCOÛT POUR L'APPAREIL\n  Un GET /api/status.\n\nNOTES\n  Installer une mise à jour n'est délibérément PAS possible ici : l'appareil redémarre dès que la mise à jour est écrite, donc un chemin mal tapé rappelé depuis l'historique serait une mise à jour irréversible à une frappe de distance. Les mises à jour passent par la procédure de mise à jour du système.\n\nVOIR AUSSI\n  status(1), reboot(1), diag(1)\n\nEXEMPLES\n  ota"
+ },
+ "de": {
+  "title": "ota - Den laufenden Slot, den nächsten Slot und den Rollback-Status anzeigen",
+  "synopsis": "ota [status]",
+  "description": "Das, was man vor und nach einem Update liest: welche installierte Kopie des Systems (Slot) läuft, auf welche das nächste Update käme, der Zustand der aktuellen Kopie und ob die automatische Rückkehr zur vorherigen Version (Rollback) eingeschaltet ist.",
+  "details": "NAME\n  ota - Den laufenden Slot, den nächsten Slot und den Rollback-Status anzeigen\n\nÜBERSICHT\n  ota [status]\n\nBESCHREIBUNG\n  Das, was man vor und nach einem Update liest: welche installierte Kopie des Systems (Slot) läuft, auf welche das nächste Update käme, der Zustand der aktuellen Kopie und ob die automatische Rückkehr zur vorherigen Version (Rollback) eingeschaltet ist.\n  Gibt eine einzige Zeile aus: running <Slot>  next <Slot>  state <Zustand>  rollback on|off. Ein Feld, das das Gerät nicht meldet, erscheint als '?'.\n\nOPTIONEN\n  status\n    Das einzige akzeptierte Argument; es ist zugleich die Vorgabe. Jedes andere Argument wird mit einem Fehler abgelehnt.\n\nGERÄTEKOSTEN\n  Ein GET /api/status.\n\nANMERKUNGEN\n  Ein Update zu installieren ist hier bewusst NICHT möglich: Das Gerät startet neu, sobald ein Update geschrieben ist, sodass ein vertippter Pfad aus dem Verlauf ein unumkehrbares Update einen Tastendruck weit entfernt wäre. Updates laufen über das systemeigene Update-Verfahren.\n\nSIEHE AUCH\n  status(1), reboot(1), diag(1)\n\nBEISPIELE\n  ota"
+ }
+}

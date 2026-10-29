@@ -1,0 +1,34 @@
+{
+ "id": "status",
+ "category": "system",
+ "it": {
+  "title": "status - Diagnostica globale di sistema",
+  "synopsis": "status",
+  "description": "Stampa versione del sistema, tempo di attività, memoria libera, archiviazione, app installate e stato della rete.",
+  "details": "NOME\n  status - Stato diagnostico.\n\nSINTASSI\n  status\n\nDESCRIZIONE\n  Mostra un riepilogo del dispositivo, una voce per riga: nome e versione del sistema con i secondi di attività, memoria libera (heap), archiviazione (tipo, spazio libero e totale), numero di app installate e rete (orologio sincronizzato via NTP o no e, se c'è, il nome della rete). Le voci che il dispositivo non riporta vengono omesse.\n\nARCHITETTURA E BASSO LIVELLO\n  Una GET a '/api/status'; il comando impagina i campi della risposta senza altre richieste.\n\nCODICI DI RITORNO\n  0\n    Successo.\n  1\n    Dispositivo non raggiungibile.\n\nCONFORMITÀ A\n  Estensione NucleoOS proprietaria.\n\nAUTORE\n  NucleoOS Core Devs.\n\nVEDERE ANCHE\n  uptime(1), free(1)\n\nESEMPI AVANZATI\n  status"
+ },
+ "en": {
+  "title": "status - Global system diagnostics",
+  "synopsis": "status",
+  "description": "Print the system version, uptime, free memory, storage, installed apps and network state.",
+  "details": "NAME\n  status - Diagnostic status.\n\nSYNOPSIS\n  status\n\nDESCRIPTION\n  Displays a summary of the device, one item per line: system name and version with the seconds of uptime, free memory (heap), storage (type, free and total space), number of installed apps and network (clock synced via NTP or not and, if present, the network name). Items the device does not report are left out.\n\nSYSTEM ARCHITECTURE\n  One GET to '/api/status'; the command formats the fields of the answer without further requests.\n\nEXIT CODES\n  0\n    Success.\n  1\n    Device unreachable.\n\nCONFORMING TO\n  NucleoOS proprietary extension.\n\nAUTHOR\n  NucleoOS Core Devs.\n\nSEE ALSO\n  uptime(1), free(1)\n\nADVANCED EXAMPLES\n  status"
+ },
+ "es": {
+  "title": "status - Diagnóstico global del sistema",
+  "synopsis": "status",
+  "description": "Imprimir la versión del sistema, el tiempo de actividad, la memoria libre, el almacenamiento, las apps instaladas y el estado de la red.",
+  "details": "NOMBRE\n  status - Estado de diagnóstico.\n\nSINOPSIS\n  status\n\nDESCRIPCIÓN\n  Muestra un resumen del dispositivo, un elemento por línea: nombre y versión del sistema con los segundos de actividad, memoria libre (heap), almacenamiento (tipo, espacio libre y total), número de apps instaladas y red (reloj sincronizado por NTP o no y, si existe, el nombre de la red). Los elementos que el dispositivo no informa se omiten.\n\nARQUITECTURA DEL SISTEMA\n  Un GET a '/api/status'; el comando da formato a los campos de la respuesta sin más peticiones.\n\nCÓDIGOS DE SALIDA\n  0\n    Éxito.\n  1\n    Dispositivo inalcanzable.\n\nCONFORME A\n  Extensión propietaria de NucleoOS.\n\nAUTOR\n  NucleoOS Core Devs.\n\nVÉASE TAMBIÉN\n  uptime(1), free(1)\n\nEJEMPLOS AVANZADOS\n  status"
+ },
+ "fr": {
+  "title": "status - Diagnostic système global",
+  "synopsis": "status",
+  "description": "Afficher la version du système, le temps de fonctionnement, la mémoire libre, le stockage, les apps installées et l'état du réseau.",
+  "details": "NOM\n  status - État de diagnostic.\n\nSYNOPSIS\n  status\n\nDESCRIPTION\n  Affiche un résumé de l'appareil, un élément par ligne : nom et version du système avec les secondes de fonctionnement, mémoire libre (tas), stockage (type, espace libre et total), nombre d'apps installées et réseau (horloge synchronisée par NTP ou non et, s'il existe, le nom du réseau). Les éléments que l'appareil ne rapporte pas sont omis.\n\nARCHITECTURE SYSTÈME\n  Un GET vers '/api/status' ; la commande met en forme les champs de la réponse sans autre requête.\n\nCODES DE RETOUR\n  0\n    Succès.\n  1\n    Appareil injoignable.\n\nCONFORMITÉ\n  Extension propriétaire NucleoOS.\n\nAUTEUR\n  NucleoOS Core Devs.\n\nVOIR AUSSI\n  uptime(1), free(1)\n\nEXEMPLES AVANCÉS\n  status"
+ },
+ "de": {
+  "title": "status - Globale Systemdiagnose",
+  "synopsis": "status",
+  "description": "Systemversion, Betriebszeit, freien Speicher, Datenspeicher, installierte Apps und Netzwerkstatus ausgeben.",
+  "details": "NAME\n  status - Diagnosestatus.\n\nÜBERSICHT\n  status\n\nBESCHREIBUNG\n  Zeigt eine Übersicht des Geräts, ein Punkt pro Zeile: Systemname und -version mit den Sekunden Betriebszeit, freier Arbeitsspeicher (Heap), Datenspeicher (Typ, freier und gesamter Platz), Anzahl installierter Apps und Netzwerk (Uhr per NTP synchronisiert oder nicht und, falls vorhanden, der Netzwerkname). Punkte, die das Gerät nicht meldet, werden weggelassen.\n\nSYSTEMARCHITEKTUR\n  Ein GET an '/api/status'; der Befehl formatiert die Felder der Antwort ohne weitere Anfragen.\n\nEXIT-CODES\n  0\n    Erfolg.\n  1\n    Gerät nicht erreichbar.\n\nKONFORM ZU\n  Proprietäre NucleoOS-Erweiterung.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  uptime(1), free(1)\n\nERWEITERTE BEISPIELE\n  status"
+ }
+}

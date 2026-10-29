@@ -94,3 +94,6 @@ le correzioni alla web OS si fanno **qui**, mai nelle copie dei prodotti.
   `seenApps`; il Cestino non si toglie), Start con «Tutte le app» per categoria, pulsante Impostazioni e menu
   alimentazione; cestino di core `fs.trash()` per ogni eliminazione; passo «Le tue app» nel wizard. Il manuale della
   Guida si scrive in `docs/user/` (5 lingue, argomenti filtrati per capacità/app) e si genera con `tools/gen_help.py`.
+  Le pagine dei comandi del Terminale (68, prima del Cardputer) stanno in `docs/user/commands/`, neutre per ogni
+  dispositivo, con la capacità del `CAP_OF` del Terminale e `unless: [pty]`; Guida e `man` leggono solo da lì
+  (`man` ripiega su `/system/registry/manual`). Tolta la copia del Cardputer da Handheld (e quindi dal Web).

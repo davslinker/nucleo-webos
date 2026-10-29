@@ -1,0 +1,37 @@
+{
+ "id": "gpio",
+ "category": "terminal",
+ "requires": [
+  "device.gpio"
+ ],
+ "it": {
+  "title": "gpio - Legge o scrive un pin",
+  "synopsis": "gpio read <pin>   |   gpio write <pin> <0|1>",
+  "description": "I/O grezzo sui pin, entro l'insieme di pin che il dispositivo consente. Un pin fuori da quell'insieme viene rifiutato dal dispositivo con un errore, riportato tale e quale. Quali pin sono consentiti dipende dal dispositivo.",
+  "details": "NOME\n  gpio - Legge o scrive un pin\n\nSINTASSI\n  gpio read <pin>   |   gpio write <pin> <0|1>\n\nDESCRIZIONE\n  I/O grezzo sui pin, entro l'insieme di pin che il dispositivo consente. Un pin fuori da quell'insieme viene rifiutato dal dispositivo con un errore, riportato tale e quale. Quali pin sono consentiti dipende dal dispositivo.\n\nOPZIONI\n  read PIN\n    Legge il livello del pin e stampa 'pin PIN = VALORE'. 'get' fa lo stesso.\n  write PIN 0|1\n    Imposta il livello: 1 o high lo porta alto, qualunque altro valore basso. 'set' fa lo stesso.\n\nCOSTO PER IL DISPOSITIVO\n  Una richiesta a /api/gpio per chiamata (GET per leggere, POST per scrivere). Dove ci sono account utente serve un amministratore.\n\nVEDERE ANCHE\n  ir(1), display(1)\n\nESEMPI\n  gpio read 1\n  gpio write 2 1"
+ },
+ "en": {
+  "title": "gpio - Read or write a pin",
+  "synopsis": "gpio read <pin>   |   gpio write <pin> <0|1>",
+  "description": "Raw pin I/O, within the set of pins the device allows. A pin outside that set is refused by the device with an error, surfaced verbatim. Which pins are allowed depends on the device.",
+  "details": "NAME\n  gpio - Read or write a pin\n\nSYNOPSIS\n  gpio read <pin>   |   gpio write <pin> <0|1>\n\nDESCRIPTION\n  Raw pin I/O, within the set of pins the device allows. A pin outside that set is refused by the device with an error, surfaced verbatim. Which pins are allowed depends on the device.\n\nOPTIONS\n  read PIN\n    Read the pin level and print 'pin PIN = VALUE'. 'get' does the same.\n  write PIN 0|1\n    Set the level: 1 or high sets it high, any other value sets it low. 'set' does the same.\n\nDEVICE COST\n  One request to /api/gpio per call (GET to read, POST to write). Where there are user accounts it needs an administrator.\n\nSEE ALSO\n  ir(1), display(1)\n\nEXAMPLES\n  gpio read 1\n  gpio write 2 1"
+ },
+ "es": {
+  "title": "gpio - Lee o escribe un pin",
+  "synopsis": "gpio read <pin>   |   gpio write <pin> <0|1>",
+  "description": "E/S en crudo sobre los pines, dentro del conjunto de pines que el dispositivo permite. Un pin fuera de ese conjunto es rechazado por el dispositivo con un error, mostrado tal cual. Qué pines están permitidos depende del dispositivo.",
+  "details": "NOMBRE\n  gpio - Lee o escribe un pin\n\nSINOPSIS\n  gpio read <pin>   |   gpio write <pin> <0|1>\n\nDESCRIPCIÓN\n  E/S en crudo sobre los pines, dentro del conjunto de pines que el dispositivo permite. Un pin fuera de ese conjunto es rechazado por el dispositivo con un error, mostrado tal cual. Qué pines están permitidos depende del dispositivo.\n\nOPCIONES\n  read PIN\n    Lee el nivel del pin e imprime 'pin PIN = VALOR'. 'get' hace lo mismo.\n  write PIN 0|1\n    Fija el nivel: 1 o high lo pone alto, cualquier otro valor bajo. 'set' hace lo mismo.\n\nCOSTE PARA EL DISPOSITIVO\n  Una petición a /api/gpio por llamada (GET para leer, POST para escribir). Donde hay cuentas de usuario hace falta un administrador.\n\nVÉASE TAMBIÉN\n  ir(1), display(1)\n\nEJEMPLOS\n  gpio read 1\n  gpio write 2 1"
+ },
+ "fr": {
+  "title": "gpio - Lit ou écrit une broche",
+  "synopsis": "gpio read <broche>   |   gpio write <broche> <0|1>",
+  "description": "E/S brute sur les broches, dans l'ensemble de broches que l'appareil autorise. Une broche hors de cet ensemble est refusée par l'appareil avec une erreur, restituée telle quelle. Les broches autorisées dépendent de l'appareil.",
+  "details": "NOM\n  gpio - Lit ou écrit une broche\n\nSYNOPSIS\n  gpio read <broche>   |   gpio write <broche> <0|1>\n\nDESCRIPTION\n  E/S brute sur les broches, dans l'ensemble de broches que l'appareil autorise. Une broche hors de cet ensemble est refusée par l'appareil avec une erreur, restituée telle quelle. Les broches autorisées dépendent de l'appareil.\n\nOPTIONS\n  read BROCHE\n    Lit le niveau de la broche et affiche 'pin BROCHE = VALEUR'. 'get' fait de même.\n  write BROCHE 0|1\n    Règle le niveau : 1 ou high le met à l'état haut, toute autre valeur à l'état bas. 'set' fait de même.\n\nCOÛT POUR L'APPAREIL\n  Une requête vers /api/gpio par appel (GET pour lire, POST pour écrire). Là où il y a des comptes utilisateurs, il faut un administrateur.\n\nVOIR AUSSI\n  ir(1), display(1)\n\nEXEMPLES\n  gpio read 1\n  gpio write 2 1"
+ },
+ "de": {
+  "title": "gpio - Einen Pin lesen oder schreiben",
+  "synopsis": "gpio read <Pin>   |   gpio write <Pin> <0|1>",
+  "description": "Roh-E/A an den Pins, innerhalb der Pins, die das Gerät freigibt. Ein Pin außerhalb dieser Menge wird vom Gerät mit einem Fehler abgelehnt, wörtlich weitergegeben. Welche Pins freigegeben sind, hängt vom Gerät ab.",
+  "details": "NAME\n  gpio - Einen Pin lesen oder schreiben\n\nÜBERSICHT\n  gpio read <Pin>   |   gpio write <Pin> <0|1>\n\nBESCHREIBUNG\n  Roh-E/A an den Pins, innerhalb der Pins, die das Gerät freigibt. Ein Pin außerhalb dieser Menge wird vom Gerät mit einem Fehler abgelehnt, wörtlich weitergegeben. Welche Pins freigegeben sind, hängt vom Gerät ab.\n\nOPTIONEN\n  read PIN\n    Liest den Pin-Pegel und gibt 'pin PIN = WERT' aus. 'get' tut dasselbe.\n  write PIN 0|1\n    Setzt den Pegel: 1 oder high setzt ihn auf high, jeder andere Wert auf low. 'set' tut dasselbe.\n\nGERÄTEKOSTEN\n  Eine Anfrage an /api/gpio pro Aufruf (GET zum Lesen, POST zum Schreiben). Wo es Benutzerkonten gibt, ist ein Administrator nötig.\n\nSIEHE AUCH\n  ir(1), display(1)\n\nBEISPIELE\n  gpio read 1\n  gpio write 2 1"
+ }
+}

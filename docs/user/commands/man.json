@@ -1,0 +1,34 @@
+{
+ "id": "man",
+ "category": "terminal",
+ "it": {
+  "title": "man - Manuale in linea dei comandi",
+  "synopsis": "man <command>",
+  "description": "Mostra la pagina del manuale di un comando del Terminale.",
+  "details": "NOME\n  man - Manuale in linea.\n\nSINTASSI\n  man <comando>\n\nDESCRIZIONE\n  Mostra la pagina del manuale in stile UNIX di un comando del Terminale: una riga con il nome e la sintassi, poi la descrizione e i dettagli.\n  La pagina viene dal manuale che accompagna il sistema, lo stesso che mostra l'app Guida, nella lingua impostata nel sistema (italiano, inglese, spagnolo, francese o tedesco). Un comando che quel manuale non tratta si cerca fra le pagine del dispositivo stesso, in /system/registry/manual. Senza argomento, man chiede quale pagina si vuole.\n\nOPZIONI\n  <comando>\n    Il nome del comando di cui mostrare la pagina.\n\nARCHITETTURA E BASSO LIVELLO\n  Cerca prima nel manuale incluso nella web OS, poi legge dal dispositivo il file /system/registry/manual/<comando>.info. Se la pagina non c'è in nessuno dei due, man stampa \"No manual entry for <comando>\".\n\nCONFORMITÀ A\n  Estensione NucleoOS compatibile con POSIX.\n\nAUTORE\n  NucleoOS Core Devs.\n\nVEDERE ANCHE\n  help(1), clear(1)\n\nESEMPI AVANZATI\n  man ls\n  man cd"
+ },
+ "en": {
+  "title": "man - Online command manual",
+  "synopsis": "man <command>",
+  "description": "Display the manual page of a Terminal command.",
+  "details": "NAME\n  man - Online manual pages.\n\nSYNOPSIS\n  man <command>\n\nDESCRIPTION\n  Shows the UNIX-style manual page of a Terminal command: a line with the name and synopsis, then the description and the details.\n  The page comes from the manual that ships with the system, the same one the Help app shows, in the language the system is set to (Italian, English, Spanish, French or German). A command that manual does not cover is looked up among the device's own pages, in /system/registry/manual. Without an argument, man asks which page you want.\n\nOPTIONS\n  <command>\n    The name of the command whose page to show.\n\nSYSTEM ARCHITECTURE\n  Looks first in the manual built into the web OS, then reads the file /system/registry/manual/<command>.info from the device. If neither has the page, man prints \"No manual entry for <command>\".\n\nCONFORMING TO\n  NucleoOS extension compatible with POSIX.\n\nAUTHOR\n  NucleoOS Core Devs.\n\nSEE ALSO\n  help(1), clear(1)\n\nADVANCED EXAMPLES\n  man ls\n  man cd"
+ },
+ "es": {
+  "title": "man - Manual de comandos en línea",
+  "synopsis": "man <command>",
+  "description": "Mostrar la página del manual de un comando del Terminal.",
+  "details": "NOMBRE\n  man - Páginas del manual en línea.\n\nSINOPSIS\n  man <command>\n\nDESCRIPCIÓN\n  Muestra la página del manual al estilo UNIX de un comando del Terminal: una línea con el nombre y la sinopsis, y después la descripción y los detalles.\n  La página procede del manual que acompaña al sistema, el mismo que muestra la app Ayuda, en el idioma configurado en el sistema (italiano, inglés, español, francés o alemán). Un comando que ese manual no cubre se busca entre las páginas propias del dispositivo, en /system/registry/manual. Sin argumento, man pregunta qué página se quiere.\n\nOPCIONES\n  <command>\n    El nombre del comando cuya página se va a mostrar.\n\nARQUITECTURA DEL SISTEMA\n  Busca primero en el manual incluido en la web OS y después lee del dispositivo el archivo /system/registry/manual/<command>.info. Si la página no está en ninguno de los dos, man imprime \"No manual entry for <command>\".\n\nCONFORME A\n  Extensión de NucleoOS compatible con POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nVÉASE TAMBIÉN\n  help(1), clear(1)\n\nEJEMPLOS AVANZADOS\n  man ls\n  man cd"
+ },
+ "fr": {
+  "title": "man - Manuel des commandes en ligne",
+  "synopsis": "man <command>",
+  "description": "Afficher la page de manuel d'une commande du Terminal.",
+  "details": "NOM\n  man - Pages de manuel en ligne.\n\nSYNOPSIS\n  man <command>\n\nDESCRIPTION\n  Affiche la page de manuel de style UNIX d'une commande du Terminal : une ligne avec le nom et le synopsis, puis la description et les détails.\n  La page provient du manuel livré avec le système, celui-là même qu'affiche l'app Aide, dans la langue choisie pour le système (italien, anglais, espagnol, français ou allemand). Une commande que ce manuel ne couvre pas est recherchée parmi les pages propres à l'appareil, dans /system/registry/manual. Sans argument, man demande quelle page on souhaite.\n\nOPTIONS\n  <command>\n    Le nom de la commande dont afficher la page.\n\nARCHITECTURE SYSTÈME\n  Cherche d'abord dans le manuel intégré à la web OS, puis lit sur l'appareil le fichier /system/registry/manual/<command>.info. Si aucun des deux n'a la page, man affiche \"No manual entry for <command>\".\n\nCONFORMITÉ\n  Extension NucleoOS compatible POSIX.\n\nAUTEUR\n  NucleoOS Core Devs.\n\nVOIR AUSSI\n  help(1), clear(1)\n\nEXEMPLES AVANCÉS\n  man ls\n  man cd"
+ },
+ "de": {
+  "title": "man - Online-Befehlshandbuch",
+  "synopsis": "man <command>",
+  "description": "Die Handbuchseite eines Terminal-Befehls anzeigen.",
+  "details": "NAME\n  man - Online-Handbuchseiten.\n\nÜBERSICHT\n  man <command>\n\nBESCHREIBUNG\n  Zeigt die Handbuchseite eines Terminal-Befehls im UNIX-Stil: eine Zeile mit Name und Übersicht, danach Beschreibung und Details.\n  Die Seite stammt aus dem Handbuch, das mit dem System ausgeliefert wird, demselben, das die App Hilfe zeigt, in der eingestellten Systemsprache (Italienisch, Englisch, Spanisch, Französisch oder Deutsch). Ein Befehl, den dieses Handbuch nicht behandelt, wird unter den eigenen Seiten des Geräts in /system/registry/manual gesucht. Ohne Argument fragt man, welche Seite gewünscht ist.\n\nOPTIONEN\n  <command>\n    Der Name des Befehls, dessen Seite angezeigt werden soll.\n\nSYSTEMARCHITEKTUR\n  Sucht zuerst im Handbuch, das in die Web-OS eingebaut ist, und liest dann vom Gerät die Datei /system/registry/manual/<command>.info. Hat keine der beiden Quellen die Seite, gibt man \"No manual entry for <command>\" aus.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  help(1), clear(1)\n\nERWEITERTE BEISPIELE\n  man ls\n  man cd"
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "id": "clear",
+ "category": "terminal",
+ "it": {
+  "title": "clear - Pulisci schermo",
+  "synopsis": "clear",
+  "description": "Resetta e ripulisce il buffer grafico dello schermo del terminale.",
+  "details": "NOME\n  clear - Pulisci schermo terminale.\n\nSINTASSI\n  clear\n\nDESCRIZIONE\n  Svuota l'output grafico del terminale. Riposiziona il cursore all'inizio.\n\nARCHITETTURA E BASSO LIVELLO\n  Esegue 'out.innerHTML = \"\"' per svuotare il buffer DOM del terminale.\n\nCODICI DI RITORNO\n  0\n    Successo.\n\nCONFORMITÀ A\n  Estensione NucleoOS compatibile con POSIX.\n\nAUTORE\n  NucleoOS Core Devs.\n\nVEDERE ANCHE\n  history(1)\n\nESEMPI AVANZATI\n  clear"
+ },
+ "en": {
+  "title": "clear - Clear screen buffer",
+  "synopsis": "clear",
+  "description": "Clear the terminal screen output buffer.",
+  "details": "NAME\n  clear - Clear terminal screen.\n\nSYNOPSIS\n  clear\n\nDESCRIPTION\n  Wipes the active text output buffer. Relocates the command prompt to the top.\n\nSYSTEM ARCHITECTURE\n  Sets 'out.innerHTML = \"\"' to prune the browser DOM tree.\n\nEXIT CODES\n  0\n    Success.\n\nCONFORMING TO\n  NucleoOS extension compatible with POSIX.\n\nAUTHOR\n  NucleoOS Core Devs.\n\nSEE ALSO\n  history(1)\n\nADVANCED EXAMPLES\n  clear"
+ },
+ "es": {
+  "title": "clear - Limpiar el búfer de pantalla",
+  "synopsis": "clear",
+  "description": "Limpiar el búfer de salida de la pantalla del terminal.",
+  "details": "NOMBRE\n  clear - Limpiar la pantalla del terminal.\n\nSINOPSIS\n  clear\n\nDESCRIPCIÓN\n  Borra el búfer de salida de texto activo. Reubica el símbolo del sistema en la parte superior.\n\nARQUITECTURA DEL SISTEMA\n  Establece 'out.innerHTML = \"\"' para podar el árbol DOM del navegador.\n\nCÓDIGOS DE SALIDA\n  0\n    Éxito.\n\nCONFORME A\n  Extensión de NucleoOS compatible con POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nVÉASE TAMBIÉN\n  history(1)\n\nEJEMPLOS AVANZADOS\n  clear"
+ },
+ "fr": {
+  "title": "clear - Effacer le tampon d'écran",
+  "synopsis": "clear",
+  "description": "Effacer le tampon de sortie de l'écran du terminal.",
+  "details": "NOM\n  clear - Effacer l'écran du terminal.\n\nSYNOPSIS\n  clear\n\nDESCRIPTION\n  Efface le tampon de sortie texte actif. Replace l'invite de commande en haut.\n\nARCHITECTURE SYSTÈME\n  Définit 'out.innerHTML = \"\"' pour élaguer l'arbre DOM du navigateur.\n\nCODES DE RETOUR\n  0\n    Succès.\n\nCONFORMITÉ\n  Extension NucleoOS compatible POSIX.\n\nAUTEUR\n  NucleoOS Core Devs.\n\nVOIR AUSSI\n  history(1)\n\nEXEMPLES AVANCÉS\n  clear"
+ },
+ "de": {
+  "title": "clear - Bildschirmpuffer leeren",
+  "synopsis": "clear",
+  "description": "Den Ausgabepuffer des Terminalbildschirms leeren.",
+  "details": "NAME\n  clear - Terminalbildschirm leeren.\n\nÜBERSICHT\n  clear\n\nBESCHREIBUNG\n  Löscht den aktiven Textausgabepuffer. Verschiebt die Eingabeaufforderung nach oben.\n\nSYSTEMARCHITEKTUR\n  Setzt 'out.innerHTML = \"\"', um den Browser-DOM-Baum zu beschneiden.\n\nEXIT-CODES\n  0\n    Erfolg.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  history(1)\n\nERWEITERTE BEISPIELE\n  clear"
+ }
+}

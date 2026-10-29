@@ -1,0 +1,34 @@
+{
+ "id": "wc",
+ "category": "terminal",
+ "it": {
+  "title": "wc - Conteggio righe, parole e byte",
+  "synopsis": "wc <file>",
+  "description": "Stampa il numero di righe, parole e byte in un file.",
+  "details": "NOME\n  wc - Conta righe, parole e byte.\n\nSINTASSI\n  wc <file>\n\nDESCRIZIONE\n  Esegue un'analisi quantitativa del file stampando a schermo il numero totale di righe, parole e byte.\n\nOPZIONI\n  <file>\n    Il file da scansionare.\n\nARCHITETTURA E BASSO LIVELLO\n  Ottiene il contenuto dal chip via HTTP. Le righe sono calcolate tramite split '\\n', le parole tramite split '\\s+' (filtrando elementi vuoti) e i byte calcolando la dimensione di un oggetto 'Blob' inizializzato con il testo.\n\nCODICI DI RITORNO\n  0\n    Successo. Conteggi completati.\n  1\n    Errore di lettura.\n  404\n    File non trovato.\n\nCONFORMITÀ A\n  Estensione NucleoOS compatibile con POSIX.\n\nAUTORE\n  NucleoOS Core Devs.\n\nVEDERE ANCHE\n  cat(1), head(1), tail(1)\n\nESEMPI AVANZATI\n  wc /data/notes.txt"
+ },
+ "en": {
+  "title": "wc - Word, line, and byte count",
+  "synopsis": "wc <file>",
+  "description": "Print word, line, and byte counts of a file.",
+  "details": "NAME\n  wc - Word, line, and byte count.\n\nSYNOPSIS\n  wc <file>\n\nDESCRIPTION\n  Performs a metrics analysis of the target file, printing line, word, and byte counts.\n\nOPTIONS\n  <file>\n    The target file to parse.\n\nSYSTEM ARCHITECTURE\n  Fetches data via the filesystem read endpoint. Lines are resolved using a '\\n' split, words using a '\\s+' regex filter, and bytes using a JavaScript 'Blob' size check.\n\nEXIT CODES\n  0\n    Success. Counts printed.\n  1\n    Filesystem read error.\n  404\n    File was not found.\n\nCONFORMING TO\n  NucleoOS extension compatible with POSIX.\n\nAUTHOR\n  NucleoOS Core Devs.\n\nSEE ALSO\n  cat(1), head(1), tail(1)\n\nADVANCED EXAMPLES\n  wc /data/notes.txt"
+ },
+ "es": {
+  "title": "wc - Recuento de palabras, líneas y bytes",
+  "synopsis": "wc <file>",
+  "description": "Imprimir el recuento de palabras, líneas y bytes de un archivo.",
+  "details": "NOMBRE\n  wc - Recuento de palabras, líneas y bytes.\n\nSINOPSIS\n  wc <file>\n\nDESCRIPCIÓN\n  Realiza un análisis de métricas del archivo de destino, imprimiendo los recuentos de líneas, palabras y bytes.\n\nOPCIONES\n  <file>\n    El archivo de destino que se va a analizar.\n\nARQUITECTURA DEL SISTEMA\n  Obtiene los datos mediante el punto de acceso de lectura del sistema de archivos. Las líneas se resuelven usando una división por '\\n', las palabras usando un filtro de expresión regular '\\s+', y los bytes usando una comprobación de tamaño 'Blob' de JavaScript.\n\nCÓDIGOS DE SALIDA\n  0\n    Éxito. Recuentos impresos.\n  1\n    Error de lectura del sistema de archivos.\n  404\n    Archivo no encontrado.\n\nCONFORME A\n  Extensión de NucleoOS compatible con POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nVÉASE TAMBIÉN\n  cat(1), head(1), tail(1)\n\nEJEMPLOS AVANZADOS\n  wc /data/notes.txt"
+ },
+ "fr": {
+  "title": "wc - Compte de mots, de lignes et d'octets",
+  "synopsis": "wc <file>",
+  "description": "Afficher le nombre de mots, de lignes et d'octets d'un fichier.",
+  "details": "NOM\n  wc - Compte de mots, de lignes et d'octets.\n\nSYNOPSIS\n  wc <file>\n\nDESCRIPTION\n  Effectue une analyse métrique du fichier cible, affichant le nombre de lignes, de mots et d'octets.\n\nOPTIONS\n  <file>\n    Le fichier cible à analyser.\n\nARCHITECTURE SYSTÈME\n  Récupère les données via le point d'accès de lecture du système de fichiers. Les lignes sont résolues par un découpage '\\n', les mots par un filtre regex '\\s+', et les octets par une vérification de taille de 'Blob' JavaScript.\n\nCODES DE RETOUR\n  0\n    Succès. Comptes affichés.\n  1\n    Erreur de lecture du système de fichiers.\n  404\n    Fichier introuvable.\n\nCONFORMITÉ\n  Extension NucleoOS compatible POSIX.\n\nAUTEUR\n  NucleoOS Core Devs.\n\nVOIR AUSSI\n  cat(1), head(1), tail(1)\n\nEXEMPLES AVANCÉS\n  wc /data/notes.txt"
+ },
+ "de": {
+  "title": "wc - Wort-, Zeilen- und Byte-Zählung",
+  "synopsis": "wc <file>",
+  "description": "Wort-, Zeilen- und Byte-Anzahl einer Datei ausgeben.",
+  "details": "NAME\n  wc - Wort-, Zeilen- und Byte-Zählung.\n\nÜBERSICHT\n  wc <file>\n\nBESCHREIBUNG\n  Führt eine Kennzahlenanalyse der Zieldatei durch und gibt die Anzahl der Zeilen, Wörter und Bytes aus.\n\nOPTIONEN\n  <file>\n    Die zu parsende Zieldatei.\n\nSYSTEMARCHITEKTUR\n  Holt Daten über den Dateisystem-Leseendpunkt. Zeilen werden mit einer '\\n'-Aufteilung ermittelt, Wörter mit einem '\\s+'-Regex-Filter und Bytes mit einer JavaScript-'Blob'-Größenprüfung.\n\nEXIT-CODES\n  0\n    Erfolg. Zählungen ausgegeben.\n  1\n    Lesefehler im Dateisystem.\n  404\n    Datei wurde nicht gefunden.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  cat(1), head(1), tail(1)\n\nERWEITERTE BEISPIELE\n  wc /data/notes.txt"
+ }
+}

@@ -5,8 +5,10 @@
     python tools/gen_help.py --check    fails if they are stale, or a topic is missing in a language
 
 docs/user/topics.json gives the order and when a topic applies (capabilities, app); docs/user/<lang>/<id>.md
-the text, a "# Title" line first. The manual travels with the web OS: every edition gets the one written
-for the version it runs, and the Help app shows only the topics that apply to the device it runs on.
+the text, a "# Title" line first. docs/user/commands/<id>.json is the page of one Terminal command, five
+languages in one file, with the capabilities it needs (the same ones the Terminal checks before calling the
+device). The manual travels with the web OS: every edition gets the one written for the version it runs, and
+the Help app and the Terminal's `man` show only what applies to the device they run on.
 """
 import json, os, re, sys
 
@@ -15,6 +17,58 @@ LANGS = ("it", "en", "es", "fr", "de")
 SRC = os.path.join(WEBOS, "docs", "user")
 OUT = os.path.join(WEBOS, "shell", "help")
 ID = re.compile(r"^[a-z][a-z0-9-]{0,40}$")
+CMD_FIELDS = ("title", "synopsis", "description")
+# Where the device gives the Terminal a real system shell (pty) the Terminal opens that one, and these built-in
+# commands are not there: every command page carries unless: [pty].
+CMD_UNLESS = ["pty"]
+# What only one board has: the pages are read on every edition (tests/neutral-wording.test.mjs says the same for UI text).
+ONE_DEVICE = re.compile(r"cardputer|esp32|xtensa|psram|spiffs|littlefs|freertos|\bM5\b", re.I)
+
+
+def terminal_commands():
+    """The command names of the Terminal app (apps/terminal/www/index.html, the COMMANDS object)."""
+    with open(os.path.join(WEBOS, "apps", "terminal", "www", "index.html"), encoding="utf-8") as f:
+        src = f.read()
+    start = src.index("const COMMANDS = {")
+    depth, end = 0, src.index("{", start)
+    for end in range(end, len(src)):
+        depth += {"{": 1, "}": -1}.get(src[end], 0)
+        if depth == 0:
+            break
+    return set(re.findall(r"^\s{6}(?:async\s+)?['\"]?([a-z0-9_]+)['\"]?\s*[(:]", src[start:end], re.M))
+
+
+def commands(caps, problems):
+    """{lang: [page]} from docs/user/commands/*.json."""
+    known, out = terminal_commands(), {lang: [] for lang in LANGS}
+    folder = os.path.join(SRC, "commands")
+    for name in sorted(os.listdir(folder)):
+        if not name.endswith(".json"):
+            continue
+        where = "docs/user/commands/" + name
+        with open(os.path.join(folder, name), encoding="utf-8") as f:
+            page = json.load(f)
+        cid = page.get("id")
+        if cid != name[:-5] or cid not in known:
+            problems.append(f"{where}: id {cid!r} is not the file name or not a Terminal command")
+            continue
+        for c in page.get("requires", []) + page.get("any", []):
+            if c not in caps:
+                problems.append(f"{where}: unknown capability {c!r}")
+        for lang in LANGS:
+            text = page.get(lang) or {}
+            if any(not isinstance(text.get(k), str) or not text[k].strip() for k in CMD_FIELDS):
+                problems.append(f"{where}: {lang} lacks {', '.join(CMD_FIELDS)}")
+                continue
+            if ONE_DEVICE.search(json.dumps(text, ensure_ascii=False)):
+                problems.append(f"{where}: {lang} names one device or its hardware")
+            entry = {"id": cid, "category": page.get("category") or "terminal", "unless": CMD_UNLESS}
+            for k in ("requires", "any"):
+                if page.get(k):
+                    entry[k] = page[k]
+            entry.update({k: text[k] for k in CMD_FIELDS + ("details",) if text.get(k)})
+            out[lang].append(entry)
+    return out
 
 
 def build():
@@ -29,11 +83,12 @@ def build():
         if not ID.match(tid) or tid in seen:
             problems.append(f"topics.json: bad or repeated id {tid!r}")
         seen.add(tid)
-        for c in t.get("requires", []) + t.get("any", []):
+        for c in t.get("requires", []) + t.get("any", []) + t.get("unless", []):
             if c not in caps:
                 problems.append(f"topics.json: {tid} names an unknown capability {c!r}")
         if t.get("app") and t["app"] not in apps:
             problems.append(f"topics.json: {tid} names an unknown app {t['app']!r}")
+    pages = commands(caps, problems)
     for lang in LANGS:
         topics = []
         extra = set(n[:-3] for n in os.listdir(os.path.join(SRC, lang)) if n.endswith(".md")) - seen
@@ -50,11 +105,12 @@ def build():
                 problems.append(f"docs/user/{lang}/{t['id']}.md: the first line must be '# Title'")
                 continue
             entry = {"id": t["id"], "title": first[2:].strip(), "md": body.strip() + "\n"}
-            for k in ("icon", "app", "requires", "any"):
+            for k in ("icon", "app", "requires", "any", "unless"):
                 if t.get(k):
                     entry[k] = t[k]
             topics.append(entry)
-        out[lang] = json.dumps({"format": 1, "lang": lang, "topics": topics}, ensure_ascii=False, indent=1) + "\n"
+        out[lang] = json.dumps({"format": 1, "lang": lang, "topics": topics, "commands": pages[lang]},
+                               ensure_ascii=False, indent=1) + "\n"
     return problems, out
 
 

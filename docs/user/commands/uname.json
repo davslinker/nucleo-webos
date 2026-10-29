@@ -1,0 +1,34 @@
+{
+ "id": "uname",
+ "category": "system",
+ "it": {
+  "title": "uname - Nome, edizione e versione del sistema",
+  "synopsis": "uname [-a]",
+  "description": "Mostra il nome del sistema operativo; con -a anche l'edizione e la versione.",
+  "details": "NOME\n  uname - Informazioni di sistema.\n\nSINTASSI\n  uname [-a]\n\nDESCRIZIONE\n  Senza opzioni stampa il nome del sistema operativo. Con '-a' stampa su una riga il nome, l'identificativo dell'edizione dichiarato dal dispositivo e la versione del sistema.\n\nOPZIONI\n  -a\n    Aggiunge l'edizione e la versione.\n\nARCHITETTURA E BASSO LIVELLO\n  Legge nome e versione da '/api/status' e l'edizione dalle capacità del dispositivo ('/api/system/caps', o dedotta da '/api/status' sui dispositivi che non hanno quella rotta). Se il dispositivo non risponde usa i valori predefiniti (NucleoOS, 0.1.0) e omette l'edizione quando non è nota.\n\nCODICI DI RITORNO\n  0\n    Sempre: senza risposta il comando stampa i valori predefiniti.\n\nCONFORMITÀ A\n  Estensione NucleoOS compatibile con POSIX.\n\nAUTORE\n  NucleoOS Core Devs.\n\nVEDERE ANCHE\n  status(1), uptime(1)\n\nESEMPI AVANZATI\n  uname\n  uname -a"
+ },
+ "en": {
+  "title": "uname - System name, edition and version",
+  "synopsis": "uname [-a]",
+  "description": "Print the operating system name; with -a also the edition and the version.",
+  "details": "NAME\n  uname - System information.\n\nSYNOPSIS\n  uname [-a]\n\nDESCRIPTION\n  Without options it prints the operating system name. With '-a' it prints on one line the name, the edition id the device reports and the system version.\n\nOPTIONS\n  -a\n    Adds the edition and the version.\n\nSYSTEM ARCHITECTURE\n  Reads the name and version from '/api/status' and the edition from the device capabilities ('/api/system/caps', or inferred from '/api/status' on devices without that route). If the device does not answer it uses the defaults (NucleoOS, 0.1.0) and leaves out the edition when it is not known.\n\nEXIT CODES\n  0\n    Always: without an answer the command prints the defaults.\n\nCONFORMING TO\n  NucleoOS extension compatible with POSIX.\n\nAUTHOR\n  NucleoOS Core Devs.\n\nSEE ALSO\n  status(1), uptime(1)\n\nADVANCED EXAMPLES\n  uname\n  uname -a"
+ },
+ "es": {
+  "title": "uname - Nombre, edición y versión del sistema",
+  "synopsis": "uname [-a]",
+  "description": "Imprimir el nombre del sistema operativo; con -a también la edición y la versión.",
+  "details": "NOMBRE\n  uname - Información del sistema.\n\nSINOPSIS\n  uname [-a]\n\nDESCRIPCIÓN\n  Sin opciones imprime el nombre del sistema operativo. Con '-a' imprime en una línea el nombre, el identificador de edición que declara el dispositivo y la versión del sistema.\n\nOPCIONES\n  -a\n    Añade la edición y la versión.\n\nARQUITECTURA DEL SISTEMA\n  Lee el nombre y la versión de '/api/status' y la edición de las capacidades del dispositivo ('/api/system/caps', o deducida de '/api/status' en los dispositivos sin esa ruta). Si el dispositivo no responde, usa los valores predeterminados (NucleoOS, 0.1.0) y omite la edición cuando no se conoce.\n\nCÓDIGOS DE SALIDA\n  0\n    Siempre: sin respuesta, el comando imprime los valores predeterminados.\n\nCONFORME A\n  Extensión de NucleoOS compatible con POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nVÉASE TAMBIÉN\n  status(1), uptime(1)\n\nEJEMPLOS AVANZADOS\n  uname\n  uname -a"
+ },
+ "fr": {
+  "title": "uname - Nom, édition et version du système",
+  "synopsis": "uname [-a]",
+  "description": "Afficher le nom du système d'exploitation ; avec -a, aussi l'édition et la version.",
+  "details": "NOM\n  uname - Informations système.\n\nSYNOPSIS\n  uname [-a]\n\nDESCRIPTION\n  Sans option, affiche le nom du système d'exploitation. Avec '-a', affiche sur une ligne le nom, l'identifiant d'édition déclaré par l'appareil et la version du système.\n\nOPTIONS\n  -a\n    Ajoute l'édition et la version.\n\nARCHITECTURE SYSTÈME\n  Lit le nom et la version depuis '/api/status' et l'édition depuis les capacités de l'appareil ('/api/system/caps', ou déduite de '/api/status' sur les appareils sans cette route). Si l'appareil ne répond pas, utilise les valeurs par défaut (NucleoOS, 0.1.0) et omet l'édition quand elle n'est pas connue.\n\nCODES DE RETOUR\n  0\n    Toujours : sans réponse, la commande affiche les valeurs par défaut.\n\nCONFORMITÉ\n  Extension NucleoOS compatible POSIX.\n\nAUTEUR\n  NucleoOS Core Devs.\n\nVOIR AUSSI\n  status(1), uptime(1)\n\nEXEMPLES AVANCÉS\n  uname\n  uname -a"
+ },
+ "de": {
+  "title": "uname - Systemname, Edition und Version",
+  "synopsis": "uname [-a]",
+  "description": "Den Namen des Betriebssystems ausgeben; mit -a auch Edition und Version.",
+  "details": "NAME\n  uname - Systeminformationen.\n\nÜBERSICHT\n  uname [-a]\n\nBESCHREIBUNG\n  Ohne Optionen gibt der Befehl den Namen des Betriebssystems aus. Mit '-a' gibt er in einer Zeile den Namen, die vom Gerät gemeldete Editionskennung und die Systemversion aus.\n\nOPTIONEN\n  -a\n    Fügt Edition und Version hinzu.\n\nSYSTEMARCHITEKTUR\n  Liest Name und Version aus '/api/status' und die Edition aus den Fähigkeiten des Geräts ('/api/system/caps', oder aus '/api/status' abgeleitet auf Geräten ohne diese Route). Antwortet das Gerät nicht, verwendet er die Standardwerte (NucleoOS, 0.1.0) und lässt die Edition weg, wenn sie nicht bekannt ist.\n\nEXIT-CODES\n  0\n    Immer: Ohne Antwort gibt der Befehl die Standardwerte aus.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  status(1), uptime(1)\n\nERWEITERTE BEISPIELE\n  uname\n  uname -a"
+ }
+}

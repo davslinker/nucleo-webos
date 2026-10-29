@@ -1,0 +1,34 @@
+{
+ "id": "hexdump",
+ "category": "terminal",
+ "it": {
+  "title": "hexdump - Esadecimale e ASCII dei primi byte di un file",
+  "synopsis": "hexdump [-n bytes] [-s offset] <file>",
+  "description": "Stampa un dump esadecimale classico: offset, sedici byte in esadecimale, poi i caratteri stampabili fra due barre verticali. È così che si guarda una cattura .ir, un'immagine di firmware o un blob di salvataggio senza che cat lo trasformi in caratteri illeggibili.",
+  "details": "NOME\n  hexdump - Esadecimale e ASCII dei primi byte di un file\n\nSINTASSI\n  hexdump [-n bytes] [-s offset] <file>\n\nDESCRIZIONE\n  Stampa un dump esadecimale classico: offset, sedici byte in esadecimale, poi i caratteri stampabili fra due barre verticali. È così che si guarda una cattura .ir, un'immagine di firmware o un blob di salvataggio senza che cat lo trasformi in caratteri illeggibili.\n\nOPZIONI\n  -n N\n    Quanti byte leggere (256 di default, 4096 al massimo).\n  -s N\n    Parte dal byte N.\n  <file>\n    Il file da leggere.\n\nCOSTO PER IL DISPOSITIVO\n  Una GET /api/fs/read con intestazione HTTP Range: dove il dispositivo la rispetta viaggiano solo i byte richiesti (256 di default), anche da un file da 640 MB.\n\nVEDERE ANCHE\n  cat(1), base64(1), wc(1)\n\nESEMPI\n  hexdump /data/remote.ir\n  hexdump -n 64 -s 512 /data/image.bin"
+ },
+ "en": {
+  "title": "hexdump - Hex and ASCII of the first bytes of a file",
+  "synopsis": "hexdump [-n bytes] [-s offset] <file>",
+  "description": "Prints a classic hex dump: offset, sixteen bytes in hexadecimal, then the printable characters between pipes. It is how you look at an .ir capture, a firmware image or a save blob without cat turning it into mojibake.",
+  "details": "NAME\n  hexdump - Hex and ASCII of the first bytes of a file\n\nSYNOPSIS\n  hexdump [-n bytes] [-s offset] <file>\n\nDESCRIPTION\n  Prints a classic hex dump: offset, sixteen bytes in hexadecimal, then the printable characters between pipes. It is how you look at an .ir capture, a firmware image or a save blob without cat turning it into mojibake.\n\nOPTIONS\n  -n N\n    How many bytes to read (default 256, maximum 4096).\n  -s N\n    Start at byte N.\n  <file>\n    The file to read.\n\nDEVICE COST\n  One GET /api/fs/read with an HTTP Range header: where the device honours it, only the requested bytes travel (256 by default), even from a 640 MB file.\n\nSEE ALSO\n  cat(1), base64(1), wc(1)\n\nEXAMPLES\n  hexdump /data/remote.ir\n  hexdump -n 64 -s 512 /data/image.bin"
+ },
+ "es": {
+  "title": "hexdump - Hexadecimal y ASCII de los primeros bytes de un archivo",
+  "synopsis": "hexdump [-n bytes] [-s offset] <file>",
+  "description": "Imprime un volcado hexadecimal clásico: desplazamiento, dieciséis bytes en hexadecimal y luego los caracteres imprimibles entre barras verticales. Es la forma de mirar una captura .ir, una imagen de firmware o un bloque de guardado sin que cat lo convierta en mojibake.",
+  "details": "NOMBRE\n  hexdump - Hexadecimal y ASCII de los primeros bytes de un archivo\n\nSINOPSIS\n  hexdump [-n bytes] [-s offset] <file>\n\nDESCRIPCIÓN\n  Imprime un volcado hexadecimal clásico: desplazamiento, dieciséis bytes en hexadecimal y luego los caracteres imprimibles entre barras verticales. Es la forma de mirar una captura .ir, una imagen de firmware o un bloque de guardado sin que cat lo convierta en mojibake.\n\nOPCIONES\n  -n N\n    Cuántos bytes leer (por defecto 256, máximo 4096).\n  -s N\n    Empezar en el byte N.\n  <file>\n    El archivo que se va a leer.\n\nCOSTE PARA EL DISPOSITIVO\n  Un GET /api/fs/read con una cabecera HTTP Range: si el dispositivo la respeta, solo viajan los bytes pedidos (256 por defecto), incluso de un archivo de 640 MB.\n\nVÉASE TAMBIÉN\n  cat(1), base64(1), wc(1)\n\nEJEMPLOS\n  hexdump /data/remote.ir\n  hexdump -n 64 -s 512 /data/image.bin"
+ },
+ "fr": {
+  "title": "hexdump - Hexadécimal et ASCII des premiers octets d'un fichier",
+  "synopsis": "hexdump [-n bytes] [-s offset] <file>",
+  "description": "Affiche un vidage hexadécimal classique : l'offset, seize octets en hexadécimal, puis les caractères imprimables entre barres verticales. C'est ainsi qu'on examine une capture .ir, une image de firmware ou un blob de sauvegarde sans que cat ne le transforme en mojibake.",
+  "details": "NOM\n  hexdump - Hexadécimal et ASCII des premiers octets d'un fichier\n\nSYNOPSIS\n  hexdump [-n bytes] [-s offset] <file>\n\nDESCRIPTION\n  Affiche un vidage hexadécimal classique : l'offset, seize octets en hexadécimal, puis les caractères imprimables entre barres verticales. C'est ainsi qu'on examine une capture .ir, une image de firmware ou un blob de sauvegarde sans que cat ne le transforme en mojibake.\n\nOPTIONS\n  -n N\n    Combien d'octets lire (256 par défaut, maximum 4096).\n  -s N\n    Commencer à l'octet N.\n  <file>\n    Le fichier à lire.\n\nCOÛT POUR L'APPAREIL\n  Un GET /api/fs/read avec un en-tête HTTP Range : si l'appareil le respecte, seuls les octets demandés transitent (256 par défaut), même depuis un fichier de 640 Mo.\n\nVOIR AUSSI\n  cat(1), base64(1), wc(1)\n\nEXEMPLES\n  hexdump /data/remote.ir\n  hexdump -n 64 -s 512 /data/image.bin"
+ },
+ "de": {
+  "title": "hexdump - Hex und ASCII der ersten Bytes einer Datei",
+  "synopsis": "hexdump [-n bytes] [-s offset] <file>",
+  "description": "Gibt einen klassischen Hex-Dump aus: Offset, sechzehn Bytes hexadezimal, dann die druckbaren Zeichen zwischen senkrechten Strichen. So betrachtet man eine .ir-Aufnahme, ein Firmware-Image oder einen Save-Blob, ohne dass cat daraus Mojibake macht.",
+  "details": "NAME\n  hexdump - Hex und ASCII der ersten Bytes einer Datei\n\nÜBERSICHT\n  hexdump [-n bytes] [-s offset] <file>\n\nBESCHREIBUNG\n  Gibt einen klassischen Hex-Dump aus: Offset, sechzehn Bytes hexadezimal, dann die druckbaren Zeichen zwischen senkrechten Strichen. So betrachtet man eine .ir-Aufnahme, ein Firmware-Image oder einen Save-Blob, ohne dass cat daraus Mojibake macht.\n\nOPTIONEN\n  -n N\n    Wie viele Bytes gelesen werden (Standard 256, Maximum 4096).\n  -s N\n    Bei Byte N beginnen.\n  <file>\n    Die zu lesende Datei.\n\nGERÄTEKOSTEN\n  Ein GET /api/fs/read mit einem HTTP-Range-Header: Wo das Gerät ihn beachtet, werden nur die angeforderten Bytes übertragen (standardmäßig 256), selbst aus einer 640 MB großen Datei.\n\nSIEHE AUCH\n  cat(1), base64(1), wc(1)\n\nBEISPIELE\n  hexdump /data/remote.ir\n  hexdump -n 64 -s 512 /data/image.bin"
+ }
+}

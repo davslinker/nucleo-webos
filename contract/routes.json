@@ -1452,6 +1452,9 @@
   "/api/peers": [
    "settings"
   ],
+  "/api/play": [
+   "arcade"
+  ],
   "/api/proxy": [
    "browser"
   ],

@@ -1,0 +1,37 @@
+{
+ "id": "reboot",
+ "category": "system",
+ "requires": [
+  "power"
+ ],
+ "it": {
+  "title": "reboot - Riavvia il dispositivo",
+  "synopsis": "reboot",
+  "description": "Chiede al dispositivo di riavviarsi.",
+  "details": "NOME\n  reboot - Riavvia il sistema.\n\nSINTASSI\n  reboot\n\nDESCRIZIONE\n  Chiede al dispositivo di riavviarsi. Il Terminale stampa \"rebooting device ...\" e poi \"Reboot command sent.\"; la connessione si interrompe finché il dispositivo non è di nuovo acceso. Disponibile solo sui dispositivi che si possono riavviare da qui.\n\nARCHITETTURA E BASSO LIVELLO\n  Invia una richiesta POST a '/api/reboot'; il dispositivo poi si riavvia da solo.\n\nCODICI DI RITORNO\n  0\n    Successo. Comando inviato correttamente.\n  1\n    Il dispositivo ha rifiutato la richiesta o non è raggiungibile.\n\nCONFORMITÀ A\n  Estensione NucleoOS compatibile con POSIX.\n\nAUTORE\n  NucleoOS Core Devs.\n\nVEDERE ANCHE\n  dmesg(1), uptime(1), status(1)\n\nESEMPI AVANZATI\n  reboot"
+ },
+ "en": {
+  "title": "reboot - Reboot the device",
+  "synopsis": "reboot",
+  "description": "Ask the device to restart.",
+  "details": "NAME\n  reboot - Reboot the system.\n\nSYNOPSIS\n  reboot\n\nDESCRIPTION\n  Asks the device to restart. The Terminal prints \"rebooting device ...\" and then \"Reboot command sent.\"; the connection drops until the device is back up. Available only on devices that can be restarted from here.\n\nSYSTEM ARCHITECTURE\n  Sends a POST request to '/api/reboot'; the device then restarts on its own.\n\nEXIT CODES\n  0\n    Success. Command sent.\n  1\n    The device refused the request or could not be reached.\n\nCONFORMING TO\n  NucleoOS extension compatible with POSIX.\n\nAUTHOR\n  NucleoOS Core Devs.\n\nSEE ALSO\n  dmesg(1), uptime(1), status(1)\n\nADVANCED EXAMPLES\n  reboot"
+ },
+ "es": {
+  "title": "reboot - Reiniciar el dispositivo",
+  "synopsis": "reboot",
+  "description": "Pedir al dispositivo que se reinicie.",
+  "details": "NOMBRE\n  reboot - Reiniciar el sistema.\n\nSINOPSIS\n  reboot\n\nDESCRIPCIÓN\n  Pide al dispositivo que se reinicie. El Terminal imprime \"rebooting device ...\" y después \"Reboot command sent.\"; la conexión se corta hasta que el dispositivo vuelve a estar encendido. Solo está disponible en los dispositivos que se pueden reiniciar desde aquí.\n\nARQUITECTURA DEL SISTEMA\n  Envía una petición POST a '/api/reboot'; después el dispositivo se reinicia por sí solo.\n\nCÓDIGOS DE SALIDA\n  0\n    Éxito. Comando enviado.\n  1\n    El dispositivo rechazó la petición o no se pudo acceder a él.\n\nCONFORME A\n  Extensión de NucleoOS compatible con POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nVÉASE TAMBIÉN\n  dmesg(1), uptime(1), status(1)\n\nEJEMPLOS AVANZADOS\n  reboot"
+ },
+ "fr": {
+  "title": "reboot - Redémarrer l'appareil",
+  "synopsis": "reboot",
+  "description": "Demander à l'appareil de redémarrer.",
+  "details": "NOM\n  reboot - Redémarrer le système.\n\nSYNOPSIS\n  reboot\n\nDESCRIPTION\n  Demande à l'appareil de redémarrer. Le Terminal affiche \"rebooting device ...\" puis \"Reboot command sent.\" ; la connexion est coupée jusqu'à ce que l'appareil soit de nouveau démarré. Disponible uniquement sur les appareils qu'on peut redémarrer d'ici.\n\nARCHITECTURE SYSTÈME\n  Envoie une requête POST vers '/api/reboot' ; l'appareil redémarre ensuite de lui-même.\n\nCODES DE RETOUR\n  0\n    Succès. Commande envoyée.\n  1\n    L'appareil a refusé la requête ou est injoignable.\n\nCONFORMITÉ\n  Extension NucleoOS compatible POSIX.\n\nAUTEUR\n  NucleoOS Core Devs.\n\nVOIR AUSSI\n  dmesg(1), uptime(1), status(1)\n\nEXEMPLES AVANCÉS\n  reboot"
+ },
+ "de": {
+  "title": "reboot - Das Gerät neu starten",
+  "synopsis": "reboot",
+  "description": "Das Gerät auffordern, neu zu starten.",
+  "details": "NAME\n  reboot - Das System neu starten.\n\nÜBERSICHT\n  reboot\n\nBESCHREIBUNG\n  Fordert das Gerät auf, neu zu starten. Das Terminal gibt \"rebooting device ...\" und danach \"Reboot command sent.\" aus; die Verbindung bricht ab, bis das Gerät wieder läuft. Nur auf Geräten verfügbar, die sich von hier aus neu starten lassen.\n\nSYSTEMARCHITEKTUR\n  Sendet eine POST-Anfrage an '/api/reboot'; danach startet das Gerät von selbst neu.\n\nEXIT-CODES\n  0\n    Erfolg. Befehl gesendet.\n  1\n    Das Gerät hat die Anfrage abgelehnt oder ist nicht erreichbar.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  dmesg(1), uptime(1), status(1)\n\nERWEITERTE BEISPIELE\n  reboot"
+ }
+}

@@ -85,7 +85,7 @@
       height: 28px;
       border-radius: 8px;
       background: var(--accent-gradient);
-      box-shadow: 0 0 15px var(--accent-shadow);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
       display: grid;
       place-items: center;
       color: #fff;
@@ -143,7 +143,7 @@
 
     /* Bilingual Switch */
     .doc-body { line-height: 1.6; font-size: 14px; }
-    .doc-body h3 { font-size: 14.5px; margin: 20px 0 6px; }
+    .doc-body h3 { font-size: 17.5px; font-weight: 600; margin: 22px 0 6px; }
     .doc-body p { margin: 8px 0; }
     .doc-body ul { margin: 6px 0 10px; padding-left: 20px; }
     .doc-body li { margin: 3px 0; }
@@ -176,7 +176,7 @@
     .lang-switch button.active {
       background: var(--accent-gradient);
       color: #fff;
-      box-shadow: 0 2px 6px var(--accent-shadow);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
     }
 
     /* Main Container layout */
@@ -550,13 +550,13 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 4px 12px var(--accent-shadow);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
       transition: all 0.2s;
     }
 
     .exec-btn:hover {
       transform: translateY(-1px);
-      box-shadow: 0 6px 18px var(--accent-shadow);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
     }
 
     /* Try it out button (Mini Swagger) */
@@ -574,13 +574,13 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 4px 12px var(--accent-shadow);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
       transition: all 0.2s;
     }
 
     .try-btn:hover {
       transform: translateY(-1px);
-      box-shadow: 0 6px 18px var(--accent-shadow);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
     }
 
     .try-btn:active {
@@ -764,7 +764,6 @@
     let lang = I18N.lang;
     let activeManual = null;
     let manualsList = [];
-    let deviceManuals = [];
 
     // Specifiche degli endpoint per il Mini Swagger (caricate in modo asincrono a runtime)
     let apiSpecifications = [];
@@ -787,36 +786,30 @@
         .catch(() => null);
       const need = new Set();
       const all = await loadDocs('en');
-      for (const tp of (all && all.topics) || []) for (const c of [...(tp.requires || []), ...(tp.any || [])]) need.add(c);
+      for (const tp of [...((all && all.topics) || []), ...((all && all.commands) || [])]) {
+        for (const c of [...(tp.requires || []), ...(tp.any || []), ...(tp.unless || [])]) need.add(c);
+      }
       const have = new Map(await Promise.all([...need].map(async (c) => [c, await Caps.has(c).catch(() => false)])));
       applies = (tp) => (!tp.app || !apps || apps.has(tp.app))
         && (tp.requires || []).every((c) => have.get(c))
-        && (!tp.any || !tp.any.length || tp.any.some((c) => have.get(c)));
+        && (!tp.any || !tp.any.length || tp.any.some((c) => have.get(c)))
+        && !(tp.unless || []).some((c) => have.get(c));
     }
     // Records of the manual, built per language on demand: the same ids in every language, so a page stays
     // open across a language change.
+    // The Terminal's commands come from the same manual, with the same rule: a command whose capability the device
+    // lacks has no page here (the Terminal answers "not available on this device" for it).
     async function docRecords() {
       const d = await loadDocs(lang);
-      return ((d && d.topics) || []).filter(applies).map((tp, i) => ({
+      const topics = ((d && d.topics) || []).filter(applies).map((tp, i) => ({
         id: 'doc:' + tp.id, category: 'guide', doc: true, order: i, icon: tp.icon || '',
         [lang]: { title: tp.title, description: tp.md, md: tp.md },
       }));
-    }
-
-    // The device's own pages (its terminal commands, its guides), where it has them: /system/registry/manual.
-    // The guides the manual above now covers in five languages are left out.
-    const COVERED = new Set(['desktop', 'anima', 'shortcuts']);
-    async function fetchManuals() {
-      let entries = [];
-      try {
-        entries = (await fs.list('/system/registry/manual')).filter(e => e.name.endsWith('.info'));
-      } catch {}
-      const list = [];
-      for (const e of entries) {
-        const rec = await readJSON('/system/registry/manual/' + e.name);
-        if (rec && rec.id && !COVERED.has(rec.id)) list.push(rec);
-      }
-      return list;
+      const commands = ((d && d.commands) || []).filter(applies).map((c) => ({
+        id: c.id, category: c.category,
+        [lang]: { title: c.title, synopsis: c.synopsis, description: c.description, details: c.details || '' },
+      }));
+      return [...topics, ...commands];
     }
 
     // The manual's Markdown: headings, lists, paragraphs, **bold** and `keys`. Escaped first, so the text is
@@ -1415,8 +1408,7 @@
 
       await deviceFilter();
       sourceLine();
-      deviceManuals = await fetchManuals();
-      manualsList = [...(await docRecords()), ...deviceManuals, ...apiSpecifications];
+      manualsList = [...(await docRecords()), ...apiSpecifications];
       renderSidebar();
 
       // Configura l'albero della barra laterale accordion
@@ -1461,7 +1453,7 @@
       // costruite imperativamente (la chrome [data-i18n] la ridipinge già l'engine).
       I18N.onChange(async () => {
         syncLangFromOS();
-        manualsList = [...(await docRecords()), ...deviceManuals, ...apiSpecifications];
+        manualsList = [...(await docRecords()), ...apiSpecifications];
         sourceLine();
         if (activeManual) renderManualCard(manualsList.find((m) => m.id === activeManual.id) || activeManual);
         renderSidebar(document.getElementById('search').value);

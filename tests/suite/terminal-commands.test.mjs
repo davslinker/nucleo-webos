@@ -368,7 +368,7 @@ test('df: mostra l\'utilizzo del disco', async () => {
   await COMMANDS.df();
   assert.equal(emitted.length, 2);
   assert.ok(emitted[0].text.includes('Filesystem'));
-  assert.ok(emitted[1].text.includes('SDCard'));
+  assert.ok(emitted[1].text.startsWith('FAT'), 'the file system the device reports, not a fixed name');
   assert.ok(emitted[1].text.includes('75%'));
 });
 
@@ -434,7 +434,8 @@ test('uname: stampa le informazioni di sistema', async () => {
   resetTest();
   await COMMANDS.uname('-a');
   assert.equal(emitted.length, 1);
-  assert.ok(emitted[0].text.includes('esp32s3'));
+  assert.ok(emitted[0].text.startsWith('NucleoOS') && emitted[0].text.endsWith('0.1.0'));
+  assert.ok(!/esp32|cardputer|xtensa/i.test(emitted[0].text), 'never a fixed machine name');
 });
 
 test('curl: scarica e mostra testo da URL', async () => {
@@ -510,6 +511,22 @@ test('man: mostra la pagina di manuale dei comandi', async () => {
   assert.ok(emitted.length >= 1);
   assert.ok(emitted[0].text.includes('LS(1) - ls [percorso]'));
   assert.ok(emitted.some(e => e.text.includes('Mostra i file.')));
+});
+
+test('man: the manual shipped with the web OS comes before the device\'s own pages; a topic answers too', async () => {
+  resetTest();
+  envVars.LANG = 'de_DE.UTF-8';
+  mockedFetch['/help/de.json'] = {
+    commands: [{ id: 'ls', category: 'terminal', title: 'ls', synopsis: 'ls [Pfad]', description: 'Listet Dateien.' }],
+    topics: [{ id: 'anima', title: 'ANIMA', md: 'ANIMA ist der **Assistent**.' }],
+  };
+  await COMMANDS.man('ls');
+  assert.ok(emitted[0].text.includes('LS(1) - ls [Pfad]'));
+  resetTest();
+  envVars.LANG = 'de_DE.UTF-8';
+  await COMMANDS.man('anima');
+  assert.ok(emitted.some((e) => e.text.includes('ANIMA ist der Assistent.')), 'Markdown marks dropped');
+  delete mockedFetch['/help/de.json'];
 });
 
 test('run: effettua correttamente l\'espansione delle variabili d\'ambiente', async () => {

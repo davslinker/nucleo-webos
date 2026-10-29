@@ -1,0 +1,34 @@
+{
+ "id": "df",
+ "category": "system",
+ "it": {
+  "title": "df - Spazio disponibile su disco",
+  "synopsis": "df",
+  "description": "Visualizza lo spazio totale, usato e libero della memoria del dispositivo.",
+  "details": "NOME\n  df - Spazio su disco.\n\nSINTASSI\n  df\n\nDESCRIZIONE\n  Mostra la dimensione della memoria del dispositivo, quanto è usato e quanto è libero, in una tabella con le colonne Filesystem, Size, Used, Avail, Use% e Mounted on. La memoria compare montata su /data.\n\nARCHITETTURA E BASSO LIVELLO\n  Legge GET '/api/status' (storage.total_bytes e storage.free_bytes); lo spazio usato è il totale meno il libero. Se il dispositivo non riporta una memoria montata o non risponde, stampa 'df: storage not mounted or unreachable'.\n\nCODICI DI RITORNO\n  0\n    Successo. Statistiche visualizzate.\n  1\n    Memoria non montata o dispositivo non raggiungibile.\n\nCONFORMITÀ A\n  Estensione NucleoOS compatibile con POSIX.\n\nAUTORE\n  NucleoOS Core Devs.\n\nVEDERE ANCHE\n  status(1), free(1)\n\nESEMPI AVANZATI\n  df"
+ },
+ "en": {
+  "title": "df - Disk space usage",
+  "synopsis": "df",
+  "description": "Display the total, used and free space of the device's storage.",
+  "details": "NAME\n  df - Disk space usage.\n\nSYNOPSIS\n  df\n\nDESCRIPTION\n  Shows the size of the device's storage, how much is used and how much is free, in a table with the columns Filesystem, Size, Used, Avail, Use% and Mounted on. The storage is shown mounted on /data.\n\nSYSTEM ARCHITECTURE\n  Reads GET '/api/status' (storage.total_bytes and storage.free_bytes); used space is total minus free. If the device reports no mounted storage or does not answer, prints 'df: storage not mounted or unreachable'.\n\nEXIT CODES\n  0\n    Success. Statistics printed.\n  1\n    Storage not mounted or device unreachable.\n\nCONFORMING TO\n  NucleoOS extension compatible with POSIX.\n\nAUTHOR\n  NucleoOS Core Devs.\n\nSEE ALSO\n  status(1), free(1)\n\nADVANCED EXAMPLES\n  df"
+ },
+ "es": {
+  "title": "df - Uso del espacio en disco",
+  "synopsis": "df",
+  "description": "Mostrar el espacio total, usado y libre del almacenamiento del dispositivo.",
+  "details": "NOMBRE\n  df - Uso del espacio en disco.\n\nSINOPSIS\n  df\n\nDESCRIPCIÓN\n  Muestra el tamaño del almacenamiento del dispositivo, cuánto está usado y cuánto está libre, en una tabla con las columnas Filesystem, Size, Used, Avail, Use% y Mounted on. El almacenamiento aparece montado en /data.\n\nARQUITECTURA DEL SISTEMA\n  Lee GET '/api/status' (storage.total_bytes y storage.free_bytes); el espacio usado es el total menos el libre. Si el dispositivo no informa de un almacenamiento montado o no responde, imprime 'df: storage not mounted or unreachable'.\n\nCÓDIGOS DE SALIDA\n  0\n    Éxito. Estadísticas impresas.\n  1\n    Almacenamiento no montado o dispositivo inalcanzable.\n\nCONFORME A\n  Extensión de NucleoOS compatible con POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nVÉASE TAMBIÉN\n  status(1), free(1)\n\nEJEMPLOS AVANZADOS\n  df"
+ },
+ "fr": {
+  "title": "df - Utilisation de l'espace disque",
+  "synopsis": "df",
+  "description": "Afficher l'espace total, utilisé et libre du stockage de l'appareil.",
+  "details": "NOM\n  df - Utilisation de l'espace disque.\n\nSYNOPSIS\n  df\n\nDESCRIPTION\n  Affiche la taille du stockage de l'appareil, l'espace utilisé et l'espace libre, dans un tableau avec les colonnes Filesystem, Size, Used, Avail, Use% et Mounted on. Le stockage apparaît monté sur /data.\n\nARCHITECTURE SYSTÈME\n  Lit GET '/api/status' (storage.total_bytes et storage.free_bytes) ; l'espace utilisé est le total moins le libre. Si l'appareil n'indique aucun stockage monté ou ne répond pas, affiche 'df: storage not mounted or unreachable'.\n\nCODES DE RETOUR\n  0\n    Succès. Statistiques affichées.\n  1\n    Stockage non monté ou appareil injoignable.\n\nCONFORMITÉ\n  Extension NucleoOS compatible POSIX.\n\nAUTEUR\n  NucleoOS Core Devs.\n\nVOIR AUSSI\n  status(1), free(1)\n\nEXEMPLES AVANCÉS\n  df"
+ },
+ "de": {
+  "title": "df - Speicherplatznutzung",
+  "synopsis": "df",
+  "description": "Gesamten, belegten und freien Speicherplatz des Geräts anzeigen.",
+  "details": "NAME\n  df - Speicherplatznutzung.\n\nÜBERSICHT\n  df\n\nBESCHREIBUNG\n  Zeigt die Größe des Gerätespeichers, wie viel belegt und wie viel frei ist, in einer Tabelle mit den Spalten Filesystem, Size, Used, Avail, Use% und Mounted on. Der Speicher erscheint unter /data eingehängt.\n\nSYSTEMARCHITEKTUR\n  Liest GET '/api/status' (storage.total_bytes und storage.free_bytes); belegt ist gesamt minus frei. Meldet das Gerät keinen eingehängten Speicher oder antwortet es nicht, wird 'df: storage not mounted or unreachable' ausgegeben.\n\nEXIT-CODES\n  0\n    Erfolg. Statistiken ausgegeben.\n  1\n    Speicher nicht eingehängt oder Gerät nicht erreichbar.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  status(1), free(1)\n\nERWEITERTE BEISPIELE\n  df"
+ }
+}

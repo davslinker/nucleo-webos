@@ -1,0 +1,34 @@
+{
+ "id": "mkdir",
+ "category": "terminal",
+ "it": {
+  "title": "mkdir - Crea directory",
+  "synopsis": "mkdir <dir>",
+  "description": "Crea una nuova cartella nel percorso indicato, con le cartelle intermedie che mancano.",
+  "details": "NOME\n  mkdir - Crea directory.\n\nSINTASSI\n  mkdir <cartella>\n\nDESCRIZIONE\n  Crea la cartella nella memoria del dispositivo e, come 'mkdir -p', anche le cartelle intermedie che mancano lungo il percorso. Una cartella che esiste già non è un errore. Se riesce stampa \"created <percorso>\".\n\nOPZIONI\n  <cartella>\n    Il percorso relativo o assoluto della cartella da creare.\n\nARCHITETTURA E BASSO LIVELLO\n  Passa dallo strato file del sistema, che invia POST /api/fs/mkdir?path=<cartella> per ogni livello che non esiste ancora.\n\nCODICI DI RITORNO\n  0\n    Successo. Cartella creata o già presente.\n  1\n    Creazione non riuscita (ad es. memoria piena o in sola lettura, permesso negato, dispositivo non associato o API dei file non raggiungibile).\n\nCONFORMITÀ A\n  Estensione NucleoOS compatibile con POSIX.\n\nAUTORE\n  NucleoOS Core Devs.\n\nVEDERE ANCHE\n  touch(1), rm(1), ls(1)\n\nESEMPI AVANZATI\n  mkdir /data/test\n  mkdir nuove_note\n  mkdir /data/progetti/2026/note   # crea anche le cartelle intermedie"
+ },
+ "en": {
+  "title": "mkdir - Create directory",
+  "synopsis": "mkdir <dir>",
+  "description": "Create a new folder at the given path, with any missing parent folders.",
+  "details": "NAME\n  mkdir - Create directory.\n\nSYNOPSIS\n  mkdir <dir>\n\nDESCRIPTION\n  Creates the folder in the device's storage and, like 'mkdir -p', any missing parent folders along the path. A folder that already exists is not an error. On success it prints \"created <path>\".\n\nOPTIONS\n  <dir>\n    The relative or absolute path of the folder to create.\n\nSYSTEM ARCHITECTURE\n  Goes through the system file layer, which sends POST /api/fs/mkdir?path=<dir> for each level that does not exist yet.\n\nEXIT CODES\n  0\n    Success. Folder created or already there.\n  1\n    Creation failed (e.g. storage full or read-only, permission denied, device not paired, or file API unreachable).\n\nCONFORMING TO\n  NucleoOS extension compatible with POSIX.\n\nAUTHOR\n  NucleoOS Core Devs.\n\nSEE ALSO\n  touch(1), rm(1), ls(1)\n\nADVANCED EXAMPLES\n  mkdir /data/test\n  mkdir new_notes\n  mkdir /data/projects/2026/notes   # also creates the missing parents"
+ },
+ "es": {
+  "title": "mkdir - Crear un directorio",
+  "synopsis": "mkdir <dir>",
+  "description": "Crear una carpeta nueva en la ruta indicada, con las carpetas intermedias que falten.",
+  "details": "NOMBRE\n  mkdir - Crear un directorio.\n\nSINOPSIS\n  mkdir <dir>\n\nDESCRIPCIÓN\n  Crea la carpeta en el almacenamiento del dispositivo y, como 'mkdir -p', también las carpetas intermedias que falten en la ruta. Una carpeta que ya existe no es un error. Si lo consigue, imprime \"created <ruta>\".\n\nOPCIONES\n  <dir>\n    La ruta relativa o absoluta de la carpeta que se va a crear.\n\nARQUITECTURA DEL SISTEMA\n  Pasa por la capa de archivos del sistema, que envía POST /api/fs/mkdir?path=<dir> por cada nivel que aún no existe.\n\nCÓDIGOS DE SALIDA\n  0\n    Éxito. Carpeta creada o ya existente.\n  1\n    Falló la creación (p. ej. almacenamiento lleno o de solo lectura, permiso denegado, dispositivo no vinculado o API de archivos inaccesible).\n\nCONFORME A\n  Extensión de NucleoOS compatible con POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nVÉASE TAMBIÉN\n  touch(1), rm(1), ls(1)\n\nEJEMPLOS AVANZADOS\n  mkdir /data/test\n  mkdir new_notes\n  mkdir /data/projects/2026/notes   # también crea las carpetas intermedias"
+ },
+ "fr": {
+  "title": "mkdir - Créer un répertoire",
+  "synopsis": "mkdir <dir>",
+  "description": "Créer un nouveau dossier au chemin indiqué, avec les dossiers parents manquants.",
+  "details": "NOM\n  mkdir - Créer un répertoire.\n\nSYNOPSIS\n  mkdir <dir>\n\nDESCRIPTION\n  Crée le dossier dans le stockage de l'appareil et, comme 'mkdir -p', les dossiers parents manquants le long du chemin. Un dossier qui existe déjà n'est pas une erreur. En cas de succès, affiche \"created <chemin>\".\n\nOPTIONS\n  <dir>\n    Le chemin relatif ou absolu du dossier à créer.\n\nARCHITECTURE SYSTÈME\n  Passe par la couche fichiers du système, qui envoie POST /api/fs/mkdir?path=<dir> pour chaque niveau qui n'existe pas encore.\n\nCODES DE RETOUR\n  0\n    Succès. Dossier créé ou déjà présent.\n  1\n    Échec de création (p. ex. stockage plein ou en lecture seule, permission refusée, appareil non associé ou API des fichiers injoignable).\n\nCONFORMITÉ\n  Extension NucleoOS compatible POSIX.\n\nAUTEUR\n  NucleoOS Core Devs.\n\nVOIR AUSSI\n  touch(1), rm(1), ls(1)\n\nEXEMPLES AVANCÉS\n  mkdir /data/test\n  mkdir new_notes\n  mkdir /data/projects/2026/notes   # crée aussi les dossiers parents manquants"
+ },
+ "de": {
+  "title": "mkdir - Verzeichnis erstellen",
+  "synopsis": "mkdir <dir>",
+  "description": "Einen neuen Ordner unter dem angegebenen Pfad erstellen, samt fehlender übergeordneter Ordner.",
+  "details": "NAME\n  mkdir - Verzeichnis erstellen.\n\nÜBERSICHT\n  mkdir <dir>\n\nBESCHREIBUNG\n  Erstellt den Ordner im Speicher des Geräts und, wie 'mkdir -p', auch alle fehlenden übergeordneten Ordner entlang des Pfads. Ein bereits vorhandener Ordner ist kein Fehler. Bei Erfolg wird \"created <Pfad>\" ausgegeben.\n\nOPTIONEN\n  <dir>\n    Der relative oder absolute Pfad des zu erstellenden Ordners.\n\nSYSTEMARCHITEKTUR\n  Läuft über die Dateischicht des Systems, die für jede noch nicht vorhandene Ebene POST /api/fs/mkdir?path=<dir> sendet.\n\nEXIT-CODES\n  0\n    Erfolg. Ordner erstellt oder bereits vorhanden.\n  1\n    Erstellung fehlgeschlagen (z. B. Speicher voll oder schreibgeschützt, Zugriff verweigert, Gerät nicht gekoppelt oder Datei-API nicht erreichbar).\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  touch(1), rm(1), ls(1)\n\nERWEITERTE BEISPIELE\n  mkdir /data/test\n  mkdir new_notes\n  mkdir /data/projects/2026/notes   # erstellt auch die fehlenden übergeordneten Ordner"
+ }
+}

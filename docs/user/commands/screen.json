@@ -1,0 +1,37 @@
+{
+ "id": "screen",
+ "category": "terminal",
+ "requires": [
+  "device.display"
+ ],
+ "it": {
+  "title": "screen - Salva quello che sta mostrando lo schermo",
+  "synopsis": "screen [-o <file>]",
+  "description": "Cattura quello che mostra lo schermo del dispositivo e lo salva come file nella memoria del dispositivo. Nessun altro terminale ha un soggetto da fotografare.",
+  "details": "NOME\n  screen - Salva quello che sta mostrando lo schermo\n\nSINTASSI\n  screen [-o <file>]\n\nDESCRIZIONE\n  Cattura quello che mostra lo schermo del dispositivo e lo salva come file nella memoria del dispositivo. Nessun altro terminale ha un soggetto da fotografare.\n\nOPZIONI\n  -o <file>\n    Dove salvarlo (/data/screen.bmp di default).\n\nCOSTO PER IL DISPOSITIVO\n  Una GET /api/screen, poi la scrittura del file nella memoria del dispositivo.\n\nNOTE\n  Solo sui dispositivi con uno schermo proprio (permesso device.display). Dove il dispositivo non offre la cattura risponde \"not available on this build\" (404); \"panel size unavailable\" (503) vuol dire che lo schermo non è ancora pronto: accendilo e riprova.\n\nVEDERE ANCHE\n  display(1), open(1)\n\nESEMPI\n  screen\n  screen -o /data/scatto.bmp"
+ },
+ "en": {
+  "title": "screen - Save what the screen is showing",
+  "synopsis": "screen [-o <file>]",
+  "description": "Captures what the device's screen is showing and saves it as a file in the device's storage. No other terminal has a subject to photograph.",
+  "details": "NAME\n  screen - Save what the screen is showing\n\nSYNOPSIS\n  screen [-o <file>]\n\nDESCRIPTION\n  Captures what the device's screen is showing and saves it as a file in the device's storage. No other terminal has a subject to photograph.\n\nOPTIONS\n  -o <file>\n    Where to save it (/data/screen.bmp by default).\n\nDEVICE COST\n  One GET /api/screen, then one write of the file to the device's storage.\n\nNOTES\n  Only on devices with their own screen (device.display permission). Where the device does not offer the capture it answers \"not available on this build\" (404); \"panel size unavailable\" (503) means the screen is not ready yet: switch it on and try again.\n\nSEE ALSO\n  display(1), open(1)\n\nEXAMPLES\n  screen\n  screen -o /data/shot.bmp"
+ },
+ "es": {
+  "title": "screen - Guardar lo que muestra la pantalla",
+  "synopsis": "screen [-o <file>]",
+  "description": "Captura lo que muestra la pantalla del dispositivo y lo guarda como archivo en el almacenamiento del dispositivo. Ningún otro terminal tiene un sujeto que fotografiar.",
+  "details": "NOMBRE\n  screen - Guardar lo que muestra la pantalla\n\nSINOPSIS\n  screen [-o <file>]\n\nDESCRIPCIÓN\n  Captura lo que muestra la pantalla del dispositivo y lo guarda como archivo en el almacenamiento del dispositivo. Ningún otro terminal tiene un sujeto que fotografiar.\n\nOPCIONES\n  -o <file>\n    Dónde guardarlo (/data/screen.bmp por defecto).\n\nCOSTE PARA EL DISPOSITIVO\n  Un GET /api/screen y después la escritura del archivo en el almacenamiento del dispositivo.\n\nNOTAS\n  Solo en los dispositivos con pantalla propia (permiso device.display). Donde el dispositivo no ofrece la captura responde \"not available on this build\" (404); \"panel size unavailable\" (503) significa que la pantalla aún no está lista: enciéndela y vuelve a intentarlo.\n\nVÉASE TAMBIÉN\n  display(1), open(1)\n\nEJEMPLOS\n  screen\n  screen -o /data/shot.bmp"
+ },
+ "fr": {
+  "title": "screen - Enregistrer ce que l'écran affiche",
+  "synopsis": "screen [-o <file>]",
+  "description": "Capture ce qu'affiche l'écran de l'appareil et l'enregistre comme fichier dans le stockage de l'appareil. Aucun autre terminal n'a de sujet à photographier.",
+  "details": "NOM\n  screen - Enregistrer ce que l'écran affiche\n\nSYNOPSIS\n  screen [-o <file>]\n\nDESCRIPTION\n  Capture ce qu'affiche l'écran de l'appareil et l'enregistre comme fichier dans le stockage de l'appareil. Aucun autre terminal n'a de sujet à photographier.\n\nOPTIONS\n  -o <file>\n    Où l'enregistrer (/data/screen.bmp par défaut).\n\nCOÛT POUR L'APPAREIL\n  Un GET /api/screen, puis l'écriture du fichier dans le stockage de l'appareil.\n\nNOTES\n  Uniquement sur les appareils dotés de leur propre écran (permission device.display). Là où l'appareil ne propose pas la capture, il répond \"not available on this build\" (404) ; \"panel size unavailable\" (503) signifie que l'écran n'est pas encore prêt : allumez-le et réessayez.\n\nVOIR AUSSI\n  display(1), open(1)\n\nEXEMPLES\n  screen\n  screen -o /data/shot.bmp"
+ },
+ "de": {
+  "title": "screen - Speichern, was der Bildschirm anzeigt",
+  "synopsis": "screen [-o <file>]",
+  "description": "Erfasst, was der Bildschirm des Geräts anzeigt, und speichert es als Datei im Speicher des Geräts. Kein anderes Terminal hat ein Motiv zum Fotografieren.",
+  "details": "NAME\n  screen - Speichern, was der Bildschirm anzeigt\n\nÜBERSICHT\n  screen [-o <file>]\n\nBESCHREIBUNG\n  Erfasst, was der Bildschirm des Geräts anzeigt, und speichert es als Datei im Speicher des Geräts. Kein anderes Terminal hat ein Motiv zum Fotografieren.\n\nOPTIONEN\n  -o <file>\n    Wohin gespeichert wird (standardmäßig /data/screen.bmp).\n\nGERÄTEKOSTEN\n  Ein GET /api/screen, danach das Schreiben der Datei in den Speicher des Geräts.\n\nANMERKUNGEN\n  Nur auf Geräten mit eigenem Bildschirm (Berechtigung device.display). Wo das Gerät die Aufnahme nicht anbietet, antwortet es mit \"not available on this build\" (404); \"panel size unavailable\" (503) bedeutet, dass der Bildschirm noch nicht bereit ist: Schalte ihn ein und versuche es erneut.\n\nSIEHE AUCH\n  display(1), open(1)\n\nBEISPIELE\n  screen\n  screen -o /data/shot.bmp"
+ }
+}

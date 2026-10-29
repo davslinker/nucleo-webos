@@ -1,0 +1,34 @@
+{
+ "id": "curl",
+ "category": "system",
+ "it": {
+  "title": "curl - Richiesta web HTTP",
+  "synopsis": "curl <url>",
+  "description": "Invia una richiesta HTTP GET a un URL e stampa il corpo della risposta.",
+  "details": "NOME\n  curl - Ottieni risorsa web HTTP.\n\nSINTASSI\n  curl <url>\n\nDESCRIZIONE\n  Effettua una chiamata HTTP GET verso l'URL specificato e stampa la risposta sul terminale.\n\nOPZIONI\n  <url>\n    L'indirizzo web da contattare.\n\nARCHITETTURA E BASSO LIVELLO\n  Esegue un 'fetch' HTTP GET. Sul browser, è soggetto alle limitazioni CORS. Sul dispositivo reale, le chiamate passano direttamente dallo stack di rete Wi-Fi (LwIP) di ESP-IDF.\n\nCODICI DI RITORNO\n  0\n    Successo.\n  1\n    Rete non disponibile, errore CORS o timeout.\n\nCONFORMITÀ A\n  Estensione NucleoOS compatibile con POSIX.\n\nAUTORE\n  NucleoOS Core Devs.\n\nVEDERE ANCHE\n  wget(1), ping(1)\n\nESEMPI AVANZATI\n  curl ipify.org\n  curl http://example.com"
+ },
+ "en": {
+  "title": "curl - HTTP web request",
+  "synopsis": "curl <url>",
+  "description": "Perform an HTTP GET request to a URL and output response content.",
+  "details": "NAME\n  curl - Fetch HTTP web resource.\n\nSYNOPSIS\n  curl <url>\n\nDESCRIPTION\n  Performs an HTTP GET request and prints the response payload to the terminal stdout.\n\nOPTIONS\n  <url>\n    The target web address.\n\nSYSTEM ARCHITECTURE\n  Dispatches a GET request. Subject to CORS restrictions in simulated environments. Runs directly through the ESP-IDF Wi-Fi socket stack (LwIP) on physical devices.\n\nEXIT CODES\n  0\n    Success.\n  1\n    Network offline, CORS block, or host timeout.\n\nCONFORMING TO\n  NucleoOS extension compatible with POSIX.\n\nAUTHOR\n  NucleoOS Core Devs.\n\nSEE ALSO\n  wget(1), ping(1)\n\nADVANCED EXAMPLES\n  curl ipify.org\n  curl http://example.com"
+ },
+ "es": {
+  "title": "curl - Petición web HTTP",
+  "synopsis": "curl <url>",
+  "description": "Realizar una petición HTTP GET a una URL y mostrar el contenido de la respuesta.",
+  "details": "NOMBRE\n  curl - Obtener un recurso web HTTP.\n\nSINOPSIS\n  curl <url>\n\nDESCRIPCIÓN\n  Realiza una petición HTTP GET e imprime la carga útil de la respuesta en la salida estándar del terminal.\n\nOPCIONES\n  <url>\n    La dirección web de destino.\n\nARQUITECTURA DEL SISTEMA\n  Envía una petición GET. Sujeto a restricciones CORS en entornos simulados. Se ejecuta directamente a través de la pila de sockets Wi-Fi de ESP-IDF (LwIP) en los dispositivos físicos.\n\nCÓDIGOS DE SALIDA\n  0\n    Éxito.\n  1\n    Red sin conexión, bloqueo CORS o tiempo de espera agotado del host.\n\nCONFORME A\n  Extensión de NucleoOS compatible con POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nVÉASE TAMBIÉN\n  wget(1), ping(1)\n\nEJEMPLOS AVANZADOS\n  curl ipify.org\n  curl http://example.com"
+ },
+ "fr": {
+  "title": "curl - Requête web HTTP",
+  "synopsis": "curl <url>",
+  "description": "Effectuer une requête HTTP GET vers une URL et afficher le contenu de la réponse.",
+  "details": "NOM\n  curl - Récupérer une ressource web HTTP.\n\nSYNOPSIS\n  curl <url>\n\nDESCRIPTION\n  Effectue une requête HTTP GET et affiche la charge utile de la réponse sur la sortie standard du terminal.\n\nOPTIONS\n  <url>\n    L'adresse web cible.\n\nARCHITECTURE SYSTÈME\n  Envoie une requête GET. Soumise aux restrictions CORS dans les environnements simulés. S'exécute directement à travers la pile de sockets Wi-Fi de l'ESP-IDF (LwIP) sur les appareils physiques.\n\nCODES DE RETOUR\n  0\n    Succès.\n  1\n    Réseau hors ligne, blocage CORS ou dépassement de délai de l'hôte.\n\nCONFORMITÉ\n  Extension NucleoOS compatible POSIX.\n\nAUTEUR\n  NucleoOS Core Devs.\n\nVOIR AUSSI\n  wget(1), ping(1)\n\nEXEMPLES AVANCÉS\n  curl ipify.org\n  curl http://example.com"
+ },
+ "de": {
+  "title": "curl - HTTP-Web-Anfrage",
+  "synopsis": "curl <url>",
+  "description": "Eine HTTP-GET-Anfrage an eine URL ausführen und den Inhalt der Antwort ausgeben.",
+  "details": "NAME\n  curl - HTTP-Web-Ressource abrufen.\n\nÜBERSICHT\n  curl <url>\n\nBESCHREIBUNG\n  Führt eine HTTP-GET-Anfrage aus und gibt die Antwortnutzlast auf stdout des Terminals aus.\n\nOPTIONEN\n  <url>\n    Die Ziel-Webadresse.\n\nSYSTEMARCHITEKTUR\n  Versendet eine GET-Anfrage. In simulierten Umgebungen den CORS-Beschränkungen unterworfen. Läuft auf physischen Geräten direkt über den Wi-Fi-Socket-Stack (LwIP) von ESP-IDF.\n\nEXIT-CODES\n  0\n    Erfolg.\n  1\n    Netzwerk offline, CORS-Blockade oder Host-Zeitüberschreitung.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  wget(1), ping(1)\n\nERWEITERTE BEISPIELE\n  curl ipify.org\n  curl http://example.com"
+ }
+}

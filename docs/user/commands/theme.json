@@ -1,0 +1,34 @@
+{
+ "id": "theme",
+ "category": "system",
+ "it": {
+  "title": "theme - Cambia stile visivo OS",
+  "synopsis": "theme [dark|light]",
+  "description": "Mostra o imposta il tema grafico (dark o light).",
+  "details": "NOME\n  theme - Tema grafico di sistema.\n\nSINTASSI\n  theme [dark|light]\n\nDESCRIZIONE\n  Senza argomenti, o con un valore diverso da dark e light, stampa il tema attuale e la sintassi. Con dark o light applica subito il tema al Terminale e lo salva nelle impostazioni di sistema.\n\nOPZIONI\n  [dark|light]\n    Il tema da applicare.\n\nARCHITETTURA E BASSO LIVELLO\n  Imposta l'attributo 'data-theme' della pagina, poi legge '/system/config/settings.json', aggiorna la voce ui.theme e riscrive il file con '/api/fs/write'. Se il salvataggio non riesce, il tema resta applicato solo in questa finestra e il comando mostra un avviso.\n\nCODICI DI RITORNO\n  0\n    Successo, anche quando il tema è stato applicato solo localmente (con un avviso).\n\nCONFORMITÀ A\n  Estensione NucleoOS proprietaria.\n\nAUTORE\n  NucleoOS Core Devs.\n\nVEDERE ANCHE\n  status(1)\n\nESEMPI AVANZATI\n  theme            # Legge il tema corrente\n  theme light      # Passa a tema chiaro\n  theme dark       # Passa a tema scuro"
+ },
+ "en": {
+  "title": "theme - Change OS color theme",
+  "synopsis": "theme [dark|light]",
+  "description": "Display or switch the system graphic theme (dark or light).",
+  "details": "NAME\n  theme - System graphic theme.\n\nSYNOPSIS\n  theme [dark|light]\n\nDESCRIPTION\n  With no argument, or with a value other than dark or light, prints the current theme and the usage. With dark or light it applies the theme to the Terminal at once and saves it in the system settings.\n\nOPTIONS\n  [dark|light]\n    The theme name to apply.\n\nSYSTEM ARCHITECTURE\n  Sets the 'data-theme' attribute of the page, then reads '/system/config/settings.json', updates the ui.theme entry and writes the file back through '/api/fs/write'. If saving fails, the theme stays applied in this window only and the command shows a warning.\n\nEXIT CODES\n  0\n    Success, also when the theme was applied only locally (with a warning).\n\nCONFORMING TO\n  NucleoOS proprietary extension.\n\nAUTHOR\n  NucleoOS Core Devs.\n\nSEE ALSO\n  status(1)\n\nADVANCED EXAMPLES\n  theme            # Read current theme\n  theme light      # Switch to light theme\n  theme dark       # Switch to dark theme"
+ },
+ "es": {
+  "title": "theme - Cambiar el tema de color del SO",
+  "synopsis": "theme [dark|light]",
+  "description": "Mostrar o cambiar el tema gráfico del sistema (oscuro o claro).",
+  "details": "NOMBRE\n  theme - Tema gráfico del sistema.\n\nSINOPSIS\n  theme [dark|light]\n\nDESCRIPCIÓN\n  Sin argumentos, o con un valor distinto de dark y light, imprime el tema actual y la sintaxis. Con dark o light aplica el tema al Terminal de inmediato y lo guarda en los ajustes del sistema.\n\nOPCIONES\n  [dark|light]\n    El nombre del tema que se va a aplicar.\n\nARQUITECTURA DEL SISTEMA\n  Establece el atributo 'data-theme' de la página, luego lee '/system/config/settings.json', actualiza la entrada ui.theme y vuelve a escribir el archivo mediante '/api/fs/write'. Si el guardado falla, el tema queda aplicado solo en esta ventana y el comando muestra un aviso.\n\nCÓDIGOS DE SALIDA\n  0\n    Éxito, también cuando el tema se aplicó solo localmente (con un aviso).\n\nCONFORME A\n  Extensión propietaria de NucleoOS.\n\nAUTOR\n  NucleoOS Core Devs.\n\nVÉASE TAMBIÉN\n  status(1)\n\nEJEMPLOS AVANZADOS\n  theme            # Lee el tema actual\n  theme light      # Cambia al tema claro\n  theme dark       # Cambia al tema oscuro"
+ },
+ "fr": {
+  "title": "theme - Changer le thème de couleur de l'OS",
+  "synopsis": "theme [dark|light]",
+  "description": "Afficher ou basculer le thème graphique du système (sombre ou clair).",
+  "details": "NOM\n  theme - Thème graphique du système.\n\nSYNOPSIS\n  theme [dark|light]\n\nDESCRIPTION\n  Sans argument, ou avec une valeur autre que dark ou light, affiche le thème actuel et la syntaxe. Avec dark ou light, applique immédiatement le thème au Terminal et l'enregistre dans les réglages du système.\n\nOPTIONS\n  [dark|light]\n    Le nom du thème à appliquer.\n\nARCHITECTURE SYSTÈME\n  Définit l'attribut 'data-theme' de la page, puis lit '/system/config/settings.json', met à jour l'entrée ui.theme et réécrit le fichier via '/api/fs/write'. Si l'enregistrement échoue, le thème reste appliqué dans cette fenêtre seulement et la commande affiche un avertissement.\n\nCODES DE RETOUR\n  0\n    Succès, y compris quand le thème n'a été appliqué que localement (avec un avertissement).\n\nCONFORMITÉ\n  Extension propriétaire NucleoOS.\n\nAUTEUR\n  NucleoOS Core Devs.\n\nVOIR AUSSI\n  status(1)\n\nEXEMPLES AVANCÉS\n  theme            # Lire le thème actuel\n  theme light      # Basculer vers le thème clair\n  theme dark       # Basculer vers le thème sombre"
+ },
+ "de": {
+  "title": "theme - OS-Farbthema ändern",
+  "synopsis": "theme [dark|light]",
+  "description": "Das grafische Systemthema (dunkel oder hell) anzeigen oder umschalten.",
+  "details": "NAME\n  theme - Grafisches Systemthema.\n\nÜBERSICHT\n  theme [dark|light]\n\nBESCHREIBUNG\n  Ohne Argument oder mit einem anderen Wert als dark oder light gibt der Befehl das aktuelle Thema und die Syntax aus. Mit dark oder light wendet er das Thema sofort auf das Terminal an und speichert es in den Systemeinstellungen.\n\nOPTIONEN\n  [dark|light]\n    Der Name des anzuwendenden Themas.\n\nSYSTEMARCHITEKTUR\n  Setzt das Attribut 'data-theme' der Seite, liest dann '/system/config/settings.json', aktualisiert den Eintrag ui.theme und schreibt die Datei über '/api/fs/write' zurück. Schlägt das Speichern fehl, bleibt das Thema nur in diesem Fenster aktiv und der Befehl zeigt eine Warnung.\n\nEXIT-CODES\n  0\n    Erfolg, auch wenn das Thema nur lokal angewendet wurde (mit einer Warnung).\n\nKONFORM ZU\n  Proprietäre NucleoOS-Erweiterung.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  status(1)\n\nERWEITERTE BEISPIELE\n  theme            # Aktuelles Thema lesen\n  theme light      # Zum hellen Thema wechseln\n  theme dark       # Zum dunklen Thema wechseln"
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "id": "cpu",
+ "category": "terminal",
+ "requires": [
+  "diag"
+ ],
+ "it": {
+  "title": "cpu - Core, frequenza, numero di task e carico",
+  "synopsis": "cpu",
+  "description": "Stampa quello che il dispositivo riporta sul suo processore, una riga 'chiave valore' per campo: di solito numero di core, frequenza, task o processi attivi e carico. I campi dipendono dal dispositivo.",
+  "details": "NOME\n  cpu - Core, frequenza, numero di task e carico\n\nSINTASSI\n  cpu\n\nDESCRIZIONE\n  Stampa quello che il dispositivo riporta sul suo processore, una riga 'chiave valore' per campo: di solito numero di core, frequenza, task o processi attivi e carico. I campi dipendono dal dispositivo.\n\nOPZIONI\n  Questo comando non ha opzioni.\n\nCOSTO PER IL DISPOSITIVO\n  Una GET /api/cpu.\n\nVEDERE ANCHE\n  heap(1), diag(1), uptime(1)\n\nESEMPI\n  cpu\n  watch -n 5 cpu"
+ },
+ "en": {
+  "title": "cpu - Cores, frequency, task count and load",
+  "synopsis": "cpu",
+  "description": "Prints what the device reports about its processor, one 'key value' line per field: typically the number of cores, the clock frequency, the running tasks or processes and the load. The fields depend on the device.",
+  "details": "NAME\n  cpu - Cores, frequency, task count and load\n\nSYNOPSIS\n  cpu\n\nDESCRIPTION\n  Prints what the device reports about its processor, one 'key value' line per field: typically the number of cores, the clock frequency, the running tasks or processes and the load. The fields depend on the device.\n\nOPTIONS\n  This command takes no options.\n\nDEVICE COST\n  One GET /api/cpu.\n\nSEE ALSO\n  heap(1), diag(1), uptime(1)\n\nEXAMPLES\n  cpu\n  watch -n 5 cpu"
+ },
+ "es": {
+  "title": "cpu - Núcleos, frecuencia, número de tareas y carga",
+  "synopsis": "cpu",
+  "description": "Imprime lo que el dispositivo informa sobre su procesador, una línea 'clave valor' por campo: normalmente el número de núcleos, la frecuencia, las tareas o procesos activos y la carga. Los campos dependen del dispositivo.",
+  "details": "NOMBRE\n  cpu - Núcleos, frecuencia, número de tareas y carga\n\nSINOPSIS\n  cpu\n\nDESCRIPCIÓN\n  Imprime lo que el dispositivo informa sobre su procesador, una línea 'clave valor' por campo: normalmente el número de núcleos, la frecuencia, las tareas o procesos activos y la carga. Los campos dependen del dispositivo.\n\nOPCIONES\n  Este comando no admite opciones.\n\nCOSTE PARA EL DISPOSITIVO\n  Un GET /api/cpu.\n\nVÉASE TAMBIÉN\n  heap(1), diag(1), uptime(1)\n\nEJEMPLOS\n  cpu\n  watch -n 5 cpu"
+ },
+ "fr": {
+  "title": "cpu - Cœurs, fréquence, nombre de tâches et charge",
+  "synopsis": "cpu",
+  "description": "Affiche ce que l'appareil indique sur son processeur, une ligne 'clé valeur' par champ : en général le nombre de cœurs, la fréquence, les tâches ou processus actifs et la charge. Les champs dépendent de l'appareil.",
+  "details": "NOM\n  cpu - Cœurs, fréquence, nombre de tâches et charge\n\nSYNOPSIS\n  cpu\n\nDESCRIPTION\n  Affiche ce que l'appareil indique sur son processeur, une ligne 'clé valeur' par champ : en général le nombre de cœurs, la fréquence, les tâches ou processus actifs et la charge. Les champs dépendent de l'appareil.\n\nOPTIONS\n  Cette commande ne prend aucune option.\n\nCOÛT POUR L'APPAREIL\n  Un GET /api/cpu.\n\nVOIR AUSSI\n  heap(1), diag(1), uptime(1)\n\nEXEMPLES\n  cpu\n  watch -n 5 cpu"
+ },
+ "de": {
+  "title": "cpu - Kerne, Frequenz, Task-Anzahl und Last",
+  "synopsis": "cpu",
+  "description": "Gibt aus, was das Gerät über seinen Prozessor meldet, eine Zeile 'Schlüssel Wert' pro Feld: meist die Anzahl der Kerne, die Taktfrequenz, die laufenden Tasks oder Prozesse und die Last. Die Felder hängen vom Gerät ab.",
+  "details": "NAME\n  cpu - Kerne, Frequenz, Task-Anzahl und Last\n\nÜBERSICHT\n  cpu\n\nBESCHREIBUNG\n  Gibt aus, was das Gerät über seinen Prozessor meldet, eine Zeile 'Schlüssel Wert' pro Feld: meist die Anzahl der Kerne, die Taktfrequenz, die laufenden Tasks oder Prozesse und die Last. Die Felder hängen vom Gerät ab.\n\nOPTIONEN\n  Dieser Befehl akzeptiert keine Optionen.\n\nGERÄTEKOSTEN\n  Ein GET /api/cpu.\n\nSIEHE AUCH\n  heap(1), diag(1), uptime(1)\n\nBEISPIELE\n  cpu\n  watch -n 5 cpu"
+ }
+}

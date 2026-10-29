@@ -1,0 +1,34 @@
+{
+ "id": "free",
+ "category": "system",
+ "it": {
+  "title": "free - Memoria libera",
+  "synopsis": "free",
+  "description": "Visualizza quanta memoria libera riporta il dispositivo.",
+  "details": "NOME\n  free - Memoria libera.\n\nSINTASSI\n  free\n\nDESCRIZIONE\n  Stampa una riga, 'free heap: <dimensione>', con la memoria libera che il dispositivo riporta per il suo sistema. È un numero solo: per i dettagli e la frammentazione usa heap(1), sui dispositivi che lo supportano. Se il dispositivo non la riporta, stampa 'free: status unavailable'.\n\nARCHITETTURA E BASSO LIVELLO\n  Legge il campo free_heap di GET '/api/status'.\n\nCODICI DI RITORNO\n  0\n    Successo.\n  1\n    Dispositivo non raggiungibile o valore non riportato.\n\nCONFORMITÀ A\n  Estensione NucleoOS compatibile con POSIX.\n\nAUTORE\n  NucleoOS Core Devs.\n\nVEDERE ANCHE\n  status(1), uptime(1), heap(1)\n\nESEMPI AVANZATI\n  free"
+ },
+ "en": {
+  "title": "free - Free memory",
+  "synopsis": "free",
+  "description": "Display how much free memory the device reports.",
+  "details": "NAME\n  free - Free memory.\n\nSYNOPSIS\n  free\n\nDESCRIPTION\n  Prints one line, 'free heap: <size>', with the free memory the device reports for its system. It is a single number: for detail and fragmentation use heap(1), on devices that support it. If the device does not report it, prints 'free: status unavailable'.\n\nSYSTEM ARCHITECTURE\n  Reads the free_heap field of GET '/api/status'.\n\nEXIT CODES\n  0\n    Success.\n  1\n    Device unreachable or value not reported.\n\nCONFORMING TO\n  NucleoOS extension compatible with POSIX.\n\nAUTHOR\n  NucleoOS Core Devs.\n\nSEE ALSO\n  status(1), uptime(1), heap(1)\n\nADVANCED EXAMPLES\n  free"
+ },
+ "es": {
+  "title": "free - Memoria libre",
+  "synopsis": "free",
+  "description": "Mostrar cuánta memoria libre informa el dispositivo.",
+  "details": "NOMBRE\n  free - Memoria libre.\n\nSINOPSIS\n  free\n\nDESCRIPCIÓN\n  Imprime una línea, 'free heap: <tamaño>', con la memoria libre que el dispositivo informa para su sistema. Es un solo número: para los detalles y la fragmentación usa heap(1), en los dispositivos que lo admiten. Si el dispositivo no la informa, imprime 'free: status unavailable'.\n\nARQUITECTURA DEL SISTEMA\n  Lee el campo free_heap de GET '/api/status'.\n\nCÓDIGOS DE SALIDA\n  0\n    Éxito.\n  1\n    Dispositivo inalcanzable o valor no informado.\n\nCONFORME A\n  Extensión de NucleoOS compatible con POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nVÉASE TAMBIÉN\n  status(1), uptime(1), heap(1)\n\nEJEMPLOS AVANZADOS\n  free"
+ },
+ "fr": {
+  "title": "free - Mémoire libre",
+  "synopsis": "free",
+  "description": "Afficher la quantité de mémoire libre indiquée par l'appareil.",
+  "details": "NOM\n  free - Mémoire libre.\n\nSYNOPSIS\n  free\n\nDESCRIPTION\n  Affiche une ligne, 'free heap: <taille>', avec la mémoire libre que l'appareil indique pour son système. C'est un seul nombre : pour le détail et la fragmentation, utilisez heap(1), sur les appareils qui le gèrent. Si l'appareil ne l'indique pas, affiche 'free: status unavailable'.\n\nARCHITECTURE SYSTÈME\n  Lit le champ free_heap de GET '/api/status'.\n\nCODES DE RETOUR\n  0\n    Succès.\n  1\n    Appareil injoignable ou valeur non indiquée.\n\nCONFORMITÉ\n  Extension NucleoOS compatible POSIX.\n\nAUTEUR\n  NucleoOS Core Devs.\n\nVOIR AUSSI\n  status(1), uptime(1), heap(1)\n\nEXEMPLES AVANCÉS\n  free"
+ },
+ "de": {
+  "title": "free - Freier Speicher",
+  "synopsis": "free",
+  "description": "Anzeigen, wie viel freien Speicher das Gerät meldet.",
+  "details": "NAME\n  free - Freier Speicher.\n\nÜBERSICHT\n  free\n\nBESCHREIBUNG\n  Gibt eine Zeile 'free heap: <Größe>' mit dem freien Speicher aus, den das Gerät für sein System meldet. Es ist eine einzige Zahl: Für Details und Fragmentierung dient heap(1), auf Geräten, die es unterstützen. Meldet das Gerät den Wert nicht, wird 'free: status unavailable' ausgegeben.\n\nSYSTEMARCHITEKTUR\n  Liest das Feld free_heap aus GET '/api/status'.\n\nEXIT-CODES\n  0\n    Erfolg.\n  1\n    Gerät nicht erreichbar oder Wert nicht gemeldet.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  status(1), uptime(1), heap(1)\n\nERWEITERTE BEISPIELE\n  free"
+ }
+}

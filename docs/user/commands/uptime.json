@@ -1,0 +1,34 @@
+{
+ "id": "uptime",
+ "category": "system",
+ "it": {
+  "title": "uptime - Tempo di attività sistema",
+  "synopsis": "uptime",
+  "description": "Mostra da quanto tempo il dispositivo è acceso e quanta memoria libera ha.",
+  "details": "NOME\n  uptime - Tempo di attività del sistema.\n\nSINTASSI\n  uptime\n\nDESCRIZIONE\n  Stampa il tempo trascorso dall'ultimo avvio del dispositivo, in ore, minuti e secondi, e la memoria libera (heap) che il dispositivo riporta. Esempio di riga: up 2h 15m 4s, heap free: ...\n\nARCHITETTURA E BASSO LIVELLO\n  Legge i campi uptime_s e free_heap da '/api/status'.\n\nCODICI DI RITORNO\n  0\n    Successo.\n  1\n    Dispositivo non raggiungibile.\n\nCONFORMITÀ A\n  Estensione NucleoOS compatibile con POSIX.\n\nAUTORE\n  NucleoOS Core Devs.\n\nVEDERE ANCHE\n  status(1), free(1)\n\nESEMPI AVANZATI\n  uptime"
+ },
+ "en": {
+  "title": "uptime - System active time",
+  "synopsis": "uptime",
+  "description": "Show how long the device has been running and how much free memory it has.",
+  "details": "NAME\n  uptime - System active time.\n\nSYNOPSIS\n  uptime\n\nDESCRIPTION\n  Prints the time elapsed since the device last started, in hours, minutes and seconds, and the free memory (heap) the device reports. Sample line: up 2h 15m 4s, heap free: ...\n\nSYSTEM ARCHITECTURE\n  Reads the uptime_s and free_heap fields from '/api/status'.\n\nEXIT CODES\n  0\n    Success.\n  1\n    Device unreachable.\n\nCONFORMING TO\n  NucleoOS extension compatible with POSIX.\n\nAUTHOR\n  NucleoOS Core Devs.\n\nSEE ALSO\n  status(1), free(1)\n\nADVANCED EXAMPLES\n  uptime"
+ },
+ "es": {
+  "title": "uptime - Tiempo de actividad del sistema",
+  "synopsis": "uptime",
+  "description": "Mostrar cuánto tiempo lleva encendido el dispositivo y cuánta memoria libre tiene.",
+  "details": "NOMBRE\n  uptime - Tiempo de actividad del sistema.\n\nSINOPSIS\n  uptime\n\nDESCRIPCIÓN\n  Imprime el tiempo transcurrido desde el último arranque del dispositivo, en horas, minutos y segundos, y la memoria libre (heap) que informa el dispositivo. Línea de ejemplo: up 2h 15m 4s, heap free: ...\n\nARQUITECTURA DEL SISTEMA\n  Lee los campos uptime_s y free_heap de '/api/status'.\n\nCÓDIGOS DE SALIDA\n  0\n    Éxito.\n  1\n    Dispositivo inalcanzable.\n\nCONFORME A\n  Extensión de NucleoOS compatible con POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nVÉASE TAMBIÉN\n  status(1), free(1)\n\nEJEMPLOS AVANZADOS\n  uptime"
+ },
+ "fr": {
+  "title": "uptime - Temps d'activité du système",
+  "synopsis": "uptime",
+  "description": "Afficher depuis combien de temps l'appareil fonctionne et combien de mémoire libre il a.",
+  "details": "NOM\n  uptime - Temps d'activité du système.\n\nSYNOPSIS\n  uptime\n\nDESCRIPTION\n  Affiche le temps écoulé depuis le dernier démarrage de l'appareil, en heures, minutes et secondes, et la mémoire libre (tas) que l'appareil rapporte. Exemple de ligne : up 2h 15m 4s, heap free: ...\n\nARCHITECTURE SYSTÈME\n  Lit les champs uptime_s et free_heap depuis '/api/status'.\n\nCODES DE RETOUR\n  0\n    Succès.\n  1\n    Appareil injoignable.\n\nCONFORMITÉ\n  Extension NucleoOS compatible POSIX.\n\nAUTEUR\n  NucleoOS Core Devs.\n\nVOIR AUSSI\n  status(1), free(1)\n\nEXEMPLES AVANCÉS\n  uptime"
+ },
+ "de": {
+  "title": "uptime - Aktive Systemzeit",
+  "synopsis": "uptime",
+  "description": "Anzeigen, wie lange das Gerät schon läuft und wie viel freien Speicher es hat.",
+  "details": "NAME\n  uptime - Aktive Systemzeit.\n\nÜBERSICHT\n  uptime\n\nBESCHREIBUNG\n  Gibt die seit dem letzten Start des Geräts vergangene Zeit in Stunden, Minuten und Sekunden aus sowie den freien Arbeitsspeicher (Heap), den das Gerät meldet. Beispielzeile: up 2h 15m 4s, heap free: ...\n\nSYSTEMARCHITEKTUR\n  Liest die Felder uptime_s und free_heap aus '/api/status'.\n\nEXIT-CODES\n  0\n    Erfolg.\n  1\n    Gerät nicht erreichbar.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  status(1), free(1)\n\nERWEITERTE BEISPIELE\n  uptime"
+ }
+}

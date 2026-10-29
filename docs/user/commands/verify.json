@@ -1,0 +1,37 @@
+{
+ "id": "verify",
+ "category": "terminal",
+ "requires": [
+  "anima.l1"
+ ],
+ "it": {
+  "title": "verify - Verifica un'affermazione contro la conoscenza a bordo",
+  "synopsis": "verify <key> <asserted> [--kind fact|numeric] [-l it|en]",
+  "description": "Chiede ad ANIMA se un valore affermato per una chiave è confermato, contraddetto o sconosciuto, e stampa la prova che ha usato.",
+  "details": "NOME\n  verify - Verifica un'affermazione contro la conoscenza a bordo\n\nSINTASSI\n  verify <key> <asserted> [--kind fact|numeric] [-l it|en]\n\nDESCRIZIONE\n  Chiede ad ANIMA se un valore affermato per una chiave è confermato, contraddetto o sconosciuto, e stampa la prova che ha usato. Il verdetto e la prova escono su una riga, separati da una tabulazione. L'ultima parola è il valore affermato; tutte le precedenti formano la chiave.\n\nOPZIONI\n  <chiave>\n    Di che cosa si parla, per esempio \"capitale della francia\".\n  <affermato>\n    Il valore da verificare.\n  --kind\n    fact oppure numeric.\n  -l\n    Lingua della risposta (it o en).\n\nCOSTO PER IL DISPOSITIVO\n  Una GET /api/anima/verify.\n\nNOTE\n  Funziona sui dispositivi che hanno ANIMA a bordo. Sugli altri il comando lo segnala come avviso, non come errore: \"not available on this device\", oppure \"not available on this build\" se la rotta risponde 404.\n\nVEDERE ANCHE\n  anima(1), diag(1)\n\nESEMPI\n  verify \"capitale della francia\" Lione"
+ },
+ "en": {
+  "title": "verify - Grounded fact check against the on-device knowledge",
+  "synopsis": "verify <key> <asserted> [--kind fact|numeric] [-l it|en]",
+  "description": "Asks ANIMA whether an asserted value for a key is confirmed, contradicted or unknown, and prints the evidence it used.",
+  "details": "NAME\n  verify - Grounded fact check against the on-device knowledge\n\nSYNOPSIS\n  verify <key> <asserted> [--kind fact|numeric] [-l it|en]\n\nDESCRIPTION\n  Asks ANIMA whether an asserted value for a key is confirmed, contradicted or unknown, and prints the evidence it used. The verdict and the evidence come out on one line, separated by a tab. The last word is the asserted value; all the words before it form the key.\n\nOPTIONS\n  <key>\n    What is being asked about, e.g. \"capital of france\".\n  <asserted>\n    The value to check.\n  --kind\n    fact or numeric.\n  -l\n    Answer language (it or en).\n\nDEVICE COST\n  One GET /api/anima/verify.\n\nNOTES\n  Works on devices that have ANIMA on board. On the others the command reports it as a warning, not as an error: \"not available on this device\", or \"not available on this build\" when the route answers 404.\n\nSEE ALSO\n  anima(1), diag(1)\n\nEXAMPLES\n  verify \"capital of france\" Lyon"
+ },
+ "es": {
+  "title": "verify - Verificación de hechos fundamentada contra el conocimiento del dispositivo",
+  "synopsis": "verify <key> <asserted> [--kind fact|numeric] [-l it|en]",
+  "description": "Pregunta a ANIMA si un valor afirmado para una clave está confirmado, contradicho o es desconocido, e imprime la evidencia que usó.",
+  "details": "NOMBRE\n  verify - Verificación de hechos fundamentada contra el conocimiento del dispositivo\n\nSINOPSIS\n  verify <key> <asserted> [--kind fact|numeric] [-l it|en]\n\nDESCRIPCIÓN\n  Pregunta a ANIMA si un valor afirmado para una clave está confirmado, contradicho o es desconocido, e imprime la evidencia que usó. El veredicto y la evidencia salen en una línea, separados por un tabulador. La última palabra es el valor afirmado; todas las anteriores forman la clave.\n\nOPCIONES\n  <key>\n    Sobre qué se pregunta, p. ej. \"capital of france\".\n  <asserted>\n    El valor que se va a comprobar.\n  --kind\n    fact o numeric.\n  -l\n    Idioma de la respuesta (it o en).\n\nCOSTE PARA EL DISPOSITIVO\n  Un GET /api/anima/verify.\n\nNOTAS\n  Funciona en los dispositivos que tienen ANIMA integrado. En los demás, el comando lo indica como aviso y no como error: \"not available on this device\", o \"not available on this build\" cuando la ruta responde 404.\n\nVÉASE TAMBIÉN\n  anima(1), diag(1)\n\nEJEMPLOS\n  verify \"capital of france\" Lyon"
+ },
+ "fr": {
+  "title": "verify - Vérification factuelle étayée par les connaissances embarquées",
+  "synopsis": "verify <key> <asserted> [--kind fact|numeric] [-l it|en]",
+  "description": "Demande à ANIMA si une valeur affirmée pour une clé est confirmée, contredite ou inconnue, et affiche les preuves qu'il a utilisées.",
+  "details": "NOM\n  verify - Vérification factuelle étayée par les connaissances embarquées\n\nSYNOPSIS\n  verify <key> <asserted> [--kind fact|numeric] [-l it|en]\n\nDESCRIPTION\n  Demande à ANIMA si une valeur affirmée pour une clé est confirmée, contredite ou inconnue, et affiche les preuves qu'il a utilisées. Le verdict et les preuves sortent sur une ligne, séparés par une tabulation. Le dernier mot est la valeur affirmée ; tous les mots précédents forment la clé.\n\nOPTIONS\n  <key>\n    Ce sur quoi porte la question, p. ex. \"capital of france\".\n  <asserted>\n    La valeur à vérifier.\n  --kind\n    fact ou numeric.\n  -l\n    Langue de réponse (it ou en).\n\nCOÛT POUR L'APPAREIL\n  Un GET /api/anima/verify.\n\nNOTES\n  Fonctionne sur les appareils qui embarquent ANIMA. Sur les autres, la commande le signale comme un avertissement et non comme une erreur : « not available on this device », ou « not available on this build » quand la route répond 404.\n\nVOIR AUSSI\n  anima(1), diag(1)\n\nEXEMPLES\n  verify \"capital of france\" Lyon"
+ },
+ "de": {
+  "title": "verify - Fundierte Faktenprüfung gegen das Wissen auf dem Gerät",
+  "synopsis": "verify <key> <asserted> [--kind fact|numeric] [-l it|en]",
+  "description": "Fragt ANIMA, ob ein behaupteter Wert für einen Schlüssel bestätigt, widerlegt oder unbekannt ist, und gibt die verwendeten Belege aus.",
+  "details": "NAME\n  verify - Fundierte Faktenprüfung gegen das Wissen auf dem Gerät\n\nÜBERSICHT\n  verify <key> <asserted> [--kind fact|numeric] [-l it|en]\n\nBESCHREIBUNG\n  Fragt ANIMA, ob ein behaupteter Wert für einen Schlüssel bestätigt, widerlegt oder unbekannt ist, und gibt die verwendeten Belege aus. Urteil und Belege erscheinen in einer Zeile, getrennt durch einen Tabulator. Das letzte Wort ist der behauptete Wert; alle Wörter davor bilden den Schlüssel.\n\nOPTIONEN\n  <key>\n    Wonach gefragt wird, z. B. \"capital of france\".\n  <asserted>\n    Der zu prüfende Wert.\n  --kind\n    fact oder numeric.\n  -l\n    Antwortsprache (it oder en).\n\nGERÄTEKOSTEN\n  Ein GET /api/anima/verify.\n\nANMERKUNGEN\n  Funktioniert auf Geräten mit ANIMA an Bord. Auf den anderen meldet der Befehl das als Warnung, nicht als Fehler: \"not available on this device\" oder \"not available on this build\", wenn die Route mit 404 antwortet.\n\nSIEHE AUCH\n  anima(1), diag(1)\n\nBEISPIELE\n  verify \"capital of france\" Lyon"
+ }
+}
