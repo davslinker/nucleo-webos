@@ -33,6 +33,8 @@
     border-radius:9px;padding:8px 12px;font-size:13px;outline:none}
   .search:focus{border-color:var(--ac)}
 
+  /* A phone: the header's buttons and the filter go on two lines instead of off the screen. */
+  @media (max-width:560px){ header{flex-wrap:wrap;row-gap:8px} .search{width:100%;max-width:none;order:9} header .spacer{display:none} }
   main{flex:1;overflow-y:auto;padding:16px 18px 26px}
   .sect{font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:18px 2px 10px}
   .sect:first-child{margin-top:2px}
@@ -444,7 +446,8 @@ function coverInto(slot, sys, file, kind) {
   slot.dataset.snp = L.snapPath(ROM_DIR + sys.id, file, 'snp');
   slot.dataset.kind = kind;
   const hit = coverCache.get(slot.dataset.snp);
-  if (hit) { putCover(slot, hit); return; }
+  // the row is put in the page after its cells are made: the picture follows on the next frame
+  if (hit) { requestAnimationFrame(() => putCover(slot, hit)); return; }
   seen.observe(slot);
 }
 function putCover(slot, img) {
@@ -452,7 +455,6 @@ function putCover(slot, img) {
   const c = document.createElement('canvas');
   c.width = img.width; c.height = img.height; c.className = 'cov';
   c.getContext('2d').putImageData(img, 0, 0);
-  if (slot.dataset.kind === 'hero') { slot.replaceWith(c); return; }
   slot.replaceWith(c);
 }
 async function pumpCovers() {
@@ -500,14 +502,14 @@ async function fetchSnap(sys, file, names) {
   return false;
 }
 let scraping = false;
-async function scrape(sys, files) {
+async function scrape(sys, files, quiet = false) {   // quiet: after an upload, a message only when pictures came
   if (scraping || !sys.thumbs) return;
   const todo = files.filter((f) => !snapSet.has(f));
-  if (!todo.length) { toast(t('scrape_none')); return; }
+  if (!todo.length) { if (!quiet) toast(t('scrape_none')); return; }
   scraping = true; $('scrape').disabled = true;
   let names;
   try { names = await L.snapIndex(sys.thumbs); }
-  catch { scraping = false; $('scrape').disabled = false; toast(t('scrape_offline')); return; }
+  catch { scraping = false; $('scrape').disabled = false; if (!quiet) toast(t('scrape_offline')); return; }
   let done = 0, found = 0;
   for (const f of todo) {
     $('sub').textContent = t('scrape_progress', { done, total: todo.length });
@@ -516,7 +518,7 @@ async function scrape(sys, files) {
   }
   scraping = false; $('scrape').disabled = false;
   $('sub').textContent = '';
-  toast(t('scrape_done', { found, total: todo.length }));
+  if (!quiet || found) toast(t('scrape_done', { found, total: todo.length }));
   if (curSys === sys) renderGames($('search').value);
 }
 $('scrape').onclick = () => { if (curSys) scrape(curSys, curGames.map((g) => g.file)); };
@@ -544,7 +546,7 @@ async function addRoms(files) {
   if (curSys) await showGames(curSys); else await showSystems();
   for (const [sys, list] of placed) if (sys.thumbs) {           // their pictures, quietly, while online
     if (curSys !== sys) { const sn = await jlist(ROM_DIR + sys.id + '/.snaps'); snapSet = new Set((sn ? sn.entries : []).map((e) => e.name.replace(/\.snp$/i, ''))); }
-    await scrape(sys, list);
+    await scrape(sys, list, true);
   }
 }
 $('pick').onchange = () => { const f = [...$('pick').files]; $('pick').value = ''; if (f.length) addRoms(f); };
