@@ -21,6 +21,8 @@ edition — and it will drift from the others.
 | Strings in five languages | `import I18N from '/nucleo-i18n.js'` | `NucleoApp.t` | [sandboxed-apps.md](sandboxed-apps.md) |
 | Does this device have X (mic, joypad, IR, terminal…)? | `import Caps from '/nucleo-caps.js'` | `NucleoApp.caps.has` | [capabilities.md](capabilities.md) |
 | Who is using it (accounts, role), on every edition | `import User from '/nucleo-user.js'` | — (a store app never learns who the person is) | [multiuser.md](multiuser.md) |
+| Behind a hosting server's sign-in: real lock (passkey), sign out that clears this browser (`host.session`) | `import Host from '/nucleo-host.js'` | — | the module header, [capabilities.md](capabilities.md) |
+| Which category an app belongs to (built-in, store, the person's choice) | `import { categoryOf, normalize } from '/app-categories.js'` | — (the store files it by its catalog line) | the module header |
 | Small app settings and state | a JSON file through `fs` | `NucleoApp.kv` (64 KB) | [sandboxed-apps.md](sandboxed-apps.md) |
 | A route that needs pairing (401) | `/nucleo-pair.js` (`ensurePaired`, `pairedFetch`) | — (the broker is paired) | the module header |
 | The device's single microphone | `/micgate.js` | not yet | the module header |

@@ -43,6 +43,7 @@
 
     "/api/fs/*": "user",
     "/api/archive/*": "user",
+    "/api/host/*": "user",
     "GET /api/apps": "user",
     "POST /api/apps/flush": "admin",
     "GET /api/associations": "user",

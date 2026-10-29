@@ -492,6 +492,51 @@ paths:
   # The browser encrypts everything; the backend only stores (relay) or signs (sign) opaque objects. Object names:
   # ^(b/[0-9a-f]{32}|indice|chiave|recupero)$. On a device with accounts every route acts on the signed-in user's own
   # archive (their prefix on the bucket, their cap); a user can never name another user's objects.
+  /api/host/session:
+    get:
+      summary: The hosting server's session (capability host.session) - who is signed in, whether the screen is locked, where signing out goes.
+      description: >-
+        Only on an edition that runs behind a server's own sign-in. signout_url is a top-level page of the same
+        site: the shell navigates there, and the server ends the session and asks the browser to clear the site's
+        data (Clear-Site-Data). 404 where the web OS is not hosted this way.
+      security: [{ account: [] }, { pairing: [] }, {}]
+      responses:
+        "200":
+          description: The session
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, locked, signout_url]
+                properties:
+                  ok: { type: boolean }
+                  user: { type: [object, "null"], properties: { name: { type: string }, role: { enum: [user, admin] } } }
+                  locked: { type: boolean }
+                  signout_url: { type: string, description: "Same-origin path of the sign-out page." }
+                  signin_url: { type: string }
+        "404": { description: Not hosted behind a server sign-in }
+  /api/host/lock:
+    post:
+      summary: Lock the screen for real - the server stops serving the web OS and its services until /api/host/unlock.
+      security: [{ account: [] }, { pairing: [] }, {}]
+      responses:
+        "200": { description: "Locked: { ok, locked: true }" }
+        "401": { description: The session is over }
+  /api/host/unlock/options:
+    post:
+      summary: The WebAuthn request options (publicKey) to unlock with one of this person's passkeys.
+      security: [{ account: [] }, { pairing: [] }, {}]
+      responses:
+        "200": { description: "{ ok, publicKey }" }
+        "409": { description: Not locked }
+  /api/host/unlock:
+    post:
+      summary: Unlock with the passkey assertion (id, clientDataJSON, authenticatorData, signature, base64url).
+      security: [{ account: [] }, { pairing: [] }, {}]
+      responses:
+        "200": { description: "Unlocked: { ok, locked: false }" }
+        "403": { description: Passkey refused }
+        "409": { description: Not locked }
   /api/archive/status:
     get:
       summary: Whether an archive bucket is configured, and how the browser reaches it.
