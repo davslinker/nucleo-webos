@@ -21,7 +21,7 @@ static const char *const EDITION = "cardputer";
 static const char *const CAPS[] = {
     "ai.relay", "anima.device", "anima.l1", "apps.nap", "device.display", "device.fido", "device.gpio",
     "device.ir", "device.link", "device.mic", "device.tts", "device.voice", "diag", "downloads.companion",
-    "fs.append", "games.native-save", "mail.smtp", "net.proxy", "ota", "ota.firmware",
+    "fs.append", "games.native-save", "games.play", "mail.smtp", "net.proxy", "ota", "ota.firmware",
     "pairing.sessions", "power", "runtime.service", "seat.single", "settings.boot", "time.set",
     "wifi.manage",
 };
