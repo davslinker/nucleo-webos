@@ -183,7 +183,7 @@
   "ctx_open_all": "Open all",
   "ctx_paste_into": "Paste into this folder",
   "ctx_delete_perm": "Delete permanently",
-  "ctx_compress": "Compress to ZIP",
+  "ctx_compress": "Compress",
   "ctx_extract": "Extract here",
   "ctx_download": "Download to this computer",
   "ctx_terminal": "Open terminal here",
@@ -268,5 +268,7 @@
   "zip_archive_name": "Archive",
   "zip_compressing": "Compressing: {name}",
   "zip_extracting": "Extracting: {name}",
-  "zip_done": "Done: {name}"
+  "zip_done": "Done: {name}",
+  "ctx_compress_password": "ZIP with password…",
+  "loc_cloud": "Cloud archive"
 }

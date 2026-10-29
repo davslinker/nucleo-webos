@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Archive engine in a browser</title>
+<style>
+  body { font: 14px system-ui, sans-serif; margin: 12px; background: #0b1020; color: #e8eefc; }
+  .ok { color: #6fdc8c; } .ko { color: #ff7b7b; }
+  pre { background: #16223f; padding: 8px; border-radius: 6px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<!-- shell/nucleo-pack.js exactly as apps use it: the real worker, the real WebAssembly, the same fixtures as
+     tests/nucleo-pack.test.mjs. python tests/browser/serve.py, then /pack.html.
+     window.__pack = { done, results: { name: 'ok' | error } } for a driver. -->
+<p id="state">running…</p>
+<pre id="out"></pre>
+<script type="module">
+  import pack from '/nucleo-pack.js';
+  const results = {};
+  window.__pack = { done: false, results };
+  const out = document.getElementById('out');
+  const fx = async (n) => new Uint8Array(await (await fetch('/fixtures/archives/' + n)).arrayBuffer());
+  const check = async (name, fn) => {
+    const t0 = performance.now();
+    try { await fn(); results[name] = 'ok'; } catch (e) { results[name] = String((e && (e.code || '') + ' ' + (e.message || e)) || e); }
+    out.innerHTML += `<span class="${results[name] === 'ok' ? 'ok' : 'ko'}">${results[name] === 'ok' ? 'ok' : 'KO'}  ${name}</span> ${Math.round(performance.now() - t0)} ms${results[name] === 'ok' ? '' : '  ' + results[name]}\n`;
+  };
+  const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(what + ': ' + JSON.stringify(a) + ' ≠ ' + JSON.stringify(b)); };
+  const files = async (bytes, opts) => { const o = {}; for await (const e of pack.entries(bytes, opts)) if (!e.dir && !e.skipped) o[e.name] = e.data.length; return o; };
+
+  await check('RAR 4', async () => eq(await files(await fx('test_read_format_rar.rar')), { 'test.txt': 20, 'testdir/test.txt': 20 }, 'entries'));
+  await check('RAR 5', async () => eq(await files(await fx('test_read_format_rar5_compressed.rar')), { 'test.bin': 1200 }, 'entries'));
+  await check('7z LZMA2', async () => eq(await files(await fx('test_read_format_7zip_lzma2.7z')), { file1: 2844 }, 'entries'));
+  await check('encrypted RAR is reported', async () => eq((await pack.list(await fx('test_read_format_rar_encryption_data.rar'))).encrypted, true, 'encrypted'));
+  for (const format of pack.formats.write) {
+    await check('write ' + format, async () => {
+      const b = await pack.create([{ name: 'd/a.txt', data: 'x'.repeat(5000) }, { name: 'b.bin', data: new Uint8Array(3000) }], { format });
+      eq(await files(b), { 'd/a.txt': 5000, 'b.bin': 3000 }, format);
+    });
+  }
+  await check('ZIP with password', async () => {
+    const b = await pack.create([{ name: 's.txt', data: 'segreto' }], { format: 'zip', password: 'pw' });
+    eq(await files(b, { password: 'pw' }), { 's.txt': 7 }, 'entries');
+  });
+  const bad = Object.values(results).filter((r) => r !== 'ok').length;
+  document.getElementById('state').textContent = bad ? bad + ' failed' : 'all passed';
+  window.__pack.done = true;
+</script>
+</body>
+</html>

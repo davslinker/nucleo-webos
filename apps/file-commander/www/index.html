@@ -80,11 +80,11 @@
     import fs from '/nucleo-fs.js';
     import os from '/nucleo-shell.js';
     import menu, { ICONS } from '/nucleo-menu.js';
-    import zip from '/nucleo-zip.js';
+    import pack from '/nucleo-pack.js';
     import { boot } from './js/fm-app.js';
     // The core modules are handed over here, so every module under js/ imports only its neighbours and runs in
     // node for the tests (tests/suite/file-commander-*.test.mjs).
-    boot({ I18N, Caps, fs, os, menu, ICONS, zip });
+    boot({ I18N, Caps, fs, os, menu, ICONS, pack });
   </script>
 </body>
 </html>

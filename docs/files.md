@@ -105,7 +105,53 @@ os.openWith(path)                    // the OS "Open with" sheet
 await os.handlers(path)              // [{ id, name, icon, store, isDefault }] — an app's own "Open with" ▸
 ```
 
-## ZIP archives: `shell/nucleo-zip.js`
+## Archives: `shell/nucleo-pack.js` (every format) and `shell/nucleo-zip.js` (ZIP)
+
+One layer for every archive, for every app and every device. Apps use `nucleo-pack.js`; it sends ZIP to
+`nucleo-zip.js` (plain JavaScript, no WebAssembly: the smallest device too) and everything else to libarchive,
+compiled for the OS by `tools/libarchive-wasm/build.py` and run in a worker (`nucleo-pack-worker.js`) loaded the first
+time an archive needs it. The device is reached only through `nucleo-fs.js`.
+
+| | Read | Write |
+|---|---|---|
+| ZIP | yes (also ZIP64, encrypted ZipCrypto/AES with the password) | yes; with a password: AES-256 |
+| 7z | yes (LZMA, LZMA2, BZip2, Deflate, PPMd, BCJ…) | yes (LZMA2) |
+| RAR 4 and RAR 5 | yes (libarchive's own reader, not unRAR) | no — no free software can |
+| tar, tar.gz/.tgz, tar.xz, tar.bz2, tar.zst, tar.lz4 | yes | tar, gz, xz, bz2, zst |
+| one compressed file: .gz .bz2 .xz .zst .lz4 .lzma .Z | yes (named after the archive: `x.txt.gz` → `x.txt`) | — |
+| ISO 9660, CAB, cpio, ar/deb, RPM, XAR, LHA/LZH, WARC | yes | — |
+
+```js
+import pack from '/nucleo-pack.js';
+pack.isArchive('x.7z')                                         // by name; the content decides (pack.detect)
+await pack.list(bytes, { name, password })                     // { format, encrypted, entries: [{ name, size, dir, mtime, encrypted, unsafe }] }
+for await (const e of pack.entries(bytes, { name, password })) …   // { name, dir, data } or { name, skipped }
+await pack.extractTo(fs, '/data/x.rar', '/data/x', { onProgress, overwrite, password, signal })   // → { files, folders, skipped }
+await pack.compressTo(fs, ['/data/Foto'], '/data/Foto.7z', { onProgress, password })   // the format from the name
+await pack.create([{ name: 'a.txt', data }], { format: 'tar.xz' })                     // → Uint8Array
+t(pack.messageKey(err))                                        // the OS's words for an archive problem (core catalog)
+```
+
+Safe by construction, the same for every format:
+
+- names that would land outside the destination (absolute, `..`, drive letters, backslashes), links and devices are
+  never written; they come back in `skipped`;
+- bombs stop while decompressing, whatever the headers claim: an entry past 2 GB, an archive past 4 GB, or past 64 MB
+  more than 1000 times the archive's own size;
+- one entry is in memory at a time: the worker decompresses the next only when the page has written this one;
+- a protected archive throws `password` until the right one is given; nothing is overwritten unless asked
+  (`x (2).txt`), and `compressTo` never replaces an existing archive.
+
+Errors carry a `code`: `not-archive`, `corrupt`, `password`, `unsupported`, `bomb`, `too-large`, `too-many`,
+`bad-name`, `not-found`, `aborted`, `no-engine` (a browser without WebAssembly). File Commander ("Extract here", "Compress
+▸"), Archive Manager, DOS Importer and ANIMA's game forge use this layer.
+
+The engine is built from source with pinned versions and SHA-256 (libarchive 3.8.10, zlib, bzip2, xz, zstd, lz4,
+Mbed TLS for the encrypted formats); licenses in `THIRD_PARTY.md` and `shell/vendor/libarchive/licenses/`. Tests:
+`tests/nucleo-pack.test.mjs` (archives made by RAR and 7-Zip, every written format read back and by Python, hostile
+tars, bombs, the four edition models) and `tests/nucleo-zip.test.mjs`.
+
+### `nucleo-zip.js` on its own
 
 One reader and writer for every app and every device: no library in the app, no browser feature required (it
 deflates with the browser's own streams where they exist and inflates with its own code where they do not).

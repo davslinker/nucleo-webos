@@ -212,7 +212,7 @@ button.small { min-height: 24px; padding: 0 8px; border: 1px solid var(--line); 
 .uitem .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .uitem .pc { color: var(--muted); font-variant-numeric: tabular-nums; }
 .uitem .bar { height: 4px; margin-top: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
-.uitem .bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .15s; }
+.uitem .bar > i { display: block; height: 100%; width: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .15s; }
 .uitem.done .bar > i { background: var(--ok); } .uitem.err .nm { color: var(--danger); } .uitem.err .bar > i { background: var(--danger); }
 
 /* ── narrow windows: the sidebar is a drawer, labels shrink to icons ── */

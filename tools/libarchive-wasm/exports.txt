@@ -1,0 +1,26 @@
+# nucleo_archive.c functions exported to JavaScript (build.py links them)
+na_open
+na_open_status
+na_next
+na_path
+na_size
+na_type
+na_mtime
+na_encrypted
+na_read
+na_skip
+na_has_encrypted
+na_error
+na_errno
+na_format
+na_filter
+na_close
+nw_open
+nw_status
+nw_add
+nw_close
+nw_data
+nw_len
+nw_error
+nw_free
+na_version

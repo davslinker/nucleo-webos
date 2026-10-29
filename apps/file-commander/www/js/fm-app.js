@@ -4,7 +4,7 @@
 //   fm-search (search in subfolders) · fm-menus (right-click menus) · fm-ops (bin, undo, paste, duplicate)
 //   fm-shortcuts (the shell's messages) · fm-local (this computer's folders) · fm-view (the list)
 //   fm-sidebar (navigation pane) · fm-preview (preview pane) · fm-dialogs (Properties)
-// The core (I18N, Caps, fs, os, menu, zip) comes from index.html, so nothing here imports from '/'.
+// The core (I18N, Caps, fs, os, menu, pack) comes from index.html, so nothing here imports from '/'.
 import { extOf, isTextLike, isImage, iconFor, placeIcon } from './fm-types.js';
 import { join, dirOf, nameOf, crumbs as crumbsOf, parseAddress, nameProblem, uniqueName } from './fm-path.js';
 import { sortEntries, visibleEntries, createHistory, loadPrefs, savePrefs, formatSize, summarize, errorText,
@@ -26,7 +26,7 @@ const TEXT_PREVIEW_MAX = 1024 * 1024;               // above this, a device with
 const store = (() => { try { return window.localStorage; } catch { return null; } })();
 const memStore = { _m: new Map(), getItem(k) { return this._m.has(k) ? this._m.get(k) : null; }, setItem(k, v) { this._m.set(k, String(v)); } };
 
-export async function boot({ I18N, Caps, fs, os, menu, ICONS, zip }) {
+export async function boot({ I18N, Caps, fs, os, menu, ICONS, pack }) {
   const t = await I18N.init('file-commander');
   const locale = () => { try { return I18N.locale(); } catch { return undefined; } };
   const toast = (text, kind = 'info') => os.toast(text, { kind });
@@ -71,6 +71,9 @@ export async function boot({ I18N, Caps, fs, os, menu, ICONS, zip }) {
     removeLocation: (loc) => removeLocal(loc),
     localHint: () => (L.bridge ? t('side_scanning') : L.fsaSupported ? t('side_add_hint') : t('side_unsupported')),
     dataFolders: async () => new Set((await fs.list('/data')).filter((e) => e.type === 'dir').map((e) => e.name)),
+    // The encrypted cloud archive is a drive of the core file layer (/r2) where the device has it: every action here
+    // works on it through the same fs calls.
+    drives: async () => ((await Caps.has('cloud.archive')) ? [{ path: '/r2', label: t('loc_cloud'), icon: 'cloud' }] : []),
   });
 
   // ── where we are ──
@@ -400,7 +403,7 @@ export async function boot({ I18N, Caps, fs, os, menu, ICONS, zip }) {
   }
 
   // ── menus ──
-  const mctx = () => ({ t, act, sd: isSD(), writable: writable(), hasClip: !!xfer || isSD(), inSearch: !!S.search, prefs, cwd: S.cwd });
+  const mctx = () => ({ t, act, isArchive: pack.isArchive, packFormats: pack.formats.write, sd: isSD(), writable: writable(), hasClip: !!xfer || isSD(), inSearch: !!S.search, prefs, cwd: S.cwd });
   function menuForList(target, kbd = false) {
     const i = view.indexAt(target);
     if (i < 0) {
@@ -535,8 +538,8 @@ export async function boot({ I18N, Caps, fs, os, menu, ICONS, zip }) {
     upBody.appendChild(row); upBody.scrollTop = upBody.scrollHeight;
     const bar = row.querySelector('i'), pc = row.querySelector('.pc');
     return {
-      progress: (l, tot) => { const r = tot ? l / tot : 0; bar.style.width = (r * 100).toFixed(1) + '%'; pc.textContent = Math.round(r * 100) + '%'; },
-      done: () => { row.classList.add('done'); bar.style.width = '100%'; pc.textContent = '100%'; },
+      progress: (l, tot) => { const r = tot ? Math.min(1, l / tot) : 0; bar.style.transform = 'scaleX(' + r.toFixed(3) + ')'; pc.textContent = Math.round(r * 100) + '%'; },
+      done: () => { row.classList.add('done'); bar.style.transform = 'scaleX(1)'; pc.textContent = '100%'; },
       fail: (msg) => { row.classList.add('err'); pc.textContent = t('up_failed'); row.querySelector('.nm').title = msg; },
     };
   }
@@ -564,7 +567,9 @@ export async function boot({ I18N, Caps, fs, os, menu, ICONS, zip }) {
     return landed;
   }
   // One archive job in the transfers panel: run(onProgress) → the name to select afterwards (or `select`).
-  async function zipJob(label, run, select) {
+  // One archive job in the transfers panel: run(onProgress) → the name to select afterwards (or `select`).
+  // → true when done; the error's code when it is one of opts.quietCodes (the caller handles it, e.g. a password).
+  async function zipJob(label, run, select, { quietCodes = [] } = {}) {
     upPanel.hidden = false;
     const ui = upRow(label);
     $('up-title').textContent = label;
@@ -575,12 +580,16 @@ export async function boot({ I18N, Caps, fs, os, menu, ICONS, zip }) {
       $('up-title').textContent = t('zip_done', { name: select || got || '' });
       await reload();
       refresh({ select: select || got || null });
+      return true;
     } catch (err) {
-      const k = zip.messageKey(err);
+      const k = pack.messageKey(err);
       const msg = k ? t(k) : errorText(err, t);
-      ui.fail(msg); toast(msg, 'error');
+      ui.fail(msg);
       $('up-title').textContent = t('up_done_failed', { ok: 0, failed: 1 });
+      if (quietCodes.includes(err && err.code)) return err.code;
+      toast(msg, 'error');
       await reload();
+      return false;
     } finally { uploading = false; }
   }
   $('up-clear').addEventListener('click', () => { if (uploading) return; upBody.textContent = ''; upPanel.hidden = true; });
@@ -835,31 +844,46 @@ export async function boot({ I18N, Caps, fs, os, menu, ICONS, zip }) {
       S.sel.clear(); await reload(); focusList();
     },
     async undo() { if (await ops.undo()) reload(); },
-    // ZIP straight from here, through the OS's own archive layer (shell/nucleo-zip.js): no other app, the same on
-    // every device. Progress shows in the transfers panel; the result is selected when it lands.
-    async compress(sel) {
+    // Archives straight from here, through the OS's own archive layer (shell/nucleo-pack.js): no other app, the same
+    // formats on every device. Progress shows in the transfers panel; the result is selected when it lands.
+    async compress(sel, format = 'zip', { password = false } = {}) {
       sel = sel || selectedEntries();
       if (!sel.length || !isSD() || !writable()) return;
+      let pw = '';
+      if (password) {
+        pw = await os.prompt(t('zip_password_new'), { title: t('ctx_compress_password'), password: true });
+        if (!pw) return;
+      }
       const dir = dirOf(sel[0].path);
       const stem = sel.length === 1 ? (sel[0].type === 'dir' ? sel[0].name : sel[0].name.replace(/\.[^.]+$/, '') || sel[0].name) : t('zip_archive_name');
-      const dest = await fs.uniquePath(dir, stem + '.zip');
-      await zipJob(t('zip_compressing', { name: nameOf(dest) }), (onProgress) => zip.compressTo(fs, sel.map((e) => e.path), dest, { onProgress }), nameOf(dest));
+      const dest = await fs.uniquePath(dir, stem + '.' + format);
+      await zipJob(t('zip_compressing', { name: nameOf(dest) }), (onProgress) => pack.compressTo(fs, sel.map((e) => e.path), dest, { onProgress, password: pw }), nameOf(dest));
     },
     // "Extract here", the way desktop systems do it: an archive holding one top-level item puts just that item
-    // here; anything else goes into a new folder named after the archive. Nothing existing is overwritten.
+    // here; anything else goes into a new folder named after the archive. Nothing existing is overwritten. A protected
+    // archive asks for its password (again, when it was wrong).
     async extract(e) {
       if (!e || !isSD() || !writable()) return;
       const dir = dirOf(e.path);
-      await zipJob(t('zip_extracting', { name: e.name }), async (onProgress) => {
-        const bytes = await fs.read(e.path);
-        const tops = new Set((await zip.list(bytes)).map((x) => zip.safeName(x.name)).filter(Boolean).map((n) => n.split('/')[0]));
-        const [only] = tops;
-        const into = tops.size === 1 && !(await fs.exists(join(dir, only))) ? dir
-          : await fs.uniquePath(dir, e.name.replace(/\.zip$/i, '') || 'archive');
-        const r = await zip.extractTo(fs, bytes, into, { onProgress });
-        if (r.skipped.length) toast(t('zip_skipped', { count: r.skipped.length }), 'warn');
-        return into === dir ? only : nameOf(into);
-      });
+      const bytes = await fs.read(e.path).catch((err) => { failed(err); return null; });
+      if (!bytes) return;
+      let password = '';
+      for (let tries = 0; tries < 4; tries++) {
+        const ok = await zipJob(t('zip_extracting', { name: e.name }), async (onProgress) => {
+          const listed = await pack.list(bytes, { name: e.name, password });
+          if (listed.encrypted && !password) throw Object.assign(new Error('password'), { code: 'password' });
+          const tops = new Set(listed.entries.filter((x) => !x.unsafe).map((x) => x.name.replace(/^\/+/, '').split('/')[0]).filter(Boolean));
+          const [only] = tops;
+          const into = tops.size === 1 && !(await fs.exists(join(dir, only))) ? dir
+            : await fs.uniquePath(dir, e.name.replace(/\.(tar\.[a-z0-9]+|[a-z0-9]+)$/i, '') || 'archive');
+          const r = await pack.extractTo(fs, bytes, into, { onProgress, password, name: e.name });
+          if (r.skipped.length) toast(t('zip_skipped', { count: r.skipped.length }), 'warn');
+          return into === dir ? only : nameOf(into);
+        }, null, { quietCodes: ['password'] });
+        if (ok !== 'password') return;
+        password = await os.prompt(tries ? t('zip_password_wrong') : t('zip_password_ask', { name: e.name }), { title: e.name, password: true });
+        if (!password) return;
+      }
     },
     copyPath(sel) { const paths = sel.map((e) => e.path); os.copy(paths.join('\n')); toast(t('toast_path_copied', { count: paths.length })); },
     async makeShortcut(e) {

@@ -16,11 +16,13 @@ export const QUICK = [
 
 // ctrl: { t, locations() → [loc], active() → loc, segments() → [names], cwd(), favorites() → [path],
 //         listFolders(node) → [{ name, path?, handle?, leaf }], go(node), goPath(path), menuFor(kind, data, ev),
-//         dropOn(path, ev) → bool, removeLocation(loc), dataFolders() → Promise<Set<name>> }
+//         dropOn(path, ev) → bool, removeLocation(loc), dataFolders() → Promise<Set<name>>,
+//         drives() → Promise<[{ path, label, icon }]> (device drives outside the folder tree, such as the cloud archive) }
 export function createSidebar(el, ctrl) {
   const { t } = ctrl;
   let roots = [];
   let quick = [];                               // the Quick access folders that exist
+  let drives = [];                              // the device's extra drives (ctrl.drives)
   const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
 
   const makeRoot = (loc) => ({ loc, label: loc.label, depth: 0, isRoot: true, segs: [], expanded: false, loaded: false, leaf: false, children: [],
@@ -108,6 +110,7 @@ export function createSidebar(el, ctrl) {
     el.appendChild(sec(t('sec_device')));
     const sdRoot = roots.find((r) => r.loc.kind === 'sd');
     if (sdRoot) drawTree(sdRoot, act);
+    for (const d of drives) el.appendChild(placeRow({ icon: d.icon || 'drive', label: d.label, path: d.path, kind: 'drive', active: cwd === d.path || (cwd || '').startsWith(d.path + '/'), title: d.path }));
     el.appendChild(sec(t('sec_pc')));
     const locals = roots.filter((r) => r.loc.kind !== 'sd');
     if (!locals.length) { const m = document.createElement('div'); m.className = 'side-empty'; m.textContent = ctrl.localHint(); el.appendChild(m); }
@@ -153,6 +156,7 @@ export function createSidebar(el, ctrl) {
       const have = await ctrl.dataFolders();
       quick = QUICK.filter((q) => have.has(q.name));
     } catch { quick = []; }
+    try { drives = ctrl.drives ? await ctrl.drives() : []; } catch { drives = []; }
     render();
   }
 

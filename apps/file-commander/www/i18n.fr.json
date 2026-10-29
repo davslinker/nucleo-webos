@@ -183,7 +183,7 @@
   "ctx_open_all": "Tout ouvrir",
   "ctx_paste_into": "Coller dans ce dossier",
   "ctx_delete_perm": "Supprimer définitivement",
-  "ctx_compress": "Compresser en ZIP",
+  "ctx_compress": "Compresser",
   "ctx_extract": "Extraire ici",
   "ctx_download": "Télécharger sur cet ordinateur",
   "ctx_terminal": "Ouvrir un terminal ici",
@@ -268,5 +268,7 @@
   "zip_archive_name": "Archive",
   "zip_compressing": "Compression : {name}",
   "zip_extracting": "Extraction : {name}",
-  "zip_done": "Terminé : {name}"
+  "zip_done": "Terminé : {name}",
+  "ctx_compress_password": "ZIP avec mot de passe…",
+  "loc_cloud": "Archive cloud"
 }

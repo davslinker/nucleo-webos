@@ -4,7 +4,8 @@
     python tests/browser/serve.py            then open http://127.0.0.1:8791/harness.html
 
 Layout, like a device: /<file> -> shell/<file>, /apps/<id>/<f> -> apps/<id>/www/<f> (manifest.json from
-apps/<id>/), /harness.html and /probe.html -> tests/browser/. The file API keeps every path under /data in
+apps/<id>/), /harness.html, /probe.html, /smoke.html, /pack.html -> tests/browser/,
+/fixtures/archives/* -> tests/fixtures/archives/. The file API keeps every path under /data in
 a temp folder and listens on 127.0.0.1 only. No CORS headers on purpose: a real device sends none.
 """
 import http.server
@@ -19,7 +20,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 SD = pathlib.Path(os.environ.get("NUCLEO_TEST_SD") or tempfile.mkdtemp(prefix="nucleo-browser-sd-"))
 PORT = int(os.environ.get("PORT", "8791"))
 TYPES = {".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
-         ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png"}
+         ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".wasm": "application/wasm"}
 
 
 def sd_path(logical):
@@ -43,8 +44,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def static(self, path):
-        if path in ("/harness.html", "/probe.html", "/smoke.html"):
+        if path in ("/harness.html", "/probe.html", "/smoke.html", "/pack.html"):
             f = HERE / path[1:]
+        elif path.startswith("/fixtures/archives/") and ".." not in path:
+            f = REPO / "tests" / path[1:]
         elif path.startswith("/apps/"):
             parts = path.split("/")[2:]
             if len(parts) < 2 or ".." in parts:

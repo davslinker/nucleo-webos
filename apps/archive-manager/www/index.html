@@ -134,7 +134,7 @@
       extracting_to: "Extracting to {dir}", extracting_file: "Extracting {name}... ({done}/{total})",
       extract_complete: "Extraction Complete!", files_extracted: "{count} files extracted.",
       extract_error: "Extraction Error", create_in: "Create archive in {dir}",
-      name_label: "Name:", preparing: "Preparing files...", scanning: "Scanning directories...",
+      name_label: "Name:", format_label: "Format:", preparing: "Preparing files...", scanning: "Scanning directories...",
       compressing: "Compressing...", reading_file: "Reading {name}... ({i}/{total})",
       generating_zip: "Generating .zip file...", saving_archive: "Saving archive...",
       compress_complete: "Compression Complete!", saved_x: "Saved {name}",
@@ -165,9 +165,13 @@
     // The OS around this window (dialogs drawn by the shell), loaded once like the file layer.
     let osMod = null;
     const getOs = async () => osMod || (osMod = (await import('/nucleo-shell.js')).default);
-    // ZIP archives: the OS's own reader/writer (shell/nucleo-zip.js), the same in every app and on every device.
-    let zipMod = null;
-    const getZip = async () => zipMod || (zipMod = await import('/nucleo-zip.js'));
+    // Archives in every format (ZIP, 7z, RAR, tar…): the OS's own layer (shell/nucleo-pack.js), the same in every app
+    // and on every device.
+    let packMod = null;
+    const getPack = async () => packMod || (packMod = await import('/nucleo-pack.js'));
+    // The archive's own name decides only whether to try; its content decides the format.
+    const ARCHIVE_EXT = /\.(zip|7z|rar|tar|gz|tgz|bz2|tbz2?|xz|txz|zst|tzst|lz4|lzma|tlz|z|iso|cab|cpio|ar|deb|rpm|xar|lha|lzh|warc)$/i;
+    let currentPassword = '';
     // Run one disk step; a refused request becomes the given catalog error with the device's HTTP answer as
     // {status}; a lost connection keeps its own message, as before.
     const step = (p, key, args) => p.catch((err) => { if (err && err.status) throw i18nErr(key, { ...args, status: err.status }); throw err; });
@@ -176,6 +180,7 @@
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
     let mode = 'extract'; // 'extract' or 'compress'
+    const FORMATS = ['zip', '7z', 'tar.gz', 'tar.xz', 'tar.bz2', 'tar.zst', 'tar'];   // what shell/nucleo-pack.js writes
     let currentZipPath = null;
     let currentZipBytes = null;
     let zipEntries = []; // Per extract
@@ -211,7 +216,7 @@
 
     // Opened by the shell on a .zip (double-click / Open with): WM.open passes ?path=...
     const pathParam = urlParams.get('path');
-    if (!compressParam && pathParam && pathParam.toLowerCase().endsWith('.zip')) {
+    if (!compressParam && pathParam && ARCHIVE_EXT.test(pathParam)) {
       mode = 'extract';
       loadZip(pathParam);
     }
@@ -220,7 +225,7 @@
     window.addEventListener('message', async (e) => {
       const d = e.data;
       if (d && d.type === 'open-file' && d.path) {
-        if (d.path.toLowerCase().endsWith('.zip')) {
+        if (ARCHIVE_EXT.test(d.path)) {
           mode = 'extract';
           await loadZip(d.path);
         }
@@ -234,7 +239,7 @@
     const i18nErr = (key, args) => Object.assign(new Error(t(key, args)), { i18n: { key, args } });
     const errText = (err) => {
       if (err && err.i18n) return t(err.i18n.key, err.i18n.args);
-      const k = zipMod && zipMod.messageKey(err);                       // the archive's fault: the OS's own words
+      const k = packMod && packMod.messageKey(err);                       // the archive's fault: the OS's own words
       return k ? t(k) : String((err && err.message) || err);
     };
 
@@ -255,8 +260,10 @@
         const fs = await getFs();
         const bytes = await step(fs.read(path), 'err_read_file', {});
         if (!bytes) throw i18nErr('err_read_file', { status: 404 });
-        const zip = await getZip();
-        zipEntries = await zip.default.list(bytes);
+        const pack = (await getPack()).default;
+        currentPassword = '';
+        const listed = await pack.list(bytes, { name: path.split('/').pop() });
+        zipEntries = listed.entries;
         currentZipBytes = bytes;
         currentZipPath = path;
 
@@ -312,7 +319,7 @@
     async function findClashes(targetDir) {
       const byDir = new Map();
       for (const e of zipEntries) {
-        if (e.dir || !zipMod.safeName(e.name)) continue;            // unsafe names are never written
+        if (e.dir || e.unsafe) continue;                             // unsafe names are never written
         const full = joinPath(targetDir, e.name);
         const d = parent(full);
         if (!byDir.has(d)) byDir.set(d, []);
@@ -328,6 +335,11 @@
     async function executeExtract() {
       if (!currentZipBytes || !currentZipPath) return;
       const targetDir = parent(currentZipPath);
+      // A protected archive: the password first, asked by the OS (never shown, never kept after this window).
+      if (zipEntries.some((e) => e.encrypted) && !currentPassword) {
+        currentPassword = (await (await getOs()).prompt(t('zip_password_ask', { name: currentZipPath.split('/').pop() }), { password: true })) || '';
+        if (!currentPassword) return;
+      }
       // Never overwrite a file silently: list what already exists and ask once.
       let clashes;
       try { clashes = await findClashes(targetDir); }
@@ -343,12 +355,12 @@
 
       try {
         const fs = await getFs();
-        const zip = (await getZip()).default;
+        const pack = (await getPack()).default;
         let doneFiles = 0;
         const totalFiles = zipEntries.filter((e) => !e.dir).length;
         // Confirmed above: what clashes is replaced; everything else lands next to the archive.
-        const r = await zip.extractTo(fs, currentZipBytes, targetDir, {
-          overwrite: true,
+        const r = await pack.extractTo(fs, currentZipBytes, targetDir, {
+          overwrite: true, password: currentPassword, name: currentZipPath.split('/').pop(),
           onProgress: (done, total, name) => {
             doneFiles++;
             progText.textContent = t('extracting_file', { name, done: doneFiles, total: totalFiles });
@@ -387,13 +399,15 @@
         defaultName = sourcePaths.length === 1 ? sourcePaths[0].split('/').pop() : 'archive';
         const lastDot = defaultName.lastIndexOf('.');
         if (lastDot > 0) defaultName = defaultName.slice(0, lastDot);
-        defaultName += '.zip';
       }
+      const fmtEl = document.getElementById('zip-format');
+      const format = fmtEl ? fmtEl.value : 'zip';
 
       statusEl.removeAttribute('data-i18n');
       statusEl.innerHTML = `
         <span class="sp">${t('create_in', { dir: esc(destDir) })}</span>
-        <label>${t('name_label')} <input type="text" id="zip-name" value="${esc(defaultName)}"></label>
+        <label>${t('name_label')} <input type="text" id="zip-name" value="${esc(defaultName.replace(/\.(tar\.[a-z0-9]+|zip|7z|tgz)$/i, ''))}"></label>
+        <label>${t('format_label')} <select id="zip-format">${FORMATS.map((f) => `<option value="${f}"${f === format ? ' selected' : ''}>.${f}</option>`).join('')}</select></label>
       `;
       // Re-render this view when the OS language switches (imperative DOM).
       window.__amOnI18n(initCompressMode);
@@ -421,8 +435,9 @@
 
     async function executeCompress() {
       const inputEl = document.getElementById('zip-name');
-      let zipName = inputEl ? inputEl.value.trim() : 'archive.zip';
-      if (!zipName.toLowerCase().endsWith('.zip')) zipName += '.zip';
+      const format = (document.getElementById('zip-format') || {}).value || 'zip';
+      let zipName = (inputEl ? inputEl.value.trim() : '') || 'archive';
+      if (!zipName.toLowerCase().endsWith('.' + format)) zipName += '.' + format;
       
       overlay.classList.remove('hidden');
       progTitle.removeAttribute('data-i18n');
@@ -457,8 +472,8 @@
 
         if (filesToZip.length === 0) throw i18nErr('no_files');
 
-        // 2. Read every file, then pack them (shell/nucleo-zip.js deflates where the browser can)
-        const zip = (await getZip()).default;
+        // 2. Read every file, then pack them in the chosen format (shell/nucleo-pack.js)
+        const pack = (await getPack()).default;
         const items = [];
         const total = filesToZip.length;
         for (let i = 0; i < total; i++) {
@@ -472,7 +487,7 @@
         }
         progText.textContent = t('generating_zip');
         progFill.style.width = '70%';
-        const bytes = await zip.create(items);
+        const bytes = await pack.create(items, { format });
 
         // 3. Save the ZIP on the device, next to the sources, never over an existing file
         progText.textContent = t('saving_archive');

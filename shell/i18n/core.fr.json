@@ -172,5 +172,16 @@
   "zip_err_not_found": "Fichier introuvable dans l'archive.",
   "zip_err_exists": "Un fichier portant ce nom existe déjà.",
   "zip_err_aborted": "Opération annulée.",
-  "zip_skipped": "{count} éléments ignorés (noms non sûrs ou chiffrés)."
+  "zip_skipped": "{count} éléments ignorés (noms non sûrs ou chiffrés).",
+  "zip_err_not_archive": "Ce n'est pas une archive reconnue.",
+  "zip_err_password": "L'archive est protégée : le bon mot de passe est nécessaire.",
+  "zip_err_no_engine": "Ce navigateur ne peut pas ouvrir ce type d'archive.",
+  "zip_password_new": "Mot de passe de la nouvelle archive ZIP (chiffrement AES-256) :",
+  "zip_password_ask": "« {name} » est protégé. Mot de passe :",
+  "zip_password_wrong": "Mot de passe incorrect. Réessayez :",
+  "fs_reason_r2_locked": "L'archive cloud est verrouillée dans ce navigateur : déverrouillez-la (ou créez-la) dans les Réglages.",
+  "fs_reason_r2_not_configured": "L'archive cloud n'est pas configurée sur ce serveur.",
+  "fs_reason_r2_session": "Session expirée : rouvrez NucleoOS.",
+  "fs_reason_r2_offline": "L'archive cloud est injoignable pour le moment.",
+  "fs_reason_r2_tampered": "Un morceau de l'archive cloud a été altéré : lecture arrêtée."
 }

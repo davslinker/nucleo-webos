@@ -14,6 +14,17 @@ export const KEYS = {
 
 // The "Open with" ▸ submenu. Built at once with what is known; `fillOpenWith` puts the apps in later, in
 // place (the OS menu reads a submenu's items when it opens, so the answer of os.handlers lands in time).
+// "Compress ▸": the formats the OS writes (m.packFormats, from nucleo-pack.js), and a ZIP with a password.
+export function compressSub(m, sel) {
+  const { t, act } = m;
+  const names = { zip: 'ZIP (.zip)', '7z': '7-Zip (.7z)', 'tar.gz': 'tar.gz', 'tar.xz': 'tar.xz', 'tar.bz2': 'tar.bz2', 'tar.zst': 'tar.zst', tar: 'tar' };
+  const formats = (m.packFormats || ['zip']).filter((f) => f in names);
+  const items = formats.map((f) => ({ label: names[f], icon: 'archive', fn: () => act.compress(sel, f) }));
+  items.push({ sep: true }, { label: t('ctx_compress_password'), icon: 'lock', fn: () => act.compress(sel, 'zip', { password: true }) });
+  return items;
+}
+const isArchiveIn = (m, name) => (m.isArchive ? m.isArchive(name) : isZip(name));
+
 export function openWithSub(m, e, handlers) {
   const sub = [];
   fillOpenWith(sub, m, e, handlers);
@@ -76,9 +87,9 @@ export function itemMenu(m, e, extra = {}) {
     { label: t('delete'), icon: 'delete', shortcut: KEYS.del, disabled: !w || prot, fn: () => act.del() },
     { label: t('ctx_delete_perm'), icon: 'delete', shortcut: KEYS.delPerm, danger: true, disabled: !w || prot, fn: () => act.delPermanent() },
     { sep: true },
-    { label: t('ctx_compress'), icon: 'archive', disabled: !w, fn: () => act.compress([e]) },
+    { label: t('ctx_compress'), icon: 'archive', disabled: !w, sub: compressSub(m, [e]) },
   );
-  if (!isDir && isZip(e.name)) items.push({ label: t('ctx_extract'), icon: 'extract', disabled: !w, fn: () => act.extract(e) });
+  if (!isDir && isArchiveIn(m, e.name)) items.push({ label: t('ctx_extract'), icon: 'extract', disabled: !w, fn: () => act.extract(e) });
   items.push(
     { sep: true },
     { label: t('ctx_copy_path'), icon: 'path', fn: () => act.copyPath([e]) },
@@ -125,7 +136,7 @@ export function multiMenu(m, sel) {
     { label: t('copy'), icon: 'copy', shortcut: KEYS.copy, disabled: !files.length, fn: () => act.copy() },
     { label: t('duplicate'), icon: 'duplicate', shortcut: KEYS.dup, disabled: !w, fn: () => act.duplicate(sel) },
     { sep: true },
-    { label: t('ctx_compress'), icon: 'archive', disabled: !w, fn: () => act.compress(sel) },
+    { label: t('ctx_compress'), icon: 'archive', disabled: !w, sub: compressSub(m, sel) },
     { label: t('ctx_download'), icon: 'download', disabled: !files.length, fn: () => act.download(sel) },
     { label: t('ctx_copy_path'), icon: 'path', fn: () => act.copyPath(sel) },
     { sep: true },

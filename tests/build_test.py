@@ -170,6 +170,14 @@ class Builds(unittest.TestCase):
             with self.subTest(ed):
                 self.assertNotIn("pdf-editor", set(os.listdir(self.apps_dir(ed))))
 
+    def test_repository_catalog_never_trusts_a_store_app(self):
+        # shell/app-catalog.json in the repository is the catalog a shell without a build reads: an app listed there gets
+        # the shell's origin, and a Store app must always run isolated
+        with open(os.path.join(ROOT, "shell", "app-catalog.json"), encoding="utf-8") as f:
+            listed = set(json.load(f)["apps"])
+        store = {a for a in os.listdir(os.path.join(ROOT, "apps")) if os.path.isfile(os.path.join(ROOT, "apps", a, "store.json"))}
+        self.assertEqual(listed & store, set())
+
     def test_app_catalog_lists_exactly_the_shipped_apps(self):
         # the shell trusts only the apps in this catalog: a shipped app missing from it runs sandboxed and broken
         for ed in EDITIONS:

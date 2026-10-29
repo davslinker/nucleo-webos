@@ -110,5 +110,6 @@ const PLACE = {
   videos: `<rect x="3.5" y="5.5" width="17" height="13" rx="1.5" ${S}/><path d="M10 9.5l5 2.5-5 2.5z" ${S}/>`,
   star: `<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" ${S}/>`,
   folder: `<path d="M3 6.5h6l2 2h10v10H3z" ${S}/>`,
+  cloud: `<path d="M7 18.5h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.05 9.6 4.5 4.5 0 0 0 7 18.5z" ${S}/>`,
 };
 export const placeIcon = (k) => `<svg class="pi pi-${k}" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">${PLACE[k] || PLACE.folder}</svg>`;

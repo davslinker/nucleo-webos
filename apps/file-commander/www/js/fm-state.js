@@ -131,6 +131,9 @@ export function errorText(err, t, vars = {}) {
   if (err && err.user && err.message) return err.message;
   const base = t(errorKey(err), vars);
   const why = err && typeof err.reason === 'string' && /^[\w .:-]{1,60}$/.test(err.reason) ? err.reason : '';
+  // a reason the OS has words for (core catalog fs_reason_*: the cloud archive's) is said in them
+  const said = why && /^\w+$/.test(why) ? t('fs_reason_' + why) : '';
+  if (said && said !== 'fs_reason_' + why) return said;
   return why ? `${base} (${why})` : base;
 }
 

@@ -172,5 +172,16 @@
   "zip_err_not_found": "File not found in the archive.",
   "zip_err_exists": "A file with this name already exists.",
   "zip_err_aborted": "Operation cancelled.",
-  "zip_skipped": "{count} items skipped (unsafe names or encrypted)."
+  "zip_skipped": "{count} items skipped (unsafe names or encrypted).",
+  "zip_err_not_archive": "This is not a recognised archive.",
+  "zip_err_password": "The archive is protected: the right password is needed.",
+  "zip_err_no_engine": "This browser cannot open this kind of archive.",
+  "zip_password_new": "Password for the new ZIP archive (AES-256 encryption):",
+  "zip_password_ask": "“{name}” is protected. Password:",
+  "zip_password_wrong": "Wrong password. Try again:",
+  "fs_reason_r2_locked": "The cloud archive is locked in this browser: unlock it (or create it) in Settings.",
+  "fs_reason_r2_not_configured": "The cloud archive is not configured on this server.",
+  "fs_reason_r2_session": "Session expired: reopen NucleoOS.",
+  "fs_reason_r2_offline": "The cloud archive cannot be reached right now.",
+  "fs_reason_r2_tampered": "A piece of the cloud archive was tampered with: reading stopped."
 }

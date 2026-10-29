@@ -172,5 +172,16 @@
   "zip_err_not_found": "Fichero no encontrado en el archivo.",
   "zip_err_exists": "Ya existe un fichero con este nombre.",
   "zip_err_aborted": "Operación cancelada.",
-  "zip_skipped": "{count} elementos omitidos (nombres no seguros o cifrados)."
+  "zip_skipped": "{count} elementos omitidos (nombres no seguros o cifrados).",
+  "zip_err_not_archive": "No es un archivo comprimido reconocido.",
+  "zip_err_password": "El archivo está protegido: hace falta la contraseña correcta.",
+  "zip_err_no_engine": "Este navegador no puede abrir este tipo de archivo comprimido.",
+  "zip_password_new": "Contraseña para el nuevo archivo ZIP (cifrado AES-256):",
+  "zip_password_ask": "«{name}» está protegido. Contraseña:",
+  "zip_password_wrong": "Contraseña incorrecta. Inténtalo de nuevo:",
+  "fs_reason_r2_locked": "El archivo en la nube está bloqueado en este navegador: desbloquéalo (o créalo) en Ajustes.",
+  "fs_reason_r2_not_configured": "El archivo en la nube no está configurado en este servidor.",
+  "fs_reason_r2_session": "Sesión caducada: vuelve a abrir NucleoOS.",
+  "fs_reason_r2_offline": "El archivo en la nube no está disponible en este momento.",
+  "fs_reason_r2_tampered": "Un trozo del archivo en la nube fue alterado: lectura detenida."
 }
