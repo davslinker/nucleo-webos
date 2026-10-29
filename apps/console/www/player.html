@@ -136,6 +136,10 @@ async function savePull() {
 }
 
 // Push what the player has saved back to the device.
+// The OS dialog (nucleo-shell.js), imported once on first use: the pad cannot answer a native confirm().
+var osMod = null;
+function shellOs() { return osMod || (osMod = import('/nucleo-shell.js').then(function (m) { return m.default; })); }
+
 async function savePush(force) {
   if (!saveEnabled() || SAVE.busy) return;
   var g = ejs(); if (!g) return;
@@ -160,7 +164,7 @@ async function savePush(force) {
       // rule: a save is the one file the player cannot get back.
       var d = await r.json();
       var when = d.device && d.device.mtime ? new Date(d.device.mtime * 1000).toLocaleString() : '?';
-      if (confirm(TXT.conflict.replace('%s', when))) { SAVE.busy = false; return savePush(true); }
+      if (await (await shellOs()).confirm(TXT.conflict.replace('%s', when), { danger: true })) { SAVE.busy = false; return savePush(true); }
       SAVE.busy = false; return;
     }
     if (r.status === 401) { msg(TXT.needPair); SAVE.busy = false; return; }

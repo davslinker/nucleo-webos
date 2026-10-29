@@ -23,15 +23,18 @@
 // so artwork is fetched once and re-scraped artwork still appears at once. Without
 // it the answer is no-cache, and the browser revalidates every time.
 function fsPath(p, v) {
-  const u = '/api/fs/read?path=' + p.split('/').map(encodeURIComponent).join('/');
+  const u = '/api/fs/read?path=' + p.split('/').map(encodeURIComponent).join('/');   // nucleo-fs: allow (a synchronous classic script: the same encoding as fs.url)
   return v ? u + '&v=' + v : u;
 }
 function wAsset(sub, v) { return fsPath('roms/_wheel/' + sub, v); }
+// Reads, listings and writes go through the core file layer (/nucleo-fs.js), loaded once for the page and
+// shared with index.html. It wants absolute paths; the device reads 'roms/…' and '/roms/…' alike.
+// (fsPath above stays a URL builder: the literal "/" it keeps is what EmulatorJS needs, see index.html.)
+let nfsP = null;
+function nfs() { return nfsP || (nfsP = import('/nucleo-fs.js').then(m => m.default)); }
 async function fsDir(p) {
-  try {
-    const r = await fetch('/api/fs/list?path=' + encodeURIComponent(p));
-    return (await r.json()).entries || [];
-  } catch (e) { return []; }
+  try { return await (await nfs()).list('/' + p); }
+  catch (e) { return []; }
 }
 
 // ---- sfx -------------------------------------------------------------------
@@ -60,8 +63,9 @@ const Sfx = (() => {
     if (buf[k] !== undefined) return buf[k];
     buf[k] = null;                                   // in-flight marker: never fetch twice
     try {
-      const r = await fetch(wAsset('sfx/' + FILE[k]));
-      const b = await r.arrayBuffer();
+      const u8 = await (await nfs()).read('/roms/_wheel/sfx/' + FILE[k]);
+      if (!u8) throw new Error('absent');
+      const b = u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength);
       buf[k] = await new Promise((res, rej) => ctx.decodeAudioData(b, res, rej));
     } catch (e) { buf[k] = null; }
     return buf[k];

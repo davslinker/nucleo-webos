@@ -5,7 +5,7 @@
 <title>Console</title><style>
 /* The device's own display face, from the device's own file - the native wheel
    draws its names in this and nothing else would read as the same product. */
-@font-face{font-family:Bebas;src:url('/api/fs/read?path=roms/_wheel/fonts/BebasNeueBold.otf') format('opentype');font-display:swap}
+@font-face{font-family:Bebas;src:url('/api/fs/read?path=roms/_wheel/fonts/BebasNeueBold.otf') format('opentype');font-display:swap} /* nucleo-fs: allow (static CSS URL) */
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 :root{--ac:#2dd4bf;--ink:#e8eaed;--dim:#8b93a1}
 html,body{height:100%;overflow:hidden}
@@ -760,7 +760,7 @@ async function init(){
  }catch(e){}
  applyStatic();
  if(!(await hasCap('games.library'))){ $('spin').style.display='none'; $('bcount').textContent=t('noLibrary'); return; }
- try{ const r=await fetch(fs('roms/_wheel/sysmeta.json')); if(r.ok) SYSMETA=await r.json(); }catch(e){}
+ try{ const m=await (await nfs()).readJSON('/roms/_wheel/sysmeta.json'); if(m) SYSMETA=m; }catch(e){}
  await syncLibrary();
  $('spin').style.display='none';
  // The socket watches for changes in EVERY case: a first sync that failed (device
@@ -985,21 +985,21 @@ async function favLoad(sysId){
  // blindly meant a 404 in the console every time you opened a system that has none.
  if(!(ASSETS[sysId]||{}).fav) return;
  try{
-  const r=await fetch(fs('roms/'+sysId+'/nucleos-favorites.txt'),{cache:'no-store'});
-  if(r.ok) (await r.text()).split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>favs.add(l));
+  const txt=await (await nfs()).readText('/roms/'+sysId+'/nucleos-favorites.txt');
+  if(txt!=null) txt.split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>favs.add(l));
  }catch(e){}
 }
 async function favSave(){
  if(!cur) return;
  const body=[...favs].join('\n')+(favs.size?'\n':'');
  try{
-  const r=await fetch('/api/fs/write?path='+encodeURIComponent('roms/'+cur+'/nucleos-favorites.txt'),
-              {method:'POST',body});
-  // fs/write is pairing-gated: a 401 (or any failure) means the star in the UI
+  // Atomic (the core's default); the system folder is already there.
+  await (await nfs()).write('/roms/'+cur+'/nucleos-favorites.txt', body, {mkdir:false});
+ }catch(e){
+  // fs/write is pairing-gated: 'denied' (or any failure) means the star in the UI
   // would lie about what the handheld knows. Say so instead of pretending.
-  if(r.status===401) toast(t('needPair'));
-  else if(!r.ok)     toast(t('favFail'));
- }catch(e){ toast(t('favFail')); }
+  toast(t(e && e.code==='denied' ? 'needPair' : 'favFail'));
+ }
 }
 
 // ---- view rebuild (filter + search + order), mirrors romwheel's rebuild_view -
@@ -1352,8 +1352,12 @@ async function devicePlay(g, btn){
 // Si apre la SCHEDA del gioco, non il gioco: decidere dove giocarlo - qui o sulla
 // console - resta di chi guarda lo schermo, e un emulatore che parte da solo dentro
 // una finestra appena aperta non e' quello che nessuno ha chiesto.
+// The OS around this window (nucleo-shell.js), imported once on first use: this is a classic script.
+let osMod=null;
+const shellOs=()=>osMod||(osMod=import('/nucleo-shell.js').then(m=>m.default));
+
 async function openDeepLink(){
- const want=new URLSearchParams(location.search).get('game');
+ const want=(await shellOs()).args().game;
  if(!want) return;
  const i=want.indexOf('/');
  if(i<1) return;
@@ -1476,7 +1480,7 @@ function tmRender(g,d){
 }
 
 async function tmRestore(g,save,ts,when){
- if(!confirm(t('tmAsk').replace('%s',when))) return;
+ if(!(await (await shellOs()).confirm(t('tmAsk').replace('%s',when)))) return;
  try{
   const r=await fetch('/api/saves/restore',{method:'POST',body:JSON.stringify(
     {sys:g.system||cur, file:g.file, save, ts})});

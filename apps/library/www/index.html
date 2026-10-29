@@ -219,7 +219,7 @@ document.querySelectorAll('[data-tph]').forEach((e) => { e.placeholder = T(e.dat
 // --- dati -----------------------------------------------------------------------
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const imgUrl = (g) => g.img ? '/api/fs/read?path=' + g.img.split('/').map(encodeURIComponent).join('/') + (g.imgv ? '&v=' + g.imgv : '') : '';
+const imgUrl = (g) => g.img ? '/api/fs/read?path=' + g.img.split('/').map(encodeURIComponent).join('/') + (g.imgv ? '&v=' + g.imgv : '') : '';   // nucleo-fs: allow (a synchronous classic script: the same encoding as fs.url)
 const getJSON = async (u) => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return r.json(); };
 const fmtTime = (s) => { s = s | 0; const h = (s / 3600) | 0, m = ((s % 3600) / 60) | 0; return h ? h + ' h ' + m + ' min' : m ? m + ' min' : s + ' s'; };
 // "last" delle statistiche di Core e' AAAAMMGG (nucleos-playstats.txt), non un timestamp
@@ -235,7 +235,7 @@ let SYSTEMS = [], RECENT = [], ASSETS = {};
 // nostro archivio (/api/sysart) - stessa regola di Core
 function sysImg(id) {
   const a = ASSETS[id] || {};
-  if (a.con) return '/api/fs/read?path=' + ['roms', '_wheel', 'con', id + '.png'].map(encodeURIComponent).join('/') + '&v=' + a.con;
+  if (a.con) return '/api/fs/read?path=' + ['roms', '_wheel', 'con', id + '.png'].map(encodeURIComponent).join('/') + '&v=' + a.con;   // nucleo-fs: allow (a synchronous classic script: the same encoding as fs.url)
   if (a.sys) return '/api/sysart?id=' + encodeURIComponent(id) + '&v=' + a.sys;
   return '';
 }

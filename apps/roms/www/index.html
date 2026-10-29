@@ -129,6 +129,7 @@
 import I18N from '/nucleo-i18n.js';
 import { pairDialog } from '/nucleo-pair.js';
 import Caps from '/nucleo-caps.js';   // what this device can do (games.roms)
+import os from '/nucleo-shell.js';   // the OS dialog (keys and joypad can answer it)
 
 const t = await I18N.init('roms');
 const $ = (id) => document.getElementById(id);
@@ -467,7 +468,7 @@ async function runCheck() {
 }
 
 async function fix(kind, list, btn) {
-  if (DESTRUCTIVE[kind] && !confirm(t('confirm_delete', { n: list.length }))) return;
+  if (DESTRUCTIVE[kind] && !(await os.confirm(t('confirm_delete', { n: list.length }), { danger: true }))) return;
   btn.disabled = true; btn.textContent = t('fixing');
   const r = await post('/api/roms/fix', { kind: FIX[kind] });
   if (!r || r.error) { $('check-info').textContent = errText(r); $('check-info').className = 'info grow err'; btn.disabled = false; btn.textContent = t('fix_' + kind); return; }
