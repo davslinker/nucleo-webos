@@ -6,7 +6,7 @@
       "shell": "web/shell",
       "apps": "apps",
       "apps_layout": "www",
-      "merged": "4299130f",
+      "merged": "3a48e6eb",
       "ref": "main",
       "switch": {
         "branch": "switch-to-nucleo-webos",
