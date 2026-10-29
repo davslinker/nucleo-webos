@@ -233,6 +233,12 @@
         "/api/library"
       ]
     },
+    "games.play": {
+      "what": "start a ROM on the device's own emulator (Solo boot)",
+      "markers": [
+        "/api/play"
+      ]
+    },
     "games.native-save": {
       "what": "saves shared with a native game",
       "markers": [

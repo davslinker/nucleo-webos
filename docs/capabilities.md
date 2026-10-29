@@ -55,6 +55,7 @@ The edition columns show the newest firmware; older releases are in `shell/caps-
 | `fs.stat` | file details, including the server trash flag | `/api/fs/stat` |  | x |  | x | - | file-commander |
 | `games.library` | game library, launch, saves, cheats | `/api/library` |  | x |  | x | console, library | agent, anima, settings |
 | `games.native-save` | saves shared with a native game | `/api/game/costellazioni/save` | x |  |  |  | - | games |
+| `games.play` | start a ROM on the device's own emulator (Solo boot) | `/api/play` |  |  |  |  | - | - |
 | `games.roms` | ROM management | `/api/roms/systems`, `/api/roms/*` |  | x |  | x | roms | - |
 | `mail.smtp` | send e-mail from the device | `/api/mail/send` | x | x |  |  | mail | - |
 | `net.proxy` | fetch a URL through the device | `/api/proxy` | x |  |  |  | - | browser |
