@@ -161,6 +161,20 @@ def source_files(src):
     return sorted(p for p in files if os.path.isfile(os.path.join(src, p)))
 
 
+def webos_version(src):
+    """{ webos, core, contract } from shell/nucleo-version.js: the one place they are written."""
+    with open(os.path.join(src, "shell", "nucleo-version.js"), encoding="utf-8") as f:
+        text = f.read()
+    out = {}
+    for key, rx in (("webos", r"export const WEBOS = '([0-9.]+)'"), ("core", r"export const CORE = (\d+)"),
+                    ("contract", r"export const CONTRACT = '([^']+)'")):
+        m = re.search(rx, text)
+        if not m:
+            raise BuildError(f"shell/nucleo-version.js: {key} not found")
+        out[key] = int(m.group(1)) if key == "core" else m.group(1)
+    return out
+
+
 def provenance(src):
     commit = git(src, "rev-parse", "HEAD")
     dirty = git(src, "status", "--porcelain", "--untracked-files=no", "--", "shell", "apps", "profiles",
@@ -513,6 +527,8 @@ def build(profile, out, externals="default", src=ROOT, log=print):
         "apps_dir": prof["apps_dir"],
         "commit": commit,
         "uncommitted_files": dirty,
+        # what this web OS is, in numbers (shell/nucleo-version.js, docs/versions.md)
+        "webos": webos_version(src),
         "profile_sha256": prof["_sha256"],
         "caps_row": {k: row[k] for k in ("since", "after") if k in row},
         "shell": {"cache": cache, "hash": shash},

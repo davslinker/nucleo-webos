@@ -18,6 +18,10 @@
 // The shell side of every message is in shell.js (search for the type names).
 
 // createOs(env): the same module against any window — the page's own (the default export), or a test's fakes.
+// What a browser may show on its own without running anything: images (not SVG), sound, video, plain text, PDF.
+const INERT = new Set(['txt', 'md', 'log', 'csv', 'tsv', 'json', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'avif', 'mp3', 'wav',
+  'ogg', 'oga', 'flac', 'm4a', 'aac', 'opus', 'mp4', 'm4v', 'webm', 'mov', 'pdf']);
+
 export function createOs(env = globalThis) {
   const window = env.window, location = env.location, document = env.document;
   const getComputedStyle = (el) => (env.getComputedStyle || window.getComputedStyle)(el);
@@ -143,7 +147,19 @@ export function createOs(env = globalThis) {
       toParent({ type: 'open-app', id, query: query(a), ...(opts.reload ? { reload: true } : {}) });
     },
     // openFile(path, { with: appId }): with its default app, or with that one (an app the type allows).
-    openFile(path, opts = {}) { if (inShell) toParent({ type: 'open-file', path, ...(opts.with ? { with: String(opts.with) } : {}) }); },
+    // Outside the shell (a window opened on its own) a file is shown by the browser only if it cannot run anything:
+    // an .html or .svg from the card would run with the device's origin and reach its whole /api. The rest downloads.
+    openFile(path, opts = {}) {
+      if (inShell) { toParent({ type: 'open-file', path, ...(opts.with ? { with: String(opts.with) } : {}) }); return; }
+      import('./nucleo-fs.js').then(({ default: fs }) => {
+        const url = fs.url(path);
+        const ext = (String(path).match(/\.([a-z0-9]+)$/i) || [])[1] || '';
+        if (INERT.has(ext.toLowerCase())) { window.open(url, '_blank', 'noopener'); return; }
+        const a = document.createElement('a');
+        a.href = url; a.download = String(path).split('/').pop() || 'file';
+        document.body.appendChild(a); a.click(); a.remove();
+      }, () => {});
+    },
     // The OS "Open with" sheet for this file: the user picks, and may make it the default for the type.
     openWith(path) { if (inShell) toParent({ type: 'open-file', path, choose: true }); },
     // The apps that open this file, default first: [{ id, name, icon, store, isDefault }] (an app's own "Open with" ▸).

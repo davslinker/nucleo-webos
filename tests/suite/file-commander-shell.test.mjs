@@ -41,13 +41,13 @@ function harness(files, { local = false, writable = true } = {}) {
   const { fs, os } = bindCore(sandbox);
   const toasts = [];
   const ops = createOps({ fs, Caps: { has: async () => false }, t, notify: (m) => toasts.push(m) });
-  const S = { cwd: '/data', selected: [], all: [], prompts: [] };
+  const S = { cwd: '/data', selected: [], all: [], prompts: [], osClip: null };
   const calls = [];
   const ctrl = {
     local: () => local, writable: () => writable,
     copy: () => { calls.push('copy'); os.copy({ op: 'copy', paths: S.selected }, 'files'); },
     cut: () => { calls.push('cut'); os.copy({ op: 'cut', paths: S.selected }, 'files'); },
-    paste: (clip) => { calls.push('paste'); return ops.pasteFiles(clip, S.cwd); },
+    paste: (clip) => { calls.push('paste'); return ops.pasteFiles(clip || S.osClip, S.cwd); },
     selectAll: () => { calls.push('selectAll'); S.selected = S.all.slice(); },
     del: async () => { calls.push('delete'); for (const p of S.selected) await ops.toTrash(p).catch(() => {}); },
     rename: async () => { calls.push('rename'); if (!S.selected.length) return; const v = await os.prompt('modal_new_name', { value: S.selected[0].split('/').pop() }); if (v) await fs.move(S.selected[0], S.cwd + '/' + v); },
@@ -61,9 +61,10 @@ function harness(files, { local = false, writable = true } = {}) {
   return { disk, fs, os, ops, S, calls, toasts, posted: fw.posted, shortcut, deliver: fw.deliver };
 }
 
-test('the app listens for the shell messages through handleShellMessage', () => {
+test('the app takes commands from the shell only: same origin, the window that holds it', () => {
   const src = readFileSync(join(APP, 'js', 'fm-app.js'), 'utf8');
-  assert.match(src, /window\.addEventListener\('message',\s*\(e\)\s*=>\s*shellMessage\(e\.data\)\)/);
+  assert.match(src, /const fromShell = \(e\) => e\.origin === location\.origin && \(window\.parent !== window \? e\.source === window\.parent : e\.source === window\)/);
+  assert.match(src, /window\.addEventListener\('message', \(e\) => \{ if \(fromShell\(e\)\) shellMessage\(e\.data\); \}\)/);
   assert.match(src, /const shellMessage = \(d\) => handleShellMessage\(d, ctrl\)/);
   assert.match(readFileSync(join(APP, 'index.html'), 'utf8'), /import \{ boot \} from '\.\/js\/fm-app\.js'/);
 });
@@ -80,16 +81,16 @@ test('os-shortcut copy and cut put the selected device files on the OS clipboard
 test('os-shortcut paste copies the clipboard files here; a cut moves them through the Recycle Bin', async () => {
   const h = harness({ '/data/Music/song.mp3': 'tune', '/data/Docs/n.txt': 'note' });
   h.S.cwd = '/data/Docs';
-  h.shortcut('paste', { clip: { kind: 'files', data: { op: 'copy', paths: ['/data/Music/song.mp3'] } } });
+  h.S.osClip = { kind: 'files', data: { op: 'copy', paths: ['/data/Music/song.mp3'] } }; h.shortcut('paste');
   await until(() => h.disk.text('/data/Docs/song.mp3') === 'tune', 'the copy');
   assert.equal(h.disk.text('/data/Music/song.mp3'), 'tune', 'a copy leaves the source');
-  h.shortcut('paste', { clip: { kind: 'files', data: { op: 'cut', paths: ['/data/Docs/n.txt'] } } });
+  h.S.osClip = { kind: 'files', data: { op: 'cut', paths: ['/data/Docs/n.txt'] } }; h.shortcut('paste');
   await new Promise((r) => setTimeout(r, 30));
   h.S.cwd = '/data/Music';
-  h.shortcut('paste', { clip: { kind: 'files', data: { op: 'copy', paths: ['/data/Music/song.mp3'] } } });
+  h.S.osClip = { kind: 'files', data: { op: 'copy', paths: ['/data/Music/song.mp3'] } }; h.shortcut('paste');
   await until(() => [...h.disk.files.keys()].some((p) => /^\/data\/Music\/song - copy_word\.mp3$/.test(p)), 'a paste onto itself makes a named copy');
   h.S.cwd = '/data';
-  h.shortcut('paste', { clip: { kind: 'files', data: { op: 'cut', paths: ['/data/Docs/song.mp3'] } } });
+  h.S.osClip = { kind: 'files', data: { op: 'cut', paths: ['/data/Docs/song.mp3'] } }; h.shortcut('paste');
   await until(() => h.disk.text('/data/song.mp3') === 'tune' && h.disk.text('/data/Docs/song.mp3') == null, 'the move');
   const db = JSON.parse(h.disk.text(TRASH_DB));
   assert.equal(db.items[0].orig, '/data/Docs/song.mp3', 'the source of a cut went to the Recycle Bin, not away for good');
@@ -276,4 +277,22 @@ test('the five catalogs have the same keys, and every key the modules use exists
   for (const x of src.matchAll(/data-i18n(?:-attr)?="([^"]+)"/g)) for (const p of x[1].split(';')) used.add(p.replace(/^[a-z-]+:/, ''));
   const missing = [...used].filter((k) => !(k in cat.en) && !(k in core));
   assert.deepEqual(missing, []);
+});
+
+test('a paste never takes its files from the message: a framed store app cannot hand the file manager a list', async () => {
+  const h = harness({ '/system/config/secret.json': 'k', '/data/Docs/n.txt': 'note' });
+  h.S.cwd = '/data/Docs';
+  h.shortcut('paste', { clip: { kind: 'files', data: { op: 'cut', paths: ['/system/config/secret.json'] } } });
+  await new Promise((r) => setTimeout(r, 50));
+  assert.equal(h.disk.text('/system/config/secret.json'), 'k', 'untouched');
+  assert.equal(h.disk.text('/data/Docs/secret.json'), null);
+});
+
+test('a paste never copies from the system, and never replaces a file that is there', async () => {
+  const h = harness({ '/system/config/secret.json': 'k', '/data/a/n.txt': 'new', '/data/Docs/n.txt': 'old' });
+  h.S.cwd = '/data/Docs';
+  const r = await h.ops.pasteFiles({ kind: 'files', data: { op: 'copy', paths: ['/system/config/secret.json', '/data/a/n.txt'] } }, '/data/Docs');
+  assert.equal(r.failed, 1, 'the system file is refused');
+  assert.equal(h.disk.text('/data/Docs/n.txt'), 'old', 'the file there is kept');
+  assert.equal(h.disk.text('/data/Docs/n (2).txt'), 'new', 'the pasted one lands next to it');
 });

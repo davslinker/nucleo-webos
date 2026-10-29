@@ -47,7 +47,8 @@ function huffman(lengths) {                       // canonical code → { counts
 }
 export function inflateRaw(src, expected = 0, maxOut = LIMITS.entry) {
   let pos = 0, bit = 0, bits = 0;
-  let out = new Uint8Array(expected > 0 ? expected : Math.max(1024, src.length * 4));
+  // grown as the data comes: a header may claim 2 GB for a few bytes
+  let out = new Uint8Array(Math.max(1024, Math.min(expected > 0 ? expected : Infinity, src.length * 4, 1 << 24)));
   let len = 0;
   const need = (n) => {
     while (bits < n) { if (pos >= src.length) throw new ZipError('corrupt', 'inflate past the end'); bit |= src[pos++] << bits; bits += 8; }
@@ -147,7 +148,7 @@ async function pipe(u8, stream, max = Infinity) {
 async function inflate(u8, expected) {
   if (hasStream('DecompressionStream')) {
     try { return await pipe(u8, new DecompressionStream('deflate-raw'), expected); }
-    catch (e) { if (e instanceof ZipError) throw e; }               // a broken stream: the own inflater decides
+    catch (e) { if (e instanceof ZipError) throw e; throw new ZipError('corrupt', 'deflate data'); }
   }
   return inflateRaw(u8, expected, expected);
 }
@@ -181,7 +182,9 @@ export function safeName(name) {
     if (seg === '' || seg === '.') continue;
     if (seg === '..') return null;
     if (/[<>:"|?*\u0000-\u001f]/.test(seg)) return null;
-    parts.push(seg);
+    const clean = seg.replace(/[. ]+$/, '');            // FAT and Windows drop them: "a.txt." IS "a.txt"
+    if (!clean || clean === '..') return null;
+    parts.push(clean);
   }
   return parts.length ? parts.join('/') + (n.endsWith('/') ? '/' : '') : null;
 }
@@ -233,7 +236,13 @@ function directory(u8) {
 async function dataOf(u8, ent) {
   const v = dv(u8);
   if (v.getUint32(ent.off, true) !== 0x04034b50) throw new ZipError('corrupt', 'local header of ' + ent.name);
-  const start = ent.off + 30 + v.getUint16(ent.off + 26, true) + v.getUint16(ent.off + 28, true);
+  const nl = v.getUint16(ent.off + 26, true);
+  const local = u8.subarray(ent.off + 30, ent.off + 30 + nl);
+  const want = enc.encode(ent.name);
+  const same = local.length === want.length ? local.every((b, i) => b === want[i]) : cp437(local) === ent.name || dec.decode(local) === ent.name;
+  if (!same) throw new ZipError('corrupt', 'local name differs from the directory: ' + ent.name);
+  const start = ent.off + 30 + nl + v.getUint16(ent.off + 28, true);
+  if (start + ent.csize > u8.length) throw new ZipError('corrupt', 'data past the end: ' + ent.name);
   const comp = u8.subarray(start, start + ent.csize);
   if (ent.encrypted) throw new ZipError('encrypted', ent.name);
   let data;
@@ -252,6 +261,7 @@ function guard(list, limits) {
     if (e.dir) continue;
     total += e.size;
     if (e.size > limits.entry) throw new ZipError('too-large', e.name);
+    if (e.size > 0 && e.csize === 0) throw new ZipError('bomb', e.name);
     if (e.csize > 0 && e.size / e.csize > limits.ratio && e.size > 1024 * 1024) throw new ZipError('bomb', e.name);
   }
   if (total > limits.total) throw new ZipError('too-large', 'total ' + total);
@@ -312,6 +322,23 @@ async function build(files, { level = 'auto' } = {}) {
 
 // Devices report mtime in seconds or milliseconds, or not at all.
 const msOf = (t) => { const n = Number(t); return n > 0 ? (n < 1e12 ? n * 1000 : n) : undefined; };
+// Where an extracted file goes. `overwrite`: false (never replace: "x (2).txt"), true, or a Set of the names the
+// user confirmed (clashKey of each). An existing file is found whatever its case: FAT cards are case-blind.
+export const clashKey = (name) => String(name).toLowerCase();
+export async function placeFor(fs, destDir, name, overwrite) {
+  const target = join(destDir, name);
+  if (overwrite === true) return target;
+  const dir = target.replace(/\/[^/]*$/, '') || '/';
+  const base = target.split('/').pop();
+  const have = new Set((await fs.list(dir).catch(() => [])).map((e) => clashKey(e.name)));
+  if (!have.has(clashKey(base))) return target;
+  if (overwrite instanceof Set && overwrite.has(clashKey(name))) {
+    const real = (await fs.list(dir)).find((e) => clashKey(e.name) === clashKey(base));
+    return join(dir, real ? real.name : base);                      // replace the file that is there, not a twin
+  }
+  return fs.uniquePath(dir, base);
+}
+
 const join = (a, b) => (a.replace(/\/+$/, '') + '/' + b).replace(/\/{2,}/g, '/');
 
 // The shared catalog key (core namespace, every app has it) that explains a failure to the user, or '' when the
@@ -324,7 +351,7 @@ export function messageKey(err) {
 }
 
 const zip = {
-  ZipError, LIMITS, crc32, inflateRaw, safeName, messageKey,
+  ZipError, LIMITS, crc32, inflateRaw, safeName, messageKey, clashKey,
   // The archive's table of contents. Never decompresses anything.
   async list(input) {
     const u8 = await toBytes(input);
@@ -369,8 +396,7 @@ const zip = {
       if (e.dir) { await fs.mkdirp(join(destDir, name)); folders++; continue; }
       if (e.encrypted) { skipped.push(e.name); continue; }
       const data = await dataOf(u8, e);
-      let target = join(destDir, name);
-      if (!overwrite && await fs.exists(target)) target = await fs.uniquePath(target.replace(/\/[^/]*$/, ''), target.split('/').pop());
+      const target = await placeFor(fs, destDir, name, overwrite);
       await fs.write(target, data);
       files++; done += e.size;
       if (onProgress) onProgress(done, total, name);

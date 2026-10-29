@@ -311,19 +311,21 @@
     // Unsafe names ("..", absolute, drive letters, backslash tricks) are refused by shell/nucleo-zip.js itself.
     // Names already present in a folder (empty = the folder does not exist yet). Anything but an absent
     // folder is an error: we cannot promise "nothing gets overwritten" about a folder we could not list.
+    // Compared without case: a FAT card holds one "readme.txt" whatever the archive spells it.
     async function listNames(dir) {
       const fs = await getFs();
-      return new Set((await step(fs.list(dir), 'err_list_dir', { name: dir })).map((e) => e.name));
+      return new Set((await step(fs.list(dir), 'err_list_dir', { name: dir })).map((e) => e.name.toLowerCase()));
     }
     // Archive files whose target already exists. Only the folders the archive writes into are listed.
     async function findClashes(targetDir) {
       const byDir = new Map();
       for (const e of zipEntries) {
-        if (e.dir || e.unsafe) continue;                             // unsafe names are never written
-        const full = joinPath(targetDir, e.name);
+        if (e.dir || e.unsafe || !e.path) continue;                   // unsafe names are never written
+        // the name as it will be WRITTEN (e.path: normalised by the core), not as the archive spells it
+        const full = joinPath(targetDir, e.path);
         const d = parent(full);
         if (!byDir.has(d)) byDir.set(d, []);
-        byDir.get(d).push({ base: full.split('/').pop(), rel: e.name });
+        byDir.get(d).push({ base: full.split('/').pop().toLowerCase(), rel: e.path });
       }
       const out = [];
       for (const [d, files] of byDir) {
@@ -359,8 +361,12 @@
         let doneFiles = 0;
         const totalFiles = zipEntries.filter((e) => !e.dir).length;
         // Confirmed above: what clashes is replaced; everything else lands next to the archive.
+        // Only what the user confirmed above is replaced; anything else that turns out to exist gets "name (2)".
+        const confirmed = new Set(clashes.map((n) => n.toLowerCase()));
+        const password = currentPassword;
+        currentPassword = '';                                         // used once, not kept
         const r = await pack.extractTo(fs, currentZipBytes, targetDir, {
-          overwrite: true, password: currentPassword, name: currentZipPath.split('/').pop(),
+          overwrite: confirmed, password, name: currentZipPath.split('/').pop(),
           onProgress: (done, total, name) => {
             doneFiles++;
             progText.textContent = t('extracting_file', { name, done: doneFiles, total: totalFiles });

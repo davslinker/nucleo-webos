@@ -32,7 +32,11 @@ function codeOf(msg, encrypted) {
 }
 
 export function createEngine(M) {
-  const str = (s) => { const n = M.lengthBytesUTF8(s) + 1; const p = M._malloc(n); M.stringToUTF8(s, p, n); return p; };
+  // Memory may grow but is finite: a failed allocation is an error, never a write at address 0.
+  const alloc = (n) => { const p = M._malloc(Math.max(1, n)); if (!p) throw new PackError('memory'); return p; };
+  const str = (s) => { const n = M.lengthBytesUTF8(s) + 1; const p = alloc(n); M.stringToUTF8(s, p, n); return p; };
+  // a password leaves no copy behind in the module's memory
+  const wipe = (p) => { if (p) { let n = 0; while (M.HEAPU8[p + n]) n++; M.HEAPU8.fill(0, p, p + n); } M._free(p); };
   const text = (p) => (p ? M.UTF8ToString(p) : '');
   const heap = () => M.HEAPU8;
   const fail = (r, encrypted) => { const msg = text(M._na_error(r)); return new PackError(codeOf(msg, encrypted), msg); };
@@ -40,10 +44,11 @@ export function createEngine(M) {
   // The archive opened on its first entry: every archive format first, then (raw) one compressed file such as
   // .gz or .xz, read as a single entry — never plain bytes, which would "open" as anything.
   function start(bytes, password) {
-    const buf = M._malloc(Math.max(1, bytes.length));
+    const buf = alloc(bytes.length);
     heap().set(bytes, buf);
-    const pass = str(password || '');
-    const free = () => { M._free(pass); M._free(buf); };
+    let pass;
+    try { pass = str(password || ''); } catch (e) { M._free(buf); throw e; }
+    const free = () => { wipe(pass); M._free(buf); };
     try {
       for (const raw of [0, 1]) {
         const r = M._na_open(buf, bytes.length, pass, raw);
@@ -71,7 +76,8 @@ export function createEngine(M) {
 
   function reader(bytes, { password, limits = LIMITS } = {}) {
     const h = start(bytes, password);
-    const out = M._malloc(CHUNK);
+    let out;
+    try { out = alloc(CHUNK); } catch (e) { h.close(); throw e; }
     let state = h.first, count = 0, total = 0, closed = false;
     const close = () => { if (!closed) { closed = true; M._free(out); h.close(); } };
     return {
@@ -129,14 +135,15 @@ export function createEngine(M) {
     write(files, { format, filter = 'none', password = '', options = '' } = {}) {
       const args = [format, filter, password || '', options || ''].map(str);
       const w = M._nw_open(...args);
-      args.forEach((p) => M._free(p));
+      args.forEach(wipe);
       if (!w) throw new PackError('memory');
       try {
         if (M._nw_status(w) < FATAL) throw new PackError('unsupported', text(M._nw_error(w)));
         for (const file of files) {
           const p = str(file.name);
           const len = file.data ? file.data.length : 0;
-          const d = len ? M._malloc(len) : 0;
+          let d = 0;
+          try { d = len ? alloc(len) : 0; } catch (e) { M._free(p); throw e; }
           if (len) heap().set(file.data, d);
           const s = M._nw_add(w, p, d, len, (file.mtime || 0) / 1000, file.dir ? 1 : 0);
           M._free(p); if (d) M._free(d);

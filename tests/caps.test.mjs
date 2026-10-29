@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolveCaps, editionFromStatus, capsForVersion, versionKey } from '../shell/nucleo-caps.js';
 import { createBroker } from '../shell/appbroker.js';
+import { CORE } from '../shell/nucleo-version.js';
 
 const TABLE = JSON.parse(readFileSync(new URL('../shell/caps-fallback.json', import.meta.url), 'utf8'));
 const VOCAB = JSON.parse(readFileSync(new URL('../contract/capabilities.json', import.meta.url), 'utf8')).caps;
@@ -108,16 +109,27 @@ test('the fallback table only names capabilities of the vocabulary, and covers t
   for (const [ed, rows] of Object.entries(TABLE.editions)) for (const r of rows) for (const c of r.caps) assert.ok(c in VOCAB, `${ed}: ${c}`);
 });
 
-test('sys.caps hands the same list to a sandboxed app, and only the list', async () => {
+test('sys.caps hands a sandboxed app the device list plus the core levels, and only that', async () => {
   const sent = [];
   const src = { postMessage: (m) => sent.push(m) };
-  const getCaps = async () => ({ source: 'device', edition: 'cardputer', version: '1', caps: ['device.mic'], limits: { max_inflight: 2 } });
+  const levels = Array.from({ length: CORE }, (_, i) => 'core.' + (i + 1));
+  // a device that claims a core level is not believed: the web OS says which core it is
+  const getCaps = async () => ({ source: 'device', edition: 'cardputer', version: '1', caps: ['device.mic', 'core.99'], limits: { max_inflight: 2 } });
   const h = createBroker({ findApp: (s) => (s === src ? { id: 'x', permissions: [] } : null), getCaps });
   await h({ data: { type: 'nucleo.broker', id: 1, method: 'sys.caps', args: {} }, source: src });
-  assert.deepEqual(sent[0], { type: 'nucleo.broker.reply', id: 1, ok: true, caps: ['device.mic'] });
+  assert.deepEqual(sent[0], { type: 'nucleo.broker.reply', id: 1, ok: true, caps: ['device.mic', ...levels] });
   const h2 = createBroker({ findApp: (s) => (s === src ? { id: 'x', permissions: [] } : null) });
   await h2({ data: { type: 'nucleo.broker', id: 2, method: 'sys.caps', args: {} }, source: src });
-  assert.deepEqual(sent[1].caps, [], 'no caps source: an empty list, not an error');
+  assert.deepEqual(sent[1].caps, levels, 'no caps source: the core levels only, not an error');
+});
+
+test('core levels: has(core.N) up to this core, never from the device, never in its list', async () => {
+  const caps = await resolveCaps({ fetchFn: async (u) => (String(u).includes('/api/system/caps')
+    ? new Response(JSON.stringify({ api: 1, caps: ['device.mic', 'core.99'] })) : new Response('', { status: 404 })) });
+  assert.deepEqual(caps.caps, ['device.mic'], 'a device cannot claim a core level');
+  const { default: Caps } = await import('../shell/nucleo-caps.js');
+  assert.equal(await Caps.has('core.' + CORE), true);
+  assert.equal(await Caps.has('core.' + (CORE + 1)), false);
 });
 
 // ── per version: devices run old firmware, and many never update ─────────────────────────────────────

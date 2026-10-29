@@ -21,7 +21,9 @@ self.onmessage = async (ev) => {
       case 'open': { const h = ++seq; const rd = engine.reader(bytes, opts); readers.set(h, rd); return reply({ handle: h, info: rd.info }); }
       case 'next': {
         const rd = readers.get(handle);
-        const e = rd ? rd.next() : null;
+        // a reader this worker does not hold (it was restarted): an error, never a silent end of the archive
+        if (!rd) throw Object.assign(new Error('reader gone'), { code: 'aborted' });
+        const e = rd.next();
         if (!e) readers.delete(handle);
         return reply(e, e && e.data ? [e.data.buffer] : []);
       }

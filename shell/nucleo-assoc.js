@@ -70,6 +70,9 @@ export function createAssoc({ apps = [], table = {}, choices = {} } = {}) {
     const { sys, store } = declarers(ext);
     if (sys.length) return { app: sys[0], why: 'system', ext };
     if (ACTIVE_TYPES.has(ext)) return store.length ? { app: null, ask: true, ext } : { app: null, ext };
+    // A type the OS assigns to an app that is not installed here (pdf → pdf-editor) is not up for grabs: a Store app
+    // that declares it is offered, never made the default by its absence.
+    if (t) return store.length ? { app: null, ask: true, ext } : { app: null, ext };
     if (store.length === 1) return { app: store[0], why: 'store', ext };
     if (store.length > 1) return { app: null, ask: true, ext };
     return { app: null, ext };
@@ -97,5 +100,16 @@ export function createAssoc({ apps = [], table = {}, choices = {} } = {}) {
     return !!ext && !SHELL_TYPES.has(ext) && installed(appId);
   }
 
-  return { resolve, handlers, canChoose, extOf };
+  // Whether os.openFile(path, { with: appId }) may launch that app: a system app opens what the user hands it; a
+  // Store app only a type it declares, and never an active one (html, js, svg…) without the user's own choice.
+  function canOpenWith(name, appId) {
+    const ext = extOf(name);
+    if (!ext || SHELL_TYPES.has(ext) || !installed(appId)) return false;
+    const a = byId.get(appId);
+    if (!a.store) return true;
+    if (choices[ext] === appId) return true;
+    return opens(a, ext) && !ACTIVE_TYPES.has(ext);
+  }
+
+  return { resolve, handlers, canChoose, canOpenWith, extOf };
 }

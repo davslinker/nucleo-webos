@@ -15,7 +15,7 @@
 //
 // The same rules as nucleo-zip.js for every format: names that would leave the destination, links, devices are never
 // written; output is capped while it is produced (bombs); nothing is overwritten unless asked.
-import zip, { safeName, ZipError } from './nucleo-zip.js';
+import zip, { safeName, ZipError, placeFor } from './nucleo-zip.js';
 import { LIMITS } from './nucleo-pack-engine.js';
 
 // What the OS opens as an archive (by extension; the content decides in the end) and what it writes.
@@ -88,13 +88,13 @@ export function localEngine(eng) {
   return {
     list: async (bytes, opts) => eng.list(bytes, opts),
     open: async (bytes, opts) => { const rd = eng.reader(bytes, opts); open.set(++seq, rd); return { handle: seq, info: rd.info }; },
-    next: async (h) => { const rd = open.get(h); const e = rd ? rd.next() : null; if (!e) open.delete(h); return e; },
+    next: async (h) => { const rd = open.get(h); if (!rd) throw err('aborted', 'reader gone'); const e = rd.next(); if (!e) open.delete(h); return e; },
     close: async (h) => { const rd = open.get(h); if (rd) rd.close(); open.delete(h); },
     write: async (files, opts) => eng.write(files, opts),
   };
 }
 function workerEngine() {
-  let w = null, idle = 0, seq = 0;
+  let w = null, idle = 0, seq = 0, readers = 0;
   const waiting = new Map();
   const start = () => {
     if (w) return w;
@@ -109,19 +109,19 @@ function workerEngine() {
     return w;
   };
   // The worker holds the whole engine and the archive: gone a minute after the last call.
-  const stop = (why) => { if (w) { w.terminate(); w = null; } for (const p of waiting.values()) p.reject(why || err('aborted')); waiting.clear(); };
+  const stop = (why) => { if (w) { w.terminate(); w = null; } readers = 0; for (const p of waiting.values()) p.reject(why || err('aborted')); waiting.clear(); };
   const call = (msg, transfer) => new Promise((resolve, reject) => {
     clearTimeout(idle);
     const id = ++seq;
     waiting.set(id, { resolve: (v) => { arm(); resolve(v); }, reject: (e) => { arm(); reject(e); } });
     start().postMessage({ id, ...msg }, transfer || []);
   });
-  const arm = () => { clearTimeout(idle); idle = setTimeout(() => { if (!waiting.size) stop(); }, 60000); };
+  const arm = () => { clearTimeout(idle); idle = setTimeout(() => { if (!waiting.size && !readers) stop(); }, 60000); };
   return {
     list: (bytes, opts) => call({ op: 'list', bytes, opts }),
-    open: (bytes, opts) => call({ op: 'open', bytes, opts }),
+    open: async (bytes, opts) => { const r = await call({ op: 'open', bytes, opts }); readers++; return r; },
     next: (handle) => call({ op: 'next', handle }),
-    close: (handle) => call({ op: 'close', handle }),
+    close: async (handle) => { try { return await call({ op: 'close', handle }); } finally { readers = Math.max(0, readers - 1); arm(); } },
     write: (files, opts) => call({ op: 'write', files, opts }),
   };
 }
@@ -168,19 +168,21 @@ export function createPack({ engine } = {}) {
     if (detect(bytes) === 'zip' && !password) {
       try {
         const z = await zip.list(bytes);
+        if (z.some((e) => e.encrypted)) throw Object.assign(new Error('encrypted'), { code: 'unsupported' });
         return { format: 'zip', encrypted: z.some((e) => e.encrypted),
-          entries: z.map((e) => ({ name: e.name, size: e.size, dir: e.dir, mtime: e.mtime, encrypted: e.encrypted, unsafe: !safeName(e.name) })) };
+          entries: z.map((e) => ({ name: e.name, path: safeName(e.name), size: e.size, dir: e.dir, mtime: e.mtime, encrypted: e.encrypted, unsafe: !safeName(e.name) })) };
       } catch (e) { if (e.code !== 'unsupported') throw e; }        // a method only libarchive knows (bzip2, lzma, AES…)
     }
     const r = await eng.list(bytes, { password });
     return { format: r.format, encrypted: r.encrypted,
       entries: r.entries.map((e) => {
         const n = r.raw ? rawName(name) : e.name;
-        return { name: n, size: e.size, dir: e.type === 'dir', mtime: e.mtime, encrypted: e.encrypted, unsafe: !safeName(n) || (e.type !== 'file' && e.type !== 'dir'), type: e.type };
+        return { name: n, path: safeName(n), size: e.size, dir: e.type === 'dir', mtime: e.mtime, encrypted: e.encrypted, unsafe: !safeName(n) || (e.type !== 'file' && e.type !== 'dir'), type: e.type };
       }) };
   }
 
   // Entries one by one, through the engine; fn(entry) is awaited before the next is decompressed.
+  // fn(entry) is awaited before the next is decompressed; it returns false to stop. The reader is always closed.
   async function walk(bytes, name, { password, limits = LIMITS, signal } = {}, fn) {
     const { handle, info } = await eng.open(bytes, { password, limits });
     try {
@@ -189,7 +191,7 @@ export function createPack({ engine } = {}) {
         const e = await eng.next(handle);
         if (!e) return info;
         if (info.raw) e.name = rawName(name);
-        await fn(e);
+        if ((await fn(e)) === false) return info;
       }
     } finally { await eng.close(handle).catch(() => {}); }
   }
@@ -202,24 +204,33 @@ export function createPack({ engine } = {}) {
       const bytes = await toBytes(input);
       if (await viaZip(bytes, password)) { yield* zip.entries(bytes, { limits }); return; }
       const got = [];
-      let done = false, fail = null, wake = null;
+      let done = false, fail = null, wake = null, stopped = false, held = null;
       // the engine pushes, the generator pulls: one entry waits at a time
-      const pump = walk(bytes, name, { password, limits, signal }, (e) => new Promise((res) => { got.push([e, res]); if (wake) wake(); }))
+      const pump = walk(bytes, name, { password, limits, signal }, (e) => (stopped ? false : new Promise((res) => { got.push([e, res]); if (wake) wake(); })))
         .then(() => { done = true; if (wake) wake(); }, (x) => { fail = x; done = true; if (wake) wake(); });
-      for (;;) {
-        if (!got.length && !done) await new Promise((r) => { wake = r; });
-        wake = null;
-        if (got.length) {
-          const [e, res] = got.shift();
-          const n = safeName(e.name);
-          yield !n || (e.type !== 'file' && e.type !== 'dir') ? { name: e.name, skipped: 'unsafe' } : e.type === 'dir' ? { name: n, dir: true } : { name: n, dir: false, mtime: e.mtime, data: e.data };
-          res();
-          continue;
+      try {
+        for (;;) {
+          if (!got.length && !done) await new Promise((r) => { wake = r; });
+          wake = null;
+          if (got.length) {
+            const [e, res] = got.shift();
+            held = res;                                               // released below, or in finally if the reader stops here
+            const n = safeName(e.name);
+            yield !n || (e.type !== 'file' && e.type !== 'dir') ? { name: e.name, skipped: 'unsafe' } : e.type === 'dir' ? { name: n, dir: true } : { name: n, dir: false, mtime: e.mtime, data: e.data };
+            held = null;
+            res(true);
+            continue;
+          }
+          if (fail) throw fail;
+          if (done) break;
         }
-        if (fail) throw fail;
-        if (done) break;
+      } finally {
+        // the consumer left early (break, return, a throw): let the engine stop and close its reader
+        stopped = true;
+        if (held) held(false);
+        for (const [, res] of got.splice(0)) res(false);
+        await pump;
       }
-      await pump;
     },
 
     async read(input, entryName, opts = {}) {
@@ -241,8 +252,7 @@ export function createPack({ engine } = {}) {
         const n = safeName(e.name);
         if (!n || (e.type !== 'file' && e.type !== 'dir')) { skipped.push(e.name); return; }
         if (e.type === 'dir') { await fs.mkdirp(join(destDir, n)); folders++; return; }
-        let target = join(destDir, n);
-        if (!overwrite && await fs.exists(target)) target = await fs.uniquePath(target.replace(/\/[^/]*$/, ''), target.split('/').pop());
+        const target = await placeFor(fs, destDir, n, overwrite);
         await fs.write(target, e.data);
         files++; done += e.data.length;
         if (onProgress) onProgress(done, Math.max(total, done), n);

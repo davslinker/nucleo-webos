@@ -12,7 +12,7 @@ import { ensureOnboarding } from './onboarding.js';   // first-boot AI setup + i
 import I18N from './nucleo-i18n.js';                  // centralized OS-wide internationalization
 import { makeFetchJSON, makeLoadState } from './boot-fetch.js';   // resilient boot fetch + typed user-state load (shell-boot-fetch.test)
 import { rankApps, rankActions, looksLikeNL, clipAnswer } from './search-rank.js';   // pure search ranking (host-tested)
-import { createBroker, sanitizeApp, brokerEvent, themeInfo } from './appbroker.js';
+import { createBroker, sanitizeApp, brokerEvent, themeInfo, launchable } from './appbroker.js';
 import { createFileDialog, OPEN_MAX_BYTES } from './filedialog.js';
 import fs from './nucleo-fs.js';                     // the one way to the device's disk (docs/files.md)
 import { createOpenWith } from './open-with.js';     // which app opens a file, and the "Open with" sheet
@@ -1820,7 +1820,9 @@ function wireMessages() {
       const w = WM.list().find((x) => x.app.id === app.id);
       const f = w && w.el.querySelector('iframe');
       const src = (f && f.getAttribute('src')) || (w && w.pending) || '';
-      if (new URLSearchParams(src.split('?')[1] || '').get('path') !== path) return null;
+      // the frame's address carries the broker token after '#': the query is what sits between '?' and '#'
+      if (new URLSearchParams(src.split('#')[0].split('?')[1] || '').get('path') !== path) return null;
+      if (!launchable(path)) return null;
       const b = await fs.read(path);
       if (b == null) throw new Error('not-found');
       if (b.byteLength > OPEN_MAX_BYTES) throw new Error('too large');
@@ -2737,6 +2739,9 @@ function fileSheet() {
 // Launch `app` on `path`: the window opens with ?path=, and a sandboxed app may then read that one file
 // (file.launch). opts.folder: `path` is a folder to show (File Commander), not a file to open.
 function launchWith(app, path, opts = {}) {
+  // A sandboxed app gets a file only where the Open sheet could have given it one (appbroker.js launchable): a
+  // shortcut or an "open with" pointing into the OS's private folders opens nothing.
+  if (!opts.folder && WM.isSandboxed(app) && !launchable(path)) { warnToast('lnk_protected'); return; }
   if (!opts.folder) {
     launchGrants.set(app.id, path);
     try { localStorage.setItem('nucleo.files.open.' + app.id, path.replace(/\/[^/]*$/, '') || '/data'); } catch {}   // Save as starts next to it
@@ -2804,12 +2809,15 @@ async function readLnk(path) {
   return null;
 }
 // Resolve + open a .lnk. `depth` guards against a shortcut-to-shortcut chain or self-reference loop.
+const warnToast = (key) => showToast(t(key), '⚠️', 'error');
 async function openLnk(path, depth = 0) {
-  if (depth > 4) { showToast(t('lnk_broken'), '⚠️', 'error'); return; }
+  if (depth > 4) { warnToast('lnk_broken'); return; }
   const l = await readLnk(path);
-  if (!l) { showToast(t('lnk_broken'), '⚠️', 'error'); return; }
-  if (l.type === 'app') { const a = byId(l.target); a ? WM.open(a) : showToast(t('lnk_broken'), '⚠️', 'error'); return; }
+  if (!l) { warnToast('lnk_broken'); return; }
+  if (l.type === 'app') { const a = byId(l.target); a ? WM.open(a) : warnToast('lnk_broken'); return; }
   if (l.type === 'url') { openUrlTarget(l.target, l.label || l.target); return; }
+  // the same rule as making a shortcut: nothing that points into the system, an app's code or ANIMA's memory
+  if (PROTECTED_TARGET.test(String(l.target || ''))) { warnToast('lnk_protected'); return; }
   if (/\.lnk$/i.test(l.target)) return openLnk(l.target, depth + 1);   // shortcut chain
   openFile(l.target);
 }

@@ -57,6 +57,7 @@ export function nameProblem(name) {
   if (s.includes('/')) return 'slash';
   if (BAD_CHARS.test(s)) return 'chars';
   if (new TextEncoder().encode(s).length > 200) return 'long';
+  if (/^\.~nfs[a-z0-9]{5}$/.test(s)) return 'chars';                 // the core's temporary names: hidden from every list
   return null;
 }
 

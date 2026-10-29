@@ -6,6 +6,8 @@
 import { join, dirOf, nameOf, splitExt, isInside } from './fm-path.js';
 
 export const TRASH = '/system/.trash';
+// Never the source of a paste: the same folders the shell refuses to link (shell.js PROTECTED_TARGET).
+const PROTECTED_SRC = /^\/(system|www|apps)(\/|$)|^\/data\/anima(\/|$)|(^|\/)\.\.(\/|$)/i;
 export const TRASH_DB = '/system/config/trash.json';
 const TRASH_CAP = 20, UNDO_CAP = 25;
 const TREE_CAP = 5000;                           // files a folder size / copy / permanent delete will walk at most
@@ -97,9 +99,11 @@ export function createOps({ fs, Caps, t, notify = () => {}, onUndo = () => {} })
     try {
       const db = await loadTrashDb();
       if (!db) { notify(t('err_trash_index'), 'error'); return false; }
-      try { await fs.move(trash, orig, { overwrite: true }); }
+      // back where it was, unless something new took the name meanwhile: then next to it ("x (2).txt"), never over it
+      const to = (await fs.exists(orig)) ? await fs.uniquePath(dirOf(orig), name) : orig;
+      try { await fs.move(trash, to); }
       catch {
-        await guard(fs.copy(trash, orig, { overwrite: true }));
+        await guard(fs.copy(trash, to));
         await guard(fs.remove(trash)).catch(() => {});
       }
       db.items = db.items.filter((i) => i.trash !== trash); await saveTrashDb(db).catch(() => {});
@@ -209,13 +213,15 @@ export function createOps({ fs, Caps, t, notify = () => {}, onUndo = () => {} })
     let failed = 0;
     for (const src of paths) {
       if (typeof src !== 'string' || !src.startsWith('/')) continue;
+      if (PROTECTED_SRC.test(src)) { failed++; continue; }      // the system, apps' code, ANIMA: never copied or moved
       let dst = join(dir, nameOf(src));
       if (dst === src) {
         if (op === 'cut') continue;
         const [b, x] = splitExt(nameOf(src));
         dst = await fs.uniquePath(dir, b + ' - ' + t('copy_word') + x).catch(() => join(dir, b + ' copy' + x));
       }
-      try { await guard(fs.copy(src, dst, { overwrite: true })); }
+      if (dst !== src && await fs.exists(dst)) dst = await fs.uniquePath(dir, nameOf(src));   // never over a file that is there
+      try { await guard(fs.copy(src, dst)); }
       catch { failed++; continue; }                          // the source is untouched
       if (op === 'cut') {
         // The copy landed; the source goes only into the Recycle Bin. If that fails it stays put, and the copy is

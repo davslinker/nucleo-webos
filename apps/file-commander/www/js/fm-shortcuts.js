@@ -29,7 +29,7 @@ export function handleShellMessage(d, ctrl) {
   switch (d.action) {
     case 'copy': ctrl.copy(); break;
     case 'cut': ctrl.cut(); break;
-    case 'paste': ctrl.paste(d.clip || null); break;
+    case 'paste': ctrl.paste(null); break;     // what to paste is read from the OS clipboard, never taken from the message
     case 'selectAll': ctrl.selectAll(); break;
     case 'delete': ctrl.del(); break;
     case 'rename': ctrl.rename(); break;

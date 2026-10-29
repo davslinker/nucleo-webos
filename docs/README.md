@@ -18,6 +18,7 @@ The rules that keep it that way: **[architecture.md](architecture.md)**.
 
 | Document | What's in it |
 |---|---|
+| [versions.md](versions.md) | every version number (web OS, core level, contract, capabilities, apps, edition pins): where each is written, when it moves, what checks it |
 | [build.md](build.md) | building the web OS for one edition (`tools/build.py`, `profiles/`) |
 | [compatibility.md](compatibility.md) | the promise to devices on old firmware, and the checks before a release |
 | [migrations.md](migrations.md) | moving stored data to a new format without losing any |

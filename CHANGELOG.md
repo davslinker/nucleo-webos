@@ -40,6 +40,13 @@ point here for the web OS. Format: newest first; an entry names the edition when
 - The empty "Continue" game button and "Recent games" header no longer show on devices without games.
 
 ### Security
+- An adversarial review of the core (archives, the shell's messages, the file layer, File Commander) found and closed:
+  a shortcut a store app writes can no longer hand it the OS's private files; File Commander takes commands only
+  from the shell (a framed store app could make it paste or move any file); outside the shell an .html or .svg from the
+  device is downloaded, never run with the device's origin; names from the device cannot climb out of a folder of this
+  computer; paste and restore from the Recycle Bin never replace a file that is there; an archive can no longer show
+  one name and write another, replace a file by spelling it in another case, or make the browser reserve gigabytes;
+  archive readers are always closed. Each case is a test in `tests/security-hardening.test.mjs`.
 - The desktop runs under a Content-Security-Policy and refuses to run inside another site's frame.
 - A store app's frame that navigates elsewhere loses its access to the device (per-frame broker token).
 - Store apps can no longer reach other apps' data, store apps' code or SSH hosts through the shared storage permission.
@@ -50,6 +57,13 @@ point here for the web OS. Format: newest first; an entry names the edition when
   for every route, a file space per person (`SECURITY.md`).
 
 ### For developers
+- Versions in order (`docs/versions.md`): `shell/nucleo-version.js` holds the web OS release (1.0.0), the core API
+  level (3) and the contract version; `build.json` carries them; Settings › About shows them. The core's API only grows:
+  `contract/core-api.json` lists what each level added, `tools/core_api.mjs --check` (in CI) refuses a removal or an
+  unrecorded addition. Store apps that need a core level list `core.<n>` in `requires`.
+- Archives in every format: `nucleo-pack.js` (7z, RAR 4/5, tar.*, ISO, CAB…; libarchive built from source by
+  `tools/libarchive-wasm`, run in a worker) and `nucleo-zip.js` (ZIP in plain JavaScript). Context menus:
+  `nucleo-menu.js`. File associations: `handles.extensions`, `nucleo-assoc.js`, `open-with.js`.
 - Core modules: `nucleo-user.js` (who is using it, the same answer on every edition), `nucleo-archive.js`.
 - Contract: capabilities `users.multi`, `users.quota`, `cloud.archive`, `downloads.companion`; routes `/api/auth/*`,
   `/api/users*`, `/api/archive/*`; `contract/roles.json` (who may call each route) with `check_roles.py`.

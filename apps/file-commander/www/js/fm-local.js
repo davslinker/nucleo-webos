@@ -13,7 +13,17 @@ export const bridge = (() => {
 export const fsaSupported = typeof window !== 'undefined' && typeof window.showDirectoryPicker === 'function';
 
 // Windows paths (the bridge): backslashes, "C:\" is a drive root.
-export const winJoin = (a, b) => a.replace(/\\+$/, '') + '\\' + b;
+// A name from the device must stay one name in the folder chosen on this computer: no separators, no "..", no drive
+// colon or stream, no trailing dot or space, no reserved device name. Otherwise it is refused (bad-name).
+export function winSafe(name) {
+  const s = String(name == null ? '' : name);
+  return !!s && s !== '.' && s !== '..' && !/[\\/:*?"<>|\u0000-\u001f]/.test(s) && !/[. ]$/.test(s)
+    && !/^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\.|$)/i.test(s);
+}
+export const winJoin = (a, b) => {
+  if (!winSafe(b)) throw Object.assign(new Error('bad-name'), { code: 'bad-name' });
+  return a.replace(/\\+$/, '') + '\\' + b;
+};
 export const winParent = (p) => { const t = p.replace(/\\+$/, ''); const i = t.lastIndexOf('\\'); return i <= 0 ? t.slice(0, 2) + '\\' : (t.slice(0, i) || t.slice(0, 2) + '\\'); };
 
 const parseJ = (raw) => (typeof raw === 'string' ? JSON.parse(raw) : raw);

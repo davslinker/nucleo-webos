@@ -770,7 +770,7 @@ export async function boot({ I18N, Caps, fs, os, menu, ICONS, pack }) {
         return (async () => { try { await L.localEnter(S.loc, e.name); } catch {} history.push(place()); S.sel.clear(); S.cur = -1; load(); })();
       }
       if (!isSD()) { toast(t('local_open_hint')); return; }
-      if (os.inShell) os.openFile(e.path); else window.open(fs.url(e.path), '_blank', 'noopener');
+      os.openFile(e.path);                          // outside the shell the core decides: shown if inert, else downloaded
     },
     openAll(sel) { for (const e of sel) { if (e.type === 'dir') act.openNewWindow(e.path); else if (isSD()) os.openFile(e.path); } },
     openWithApp(e, id) { os.openFile(e.path, { with: id }); },
@@ -1005,7 +1005,10 @@ export async function boot({ I18N, Caps, fs, os, menu, ICONS, pack }) {
     },
   };
   const shellMessage = (d) => handleShellMessage(d, ctrl);
-  window.addEventListener('message', (e) => shellMessage(e.data));
+  // Commands come from the shell only: the window that holds this one, same origin. A store app framed next to this
+  // one could post an "os-shortcut" too, and this app has the whole disk.
+  const fromShell = (e) => e.origin === location.origin && (window.parent !== window ? e.source === window.parent : e.source === window);
+  window.addEventListener('message', (e) => { if (fromShell(e)) shellMessage(e.data); });
 
   // ── locations of this computer ──
   function removeLocal(loc) {

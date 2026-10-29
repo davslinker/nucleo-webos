@@ -190,7 +190,7 @@ export function createOpenWith(deps) {
       const eng = await engine();
       if (opts.with) {
         const app = deps.byId(opts.with);
-        if (app && eng.canChoose(path, app.id)) { launch(app, path); return true; }
+        if (app && eng.canOpenWith(path, app.id)) { launch(app, path); return true; }
       }
       const r = eng.resolve(path);
       if (!opts.choose && r.app) { launch(deps.byId(r.app.id) || r.app, path); return true; }
