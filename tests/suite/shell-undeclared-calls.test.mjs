@@ -13,7 +13,7 @@
 //   node --test tools/shell-undeclared-calls.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from '../../apps/code-runner/www/vendor/acorn.mjs';
@@ -23,7 +23,7 @@ const SHELL = join(REPO, 'shell');
 
 // Globals a page or a worker provides that Node's globalThis does not (Node's own are added below).
 const BROWSER_GLOBALS = [
-  'alert', 'confirm', 'prompt', 'open', 'close', 'print', 'focus', 'blur', 'stop', 'scroll', 'scrollTo', 'scrollBy',
+  'RTCPeerConnection', 'alert', 'confirm', 'prompt', 'open', 'close', 'print', 'focus', 'blur', 'stop', 'scroll', 'scrollTo', 'scrollBy',
   'matchMedia', 'getComputedStyle', 'getSelection', 'requestAnimationFrame', 'cancelAnimationFrame',
   'requestIdleCallback', 'cancelIdleCallback', 'importScripts', 'postMessage', 'addEventListener',
   'removeEventListener', 'dispatchEvent', 'createImageBitmap', 'reportError',
@@ -108,6 +108,27 @@ for (const f of shellModules) {
   test(`shell/${f}: every bare call resolves to a declaration, an import or a global`, () => {
     const bad = undeclaredCalls(readFileSync(join(SHELL, f), 'utf8'));
     assert.deepEqual(bad, [], `${f} calls undeclared function(s): ` + bad.map((b) => `${b.name}() at line ${b.line}`).join(', '));
+  });
+}
+
+// The apps' ES modules too: love-forge.js lost its enc() helper with the old ZIP writer and every game forge stopped
+// on a ReferenceError (found by the Handheld's ANIMA test, not here). Third-party folders are not ours to check.
+function appModules(dir, out = []) {
+  for (const n of readdirSync(dir)) {
+    const p = join(dir, n);
+    if (/^(vendor|emulatorjs|vosk|node_modules)$/.test(n) || n.endsWith('.min.js')) continue;
+    if (statSync(p).isDirectory()) appModules(p, out);
+    else if (/\.m?js$/.test(n) && /^\s*(import|export)\s/m.test(readFileSync(p, 'utf8'))) out.push(p);
+  }
+  return out;
+}
+const apps = appModules(join(REPO, 'apps')).sort();
+test('the apps have ES modules to check', () => assert.ok(apps.length >= 20, 'found only ' + apps.length));
+for (const p of apps) {
+  const rel = p.slice(REPO.length + 1).replace(/\\/g, '/');
+  test(`${rel}: every bare call resolves to a declaration, an import or a global`, () => {
+    const bad = undeclaredCalls(readFileSync(p, 'utf8'));
+    assert.deepEqual(bad, [], `${rel} calls undeclared function(s): ` + bad.map((b) => `${b.name}() at line ${b.line}`).join(', '));
   });
 }
 
