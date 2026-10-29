@@ -4216,8 +4216,14 @@ async function powerMenu() {
 }
 async function accountMenu() {
   const acct = document.getElementById('sm-account');
+  // Behind a hosting server's sign-in the account (password, passkeys, the people it manages) lives on the server's
+  // own page, not in Settings: it opens there, in a tab of its own.
+  const host = await Host.session();
+  const own = host && typeof host.signin_url === 'string' && host.signin_url.startsWith('/') && !host.signin_url.startsWith('//')
+    ? () => { closeStart(); window.open(host.signin_url, '_blank', 'noopener'); }
+    : () => openSettings(acct.dataset.user ? 'accounts' : '');
   const items = [
-    { label: t('start_account_settings'), glyph: '👤', fn: () => openSettings(acct.dataset.user ? 'accounts' : '') },
+    { label: t('start_account_settings'), glyph: '👤', fn: own },
     { sep: true },
     ...(await sessionItems()),
   ];

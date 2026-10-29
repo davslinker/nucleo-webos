@@ -492,6 +492,40 @@ paths:
   # The browser encrypts everything; the backend only stores (relay) or signs (sign) opaque objects. Object names:
   # ^(b/[0-9a-f]{32}|indice|chiave|recupero)$. On a device with accounts every route acts on the signed-in user's own
   # archive (their prefix on the bucket, their cap); a user can never name another user's objects.
+  /api/ai/server:
+    get:
+      summary: The models the hosting server runs for this person (capability ai.server) and their daily allowance.
+      description: >-
+        Only on an edition whose server runs models (a hosted edition). base is the OpenAI-compatible base path
+        to call (same origin); context is the window ONE request gets (tokens), reply_max the longest reply.
+        providers says, per online provider, whether the server holds a key (the person never sees it).
+        404 where the server runs no models.
+      security: [{ account: [] }, { pairing: [] }, {}]
+      responses:
+        "200":
+          description: The server's models
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, models]
+                properties:
+                  ok: { type: boolean }
+                  base: { type: string, description: "Same-origin base path of the OpenAI-compatible API." }
+                  models:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, name]
+                      properties:
+                        id: { type: string }
+                        name: { type: string }
+                        context: { type: [integer, "null"] }
+                        reply_max: { type: [integer, "null"] }
+                  unavailable: { type: [string, "null"], description: "Why there is no model right now, for the person." }
+                  providers: { type: object, additionalProperties: { type: boolean } }
+                  limit: { type: object, properties: { day: { type: [integer, "null"] }, today: { type: integer } } }
+        "404": { description: The server runs no models }
   /api/host/session:
     get:
       summary: The hosting server's session (capability host.session) - who is signed in, whether the screen is locked, where signing out goes.

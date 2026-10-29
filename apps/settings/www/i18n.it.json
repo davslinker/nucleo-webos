@@ -558,5 +558,20 @@
   "accSetupBody": "Dai a ognuno che usa questo dispositivo un account suo: file, impostazioni e assistente restano suoi. Comincia creando l'amministratore: ciò che c'è ora sul dispositivo diventa suo.",
   "accPin": "PIN di accoppiamento (sullo schermo del dispositivo)",
   "accSetupGo": "Crea l'amministratore",
-  "accErrProof": "Inserisci il PIN mostrato dal dispositivo, oppure fallo dal dispositivo stesso"
+  "accErrProof": "Inserisci il PIN mostrato dal dispositivo, oppure fallo dal dispositivo stesso",
+  "serverModels": "Modelli del server",
+  "badgeServerModels": "Sul server",
+  "serverModelsHint": "Il server che ospita NucleoOS fa girare dei modelli <b>per te</b>: niente chiavi da mettere, niente da scaricare. Qui vedi quanto contesto ha ogni domanda e quante richieste ti restano oggi.",
+  "srvLoading": "chiedo al server…",
+  "srvContext": "contesto {n} token",
+  "srvReply": "risposte fino a {n} token",
+  "srvUse": "Usa con ANIMA",
+  "srvInUse": "In uso da ANIMA",
+  "srvToday": "Oggi {n} di {max} richieste",
+  "srvTodayNoCap": "Oggi {n} richieste · senza tetto",
+  "srvKeys": "Modelli online con le chiavi del server: {list}",
+  "srvNoKeys": "Nessuna chiave dei fornitori sul server: le aggiunge l'amministratore.",
+  "srvNone": "Nessun modello del server disponibile adesso: {why}",
+  "srvSaved": "ANIMA userà {name}.",
+  "srvErr": "Non riesco a leggere i modelli del server."
 }

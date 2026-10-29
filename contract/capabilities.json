@@ -402,6 +402,12 @@
         "/api/archive/status"
       ]
     },
+    "ai.server": {
+      "what": "the hosting server runs models for this person and may hold provider keys for them (a hosted edition): Settings > AI lists the server's models with their real context window and the person's daily allowance (/api/ai/server)",
+      "markers": [
+        "/api/ai/server"
+      ]
+    },
     "host.session": {
       "what": "the web OS runs behind a hosting server's own sign-in (a hosted edition: password + passkey): the power menu offers Sign out, which ends the server session and clears everything the site left in this browser, and Lock, a real lock the server enforces until the passkey signs again (/api/host/*)",
       "markers": [

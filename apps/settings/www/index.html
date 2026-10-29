@@ -100,6 +100,9 @@
       background:#fff;border-radius:50%;transition:.25s cubic-bezier(.4,0,.2,1);box-shadow:0 2px 4px rgba(0,0,0,0.25)}
     .sw input:checked+span{background:var(--accent)}
     .sw input:checked+span::after{transform:translateX(20px)}
+    /* AI ▸ Models on the server (server-models.js) */
+    .srv-row{display:flex;align-items:center;gap:12px} .srv-info{flex:1;min-width:0} .srv-name{font-weight:600}
+    .srv-line{margin-top:6px} .srv-msg{margin-top:6px;color:var(--ok)}
     /* AI ▸ Models on your PC (pc-models.js) */
     .pc-srv label{display:flex;align-items:center;gap:8px}
     .pc-base{font-size:0.8214rem;color:var(--dim);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
@@ -528,6 +531,10 @@
           <div class="scope-legend" id="scope-legend" style="margin-top:11px"></div>
         </div>
 
+        <div class="sect" id="ai-server-sect" hidden><h2><span data-i18n="serverModels">Modelli del server</span> <span class="badge live" data-i18n="badgeServerModels">Sul server</span></h2>
+          <div class="hint" style="margin-bottom:6px" data-i18n-html="serverModelsHint">Il server che ospita NucleoOS fa girare dei modelli <b>per te</b>: niente chiavi da mettere, niente da scaricare. Qui vedi quanto contesto ha ogni domanda e quante richieste ti restano oggi.</div>
+          <div id="server-models-mount"><span class="hint" data-i18n="srvLoading">chiedo al server…</span></div>
+        </div>
         <div class="sect" id="ai-local-sect"><h2><span data-i18n="pcModels">Modelli sul tuo PC</span> <span class="badge live" data-i18n="badgePcModels">Gratis · offline</span></h2>
           <div class="hint" style="margin-bottom:6px" data-i18n-html="pcModelsHint">Un server IA su <b>questo computer</b> risponde ad ANIMA, al copilota e ad Agenti <b>senza chiave e senza Internet</b>.</div>
           <div id="pc-models-mount"><span class="hint" data-i18n="pcDetecting">cerco i server…</span></div>
@@ -850,6 +857,7 @@ function applyGates() {
   const show = (id, on) => { const el = $(id); if (el) el.hidden = !on; };
   const brain = has('anima.device'), linux = DEV.esp === false, boot = has('settings.boot'), live = !boot && (DEV.bri || DEV.vol), diag = has('diag');
   show('sect-screen', has('device.display'));
+  show('ai-server-sect', has('ai.server'));
   show('sect-levels', boot || DEV.bri || DEV.vol); show('row-bri', boot || DEV.bri); show('row-vol', boot || DEV.vol);
   show('sect-net-fw', boot); show('sect-ipv6', boot); show('sect-dev-fw', boot); show('sect-l1', hasL1());
   show('row-voice-always', has('device.voice')); show('row-voice-always-hint', has('device.voice')); show('info-ota-cell', has('ota.firmware'));
@@ -943,6 +951,7 @@ function onTabFirstOpen(id) {
   if (id === 'display') loadLevels();
   if (id === 'updates' && Updates) Updates.check(false);   // respects the 24h TTL; "Check now" forces
   if (id === 'ai') mountPcModelsUI();                      // probes this PC's localhost ports: only once AI is opened
+  if (id === 'ai' && has('ai.server')) mountServerModelsUI();   // the hosting server's models (ai.server)
 }
 
 // ═══════════ live data poller (the ONLY timer) ═══════════
@@ -2139,6 +2148,17 @@ $('voice-always-on').addEventListener('change', toggleVoiceAlways);
     try { I18N.onChange(() => { if (km && km.setLang) km.setLang(kmLang()); }); } catch {}
   } catch (e) { mountEl.innerHTML = '<span class="hint">' + T('keyMgrUnavailable') + ' (' + (e && e.message || e) + ').</span>'; }
 })();
+
+// ═══════════ AI ▸ Models on the server (server-models.js, capability ai.server) ═══════════
+let serverModels = null;
+async function mountServerModelsUI() {
+  const host = $('server-models-mount'); if (!host || serverModels) return;
+  try {
+    const [M, A] = await Promise.all([import('./server-models.js'), import('/ai.js')]);
+    await coreReady;
+    serverModels = M.mountServerModels(host, { T: (k, v) => I18N.t(k, v, 'settings'), fs, AI_PATH: A.AI_PATH });
+  } catch (e) { host.innerHTML = '<span class="hint">' + T('srvErr') + '</span>'; }
+}
 
 // ═══════════ AI ▸ Models on your PC (pc-models.js on the shared engine layer /ai-engines.js) ═══════════
 // The one full view of ai.local.engines (per browser): on/off, servers, who answers first, the model per task.

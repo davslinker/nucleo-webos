@@ -20,6 +20,7 @@ The edition columns show the newest firmware; older releases are in `shell/caps-
 | Capability | What | Marked by | Cardputer | Handheld | P4 | Web | Required by | Used by |
 |---|---|---|---|---|---|---|---|---|
 | `ai.relay` | the device relays AI calls (and adds the key when it holds it) | `/api/llm` | x | x | x |  | - | - |
+| `ai.server` | the hosting server runs models for this person and may hold provider keys for them (a hosted edition): Settings > AI lists the server's models with their real context window and the person's daily allowance (/api/ai/server) | `/api/ai/server` |  |  |  |  | - | - |
 | `anima.conv` | ANIMA's durable conversations on the device (list, history, context for browser turns; /api/anima/chat takes their id) | `/api/anima/conv` |  |  | x |  | - | - |
 | `anima.device` | ANIMA's brain runs on the device | `/api/anima` | x |  | x |  | miei-fatti | anima, code-runner, games, recorder, settings, spreadsheet, terminal |
 | `anima.heartbeat` | ANIMA's workspace and proactive checks | `/api/anima/hb` |  |  | x |  | - | - |
