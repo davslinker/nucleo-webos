@@ -506,7 +506,7 @@ paths:
                 required: [configured, mode]
                 properties:
                   configured: { type: boolean }
-                  mode: { enum: [relay, sign], description: "relay: objects through /api/archive/object; sign: the browser fetches signed bucket URLs from /api/archive/sign." }
+                  mode: { enum: [relay, sign, device], description: "relay: objects through /api/archive/object; sign: the browser fetches signed bucket URLs from /api/archive/sign; device: the device keeps the archive itself and serves /r2 through /api/fs (the core mounts no archive of its own)." }
                   used: { type: [integer, "null"], description: "Bytes this user's archive takes, when known." }
                   cap: { type: [integer, "null"], description: "Bytes this user's archive may take." }
                   objects: { type: [integer, "null"] }

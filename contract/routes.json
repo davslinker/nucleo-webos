@@ -1081,6 +1081,9 @@
   "/api/archive/sign": [
    "shell"
   ],
+  "/api/archive/status": [
+   "shell"
+  ],
   "/api/associations": [
    "shell",
    "terminal"
@@ -1202,7 +1205,6 @@
   "/api/fs": [
    "agent",
    "anima",
-   "file-commander",
    "games",
    "paint",
    "shell"
@@ -1219,7 +1221,6 @@
    "anima",
    "arcade",
    "archive-manager",
-   "file-commander",
    "shell",
    "terminal",
    "video-player"
@@ -1234,7 +1235,6 @@
    "video-player"
   ],
   "/api/fs/move": [
-   "file-commander",
    "shell"
   ],
   "/api/fs/read": [
@@ -1307,6 +1307,7 @@
   ],
   "/api/lang": [
    "console",
+   "settings",
    "shell",
    "terminal"
   ],

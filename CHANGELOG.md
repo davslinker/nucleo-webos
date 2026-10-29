@@ -3,6 +3,18 @@
 What changes for the people who use NucleoOS, then for the people who build on it. Each edition's release notes
 point here for the web OS. Format: newest first; an entry names the edition when it does not apply to all.
 
+## Unreleased
+
+### For users
+- Opening Settings no longer switches the whole system to English on devices that keep the language outside the
+  settings file (the Web edition, a Handheld after the setup wizard): Settings keeps the language in use.
+- Web edition: the encrypted cloud archive is back in File Commander's side panel.
+
+### For developers
+- `GET /api/archive/status` may answer `mode: "device"`: the device keeps the archive and serves `/r2` through its own
+  `/api/fs`; the core then mounts no archive of its own (`shell/cloud-drive.js`, `tests/cloud-drive.test.mjs`).
+- Settings' default model has no language (`settings-merge.js`).
+
 ## 1.0.0 — 2026-10-29
 
 The first numbered web OS (docs/versions.md): core API level 3.

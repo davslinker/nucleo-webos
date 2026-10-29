@@ -35,12 +35,13 @@ in the same wire format, so its archives open with the core unchanged (`tests/nu
 - Unchanged pieces are not uploaded again; a copy inside the drive shares them; a piece is deleted only when no file
   uses it any more. Every read checks the piece's SHA-256 after decryption.
 
-## Two ways to reach the bucket
+## Three ways to reach the bucket
 
 | Mode | Who | How |
 |---|---|---|
 | `relay` | cloud server, Handheld | the backend stores and fetches the objects (`/api/archive/object/<name>`, `/api/archive/delete`), signing its own requests to the bucket |
 | `sign` | Cardputer, P4 | the device keeps the credentials and only signs a URL for ONE object (AWS SigV4 query signature, at most 5 minutes, `/api/archive/sign`); the browser fetches it itself, without cookies. A small device never carries an 8 MiB piece: it computes one HMAC. The bucket's CORS must allow the device's origins for GET, PUT, DELETE |
+| `device` | Web edition | the device keeps the archive itself (its service worker encrypts, keeps the key and syncs) and serves `/r2` through its own `/api/fs`; the core mounts no archive of its own (`shell/cloud-drive.js`), so one index never has two writers |
 
 `GET /api/archive/status` says which one (`mode`). The contract is in `contract/api.yaml`; every route is the
 signed-in user's (`contract/roles.json`, `per_user`).

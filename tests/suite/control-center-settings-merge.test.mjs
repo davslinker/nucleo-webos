@@ -64,3 +64,9 @@ test('changedPaths reports only what differs from DEFAULTS', () => {
   assert.ok(cp.includes('power.display_brightness'));
   assert.ok(!cp.includes('ui.accent'));
 });
+
+test('no default language: a file without one keeps the OS language (an "en" here switched the OS on every open)', () => {
+  assert.equal(DEFAULTS.ui.language, '');
+  assert.equal(merge(DEFAULTS, {}).ui.language, '');
+  assert.equal(merge(DEFAULTS, { ui: { language: 'de' } }).ui.language, 'de');
+});
