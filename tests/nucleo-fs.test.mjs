@@ -152,6 +152,7 @@ test('copy without fs.copy reads and writes; uniquePath counts up', async () => 
   await assert.rejects(fs.copy('/data/n.txt', '/data/Copie/n.txt'), (e) => e.code === 'exists');
   assert.equal(await fs.uniquePath('/data', 'n.txt'), '/data/n (2).txt');
   assert.equal(await fs.uniquePath('/data', 'm.txt'), '/data/m.txt');
+  assert.equal(await fs.uniquePath('/data', 'N.TXT'), '/data/N (2).TXT', 'FAT: the same file whatever the case');
 });
 
 test('paths: relative, root and climbing are refused', async () => {

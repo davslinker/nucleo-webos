@@ -13,7 +13,9 @@ os.onStatus(fn)               // every new snapshot
 os.on('fs.changed', fn)       // the shell's event stream: fs.changed, link.state, settings.tab, status.snapshot
 os.args()                     // this window's launch arguments ({ path } for a file, openApp's args)
 os.openApp(id, { to: 'x' }, { reload })   // the query is built and encoded here
-os.openFile(path)             // with its associated app
+os.openFile(path, { with })   // with its default app, or that one (docs/files.md, "Opening files")
+os.openWith(path)             // the OS "Open with" sheet
+await os.handlers(path)       // the apps that open it, default first
 os.setTitle(text) / os.close()
 os.toast(text, { kind: 'info'|'success'|'warn'|'error', ms })   // the OS toast
 await os.confirm(text, { title, ok, cancel, danger })   // true | false — the OS dialog
@@ -34,6 +36,19 @@ Why each piece exists:
 
 Opened on its own (outside the shell) every call still works: native dialogs, a console line for a toast, one
 `/api/status` read, `prefers-color-scheme` for the theme.
+
+## Context menus: `/nucleo-menu.js`
+
+```js
+import menu, { ICONS } from '/nucleo-menu.js';
+menu.attach(listEl, (ev) => items);   // right click, long press, the Menu key, Shift+F10
+menu.open(x, y, items, { focusFirst: true });
+// items: [{ label, icon: 'copy', shortcut: 'Ctrl+C', disabled, danger, checked, sub: [...], fn }, { sep: true }, { header }]
+```
+
+One look and one behaviour in every app: submenus, arrows/Home/End/Enter/Esc and type-ahead, long press on touch,
+kept on screen, the app's theme variables, ARIA roles, focus returned. `ICONS` is the OS's 16 px line icon set (no
+emoji), for menus and toolbars alike.
 
 ## Next
 

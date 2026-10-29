@@ -458,13 +458,15 @@ export function createFs({ fetchFn, caps = () => Caps.info(), onChange = null,
     if (bytes == null) throw new FsError('not-found', a);
     return write(b, bytes, { onProgress: opts.onProgress });
   }
-  // A free name in `dir` for `name`: "file.txt" → "file (2).txt".
+  // A free name in `dir` for `name`: "file.txt" → "file (2).txt". Compared without case: the cards of the small
+  // devices are FAT, where "Archive.zip" and "archive.zip" are the same file.
   async function uniquePath(dir, name) {
     const d = checkPath(dir);
-    const have = new Set((await list(d)).map((e) => e.name));
-    if (!have.has(name)) return joinPath(d, name);
+    const have = new Set((await list(d)).map((e) => e.name.toLowerCase()));
+    const free = (n) => !have.has(n.toLowerCase());
+    if (free(name)) return joinPath(d, name);
     const dot = name.lastIndexOf('.'), base = dot > 0 ? name.slice(0, dot) : name, ext = dot > 0 ? name.slice(dot) : '';
-    for (let i = 2; ; i++) { const c = `${base} (${i})${ext}`; if (!have.has(c)) return joinPath(d, c); }
+    for (let i = 2; ; i++) { const c = `${base} (${i})${ext}`; if (free(c)) return joinPath(d, c); }
   }
 
   // ── the Recycle Bin: one for every app (the format File Commander and the Recycle Bin app have always used) ──

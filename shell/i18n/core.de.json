@@ -160,5 +160,17 @@
   "lai_still": "Immer noch abgelehnt. Hast du {server} nach der Änderung neu gestartet?",
   "lai_down": "{server} antwortet nicht: läuft es?",
   "lai_hint": "{server} läuft auf diesem Computer, lehnt NucleoOS aber ab.",
-  "lai_how": "So erlaubst du es"
+  "lai_how": "So erlaubst du es",
+  "zip_err_not_zip": "Das ist kein ZIP-Archiv.",
+  "zip_err_corrupt": "Das Archiv ist beschädigt.",
+  "zip_err_encrypted": "Das Archiv ist passwortgeschützt und kann hier nicht geöffnet werden.",
+  "zip_err_unsupported": "Das Archiv verwendet eine nicht unterstützte Komprimierung.",
+  "zip_err_bomb": "Das Archiv wirkt bösartig (es würde sich ungewöhnlich stark entpacken) und wurde abgelehnt.",
+  "zip_err_too_large": "Das Archiv ist zu groß, um es hier zu entpacken.",
+  "zip_err_too_many": "Das Archiv enthält zu viele Einträge.",
+  "zip_err_bad_name": "Ein Name im Archiv ist ungültig.",
+  "zip_err_not_found": "Datei im Archiv nicht gefunden.",
+  "zip_err_exists": "Eine Datei mit diesem Namen existiert bereits.",
+  "zip_err_aborted": "Vorgang abgebrochen.",
+  "zip_skipped": "{count} Einträge übersprungen (unsichere Namen oder verschlüsselt)."
 }

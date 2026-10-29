@@ -75,3 +75,64 @@ await NucleoApp.files.app.list();  await NucleoApp.files.app.remove(name);
 
 A handle stands for a file the user chose, for this app, in this session: never a path. The app's own folder
 is flat (names `[A-Za-z0-9][A-Za-z0-9._-]*`), 16 MB per file, 512 files, 64 MB in all.
+
+## Opening files: which app, decided by the OS
+
+An app declares the file types it opens in its manifest — the same field for system and Store apps:
+
+```json
+"handles": { "role": "editor", "extensions": ["pdf"] }
+```
+
+The shell gathers it from every installed app (system apps: `app-catalog.json`, written by `tools/build.py`;
+Store apps: the manifest installed with them, wherever the edition keeps it) and decides in
+`shell/nucleo-assoc.js`, wired in `shell/open-with.js`:
+
+1. the user's "Always use this app" (`/system/config/open-with.json`, written only from the OS sheet);
+2. the OS table (the shell's seed and the device's `/api/associations`);
+3. a system app that declares the type;
+4. a Store app that declares a type no other app opens — installed, it opens its files at once;
+5. several Store apps and nothing above: the "Open with" sheet asks once.
+
+A Store app never takes a type another app opens, and never an active type (`html`, `js`, `svg`, scripts, executables)
+on its own; shortcuts (`.lnk`) are the shell's. Every file the user opens — desktop, File Commander, Recent, another
+app — goes through this one door:
+
+```js
+os.openFile(path)                    // the default app
+os.openFile(path, { with: appId })   // that app (installed, allowed for the type)
+os.openWith(path)                    // the OS "Open with" sheet
+await os.handlers(path)              // [{ id, name, icon, store, isDefault }] — an app's own "Open with" ▸
+```
+
+## ZIP archives: `shell/nucleo-zip.js`
+
+One reader and writer for every app and every device: no library in the app, no browser feature required (it
+deflates with the browser's own streams where they exist and inflates with its own code where they do not).
+The device is reached only through `nucleo-fs.js`, so it works wherever the file layer does.
+
+```js
+import zip, { messageKey } from '/nucleo-zip.js';
+await zip.list(bytes)                                   // [{ name, size, csize, dir, mtime, encrypted, method }]
+for await (const e of zip.entries(bytes)) …             // { name, dir, data } — or { name, skipped: 'unsafe' }
+await zip.read(bytes, 'docs/a.txt')                     // one entry
+await zip.create([{ name: 'a/b.txt', data }], { level: 'store' })   // → Uint8Array; level 'auto' deflates where it pays
+await zip.extractTo(fs, '/data/x.zip', '/data/x', { onProgress, overwrite, signal })   // → { files, folders, skipped }
+await zip.compressTo(fs, ['/data/Photos', '/data/a.txt'], '/data/out.zip', { onProgress, signal })
+t(messageKey(err))                                      // the OS's own words for an archive problem (core catalog)
+```
+
+Safe by construction, the same for every caller:
+
+- a name that would land outside the destination (absolute, `..`, a drive letter, backslashes) is never written —
+  `entries` reports it as skipped, `extractTo` lists it in `skipped`;
+- archives that would unpack past 4 GB, or squeeze a large entry more than 1000:1 (zip bombs), are refused before a
+  byte is written; an entry that inflates past its declared size stops there; every entry's CRC-32 is checked;
+- password-protected entries are reported (`encrypted`), never written as garbage;
+- `extractTo` never overwrites unless asked (`x (2).txt`), `compressTo` never replaces an existing archive.
+
+Errors are `ZipError` with a `code`: `not-zip`, `corrupt`, `encrypted`, `unsupported`, `bomb`, `too-large`,
+`too-many`, `bad-name`, `not-found`, `aborted`. ZIP64 archives are read; written archives stay under 4 GB.
+File Commander's "Compress to ZIP" and "Extract here", Archive Manager, DOS Importer (`.jsdos`) and ANIMA's game
+forge (`.love`) all use it. Tests: `tests/nucleo-zip.test.mjs` (archives from Python's `zipfile`, zlib at every
+level, hostile archives, the four edition models).

@@ -14,6 +14,9 @@ edition — and it will drift from the others.
 |---|---|---|---|
 | Files on the device: read, write, list, move, copy | `import fs from '/nucleo-fs.js'` | `NucleoApp.files` (the user picks) and `NucleoApp.files.app` (the app's own folder) | [files.md](files.md) |
 | Let the user open or save a file (device or this computer/phone) | `{type:'os-file-dialog'}` (path back) | `NucleoApp.files.open/save` | [files.md](files.md) |
+| Which app opens a file, "Open with" | `os.openFile` / `os.openWith` / `os.handlers`, and `handles.extensions` in the manifest | `handles.extensions` in the manifest (the OS opens your files with you) | [files.md](files.md) |
+| ZIP archives: list, extract, create (safe against zip-slip and bombs) | `import zip from '/nucleo-zip.js'` | — | [files.md](files.md) |
+| Context menus (submenus, keyboard, touch) | `import menu from '/nucleo-menu.js'` | — | [shell-services.md](shell-services.md) |
 | Theme, device status, open an app or a file, window title, dialogs, toasts, clipboard | `import os from '/nucleo-shell.js'` | `NucleoApp.onTheme`, `NucleoApp.caps` | [shell-services.md](shell-services.md) |
 | Strings in five languages | `import I18N from '/nucleo-i18n.js'` | `NucleoApp.t` | [sandboxed-apps.md](sandboxed-apps.md) |
 | Does this device have X (mic, joypad, IR, terminal…)? | `import Caps from '/nucleo-caps.js'` | `NucleoApp.caps.has` | [capabilities.md](capabilities.md) |

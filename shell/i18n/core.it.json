@@ -160,5 +160,17 @@
   "lai_still": "Ancora rifiutato. Hai riavviato {server} dopo la modifica?",
   "lai_down": "{server} non risponde: è acceso?",
   "lai_hint": "{server} è acceso su questo computer ma rifiuta NucleoOS.",
-  "lai_how": "Come autorizzarlo"
+  "lai_how": "Come autorizzarlo",
+  "zip_err_not_zip": "Non è un archivio ZIP.",
+  "zip_err_corrupt": "L'archivio è danneggiato.",
+  "zip_err_encrypted": "L'archivio è protetto da password: non si può aprire qui.",
+  "zip_err_unsupported": "L'archivio usa una compressione non supportata.",
+  "zip_err_bomb": "L'archivio è sospetto (si espanderebbe in modo anomalo) ed è stato rifiutato.",
+  "zip_err_too_large": "L'archivio è troppo grande per essere estratto qui.",
+  "zip_err_too_many": "L'archivio contiene troppi elementi.",
+  "zip_err_bad_name": "Un nome nell'archivio non è valido.",
+  "zip_err_not_found": "File non trovato nell'archivio.",
+  "zip_err_exists": "Esiste già un file con questo nome.",
+  "zip_err_aborted": "Operazione annullata.",
+  "zip_skipped": "{count} elementi saltati (nomi non sicuri o cifrati)."
 }

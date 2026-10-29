@@ -48,6 +48,7 @@ export function createOs(env = globalThis) {
     const d = e.data;
     if (!d || typeof d !== 'object') return;
     if (d.type === 'os-ask-result' && pending.has(d.id)) { const r = pending.get(d.id); pending.delete(d.id); r(d.value); return; }
+    if (d.type === 'os-handlers-result' && pending.has(d.id)) { const r = pending.get(d.id); pending.delete(d.id); r(Array.isArray(d.list) ? d.list : []); return; }
     if (d.type === 'clipboard-data' && pending.has('clip')) { const r = pending.get('clip'); pending.delete('clip'); r(d.item || null); return; }
     if (d.type === 'nucleo.broker.event' && d.event === 'theme' && d.theme) { emitTheme(); return; }
     if (d.type === 'set-theme') { emitTheme(); return; }
@@ -141,7 +142,20 @@ export function createOs(env = globalThis) {
       if (!inShell) { location.href = '/apps/' + encodeURIComponent(id) + '/' + (a ? '?' + query(a) : ''); return; }
       toParent({ type: 'open-app', id, query: query(a), ...(opts.reload ? { reload: true } : {}) });
     },
-    openFile(path) { if (inShell) toParent({ type: 'open-file', path }); },
+    // openFile(path, { with: appId }): with its default app, or with that one (an app the type allows).
+    openFile(path, opts = {}) { if (inShell) toParent({ type: 'open-file', path, ...(opts.with ? { with: String(opts.with) } : {}) }); },
+    // The OS "Open with" sheet for this file: the user picks, and may make it the default for the type.
+    openWith(path) { if (inShell) toParent({ type: 'open-file', path, choose: true }); },
+    // The apps that open this file, default first: [{ id, name, icon, store, isDefault }] (an app's own "Open with" ▸).
+    handlers(path) {
+      if (!inShell) return Promise.resolve([]);
+      const id = 'oh' + (++seq) + '.' + Date.now().toString(36);
+      return new Promise((resolve) => {
+        pending.set(id, resolve);
+        toParent({ type: 'os-handlers', id, path: String(path) });
+        setTimeout(() => { if (pending.get(id) === resolve) { pending.delete(id); resolve([]); } }, 4000);
+      });
+    },
     setTitle(title) { if (inShell) toParent({ type: 'set-window-title', title: String(title || '') }); else document.title = String(title || ''); },
     close() { if (inShell) toParent({ type: 'close-window' }); else window.close(); },
     toast(text, opts = {}) {

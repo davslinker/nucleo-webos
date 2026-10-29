@@ -204,7 +204,28 @@ def app_catalog(apps):
         if len(d) > 140:
             d = re.sub(r"[,;:—–-]+$", "", d[:d.rfind(" ", 0, 139)]) + "…"
         out[app] = {"name": m.get("name") or app, "category": m.get("category") or "", "description": d}
+        # The file types the app declares it opens (manifest handles.extensions): the shell builds "Open with"
+        # and the defaults for types nobody else claims from this (shell/nucleo-assoc.js).
+        opens = handled_extensions(m)
+        if opens:
+            out[app]["opens"] = opens
+            out[app]["role"] = (m.get("handles") or {}).get("role") or "viewer"
     return (json.dumps({"generated": "tools/build.py", "apps": out}, indent=1, ensure_ascii=False) + "\n").encode("utf-8")
+
+
+EXT_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,15}$")
+
+
+def handled_extensions(m):
+    """An app manifest's handles.extensions: lower-case, de-duplicated, well-formed only, at most 64."""
+    h = m.get("handles") if isinstance(m.get("handles"), dict) else {}
+    exts = h.get("extensions") if isinstance(h.get("extensions"), list) else []
+    out = []
+    for e in exts:
+        e = str(e).strip().lower().lstrip(".")
+        if EXT_RE.match(e) and e not in out:
+            out.append(e)
+    return out[:64]
 
 
 def icon_bundle(src, apps):
