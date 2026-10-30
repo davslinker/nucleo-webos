@@ -97,3 +97,8 @@ le correzioni alla web OS si fanno **qui**, mai nelle copie dei prodotti.
   Le pagine dei comandi del Terminale (68, prima del Cardputer) stanno in `docs/user/commands/`, neutre per ogni
   dispositivo, con la capacità del `CAP_OF` del Terminale e `unless: [pty]`; Guida e `man` leggono solo da lì
   (`man` ripiega su `/system/registry/manual`). Tolta la copia del Cardputer da Handheld (e quindi dal Web).
+- Le app della persona (30/10/2026, core livello 4): "scrivi un'app che…" in ANIMA → `shell/nucleo-myapps.js` (richiesta in
+  5 lingue, prompt corto per modelli piccoli, revisione, installazione in `/data/my-apps` con l'indice per ultimo, versioni
+  solo in su, rimozione nel Cestino) e `shell/local-app.html` (frame senza origine, CSP senza rete, metodo `app.doc` del
+  broker). Progetto e limiti: `docs/myapps.md`; test `tests/myapps.test.mjs`, `tests/browser/myapps.html`. NucleoOS-Web:
+  stessa colla nel fork di ANIMA, la pagina servita con la variante `app-locale` (`tools/intestazioni.py`).

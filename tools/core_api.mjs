@@ -12,7 +12,7 @@ import { join } from 'node:path';
 
 const ROOT = join(import.meta.dirname, '..');
 export const MODULES = ['nucleo-fs', 'nucleo-shell', 'nucleo-i18n', 'nucleo-caps', 'nucleo-menu', 'nucleo-zip', 'nucleo-pack',
-  'nucleo-user', 'nucleo-archive', 'nucleo-version'];
+  'nucleo-user', 'nucleo-archive', 'nucleo-version', 'nucleo-myapps'];
 const REGISTRY = join(ROOT, 'contract', 'core-api.json');
 
 // Fakes just good enough for the modules that build their default instance from a window.

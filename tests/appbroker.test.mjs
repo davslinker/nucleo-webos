@@ -77,7 +77,7 @@ test('a forged app id cannot widen the root', () => {
 test('the method vocabulary is a closed set, gated by declaration', () => {
   assert.deepEqual(METHODS, ['fs.read', 'fs.write', 'fs.list', 'notify', 'sys.info', 'sys.status', 'ai.ask', 'ai.complete',
     'app.i18n', 'kv.get', 'kv.set', 'kv.remove', 'kv.all', 'sys.caps', 'file.save', 'file.open', 'file.launch', 'file.write',
-    'appfs.read', 'appfs.write', 'appfs.list', 'appfs.remove']);
+    'appfs.read', 'appfs.write', 'appfs.list', 'appfs.remove', 'app.doc']);
   assert.equal(methodAllowed('fs.read', APP), true);
   assert.equal(methodAllowed('notify', APP), false, 'notify needs system.notify');
   assert.equal(methodAllowed('notify', ['system.notify']), true);

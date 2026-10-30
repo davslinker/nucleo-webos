@@ -11,6 +11,7 @@ The rules that keep it that way: **[architecture.md](architecture.md)**.
 | [files.md](files.md) | `/nucleo-fs.js` and `NucleoApp.files`: atomic writes, space checks, the Open/Save sheet, handles, an app's own folder |
 | [shell-services.md](shell-services.md) | `/nucleo-shell.js`: theme, device status, opening apps and files, dialogs, toasts, clipboard — and what comes next |
 | [sandboxed-apps.md](sandboxed-apps.md) | store apps without an origin: `/nucleo-app.js`, the broker's methods and limits |
+| [myapps.md](myapps.md) | the person's own apps: "write me an app" in ANIMA, the review, the install in their folder, how such an app runs |
 | [capabilities.md](capabilities.md) | GENERATED: the capability vocabulary and which edition has what |
 | [user/README.md](user/README.md) | the user manual the Help app shows: written here in five languages, filtered by what the device can do |
 

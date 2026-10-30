@@ -1,0 +1,92 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My apps: running</title>
+<style>
+  body { font: 14px system-ui, sans-serif; margin: 12px; background: #0b1020; color: #e8eefc; }
+  iframe { width: 100%; height: 220px; border: 1px solid #33477a; border-radius: 8px; background: #0e1830; margin-bottom: 8px; }
+  pre { background: #16223f; padding: 8px; border-radius: 6px; white-space: pre-wrap; }
+  .ok { color: #7ee2a8; } .bad { color: #ff8a8a; }
+</style>
+</head>
+<body>
+<!-- The person's own apps (shell/nucleo-myapps.js, docs/myapps.md) in a real browser, with the shell's broker and the
+     shell's /local-app.html, over this server's /api/fs:
+       1. the built-in hello world, installed through install() as ANIMA does, shows its text in the OS language;
+       2. a page that SLIPPED PAST the review (written straight to its folder) still meets the frame's walls: no origin,
+          no storage, no /api, no network, no image from the device, no parent; only NucleoApp works.
+     Open http://127.0.0.1:8791/myapps.html (python tests/browser/serve.py); the title says PASS or what failed. -->
+<iframe id="hello" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+<iframe id="probe" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+<pre id="log"></pre>
+<script type="module">
+  import { createBroker, brokerToken, withToken } from '/appbroker.js';
+  import fs from '/nucleo-fs.js';
+  import { createMyApps, template, record, DIR } from '/nucleo-myapps.js';
+  const log = (cls, s) => { const d = document.createElement('div'); d.className = cls; d.textContent = s; document.getElementById('log').appendChild(d); };
+  const M = createMyApps({ fs });
+  const fail = [];
+  const check = (name, ok, got) => { log(ok ? 'ok' : 'bad', (ok ? '✓ ' : '✗ ') + name + (ok ? '' : ' — got ' + JSON.stringify(got))); if (!ok) fail.push(name); };
+
+  // clean slate on this test SD
+  for (const id of ['my.hello-world', 'my.probe']) await M.remove(id).catch(() => {});
+  const hello = await M.install(template('scrivi un\'app che stampa «Ciao Ada»'));
+  const probePage = `<!doctype html><html><head><title>probe</title></head><body><p id="t" data-i18n="text">x</p><script>
+(async () => {
+  const o = { origin: self.origin, token: /nucleo-broker/.test(location.href) };
+  try { localStorage.setItem('x', '1'); o.ls = 'open'; } catch (e) { o.ls = 'blocked'; }
+  try { o.cookie = document.cookie ? 'open' : 'empty'; } catch (e) { o.cookie = 'blocked'; }
+  try { await fetch('/api/fs/list?path=/data'); o.api = 'open'; } catch (e) { o.api = 'blocked'; }
+  try { await fetch('https://example.org/'); o.net = 'open'; } catch (e) { o.net = 'blocked'; }
+  o.img = await new Promise((r) => { const i = new Image(); i.onload = () => r('open'); i.onerror = () => r('blocked'); i.src = '/icon.png?' + Date.now(); });
+  try { o.parent = parent.document ? 'open' : 'none'; } catch (e) { o.parent = 'blocked'; }
+  await NucleoApp.ready;
+  o.painted = document.getElementById('t').textContent;
+  o.t = NucleoApp.t('text');
+  await NucleoApp.kv.set('probe', o);
+})();
+<\/script></body></html>`;
+  const probe = await M.install(Object.assign(template('«probe»'), { name: 'Probe', names: { en: 'Probe' } }), { id: 'my.probe' });
+  await fs.write(DIR + '/my.probe/www/index.html', probePage);              // what the review would have refused
+
+  // the broker exactly as shell.js wires it: the frame and the token of its window
+  const frames = new Map();
+  const broker = createBroker({ fs, getLang: () => 'it', getTheme: () => ({ theme: 'dark', accent: '#4ea1ff', fontSize: '14px' }),
+    findApp: (src, e) => { for (const [f, app] of frames) if (f.contentWindow === src) return e && e.data && e.data.nb === f.dataset.nb ? app : null; return null; } });
+  window.addEventListener('message', broker);
+  for (const [el, id] of [['hello', hello.id], ['probe', probe.id]]) {
+    const f = document.getElementById(el);
+    const entry = (await M.list()).find((a) => a.id === id);
+    frames.set(f, record(entry, { route: '/local-app.html' }));
+    f.dataset.nb = brokerToken();
+    f.src = withToken('/local-app.html', f.dataset.nb);
+  }
+
+  // the probe reports through its own kv (the only door it has)
+  let got = null;
+  for (let i = 0; i < 60 && !got; i++) {
+    await new Promise((r) => setTimeout(r, 250));
+    const kv = await fs.readJSON('/data/apps/my.probe/kv.json', null).catch(() => null);
+    got = kv && kv.probe;
+  }
+  check('the probe ran and reached NucleoApp.kv', !!got, got);
+  if (got) {
+    check('no origin', got.origin === 'null', got.origin);
+    check('the broker token left the address', got.token === false, got.token);
+    check('no browser storage', got.ls === 'blocked', got.ls);
+    check('no cookie', got.cookie === 'blocked', got.cookie);
+    check('no /api', got.api === 'blocked', got.api);
+    check('no network', got.net === 'blocked', got.net);
+    check('no image from the device either (img-src data: blob:)', got.img === 'blocked', got.img);
+    check('no reach into the shell', got.parent === 'blocked', got.parent);
+    check('its strings, in the OS language, painted by NucleoApp', got.painted === 'probe' && got.t === 'probe', got);
+  }
+  const hasHello = await fs.readJSON(DIR + '/index.json', {}).then((j) => (j.apps || []).map((a) => a.id));
+  check('both apps in the index', hasHello.includes('my.hello-world') && hasHello.includes('my.probe'), hasHello);
+  window.__test = { fail, got };
+  document.title = fail.length ? 'FAIL: ' + fail.join('; ') : 'PASS';
+</script>
+</body>
+</html>

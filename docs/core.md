@@ -23,6 +23,7 @@ edition — and it will drift from the others.
 | Who is using it (accounts, role), on every edition | `import User from '/nucleo-user.js'` | — (a store app never learns who the person is) | [multiuser.md](multiuser.md) |
 | Behind a hosting server's sign-in: real lock (passkey), sign out that clears this browser (`host.session`) | `import Host from '/nucleo-host.js'` | — | the module header, [capabilities.md](capabilities.md) |
 | Which category an app belongs to (built-in, store, the person's choice) | `import { categoryOf, normalize } from '/app-categories.js'` | — (the store files it by its catalog line) | the module header |
+| Write, review, install, run and remove one of the person's own apps ("write me an app") | `import myapps from '/nucleo-myapps.js'` | — | [myapps.md](myapps.md) |
 | Small app settings and state | a JSON file through `fs` | `NucleoApp.kv` (64 KB) | [sandboxed-apps.md](sandboxed-apps.md) |
 | A route that needs pairing (401) | `/nucleo-pair.js` (`ensurePaired`, `pairedFetch`) | — (the broker is paired) | the module header |
 | The device's single microphone | `/micgate.js` | not yet | the module header |

@@ -39,3 +39,4 @@ those moves at its own pace, so each has its own number, written in exactly one 
 | 1 | — (2026-10-28, the editions' switch) | files (`nucleo-fs`), the OS around an app (`nucleo-shell`), five languages (`nucleo-i18n`), capabilities (`nucleo-caps`) |
 | 2 | — (2026-10-29) | accounts (`nucleo-user`), the encrypted cloud archive (`nucleo-archive`), the Recycle Bin in the file layer |
 | 3 | 1.0.0 | every archive format (`nucleo-pack`, `nucleo-zip`), the OS context menu (`nucleo-menu`), Open with, the version module, core levels as capabilities |
+| 4 | — (unreleased) | the person's own apps (`nucleo-myapps`, [myapps.md](myapps.md)): written on request, reviewed, installed in their folder, run without an origin |

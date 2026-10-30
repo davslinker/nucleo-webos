@@ -9,11 +9,17 @@ point here for the web OS. Format: newest first; an entry names the edition when
 - Opening Settings no longer switches the whole system to English on devices that keep the language outside the
   settings file (the Web edition, a Handheld after the setup wizard): Settings keeps the language in use.
 - Web edition: the encrypted cloud archive is back in File Commander's side panel.
+- **ANIMA writes apps**: "write me an app that…" (five languages) gives a small app written by the model you use (the
+  server's model too), or the basic Hello World when there is none. You see it with its code first; "Install and open"
+  puts it in your folder and in Start under its category, where it runs isolated (no network, none of your files);
+  "remove the app …" sends it to the Recycle Bin.
 
 ### For developers
 - `GET /api/archive/status` may answer `mode: "device"`: the device keeps the archive and serves `/r2` through its own
   `/api/fs`; the core then mounts no archive of its own (`shell/cloud-drive.js`, `tests/cloud-drive.test.mjs`).
 - Settings' default model has no language (`settings-merge.js`).
+- Core level 4: `nucleo-myapps.js` (the person's own apps: plan, prompt, parse, review, install, remove) and the page
+  that runs them, `local-app.html` (broker method `app.doc`); `/data/my-apps` joins `OS_PRIVATE` (docs/myapps.md).
 
 ## 1.0.0 — 2026-10-29
 

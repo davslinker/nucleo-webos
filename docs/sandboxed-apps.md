@@ -51,6 +51,7 @@ So such an app reaches the OS only through the shell's broker (`shell/appbroker.
 | `file.launch` | the file the user opened the app WITH (desktop, File Commander, Recent: `openFile` in the shell), `{name, data}` or `null` | only while the app's frame still shows that file; an app-supplied path is ignored |
 | `file.write` `{handle, data}` | "Save": rewrites the file a handle stands for (from `file.open`, `file.save` to the device or `file.launch`), no sheet | handles are per app and per shell session; another app's handle, or a path, is `bad handle`; 64 MB |
 | `appfs.read|write|list|remove` `{name, data}` | the app's own binary files in `/data/apps/<id>/files/` | flat names `[A-Za-z0-9][A-Za-z0-9._-]*`, 16 MB per file, 512 files, 64 MB in all |
+| `app.doc` `{bridge}` | the page of one of the person's own apps, for `/local-app.html` to write (`docs/myapps.md`) | only for a record the shell built from the person's index (`local`); `bridge` must be a path ending in `/nucleo-app.js` |
 
 ### Files, the same on every edition
 

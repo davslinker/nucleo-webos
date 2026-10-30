@@ -4,7 +4,7 @@
     python tests/browser/serve.py            then open http://127.0.0.1:8791/harness.html
 
 Layout, like a device: /<file> -> shell/<file>, /apps/<id>/<f> -> apps/<id>/www/<f> (manifest.json from
-apps/<id>/), /harness.html, /probe.html, /smoke.html, /pack.html -> tests/browser/,
+apps/<id>/), /harness.html, /probe.html, /smoke.html, /pack.html, /myapps.html -> tests/browser/,
 /fixtures/archives/* -> tests/fixtures/archives/. The file API keeps every path under /data in
 a temp folder and listens on 127.0.0.1 only. No CORS headers on purpose: a real device sends none.
 """
@@ -44,7 +44,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def static(self, path):
-        if path in ("/harness.html", "/probe.html", "/smoke.html", "/pack.html"):
+        if path in ("/harness.html", "/probe.html", "/smoke.html", "/pack.html", "/myapps.html"):
             f = HERE / path[1:]
         elif path.startswith("/fixtures/archives/") and ".." not in path:
             f = REPO / "tests" / path[1:]

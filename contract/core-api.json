@@ -230,6 +230,47 @@
      "isCoreCap"
     ]
    }
+  },
+  "4": {
+   "date": "2026-10-29",
+   "what": "The person's own apps (nucleo-myapps): a request to make an app, a model's page reviewed and installed in the person's private folder, run without an origin through /local-app.html (broker method app.doc), removed to the bin.",
+   "adds": {
+    "nucleo-myapps": [
+     "CATEGORIES",
+     "DIR",
+     "LANGS",
+     "PREFIX",
+     "compose",
+     "createMyApps",
+     "default.compose",
+     "default.describe",
+     "default.dir",
+     "default.doc",
+     "default.find",
+     "default.idFor",
+     "default.install",
+     "default.isMyApp",
+     "default.list",
+     "default.make",
+     "default.parse",
+     "default.plan",
+     "default.prompt",
+     "default.record",
+     "default.remove",
+     "default.review",
+     "default.strings",
+     "default.template",
+     "describe",
+     "idFor",
+     "isMyApp",
+     "parse",
+     "plan",
+     "prompt",
+     "record",
+     "review",
+     "template"
+    ]
+   }
   }
  }
 }
