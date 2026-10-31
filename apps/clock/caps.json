@@ -1,7 +1,8 @@
 {
   "requires": [],
   "uses": [
-    "time.set"
+    "time.set",
+    "time.zone"
   ],
-  "notes": "Detection: nucleo-caps.js (Caps.has). POST /api/time/set once, best effort, when the device clock is not synced and Caps.has('time.set'); failure only shows the 'waiting' state."
+  "notes": "Detection: nucleo-caps.js (Caps.has). POST /api/time/set once, best effort, when the device clock is not synced and Caps.has('time.set'); with time.zone the body also carries the browser's IANA zone (the device adopts it only while its user never chose one). Failure only shows the 'waiting' state."
 }

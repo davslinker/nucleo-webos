@@ -89,6 +89,34 @@ export async function runConformance({ base = '', fetchFn = fetch, cookie = '', 
     rec('required', 'GET /api/anima/caps', r.status === 200 && !!r.json, r.status);
   });
 
+  // 5b. the device clock zone (capability time.zone): GET /api/time, POST /api/time/zone. A device without it
+  // answers 404 (older firmware): that is a valid answer, the web OS then hides the picker.
+  await safe('time zone', async () => {
+    const has = caps ? caps.caps.includes('time.zone') : null;
+    const r = await call('GET', '/api/time');
+    if (r.status === 404 || has === false) { rec('warning', 'time.zone', false, 'not on this device (' + r.status + ')'); return; }
+    if (r.status === 401 || r.status === 403) { rec(paired ? 'required' : 'warning', 'GET /api/time', false, 'needs pairing'); return; }
+    const j = r.json || {};
+    const zones = Array.isArray(j.zones) ? j.zones : [];
+    const shape = r.status === 200 && Number.isFinite(j.time) && typeof j.synced === 'boolean' && typeof j.tz === 'string'
+      && typeof j.tz_user === 'boolean' && Number.isInteger(j.tz_offset) && zones.length > 0
+      && zones.every((z) => z && typeof z.id === 'string' && typeof z.label === 'string');
+    rec('required', 'GET /api/time shape', shape, r.status + ' ' + r.text.slice(0, 120));
+    rec('required', 'the current zone is one of the listed zones', zones.some((z) => z.id === j.tz), j.tz);
+    if (readOnly) { rec('warning', 'POST /api/time/zone', false, 'skipped (--read-only)'); return; }
+    const bad = await call('POST', '/api/time/zone', JSON.stringify({ tz: 'Mars/Olympus' }));
+    rec('required', 'an unknown zone is refused (400), not guessed', bad.status === 400, bad.status);
+    const other = zones.find((z) => z.id !== j.tz);
+    if (!other) return;
+    // Setting a zone marks it as the user's choice: the original zone is put back, the choice flag stays set.
+    const set = await call('POST', '/api/time/zone', JSON.stringify({ tz: other.id }));
+    const now = (await call('GET', '/api/time')).json || {};
+    rec('required', 'POST /api/time/zone applies the zone', set.status === 200 && set.json && set.json.ok === true && now.tz === other.id && now.tz_user === true,
+      set.status + ' ' + (now.tz || ''));
+    rec('required', 'the instant does not move with the zone', Math.abs((now.time || 0) - j.time) < 120, (now.time || 0) - j.time);
+    await call('POST', '/api/time/zone', JSON.stringify({ tz: j.tz }));
+  });
+
   // 6. the file API, inside a throw-away folder
   if (readOnly) rec('warning', 'file API', false, 'skipped (--read-only)');
   else await safe('file API', async () => {

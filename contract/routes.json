@@ -185,7 +185,13 @@
    "/api/status": [
     "GET"
    ],
+   "/api/time": [
+    "GET"
+   ],
    "/api/time/set": [
+    "POST"
+   ],
+   "/api/time/zone": [
     "POST"
    ],
    "/api/transcribe": [
@@ -1637,10 +1643,16 @@
    "settings",
    "shell"
   ],
+  "/api/time": [
+   "settings"
+  ],
   "/api/time/set": [
    "clock",
    "shell",
    "terminal"
+  ],
+  "/api/time/zone": [
+   "settings"
   ],
   "/api/transcribe": [
    "recorder"

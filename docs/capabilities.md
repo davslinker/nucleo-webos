@@ -75,6 +75,7 @@ The edition columns show the newest firmware; older releases are in `shell/caps-
 | `settings.boot` | settings the firmware applies at boot (brightness, volume, connectivity, IPv6, identity) | (cardputer only) | x |  |  |  | - | settings |
 | `store.native` | the edition's native store | `/api/store/list` |  | x |  |  | - | store |
 | `time.set` | set the clock | `/api/time/set` | x | x | x |  | - | clock, terminal |
+| `time.zone` | choose the device time zone (GET /api/time lists the zones, POST /api/time/zone picks one; /api/time/set takes the browser's zone) | `/api/time/zone` | x |  |  |  | - | clock, settings |
 | `usbnet` | internet from the PC over USB | `/api/usbnet/state` |  | x |  |  | - | - |
 | `users.multi` | accounts with an administrator: each signed-in user has their own /data and settings, routes are allowed by role (contract/roles.json, docs/multiuser.md) | `/api/users` |  |  |  |  | - | - |
 | `users.quota` | a disk quota per user: a write that would go over it answers 507 (no-space) | ( only) |  |  |  |  | - | - |

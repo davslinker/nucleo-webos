@@ -573,5 +573,11 @@
   "srvNoKeys": "Aucune clé de fournisseur sur le serveur : l'administrateur les ajoute.",
   "srvNone": "Aucun modèle du serveur disponible pour l'instant : {why}",
   "srvSaved": "ANIMA utilisera {name}.",
-  "srvErr": "Impossible de lire les modèles du serveur."
+  "srvErr": "Impossible de lire les modèles du serveur.",
+  "clockZoneTitle": "Heure et fuseau horaire",
+  "clockZoneUse": "Utiliser celui-ci",
+  "clockZoneHint": "L'appareil affiche l'heure dans ce fuseau, dans chaque app et après chaque redémarrage. Seule l'heure affichée change : l'horloge reste exacte.",
+  "clockZoneNow": "Heure sur l'appareil : {time} ({offset}).",
+  "clockZoneDefault": "Fuseau par défaut, jamais choisi.",
+  "clockZoneBrowser": "Votre navigateur est sur {zone}."
 }

@@ -362,6 +362,12 @@
         "/api/time/set"
       ]
     },
+    "time.zone": {
+      "what": "choose the device time zone (GET /api/time lists the zones, POST /api/time/zone picks one; /api/time/set takes the browser's zone)",
+      "markers": [
+        "/api/time/zone"
+      ]
+    },
     "usbnet": {
       "what": "internet from the PC over USB",
       "markers": [

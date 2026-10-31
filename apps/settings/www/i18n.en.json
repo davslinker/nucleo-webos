@@ -573,5 +573,11 @@
   "srvNoKeys": "No provider keys on the server: the administrator adds them.",
   "srvNone": "No server model available right now: {why}",
   "srvSaved": "ANIMA will use {name}.",
-  "srvErr": "Cannot read the server's models."
+  "srvErr": "Cannot read the server's models.",
+  "clockZoneTitle": "Time and time zone",
+  "clockZoneUse": "Use this",
+  "clockZoneHint": "The device shows the time in this zone, in every app and after every restart. Only the displayed time changes: the clock stays exact.",
+  "clockZoneNow": "Time on the device: {time} ({offset}).",
+  "clockZoneDefault": "Default zone, never chosen.",
+  "clockZoneBrowser": "Your browser is on {zone}."
 }

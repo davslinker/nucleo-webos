@@ -573,5 +573,11 @@
   "srvNoKeys": "Nessuna chiave dei fornitori sul server: le aggiunge l'amministratore.",
   "srvNone": "Nessun modello del server disponibile adesso: {why}",
   "srvSaved": "ANIMA userà {name}.",
-  "srvErr": "Non riesco a leggere i modelli del server."
+  "srvErr": "Non riesco a leggere i modelli del server.",
+  "clockZoneTitle": "Ora e fuso orario",
+  "clockZoneUse": "Usa questo",
+  "clockZoneHint": "Il dispositivo mostra l'ora in questo fuso, in ogni app e dopo ogni riavvio. Cambia solo l'ora mostrata: l'orologio resta esatto.",
+  "clockZoneNow": "Ora sul dispositivo: {time} ({offset}).",
+  "clockZoneDefault": "Fuso predefinito, mai scelto.",
+  "clockZoneBrowser": "Il tuo browser è su {zone}."
 }

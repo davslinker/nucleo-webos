@@ -163,6 +163,8 @@
     "POST /api/usb/eject": "admin",
     "POST /api/storage/eject": "admin",
     "POST /api/time/set": "admin",
+    "GET /api/time": "user",
+    "POST /api/time/zone": "admin",
     "GET /api/proxy": "admin",
 
     "/api/pty*": "admin",
