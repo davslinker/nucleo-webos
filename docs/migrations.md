@@ -75,6 +75,8 @@ What the shell and apps keep, and where the editions differed before the merge. 
 | OS language | localStorage `anima.lang`; device `/api/lang` (CP: settings.json, HH: `system/lang` file, Web: IndexedDB kv) | empty key: HH/P4 used `navigator.language`, then `it`; the shared engine uses `en` | partly by `settings-language` (see open points) |
 | Theme cache, wallpaper caches, brightness, eco, notifications, onboarding, update, fs index, caps | localStorage `nucleo.*` (e.g. `nucleo.theme.cache`, `nucleo.notify.*`, `nucleo.fsindex.v1`, `nucleo.update.*`) | same names; P4 cached the wallpaper as a raw string | shell.js tolerates the string |
 | AI keys | `/data/anima/teacher.json` (vault); old `groq.key`/`groq.base` in localStorage | no | `adoptBrowserKey` (ai.js) |
+| AI effort (Claude) | `teacher.json` top-level `effort` (the active one, what the firmware reads) and `keys.<provider>.effort`; optional, absent = `medium`. Fields the shell does not know are written back untouched (`_extra`), the file is refused past 4096 bytes | no (new, optional) | none needed (`buildTeacherDoc`, `tests/suite/ai-effort.test.mjs`) |
+| ANIMA model picker | `session.pick` per conversation, localStorage `anima.pick` the default | no (new) | `pickValid` drops anything malformed (model-pick.js) |
 | ANIMA mode | localStorage `anima.mode` | HH values off/on/local/edge/only | `LEGACY` map (anima-mode.js) |
 | Browser app settings | localStorage | CP/P4 `aegis_browser_settings`, HH `nucleo_browser_settings` | `browser-settings-hh-key` |
 | Scoreboard | localStorage `scoreboard.v1` (≤1.0.2), `/data/apps/scoreboard/kv.json` (1.1.0) | format moved, not per edition | `scoreboard-kv` |

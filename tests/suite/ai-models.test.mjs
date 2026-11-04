@@ -129,7 +129,7 @@ test('a FORMER factory default follows its family forward; a model the user pick
   mockFetch(['claude-sonnet-4-6', 'claude-haiku-4-5'], () => ok('x'));
   assert.equal(await AI.resolveModel(anth('claude-sonnet-4-6')), 'claude-sonnet-4-6', 'no newer one served: stays');
   assert.equal(AI.PROVIDERS.anthropic.def, 'claude-sonnet-5-5');
-  assert.deepEqual(AI.TIERS.anthropic, { max: 'claude-opus-5-5', mid: 'claude-sonnet-5-5', fast: 'claude-haiku-4-5' });
+  assert.deepEqual(AI.TIERS.anthropic, { max: 'claude-opus-5-5', mid: 'claude-sonnet-5-5', fast: 'claude-haiku-5-5' });
 });
 
 test('a Groq free-tier limit is a wait, not a spent credit (its text links to billing)', () => {
