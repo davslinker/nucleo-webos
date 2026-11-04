@@ -33,5 +33,11 @@
   "synopsis": "ir db | send <proto> <addr> <cmd> [rep] | raw <us,…> | tvbgone start|stop|status",
   "description": "db gibt den GPIO, die von diesem Build kodierten Protokolle und die Größe der TV-B-Gone-Tabelle aus, damit man sieht, was möglich ist, bevor man etwas sendet. send überträgt einen dekodierten Code, raw überträgt eine Timing-Liste.",
   "details": "NAME\n  ir - Die Infrarot-LED ansteuern\n\nÜBERSICHT\n  ir db | send <proto> <addr> <cmd> [rep] | raw <us,…> | tvbgone start|stop|status\n\nBESCHREIBUNG\n  db gibt den GPIO, die von diesem Build kodierten Protokolle und die Größe der TV-B-Gone-Tabelle aus, damit man sieht, was möglich ist, bevor man etwas sendet. send überträgt einen dekodierten Code, raw überträgt eine Timing-Liste.\n\nOPTIONEN\n  db\n    Die Fähigkeiten anzeigen (die Vorgabe).\n  send <proto> <addr> <cmd> [rep]\n    Einen Code senden.\n  raw <us,…>\n    Rohe Mikrosekunden-Timings senden.\n  tvbgone start|stop|status\n    Den TV-B-Gone-Durchlauf ausführen.\n\nGERÄTEKOSTEN\n  Je eine Anfrage.\n\nANMERKUNGEN\n  Benötigt die Berechtigung device.ir. Der Störsender ist hier bewusst nicht verfügbar: Er flutet das Band aus einem Hintergrund-Task ohne Probelauf, deshalb bleibt er in der App IR Remote, wo ein sichtbarer Knopf ihn stoppen kann.\n\nSIEHE AUCH\n  display(1), link(1)\n\nBEISPIELE\n  ir db\n  ir send nec 4 8\n  ir tvbgone status"
+ },
+ "zh": {
+  "title": "ir - 控制红外 LED",
+  "synopsis": "ir db | send <proto> <addr> <cmd> [rep] | raw <us,…> | tvbgone start|stop|status",
+  "description": "db 输出 GPIO、此版本能编码的协议以及 TV-B-Gone 表的大小，让你在发送任何内容之前先了解能做什么。send 发送一个已解码的代码，raw 发送一组时序。",
+  "details": "名称\n  ir - 控制红外 LED\n\n用法\n  ir db | send <proto> <addr> <cmd> [rep] | raw <us,…> | tvbgone start|stop|status\n\n说明\n  db 输出 GPIO、此版本能编码的协议以及 TV-B-Gone 表的大小，让你在发送任何内容之前先了解能做什么。send 发送一个已解码的代码，raw 发送一组时序。\n\n选项\n  db\n    显示功能（默认）。\n  send <proto> <addr> <cmd> [rep]\n    发送一个代码。\n  raw <us,…>\n    发送以微秒为单位的原始时序。\n  tvbgone start|stop|status\n    运行 TV-B-Gone 扫描。\n\n设备开销\n  每项一个请求。\n\n注意\n  需要 device.ir 权限。这里刻意没有提供干扰器：它会从后台任务中占满整个频段，而且无法先试运行，所以它只留在「红外遥控器」应用中，那里有一个看得见的按钮可以停止它。\n\n另请参阅\n  display(1), link(1)\n\n示例\n  ir db\n  ir send nec 4 8\n  ir tvbgone status"
  }
 }

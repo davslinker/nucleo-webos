@@ -30,5 +30,11 @@
   "synopsis": "cd [path]",
   "description": "Das aktuelle Arbeitsverzeichnis der Terminal-Sitzung wechseln.",
   "details": "NAME\n  cd - Arbeitsverzeichnis wechseln.\n\nÜBERSICHT\n  cd [path]\n\nBESCHREIBUNG\n  Ändert den aktiven Kontextpfad (CWD) des Terminals. Wird kein Pfad angegeben, wird auf die Systemwurzel '/' zurückgegriffen.\n  Um die Integrität des Dateisystems zu gewährleisten, führt der Client vor dem Pfadwechsel eine Probelauf-Prüfung über '/api/fs/list' auf dem Zielordner aus. Gibt die Prüfung 404 zurück, wird die Pfadaktualisierung abgebrochen.\n\nOPTIONEN\n  [path]\n    Der Zielordnerpfad (z. B. '..', '/data', 'Pictures').\n\nSYSTEMARCHITEKTUR\n  Aktualisiert die lokalen Browser-Variablen 'cwd' und 'envVars.CWD'. Relative Pfade werden normalisiert, um '.' zu entfernen und '..'-Segmente aufzulösen, bevor die Sicherheitsprüfung ausgeführt wird.\n\nEXIT-CODES\n  0\n    Erfolg. Verzeichnis existiert und aktiver Pfad aktualisiert.\n  1\n    Zielverzeichnis existiert nicht (Probelauf-Prüfung fehlgeschlagen).\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  ls(1), pwd(1)\n\nERWEITERTE BEISPIELE\n  cd /data         # Betritt /data\n  cd ..            # Geht eine Verzeichnisebene nach oben\n  cd               # Setzt das Arbeitsverzeichnis auf die Wurzel / zurück"
+ },
+ "zh": {
+  "title": "cd - 更改工作目录",
+  "synopsis": "cd [path]",
+  "description": "更改终端会话的当前工作目录。",
+  "details": "名称\n  cd - 更改工作目录。\n\n用法\n  cd [path]\n\n说明\n  更改终端当前使用的路径（CWD）。未提供路径时，回到系统根目录 '/'。\n  为保证文件系统的完整性，客户端在切换路径之前，会先通过 '/api/fs/list' 对目标文件夹做一次预检。如果预检返回 404，则放弃更改路径。\n\n选项\n  [path]\n    目标文件夹的路径（例如 '..'、'/data'、'Pictures'）。\n\n架构与底层\n  更新浏览器的本地变量 'cwd' 和 'envVars.CWD'。在执行安全检查之前，相对路径会先被规范化：去掉 '.'，并解析 '..'。\n\n返回码\n  0\n    成功。目录存在，当前路径已更新。\n  1\n    目标目录不存在（预检失败）。\n\n遵循标准\n  与 POSIX 兼容的 NucleoOS 扩展。\n\n作者\n  NucleoOS Core Devs.\n\n另请参阅\n  ls(1), pwd(1)\n\n进阶示例\n  cd /data         # 进入 /data\n  cd ..            # 返回上一级目录\n  cd               # 将工作目录重置为根目录 /"
  }
 }

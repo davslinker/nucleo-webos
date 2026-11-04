@@ -33,5 +33,11 @@
   "synopsis": "verify <key> <asserted> [--kind fact|numeric] [-l it|en]",
   "description": "Fragt ANIMA, ob ein behaupteter Wert für einen Schlüssel bestätigt, widerlegt oder unbekannt ist, und gibt die verwendeten Belege aus.",
   "details": "NAME\n  verify - Fundierte Faktenprüfung gegen das Wissen auf dem Gerät\n\nÜBERSICHT\n  verify <key> <asserted> [--kind fact|numeric] [-l it|en]\n\nBESCHREIBUNG\n  Fragt ANIMA, ob ein behaupteter Wert für einen Schlüssel bestätigt, widerlegt oder unbekannt ist, und gibt die verwendeten Belege aus. Urteil und Belege erscheinen in einer Zeile, getrennt durch einen Tabulator. Das letzte Wort ist der behauptete Wert; alle Wörter davor bilden den Schlüssel.\n\nOPTIONEN\n  <key>\n    Wonach gefragt wird, z. B. \"capital of france\".\n  <asserted>\n    Der zu prüfende Wert.\n  --kind\n    fact oder numeric.\n  -l\n    Antwortsprache (it oder en).\n\nGERÄTEKOSTEN\n  Ein GET /api/anima/verify.\n\nANMERKUNGEN\n  Funktioniert auf Geräten mit ANIMA an Bord. Auf den anderen meldet der Befehl das als Warnung, nicht als Fehler: \"not available on this device\" oder \"not available on this build\", wenn die Route mit 404 antwortet.\n\nSIEHE AUCH\n  anima(1), diag(1)\n\nBEISPIELE\n  verify \"capital of france\" Lyon"
+ },
+ "zh": {
+  "title": "verify - 依据设备内的知识核查事实",
+  "synopsis": "verify <key> <asserted> [--kind fact|numeric] [-l it|en]",
+  "description": "询问 ANIMA：某个键的断言值是得到证实、被否定还是未知，并输出它所用的依据。",
+  "details": "名称\n  verify - 依据设备内的知识核查事实\n\n用法\n  verify <key> <asserted> [--kind fact|numeric] [-l it|en]\n\n说明\n  询问 ANIMA：某个键的断言值是得到证实、被否定还是未知，并输出它所用的依据。结论和依据输出在同一行，以制表符分隔。最后一个词是断言值，前面所有的词组成键。\n\n选项\n  <key>\n    要询问的对象，例如 \"capital of france\"。\n  <asserted>\n    要核查的值。\n  --kind\n    fact 或 numeric。\n  -l\n    回答的语言（it 或 en）。\n\n设备开销\n  一次 GET /api/anima/verify。\n\n注意\n  适用于内置 ANIMA 的设备。在其他设备上，命令会以警告而不是错误的形式说明：\"not available on this device\"；路由返回 404 时则为 \"not available on this build\"。\n\n另请参阅\n  anima(1), diag(1)\n\n示例\n  verify \"capital of france\" Lyon"
  }
 }

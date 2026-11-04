@@ -30,5 +30,11 @@
   "synopsis": "sort [-r] [-n] [-u] [-k N]",
   "description": "Ordnet die Zeilen um, die aus einer Pipe eintreffen.",
   "details": "NAME\n  sort - Standardeingabe sortieren\n\nÜBERSICHT\n  sort [-r] [-n] [-u] [-k N]\n\nBESCHREIBUNG\n  Ordnet die Zeilen um, die aus einer Pipe eintreffen.\n\nOPTIONEN\n  -r\n    Die Reihenfolge umkehren.\n  -n\n    Numerisch vergleichen.\n  -u\n    Benachbarte Duplikate verwerfen.\n  -k N\n    Nach dem N-ten durch Leerzeichen getrennten Feld sortieren.\n\nGERÄTEKOSTEN\n  Keine. Vollständig browserseitig.\n\nSIEHE AUCH\n  uniq(1), cut(1), du(1)\n\nBEISPIELE\n  du /data | sort -n -r\n  dmesg | sort -u"
+ },
+ "zh": {
+  "title": "sort - 对标准输入排序",
+  "synopsis": "sort [-r] [-n] [-u] [-k N]",
+  "description": "对来自管道的各行重新排序。",
+  "details": "名称\n  sort - 对标准输入排序\n\n用法\n  sort [-r] [-n] [-u] [-k N]\n\n说明\n  对来自管道的各行重新排序。\n\n选项\n  -r\n    倒序排列。\n  -n\n    按数值比较。\n  -u\n    去掉相邻的重复行。\n  -k N\n    按第 N 个以空白分隔的字段排序。\n\n设备开销\n  无。完全在浏览器端运行。\n\n另请参阅\n  uniq(1), cut(1), du(1)\n\n示例\n  du /data | sort -n -r\n  dmesg | sort -u"
  }
 }

@@ -30,5 +30,11 @@
   "synopsis": "watch [-n seconds] [-c count] <command>",
   "description": "Führt einen Befehl wiederholt aus und zeichnet seine Ausgabe über den vorigen Tick neu, statt den Bildschirm zu scrollen. Es ist das Fragmentierungsmikroskop: watch -n5 heap.",
   "details": "NAME\n  watch - Einen Befehl alle paar Sekunden an Ort und Stelle neu ausführen\n\nÜBERSICHT\n  watch [-n seconds] [-c count] <command>\n\nBESCHREIBUNG\n  Führt einen Befehl wiederholt aus und zeichnet seine Ausgabe über den vorigen Tick neu, statt den Bildschirm zu scrollen. Es ist das Fragmentierungsmikroskop: watch -n5 heap.\n\nOPTIONEN\n  -n S\n    Sekunden zwischen den Ticks (standardmäßig 3, nie weniger als 2).\n  -c N\n    Wie viele Ticks (standardmäßig 10, höchstens 300).\n\nGERÄTEKOSTEN\n  Was auch immer der innere Befehl kostet, einmal pro Tick. Ticks überlappen nie, das Intervall wird auf zwei Sekunden begrenzt, und drei aufeinanderfolgende Fehlschläge stoppen es. Ctrl+C stoppt es sofort.\n\nANMERKUNGEN\n  Innerhalb einer Pipeline abgelehnt, und wifi scan weigert sich, darin zu laufen: Eine blockierende Funkoperation in einer Schleife würde das Gerät aus seinem eigenen Netzwerk werfen.\n\nSIEHE AUCH\n  heap(1), diag(1), notify(1)\n\nBEISPIELE\n  watch -n 5 heap\n  watch -n 10 -c 60 status"
+ },
+ "zh": {
+  "title": "watch - 每隔几秒在原处重新运行命令",
+  "synopsis": "watch [-n seconds] [-c count] <command>",
+  "description": "反复运行一条命令，并在上一次的输出上原地重绘，而不是让屏幕滚动。它是观察内存碎片的显微镜：watch -n5 heap。",
+  "details": "名称\n  watch - 每隔几秒在原处重新运行命令\n\n用法\n  watch [-n seconds] [-c count] <command>\n\n说明\n  反复运行一条命令，并在上一次的输出上原地重绘，而不是让屏幕滚动。它是观察内存碎片的显微镜：watch -n5 heap。\n\n选项\n  -n S\n    每次运行之间的秒数（默认 3，不少于 2）。\n  -c N\n    运行的次数（默认 10，最多 300）。\n\n设备开销\n  每次运行的开销与内部命令相同。两次运行绝不重叠，间隔至少两秒，连续失败三次即停止。按 Ctrl+C 立即停止。\n\n注意\n  在管道中会被拒绝；wifi scan 也拒绝在 watch 中运行：循环执行会阻塞的无线电操作，会让设备掉出它自己所在的网络。\n\n另请参阅\n  heap(1), diag(1), notify(1)\n\n示例\n  watch -n 5 heap\n  watch -n 10 -c 60 status"
  }
 }

@@ -273,7 +273,7 @@ def icon_bundle(src, apps):
 
 
 COVERAGE_REQUIRED = ["en", "it"]          # same tiers as the Cardputer's tools/i18n-check.mjs and nucleo-i18n.js
-COVERAGE_EXTRA = ["es", "fr", "de"]
+COVERAGE_EXTRA = ["es", "fr", "de", "zh"]
 
 
 def i18n_coverage(src, apps):

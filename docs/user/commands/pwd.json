@@ -30,5 +30,11 @@
   "synopsis": "pwd",
   "description": "Den absoluten Pfad des aktuellen Arbeitsverzeichnisses ausgeben.",
   "details": "NAME\n  pwd - Arbeitsverzeichnis ausgeben.\n\nÜBERSICHT\n  pwd\n\nBESCHREIBUNG\n  Gibt den absoluten Pfad des aktiven CWD auf dem Terminal aus. Läuft lokal, ohne auf Hardware-Ressourcen zuzugreifen.\n\nSYSTEMARCHITEKTUR\n  Liest die normalisierte Laufzeitvariable 'cwd' und gibt sie direkt in den stdout-Puffer des Terminals aus.\n\nEXIT-CODES\n  0\n    Erfolg. Der Pfad wurde ausgegeben.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  cd(1), ls(1)\n\nERWEITERTE BEISPIELE\n  pwd"
+ },
+ "zh": {
+  "title": "pwd - 显示当前工作目录",
+  "synopsis": "pwd",
+  "description": "输出当前工作目录的绝对路径。",
+  "details": "名称\n  pwd - 显示当前工作目录。\n\n用法\n  pwd\n\n说明\n  在终端中输出当前工作目录（CWD）的绝对路径。在本地运行，不访问硬件资源。\n\n架构与底层\n  读取规范化后的运行时变量 'cwd'，直接输出到终端的 stdout 缓冲区。\n\n返回码\n  0\n    成功。路径已输出。\n\n遵循标准\n  兼容 POSIX 的 NucleoOS 扩展。\n\n作者\n  NucleoOS Core Devs.\n\n另请参阅\n  cd(1), ls(1)\n\n进阶示例\n  pwd"
  }
 }

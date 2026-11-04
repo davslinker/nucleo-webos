@@ -292,7 +292,7 @@
   "systemLogs": "Journaux système",
   "logsHint": "Anneau RAM ~2&nbsp;KB · fonctionne même sans SD/série.",
   "privacy": "Confidentialité",
-  "privacyHint": "Certains endpoints de diagnostic (<code>/api/status</code>, <code>/api/heap</code>, <code>/api/cpu</code>, <code>/api/logs</code>) sont <b>publics</b> sur le réseau local et montrent SSID/IP, mémoire et causes de redémarrage. Gardez-le à l’esprit sur les réseaux partagés.",
+  "privacyHint": "Seul <code>/api/status</code> (découverte) reste <b>public</b> sur le réseau local et affiche SSID/IP. Les journaux et le diagnostic (<code>/api/logs</code>, <code>/api/diag</code>, <code>/api/heap</code>, <code>/api/cpu</code>) <b>nécessitent désormais l’appairage</b>. Sur les réseaux non fiables, utilise le point d’accès WPA2 de l’appareil.",
   "heapInternalFree": "Internal libre",
   "heapMaxBlock": "Bloc max",
   "heapDmaFree": "DMA libre",

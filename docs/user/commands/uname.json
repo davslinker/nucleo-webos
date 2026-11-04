@@ -30,5 +30,11 @@
   "synopsis": "uname [-a]",
   "description": "Den Namen des Betriebssystems ausgeben; mit -a auch Edition und Version.",
   "details": "NAME\n  uname - Systeminformationen.\n\nÜBERSICHT\n  uname [-a]\n\nBESCHREIBUNG\n  Ohne Optionen gibt der Befehl den Namen des Betriebssystems aus. Mit '-a' gibt er in einer Zeile den Namen, die vom Gerät gemeldete Editionskennung und die Systemversion aus.\n\nOPTIONEN\n  -a\n    Fügt Edition und Version hinzu.\n\nSYSTEMARCHITEKTUR\n  Liest Name und Version aus '/api/status' und die Edition aus den Fähigkeiten des Geräts ('/api/system/caps', oder aus '/api/status' abgeleitet auf Geräten ohne diese Route). Antwortet das Gerät nicht, verwendet er die Standardwerte (NucleoOS, 0.1.0) und lässt die Edition weg, wenn sie nicht bekannt ist.\n\nEXIT-CODES\n  0\n    Immer: Ohne Antwort gibt der Befehl die Standardwerte aus.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  status(1), uptime(1)\n\nERWEITERTE BEISPIELE\n  uname\n  uname -a"
+ },
+ "zh": {
+  "title": "uname - 系统名称、版本类型和版本号",
+  "synopsis": "uname [-a]",
+  "description": "输出操作系统名称；加 -a 时还输出版本类型和版本号。",
+  "details": "名称\n  uname - 系统信息。\n\n用法\n  uname [-a]\n\n说明\n  不带选项时输出操作系统名称。使用 '-a' 时，在一行中输出名称、设备报告的版本类型标识和系统版本号。\n\n选项\n  -a\n    同时输出版本类型和版本号。\n\n架构与底层\n  从 '/api/status' 读取名称和版本号，从设备能力（'/api/system/caps'；在没有该路由的设备上由 '/api/status' 推断）读取版本类型。设备没有应答时使用默认值（NucleoOS、0.1.0），版本类型未知时不输出。\n\n返回码\n  0\n    始终如此：没有应答时，命令输出默认值。\n\n遵循标准\n  兼容 POSIX 的 NucleoOS 扩展。\n\n作者\n  NucleoOS Core Devs.\n\n另请参阅\n  status(1), uptime(1)\n\n进阶示例\n  uname\n  uname -a"
  }
 }

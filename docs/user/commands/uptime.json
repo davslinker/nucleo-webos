@@ -30,5 +30,11 @@
   "synopsis": "uptime",
   "description": "Anzeigen, wie lange das Gerät schon läuft und wie viel freien Speicher es hat.",
   "details": "NAME\n  uptime - Aktive Systemzeit.\n\nÜBERSICHT\n  uptime\n\nBESCHREIBUNG\n  Gibt die seit dem letzten Start des Geräts vergangene Zeit in Stunden, Minuten und Sekunden aus sowie den freien Arbeitsspeicher (Heap), den das Gerät meldet. Beispielzeile: up 2h 15m 4s, heap free: ...\n\nSYSTEMARCHITEKTUR\n  Liest die Felder uptime_s und free_heap aus '/api/status'.\n\nEXIT-CODES\n  0\n    Erfolg.\n  1\n    Gerät nicht erreichbar.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  status(1), free(1)\n\nERWEITERTE BEISPIELE\n  uptime"
+ },
+ "zh": {
+  "title": "uptime - 系统运行时间",
+  "synopsis": "uptime",
+  "description": "显示设备已经运行了多久，以及还有多少可用内存。",
+  "details": "名称\n  uptime - 系统运行时间。\n\n用法\n  uptime\n\n说明\n  输出自设备上次启动以来经过的时间（时、分、秒），以及设备报告的可用内存（heap）。示例输出：up 2h 15m 4s, heap free: ...\n\n架构与底层\n  从 '/api/status' 读取 uptime_s 和 free_heap 字段。\n\n返回码\n  0\n    成功。\n  1\n    无法连接设备。\n\n遵循标准\n  兼容 POSIX 的 NucleoOS 扩展。\n\n作者\n  NucleoOS Core Devs.\n\n另请参阅\n  status(1), free(1)\n\n进阶示例\n  uptime"
  }
 }

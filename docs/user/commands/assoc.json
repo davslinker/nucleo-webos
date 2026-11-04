@@ -30,5 +30,11 @@
   "synopsis": "assoc [extension]",
   "description": "Gibt die Dateizuordnungstabelle aus oder den einzelnen Eintrag für eine Erweiterung, samt dem Rückfall, der greift, wenn nichts passt.",
   "details": "NAME\n  assoc - Anzeigen, welche App open(1) auswählt\n\nÜBERSICHT\n  assoc [extension]\n\nBESCHREIBUNG\n  Gibt die Dateizuordnungstabelle aus oder den einzelnen Eintrag für eine Erweiterung, samt dem Rückfall, der greift, wenn nichts passt.\n\nOPTIONEN\n  [extension]\n    Nur diese Erweiterung, mit oder ohne den Punkt.\n\nGERÄTEKOSTEN\n  Ein GET /api/associations.\n\nSIEHE AUCH\n  open(1), apps(1)\n\nBEISPIELE\n  assoc\n  assoc txt\n  assoc | grep notepad"
+ },
+ "zh": {
+  "title": "assoc - 显示 open(1) 会选用哪个应用",
+  "synopsis": "assoc [extension]",
+  "description": "输出文件关联表，或某个扩展名对应的那一项，另外还会显示没有匹配时使用的后备应用。",
+  "details": "名称\n  assoc - 显示 open(1) 会选用哪个应用\n\n用法\n  assoc [extension]\n\n说明\n  输出文件关联表，或某个扩展名对应的那一项，另外还会显示没有匹配时使用的后备应用。\n\n选项\n  [extension]\n    只显示这个扩展名，带不带点都可以。\n\n设备开销\n  一次 GET /api/associations。\n\n另请参阅\n  open(1), apps(1)\n\n示例\n  assoc\n  assoc txt\n  assoc | grep notepad"
  }
 }

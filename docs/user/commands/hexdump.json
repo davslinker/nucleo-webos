@@ -30,5 +30,11 @@
   "synopsis": "hexdump [-n bytes] [-s offset] <file>",
   "description": "Gibt einen klassischen Hex-Dump aus: Offset, sechzehn Bytes hexadezimal, dann die druckbaren Zeichen zwischen senkrechten Strichen. So betrachtet man eine .ir-Aufnahme, ein Firmware-Image oder einen Save-Blob, ohne dass cat daraus Mojibake macht.",
   "details": "NAME\n  hexdump - Hex und ASCII der ersten Bytes einer Datei\n\nÜBERSICHT\n  hexdump [-n bytes] [-s offset] <file>\n\nBESCHREIBUNG\n  Gibt einen klassischen Hex-Dump aus: Offset, sechzehn Bytes hexadezimal, dann die druckbaren Zeichen zwischen senkrechten Strichen. So betrachtet man eine .ir-Aufnahme, ein Firmware-Image oder einen Save-Blob, ohne dass cat daraus Mojibake macht.\n\nOPTIONEN\n  -n N\n    Wie viele Bytes gelesen werden (Standard 256, Maximum 4096).\n  -s N\n    Bei Byte N beginnen.\n  <file>\n    Die zu lesende Datei.\n\nGERÄTEKOSTEN\n  Ein GET /api/fs/read mit einem HTTP-Range-Header: Wo das Gerät ihn beachtet, werden nur die angeforderten Bytes übertragen (standardmäßig 256), selbst aus einer 640 MB großen Datei.\n\nSIEHE AUCH\n  cat(1), base64(1), wc(1)\n\nBEISPIELE\n  hexdump /data/remote.ir\n  hexdump -n 64 -s 512 /data/image.bin"
+ },
+ "zh": {
+  "title": "hexdump - 文件开头字节的十六进制和 ASCII",
+  "synopsis": "hexdump [-n bytes] [-s offset] <file>",
+  "description": "输出经典的十六进制转储：偏移量、十六个十六进制字节，然后是夹在两条竖线之间的可打印字符。要查看 .ir 录制文件、固件镜像或存档数据，就用它，免得 cat 把内容变成乱码。",
+  "details": "名称\n  hexdump - 文件开头字节的十六进制和 ASCII\n\n用法\n  hexdump [-n bytes] [-s offset] <file>\n\n说明\n  输出经典的十六进制转储：偏移量、十六个十六进制字节，然后是夹在两条竖线之间的可打印字符。要查看 .ir 录制文件、固件镜像或存档数据，就用它，免得 cat 把内容变成乱码。\n\n选项\n  -n N\n    要读取的字节数（默认 256，最多 4096）。\n  -s N\n    从第 N 个字节开始。\n  <file>\n    要读取的文件。\n\n设备开销\n  一次带 HTTP Range 头的 GET /api/fs/read：在支持该头的设备上，只传输请求的字节（默认 256 个），即使文件有 640 MB 也是如此。\n\n另请参阅\n  cat(1), base64(1), wc(1)\n\n示例\n  hexdump /data/remote.ir\n  hexdump -n 64 -s 512 /data/image.bin"
  }
 }

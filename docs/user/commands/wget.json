@@ -30,5 +30,11 @@
   "synopsis": "wget <url> [-O outfile]",
   "description": "Eine Datei von einer URL herunterladen und im Speicher des Geräts ablegen.",
   "details": "NAME\n  wget - Datei über HTTP herunterladen.\n\nÜBERSICHT\n  wget <url> [-O <destination_file>]\n\nBESCHREIBUNG\n  Lädt eine Ressource mit einer GET-Anfrage herunter und schreibt sie in den Speicher des Geräts. Ohne -O erhält die Datei den Namen des letzten URL-Teils (ohne Query-String) oder 'downloaded_file' und landet im aktuellen Verzeichnis. Eine URL ohne Schema wird als https:// behandelt.\n\nOPTIONEN\n  <url>\n    Die URL der herunterzuladenden Datei.\n  -O <destination_file>\n    Pfad der Datei, in der die Ressource gespeichert wird. Eine vorhandene Datei wird ersetzt.\n\nSYSTEMARCHITEKTUR\n  Den Download führt der Browser aus, daher gelten seine CORS-Regeln: Eine Website, die ihn nicht erlaubt, scheitert mit 'network error or CORS blocked'. Die Daten werden dann per POST an '/api/fs/write' gesendet; fehlende Ordner werden angelegt.\n\nEXIT-CODES\n  0\n    Erfolg. Erfolgreich heruntergeladen und geschrieben.\n  1\n    Netzwerkfehler, fehlgeschlagene HTTP-Antwort oder Schreibfehler.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  curl(1), ping(1)\n\nERWEITERTE BEISPIELE\n  wget example.com/index.html\n  wget http://example.com/file.bin -O /data/file.bin"
+ },
+ "zh": {
+  "title": "wget - 从网络下载文件",
+  "synopsis": "wget <url> [-O outfile]",
+  "description": "从 URL 下载文件，并保存到设备的存储中。",
+  "details": "名称\n  wget - 通过 HTTP 下载文件。\n\n用法\n  wget <url> [-O <destination_file>]\n\n说明\n  用 GET 请求下载资源，并写入设备的存储。不加 -O 时，文件以 URL 的最后一段（不含查询字符串）命名，没有则命名为 'downloaded_file'，保存在当前目录中。没有协议的 URL 按 https:// 处理。\n\n选项\n  <url>\n    要下载的文件的 URL。\n  -O <destination_file>\n    保存资源的文件路径。已有的文件会被替换。\n\n架构与底层\n  下载由浏览器完成，因此受浏览器的 CORS 规则约束：不允许这样访问的网站会失败，并显示 'network error or CORS blocked'。数据随后通过 POST 发送到 '/api/fs/write'；缺少的文件夹会自动创建。\n\n返回码\n  0\n    成功。已下载并写入。\n  1\n    网络错误、HTTP 响应失败或写入错误。\n\n遵循标准\n  兼容 POSIX 的 NucleoOS 扩展。\n\n作者\n  NucleoOS Core Devs.\n\n另请参阅\n  curl(1), ping(1)\n\n进阶示例\n  wget example.com/index.html\n  wget http://example.com/file.bin -O /data/file.bin"
  }
 }

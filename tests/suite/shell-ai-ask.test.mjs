@@ -109,8 +109,8 @@ test('probe names the PC server and model that would answer (Private: localhost 
   assert.equal(planLabel(await planEngines({}, cloud.deps)), 'Claude · claude-sonnet-5-5');
 });
 
-test('the two new error kinds read as one plain sentence in all five languages', () => {
-  for (const kind of ['no_engine', 'private_no_pc']) for (const l of ['it', 'en', 'es', 'fr', 'de']) {
+test('the two new error kinds read as one plain sentence in every language', () => {
+  for (const kind of ['no_engine', 'private_no_pc']) for (const l of ['it', 'en', 'es', 'fr', 'de', 'zh']) {
     const s = AI.explainAiError(new AI.AiError(kind, 'x'), l);
     assert.ok(s.length > 30 && !/\{[A-Z]+\}/.test(s), `${kind}/${l}: ${s}`);
   }

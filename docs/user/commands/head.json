@@ -30,5 +30,11 @@
   "synopsis": "head [-n lines] <file>",
   "description": "Den ersten Teil (standardmäßig 10 Zeilen) einer Datei ausgeben.",
   "details": "NAME\n  head - Erste Zeilen einer Datei ausgeben.\n\nÜBERSICHT\n  head [-n <lines>] <file>\n\nBESCHREIBUNG\n  Gibt den Anfangsabschnitt einer Datei aus (standardmäßig 10 Zeilen).\n\nOPTIONEN\n  -n <lines>\n    Die genaue Anzahl der auszugebenden Zeilen angeben (z. B. '-n 5').\n  <file>\n    Der Zieldateipfad.\n\nSYSTEMARCHITEKTUR\n  Lädt den Dateiinhalt per GET '/api/fs/read' herunter. Parst die Zeilen im Speicher und isoliert die obersten Elemente durch Array-Slicing ('slice(0, n)').\n\nEXIT-CODES\n  0\n    Erfolg.\n  1\n    Lesefehler oder ungültige Parameterformatierung.\n  404\n    Zieldatei nicht gefunden.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  tail(1), cat(1)\n\nERWEITERTE BEISPIELE\n  head logs.txt\n  head -n 5 /data/settings.json"
+ },
+ "zh": {
+  "title": "head - 显示文件的前几行",
+  "synopsis": "head [-n lines] <file>",
+  "description": "输出文件的开头部分（默认 10 行）。",
+  "details": "名称\n  head - 输出文件的前几行。\n\n用法\n  head [-n <lines>] <file>\n\n说明\n  输出文件的开头部分（默认 10 行）。\n\n选项\n  -n <lines>\n    指定要输出的确切行数（例如 '-n 5'）。\n  <file>\n    目标文件路径。\n\n架构与底层\n  通过 GET '/api/fs/read' 下载文件内容，在内存中解析各行，再用数组切片（'slice(0, n)'）取出最前面的部分。\n\n返回码\n  0\n    成功。\n  1\n    读取错误或参数格式无效。\n  404\n    找不到目标文件。\n\n遵循标准\n  与 POSIX 兼容的 NucleoOS 扩展。\n\n作者\n  NucleoOS Core Devs.\n\n另请参阅\n  tail(1), cat(1)\n\n进阶示例\n  head logs.txt\n  head -n 5 /data/settings.json"
  }
 }

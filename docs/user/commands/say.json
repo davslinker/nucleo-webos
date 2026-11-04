@@ -33,5 +33,11 @@
   "synopsis": "say [text]",
   "description": "Sendet Text an die Sprach-Engine, entweder als Argument oder aus einer Pipe. Innerhalb einer Pipeline reicht es den Text weiter, sodass eine gesprochene Zeile trotzdem aufgezeichnet werden kann.",
   "details": "NAME\n  say - Text über das Gerät sprechen\n\nÜBERSICHT\n  say [text]\n\nBESCHREIBUNG\n  Sendet Text an die Sprach-Engine, entweder als Argument oder aus einer Pipe. Innerhalb einer Pipeline reicht es den Text weiter, sodass eine gesprochene Zeile trotzdem aufgezeichnet werden kann.\n\nOPTIONEN\n  [text]\n    Was gesagt werden soll; ohne es die Standardeingabe lesen.\n\nGERÄTEKOSTEN\n  Ein POST /api/tts.\n\nANMERKUNGEN\n  Benötigt die Berechtigung device.audio. Hat der Build keine Sprach-Engine, sagt er das, statt vorzugeben, gesprochen zu haben.\n\nSIEHE AUCH\n  notify(1), anima(1), clip(1)\n\nBEISPIELE\n  say \"the backup is finished\"\n  dmesg -l E | anima \"what is wrong?\" | say"
+ },
+ "zh": {
+  "title": "say - 用设备朗读文字",
+  "synopsis": "say [text]",
+  "description": "把文字交给语音引擎，可以作为参数，也可以来自管道。在管道中它会把文字继续往下传，所以朗读过的内容仍然可以记录下来。",
+  "details": "名称\n  say - 用设备朗读文字\n\n用法\n  say [text]\n\n说明\n  把文字交给语音引擎，可以作为参数，也可以来自管道。在管道中它会把文字继续往下传，所以朗读过的内容仍然可以记录下来。\n\n选项\n  [text]\n    要朗读的内容；省略时从标准输入读取。\n\n设备开销\n  一次 POST /api/tts。\n\n注意\n  需要 device.audio 权限。如果当前版本没有语音引擎，它会如实说明，而不是假装已经朗读。\n\n另请参阅\n  notify(1), anima(1), clip(1)\n\n示例\n  say \"the backup is finished\"\n  dmesg -l E | anima \"what is wrong?\" | say"
  }
 }

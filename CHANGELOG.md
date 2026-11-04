@@ -6,6 +6,16 @@ point here for the web OS. Format: newest first; an entry names the edition when
 ## Unreleased
 
 ### For users
+- **Simplified Chinese** (简体中文) in Settings › Language and in the first-run wizard: the shell and every app. It is a
+  browser language: the device itself (its screen, its voice, ANIMA's offline answers) stays in English, and another
+  browser shows the device's language until Chinese is chosen there too. Online models answer in Chinese. Translation
+  started from a draft by Jonathan (`Zhanweelee`) in indecenti/NucleoOs PR 8: thank you.
+  Chinese reaches the words modules keep in code too (the first-run wizard, pairing and sign-in, the copilot, the key
+  manager, ANIMA, Paint, the game library and console, Settings' presets and scenes) and the manual (Help, `man`);
+  the Terminal's `lang zh` sets it for this browser.
+- 19 apps had no name of their own in any language and showed their manifest name everywhere (Library and ROM
+  Manager in Italian, Terminal and PDF Editor in English): they now have one in every language.
+- Settings: the privacy note in Spanish, French and German said logs and diagnostics were public; they need pairing.
 - Opening Settings no longer switches the whole system to English on devices that keep the language outside the
   settings file (the Web edition, a Handheld after the setup wizard): Settings keeps the language in use.
 - Web edition: the encrypted cloud archive is back in File Commander's side panel.
@@ -15,6 +25,16 @@ point here for the web OS. Format: newest first; an entry names the edition when
   "remove the app …" sends it to the Recycle Bin.
 
 ### For developers
+- `nucleo-i18n.js`: `DEVICE_LANGS` (what a device stores), `deviceLang(code)` (what to send it) and `fromDevice(code)` (what
+  to show when it reports a language). A display language outside `DEVICE_LANGS` lives in the browser over the device's
+  English (`nucleo.lang.overlay`); code that writes `settings.json` `ui.language` or posts `/api/lang` passes
+  `deviceLang()`. Apps with their own five-language tables keep English for zh and must not write it back over the OS.
+- `tests/i18n-safety.test.mjs`: every translation has the English string's HTML tags and placeholders, and no invisible
+  characters.
+- `tests/i18n-inline-langs.test.mjs`: every five-language table in code (157 today) has zh too; grammars (offline
+  parsers, sentences for the device) are listed with the reason. Guide: `docs/languages.md`.
+- Calls to the device's ANIMA (`/api/anima?lang=`) send a device language, never zh (broker `ai.ask`, Settings, the
+  copilot, the key manager).
 - `GET /api/archive/status` may answer `mode: "device"`: the device keeps the archive and serves `/r2` through its own
   `/api/fs`; the core then mounts no archive of its own (`shell/cloud-drive.js`, `tests/cloud-drive.test.mjs`).
 - Settings' default model has no language (`settings-merge.js`).

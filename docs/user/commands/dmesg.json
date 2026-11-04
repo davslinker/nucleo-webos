@@ -33,5 +33,11 @@
   "synopsis": "dmesg [-l E|W|I|D|V]",
   "description": "Die neuesten Meldungen des Systemprotokolls des Geräts ausgeben.",
   "details": "NAME\n  dmesg - Systemprotokoll des Geräts ausgeben.\n\nÜBERSICHT\n  dmesg [-l E|W|I|D|V]\n\nBESCHREIBUNG\n  Ruft die neuesten Meldungen des Systemprotokolls des Geräts ab und gibt sie unverändert aus. Was das Protokoll enthält und wie weit es zurückreicht, hängt vom Gerät ab.\n\nOPTIONEN\n  -l STUFE\n    Fragt nur Meldungen dieser Stufe oder schwerwiegendere ab: E (Fehler), W (Warnung), I (Info), D (Debug), V (ausführlich). Das Gerät filtert selbst; ein Gerät, das das nicht unterstützt, liefert das ganze Protokoll.\n\nSYSTEMARCHITEKTUR\n  Sendet GET '/api/logs' (mit '?level=X', wenn -l angegeben ist). Wo es Benutzerkonten gibt, ist das Protokoll einem Administrator vorbehalten. Fehlermeldungen: 'dmesg: not paired (401)', 'dmesg: failed to read logs (status N)', 'dmesg: device unreachable'.\n\nEXIT-CODES\n  0\n    Erfolg. Logs ausgegeben.\n  1\n    Browser nicht gekoppelt, Anfrage abgelehnt oder Gerät nicht erreichbar.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  status(1), reboot(1)\n\nERWEITERTE BEISPIELE\n  dmesg\n  dmesg -l W\n  dmesg | grep wifi"
+ },
+ "zh": {
+  "title": "dmesg - 输出设备的系统日志",
+  "synopsis": "dmesg [-l E|W|I|D|V]",
+  "description": "输出设备系统日志中的最近消息。",
+  "details": "名称\n  dmesg - 输出设备的系统日志。\n\n用法\n  dmesg [-l E|W|I|D|V]\n\n说明\n  获取设备系统日志中的最近消息，并原样输出。日志包含哪些内容、能追溯多久，取决于设备。\n\n选项\n  -l LEVEL\n    只请求该级别或更严重级别的消息：E（错误）、W（警告）、I（信息）、D（调试）、V（详细）。过滤由设备完成；不支持过滤的设备会返回完整日志。\n\n架构与底层\n  发送 GET '/api/logs'（指定 -l 时带上 '?level=X'）。在有用户账户的设备上，日志只对管理员开放。错误信息：'dmesg: not paired (401)'、'dmesg: failed to read logs (status N)'、'dmesg: device unreachable'。\n\n返回码\n  0\n    成功。已输出日志。\n  1\n    浏览器未配对、请求被拒绝或设备无法连接。\n\n遵循标准\n  与 POSIX 兼容的 NucleoOS 扩展。\n\n作者\n  NucleoOS Core Devs.\n\n另请参阅\n  status(1), reboot(1)\n\n进阶示例\n  dmesg\n  dmesg -l W\n  dmesg | grep wifi"
  }
 }

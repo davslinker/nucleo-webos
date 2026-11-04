@@ -30,5 +30,11 @@
   "synopsis": "unalias <name>",
   "description": "Löscht einen Alias und speichert die Liste erneut.",
   "details": "NAME\n  unalias - Einen Alias entfernen\n\nÜBERSICHT\n  unalias <name>\n\nBESCHREIBUNG\n  Löscht einen Alias und speichert die Liste erneut.\n\nOPTIONEN\n  <name>\n    Der zu entfernende Alias.\n\nGERÄTEKOSTEN\n  Ein POST /api/fs/write.\n\nSIEHE AUCH\n  alias(1)\n\nBEISPIELE\n  unalias ll"
+ },
+ "zh": {
+  "title": "unalias - 删除别名",
+  "synopsis": "unalias <name>",
+  "description": "删除一个别名，并重新保存别名列表。",
+  "details": "名称\n  unalias - 删除别名\n\n用法\n  unalias <name>\n\n说明\n  删除一个别名，并重新保存别名列表。\n\n选项\n  <name>\n    要删除的别名。\n\n设备开销\n  一次 POST /api/fs/write。\n\n另请参阅\n  alias(1)\n\n示例\n  unalias ll"
  }
 }

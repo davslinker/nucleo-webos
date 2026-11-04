@@ -30,5 +30,11 @@
   "synopsis": "tree [-L N] [path]",
   "description": "Gibt den Teilbaum unter einem Pfad aus, pro Tiefe um eine Ebene eingerückt, Verzeichnisse zuerst und mit einem abschließenden Schrägstrich markiert.",
   "details": "NAME\n  tree - Einen Verzeichnisbaum ausgeben\n\nÜBERSICHT\n  tree [-L N] [path]\n\nBESCHREIBUNG\n  Gibt den Teilbaum unter einem Pfad aus, pro Tiefe um eine Ebene eingerückt, Verzeichnisse zuerst und mit einem abschließenden Schrägstrich markiert.\n\nOPTIONEN\n  -L N\n    Höchstens N Ebenen absteigen (Standard 3, hartes Maximum 6).\n  [path]\n    Wo begonnen wird; standardmäßig das Arbeitsverzeichnis.\n\nGERÄTEKOSTEN\n  Derselbe budgetierte Durchlauf wie bei du: eine Auflistung pro Verzeichnis, sequenziell, gedeckelt auf 60 Auflistungen und 200 ausgegebene Einträge.\n\nSIEHE AUCH\n  ls(1), du(1), find(1)\n\nBEISPIELE\n  tree\n  tree -L 1 /apps\n  tree /data | grep .txt"
+ },
+ "zh": {
+  "title": "tree - 输出目录树",
+  "synopsis": "tree [-L N] [path]",
+  "description": "输出某个路径下的子树，每深一层缩进一级，文件夹排在前面，并在末尾加斜杠标记。",
+  "details": "名称\n  tree - 输出目录树\n\n用法\n  tree [-L N] [path]\n\n说明\n  输出某个路径下的子树，每深一层缩进一级，文件夹排在前面，并在末尾加斜杠标记。\n\n选项\n  -L N\n    最多向下 N 层（默认 3，最多 6）。\n  [path]\n    起始位置；默认为工作目录。\n\n设备开销\n  与 du 相同的限量遍历：每个文件夹列出一次，依次进行，最多列出 60 次、输出 200 个条目。\n\n另请参阅\n  ls(1), du(1), find(1)\n\n示例\n  tree\n  tree -L 1 /apps\n  tree /data | grep .txt"
  }
 }

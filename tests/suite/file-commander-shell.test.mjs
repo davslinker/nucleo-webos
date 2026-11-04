@@ -264,14 +264,14 @@ test('the app: SPDX headers, no emoji, no inline handlers, the disk only through
     assert.doesNotMatch(src, /fetch\(\s*['"`]\/api\/fs/, f + ': no direct /api/fs call');
     assert.doesNotMatch(src, /(^|[^.\w])(confirm|prompt|alert)\s*\(/m, f + ': no native dialog');
   }
-  for (const l of ['it', 'en', 'es', 'fr', 'de']) assert.doesNotMatch(readFileSync(join(APP, `i18n.${l}.json`), 'utf8'), /\p{Extended_Pictographic}/u, l);
+  for (const l of ['it', 'en', 'es', 'fr', 'de', 'zh']) assert.doesNotMatch(readFileSync(join(APP, `i18n.${l}.json`), 'utf8'), /\p{Extended_Pictographic}/u, l);
 });
 
 test('the five catalogs have the same keys, and every key the modules use exists', () => {
-  const cat = Object.fromEntries(['it', 'en', 'es', 'fr', 'de'].map((l) => [l, JSON.parse(readFileSync(join(APP, `i18n.${l}.json`), 'utf8'))]));
+  const cat = Object.fromEntries(['it', 'en', 'es', 'fr', 'de', 'zh'].map((l) => [l, JSON.parse(readFileSync(join(APP, `i18n.${l}.json`), 'utf8'))]));
   const core = JSON.parse(readFileSync(join(APP, '..', '..', '..', 'shell', 'i18n', 'core.en.json'), 'utf8'));
   const keys = (o) => Object.keys(o).filter((k) => !k.startsWith('_')).sort();
-  for (const l of ['it', 'es', 'fr', 'de']) assert.deepEqual(keys(cat[l]), keys(cat.en), l);
+  for (const l of ['it', 'es', 'fr', 'de', 'zh']) assert.deepEqual(keys(cat[l]), keys(cat.en), l);
   const src = readdirSync(join(APP, 'js')).map((f) => readFileSync(join(APP, 'js', f), 'utf8')).join('\n') + readFileSync(join(APP, 'index.html'), 'utf8');
   const used = new Set([...src.matchAll(/\bt\(\s*'([A-Za-z0-9_]+)'\s*[,)]/g)].map((x) => x[1]));
   for (const x of src.matchAll(/data-i18n(?:-attr)?="([^"]+)"/g)) for (const p of x[1].split(';')) used.add(p.replace(/^[a-z-]+:/, ''));

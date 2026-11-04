@@ -13,9 +13,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { STR } from '../../shell/copilot.js';   // the import ITSELF asserts: no DOM at load time
 
-const LANGS = ['it', 'en', 'es', 'fr', 'de'];
+const LANGS = ['it', 'en', 'es', 'fr', 'de', 'zh'];
 
-test('all five OS languages are present', () => {
+test('every OS language is present (zh included)', () => {
   assert.deepEqual(Object.keys(STR).sort(), [...LANGS].sort());
 });
 

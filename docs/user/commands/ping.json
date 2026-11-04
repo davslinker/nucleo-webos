@@ -30,5 +30,11 @@
   "synopsis": "ping [host]",
   "description": "Die Antwortzeit des Geräts oder eines Web-Hosts messen.",
   "details": "NAME\n  ping - Netzwerklatenz testen.\n\nÜBERSICHT\n  ping [host]\n\nBESCHREIBUNG\n  Misst die Umlaufzeit (RTT), indem 4 HTTP-HEAD-Anfragen nacheinander im Abstand von einer halben Sekunde gesendet werden. Ohne Host wird das Gerät selbst gemessen (seine Route /api/status); mit Host wird dieser Webserver über HTTPS gemessen. Am Ende wird ausgegeben, wie viele Antworten ankamen, sowie die minimale, maximale und durchschnittliche Zeit. Strg+C bricht ab.\n  Es ist kein ICMP-Ping: Die Anfragen gehen vom Browser aus, daher zählt ein Host, der nicht über HTTPS antwortet oder den der Browser blockiert, als verloren.\n\nOPTIONEN\n  [host]\n    Der Hostname oder die URL, die gemessen werden soll (z. B. 'google.com'); ohne Schema wird https:// ergänzt. Ohne Angabe wird das Gerät gemessen.\n\nSYSTEMARCHITEKTUR\n  Jede Anfrage wird im Browser mit 'performance.now()' vom Senden bis zur Antwort gemessen; die Zeit umfasst also den ganzen HTTP-Austausch, nicht nur das Netzwerk.\n\nEXIT-CODES\n  0\n    Erfolg. Mindestens eine Antwort empfangen.\n  1\n    Alle 4 Anfragen gingen verloren.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  curl(1), wget(1), status(1)\n\nERWEITERTE BEISPIELE\n  ping             # Das Gerät messen\n  ping google.com  # google.com messen"
+ },
+ "zh": {
+  "title": "ping - 网络延迟诊断",
+  "synopsis": "ping [host]",
+  "description": "测量设备或某个网站主机的响应时间。",
+  "details": "名称\n  ping - 测试网络延迟。\n\n用法\n  ping [host]\n\n说明\n  依次发送 4 个 HTTP HEAD 请求，每次间隔半秒，测量往返时间（RTT）。不指定主机时测量设备本身（它的 /api/status 路由）；指定主机时通过 HTTPS 测量该网站服务器。结束时输出收到的回复数，以及最短、最长和平均时间。按 Ctrl+C 停止。\n  这不是 ICMP ping：请求从浏览器发出，所以不通过 HTTPS 应答或被浏览器拦截的主机，都算作丢失。\n\n选项\n  [host]\n    要测量的主机名或 URL（例如 'google.com'）；没写协议时自动加上 https://。省略时测量设备本身。\n\n架构与底层\n  每个请求都在浏览器中用 'performance.now()' 计时，从发出一直到收到应答，所以这个时间涵盖整个 HTTP 交互，而不只是网络传输。\n\n返回码\n  0\n    成功。至少收到一个回复。\n  1\n    4 个请求全部丢失。\n\n遵循标准\n  兼容 POSIX 的 NucleoOS 扩展。\n\n作者\n  NucleoOS Core Devs.\n\n另请参阅\n  curl(1), wget(1), status(1)\n\n进阶示例\n  ping             # 测量设备本身\n  ping google.com  # 测量 google.com"
  }
 }

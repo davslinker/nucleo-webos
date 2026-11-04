@@ -30,5 +30,11 @@
   "synopsis": "sleep <seconds>",
   "description": "Eine zeitliche Verzögerung in Sekunden einfügen.",
   "details": "NAME\n  sleep - Befehlsausführung anhalten.\n\nÜBERSICHT\n  sleep <seconds>\n\nBESCHREIBUNG\n  Fügt eine zeitliche Ausführungsverzögerung ein. Unterstützt Dezimalzahlen mit Nachkommastellen.\n\nOPTIONEN\n  <seconds>\n    Die Pausendauer in Sekunden (z. B. '1.5').\n\nSYSTEMARCHITEKTUR\n  Hält die Befehlsausführung mit einem JavaScript-Promise an, das in einem 'setTimeout'-Callback aufgelöst wird.\n\nEXIT-CODES\n  0\n    Erfolg.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  reboot(1)\n\nERWEITERTE BEISPIELE\n  sleep 3\n  sleep 1.5"
+ },
+ "zh": {
+  "title": "sleep - 暂停执行",
+  "synopsis": "sleep <seconds>",
+  "description": "插入一段以秒为单位的定时延迟。",
+  "details": "名称\n  sleep - 暂停命令执行。\n\n用法\n  sleep <seconds>\n\n说明\n  插入一段定时的执行延迟。支持小数。\n\n选项\n  <seconds>\n    暂停时长，单位为秒（例如 '1.5'）。\n\n架构与底层\n  通过一个 JavaScript Promise 暂停命令执行，该 Promise 在 'setTimeout' 回调中完成。\n\n返回码\n  0\n    成功。\n\n遵循标准\n  兼容 POSIX 的 NucleoOS 扩展。\n\n作者\n  NucleoOS Core Devs.\n\n另请参阅\n  reboot(1)\n\n进阶示例\n  sleep 3\n  sleep 1.5"
  }
 }

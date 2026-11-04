@@ -30,5 +30,11 @@
   "synopsis": "cp <source> <dest>",
   "description": "Eine Datei von einem Quellpfad zu einem Zielpfad kopieren.",
   "details": "NAME\n  cp - Datei kopieren.\n\nÜBERSICHT\n  cp <source> <dest>\n\nBESCHREIBUNG\n  Kopiert eine Datei Byte für Byte vom Quellpfad zum Zielpfad. Existiert das Ziel bereits, wird es ersetzt. Namen mit Leerzeichen stehen in doppelten Anführungszeichen. Gibt 'copying <Quelle> to <Ziel> ...' und danach 'copied successfully' aus.\n\nOPTIONEN\n  <source>\n    Der ursprüngliche Dateipfad, der kopiert werden soll.\n  <dest>\n    Der Zielpfad, an dem die Kopie erstellt wird.\n\nSYSTEMARCHITEKTUR\n  Läuft über die Dateischicht des Web-OS, die die Quelle liest und die Kopie schreibt (auf den meisten Geräten mit '/api/fs/read' und '/api/fs/write'). Das Schreiben ist atomar: Die Bytes landen zuerst in einer temporären Datei, sodass ein bereits vorhandenes Ziel unverändert bleibt, wenn die Kopie fehlschlägt. Eine Kopie, die nicht in den freien Speicher passt, wird vor dem Start abgelehnt.\n\nEXIT-CODES\n  0\n    Erfolg. Die Kopie wurde abgeschlossen.\n  1\n    Kopie fehlgeschlagen: Quelle nicht gefunden, zu wenig Speicher, Browser nicht gekoppelt oder Gerät nicht erreichbar.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  mv(1), rm(1)\n\nERWEITERTE BEISPIELE\n  cp /data/orig.txt /data/dest.txt\n  cp \"my file.txt\" \"/data/copy.txt\""
+ },
+ "zh": {
+  "title": "cp - 复制文件",
+  "synopsis": "cp <source> <dest>",
+  "description": "将文件从源路径复制到目标路径。",
+  "details": "名称\n  cp - 复制文件。\n\n用法\n  cp <source> <dest>\n\n说明\n  将文件从源路径逐字节复制到目标路径。如果目标已存在，会被替换。含空格的名称需要放在双引号中。先输出 'copying <source> to <dest> ...'，然后输出 'copied successfully'。\n\n选项\n  <source>\n    要复制的原始文件路径。\n  <dest>\n    副本要创建到的目标路径。\n\n架构与底层\n  通过 Web OS 的文件层完成：文件层读取源文件并写入副本（大多数设备上使用 '/api/fs/read' 和 '/api/fs/write'）。写入是原子操作：字节先写入一个临时文件，因此如果复制失败，已有的目标文件会保持原样。可用空间放不下的副本会在开始前就被拒绝。\n\n返回码\n  0\n    成功。复制已完成。\n  1\n    复制失败：找不到源文件、空间不足、浏览器未配对或设备无法连接。\n\n遵循标准\n  与 POSIX 兼容的 NucleoOS 扩展。\n\n作者\n  NucleoOS Core Devs.\n\n另请参阅\n  mv(1), rm(1)\n\n进阶示例\n  cp /data/orig.txt /data/dest.txt\n  cp \"my file.txt\" \"/data/copy.txt\""
  }
 }

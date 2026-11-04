@@ -30,5 +30,11 @@
   "synopsis": "kill <App-id>",
   "description": "Bittet die Shell, ein App-Fenster zu schließen und dessen RAM freizugeben. Benannt per id (die ps ausgibt), nicht per synthetischer PID.",
   "details": "NAME\n  kill - Eine Vordergrund-App schließen\n\nÜBERSICHT\n  kill <App-id>\n\nBESCHREIBUNG\n  Bittet die Shell, ein App-Fenster zu schließen und dessen RAM freizugeben. Benannt per id (die ps ausgibt), nicht per synthetischer PID.\n\nOPTIONEN\n  Keine Optionen.\n\nGERÄTEKOSTEN\n  keine — eine Nachricht an die Shell\n\nSIEHE AUCH\n  ps(1), apps(1)\n\nBEISPIELE\n  ps\n  kill notes"
+ },
+ "zh": {
+  "title": "kill - 关闭前台应用",
+  "synopsis": "kill <app-id>",
+  "description": "请求 shell 关闭某个应用窗口，释放它占用的 RAM。按 id（ps 输出的那个）指定，而不是按虚拟的 PID。",
+  "details": "名称\n  kill - 关闭前台应用\n\n用法\n  kill <app-id>\n\n说明\n  请求 shell 关闭某个应用窗口，释放它占用的 RAM。按 id（ps 输出的那个）指定，而不是按虚拟的 PID。\n\n选项\n  没有选项。\n\n设备开销\n  无——只是发给 shell 的一条消息\n\n另请参阅\n  ps(1), apps(1)\n\n示例\n  ps\n  kill notes"
  }
 }

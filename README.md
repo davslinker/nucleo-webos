@@ -20,7 +20,7 @@ OS services, strings, capabilities) carry every difference between the devices; 
 - **`contract/`**: the `/api` specification, the capabilities, who may call what on a device with accounts
   (`roles.json`), and `backends/users.py`, the accounts module. A backend that passes `tests/conformance/` can run
   this web OS.
-- **`shell/`, `apps/`, `i18n/`, `icons/`**: the code every edition shares, in five languages
+- **`shell/`, `apps/`, `i18n/`, `icons/`**: the code every edition shares, in six languages (Simplified Chinese in the browser only: [docs/languages.md](docs/languages.md))
   (it, en, es, fr, de). The core modules apps build on are in `shell/`: `nucleo-fs.js` (files),
   `nucleo-shell.js` (the OS around an app), `nucleo-app.js` (store apps), `nucleo-i18n.js`, `nucleo-caps.js`,
   `nucleo-user.js` (who is using it).

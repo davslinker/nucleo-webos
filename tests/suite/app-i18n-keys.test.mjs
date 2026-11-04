@@ -13,7 +13,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const LANGS = ['it', 'en', 'es', 'fr', 'de'];
+const LANGS = ['it', 'en', 'es', 'fr', 'de', 'zh'];
 const json = (p) => { let s = readFileSync(p, 'utf8'); if (s.charCodeAt(0) === 0xfeff) s = s.slice(1); return JSON.parse(s); };
 const core = Object.fromEntries(LANGS.map((l) => [l, json(join(REPO, 'shell', 'i18n', `core.${l}.json`))]));
 
@@ -101,7 +101,7 @@ test('settings: every T(\'key\') used by index.html exists in all 5 languages', 
   assert.deepEqual(out, []);
 });
 
-test('settings: every preset-engine { it, en } label also has es, fr, de', async () => {
+test('settings: every preset-engine { it, en } label also has es, fr, de, zh', async () => {
   const P = await import('../../apps/settings/www/preset-engine.js');
   const reg = { providers: {
     anthropic: { label: 'Anthropic', def: 'm', models: [['m']], caps: {}, tiers: { max: 'm', mid: 'm' } },
@@ -125,7 +125,7 @@ test('settings: every preset-engine { it, en } label also has es, fr, de', async
   const walk = (o, path) => {
     if (!o || typeof o !== 'object' || seen.has(o)) return; seen.add(o);
     if (typeof o.it === 'string' && typeof o.en === 'string')
-      for (const l of ['es', 'fr', 'de'])
+      for (const l of ['es', 'fr', 'de', 'zh'])
         if (typeof o[l] !== 'string' || (o.en && !o[l])) bad.add(`${path}.${l} (${o.en})`);
     for (const [k, v] of Object.entries(o)) if (k !== 'model') walk(v, `${path}.${k}`);
   };

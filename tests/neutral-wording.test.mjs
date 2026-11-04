@@ -48,7 +48,7 @@ function shownText(file) {
   const rel = path.relative(ROOT, file).replace(/\\/g, '/');
   if (file.endsWith('.json')) {
     // i18n catalogs and app descriptions: every string value (keys are identifiers)
-    if (!/\.(it|en|es|fr|de)\.json$|manifest\.json$|app-catalog\.json$/.test(file)) return [];
+    if (!/\.(it|en|es|fr|de|zh)\.json$|manifest\.json$|app-catalog\.json$/.test(file)) return [];
     const out = [];
     const walk = (o) => { if (typeof o === 'string') out.push(o); else if (o && typeof o === 'object') for (const v of Object.values(o)) walk(v); };
     walk(JSON.parse(src));

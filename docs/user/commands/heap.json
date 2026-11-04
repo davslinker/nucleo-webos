@@ -33,5 +33,11 @@
   "synopsis": "heap",
   "description": "Gibt die internen, DMA- und Standard-Heap-Pools mit ihren freien Bytes, dem größten freien Block, dem je gesehenen Minimum und dem Fragmentierungsprozentsatz aus, dazu den minimal freien Stack des HTTP-Servers.",
   "details": "NAME\n  heap - Heap-Details, einschließlich Fragmentierung\n\nÜBERSICHT\n  heap\n\nBESCHREIBUNG\n  Gibt die internen, DMA- und Standard-Heap-Pools mit ihren freien Bytes, dem größten freien Block, dem je gesehenen Minimum und dem Fragmentierungsprozentsatz aus, dazu den minimal freien Stack des HTTP-Servers.\n\nOPTIONEN\n  Dieser Befehl akzeptiert keine Optionen.\n\nGERÄTEKOSTEN\n  Ein GET /api/heap.\n\nANMERKUNGEN\n  Die Fragmentierung, nicht die freien Bytes, ist der dokumentierte Engpass auf Geräten dieser Art — und free(1) kann sie nicht anzeigen.\n\nSIEHE AUCH\n  free(1), diag(1), cpu(1), watch(1)\n\nBEISPIELE\n  heap\n  watch -n 5 heap\n  heap | grep frag"
+ },
+ "zh": {
+  "title": "heap - 堆内存详情，包括碎片情况",
+  "synopsis": "heap",
+  "description": "输出内部、DMA 和默认堆内存池的情况：可用字节数、最大可用块、历史最低值和碎片百分比，另外还有 HTTP 服务器的最低剩余栈空间。",
+  "details": "名称\n  heap - 堆内存详情，包括碎片情况\n\n用法\n  heap\n\n说明\n  输出内部、DMA 和默认堆内存池的情况：可用字节数、最大可用块、历史最低值和碎片百分比，另外还有 HTTP 服务器的最低剩余栈空间。\n\n选项\n  此命令没有选项。\n\n设备开销\n  一次 GET /api/heap。\n\n注意\n  在这类设备上，有据可查的瓶颈是碎片化，而不是可用字节数——而 free(1) 无法显示碎片情况。\n\n另请参阅\n  free(1), diag(1), cpu(1), watch(1)\n\n示例\n  heap\n  watch -n 5 heap\n  heap | grep frag"
  }
 }

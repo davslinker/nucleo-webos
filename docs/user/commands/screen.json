@@ -33,5 +33,11 @@
   "synopsis": "screen [-o <file>]",
   "description": "Erfasst, was der Bildschirm des Geräts anzeigt, und speichert es als Datei im Speicher des Geräts. Kein anderes Terminal hat ein Motiv zum Fotografieren.",
   "details": "NAME\n  screen - Speichern, was der Bildschirm anzeigt\n\nÜBERSICHT\n  screen [-o <file>]\n\nBESCHREIBUNG\n  Erfasst, was der Bildschirm des Geräts anzeigt, und speichert es als Datei im Speicher des Geräts. Kein anderes Terminal hat ein Motiv zum Fotografieren.\n\nOPTIONEN\n  -o <file>\n    Wohin gespeichert wird (standardmäßig /data/screen.bmp).\n\nGERÄTEKOSTEN\n  Ein GET /api/screen, danach das Schreiben der Datei in den Speicher des Geräts.\n\nANMERKUNGEN\n  Nur auf Geräten mit eigenem Bildschirm (Berechtigung device.display). Wo das Gerät die Aufnahme nicht anbietet, antwortet es mit \"not available on this build\" (404); \"panel size unavailable\" (503) bedeutet, dass der Bildschirm noch nicht bereit ist: Schalte ihn ein und versuche es erneut.\n\nSIEHE AUCH\n  display(1), open(1)\n\nBEISPIELE\n  screen\n  screen -o /data/shot.bmp"
+ },
+ "zh": {
+  "title": "screen - 保存屏幕上显示的内容",
+  "synopsis": "screen [-o <file>]",
+  "description": "截取设备屏幕上正在显示的内容，并保存为设备存储中的文件。其他终端都做不到这一点：它们没有可拍的屏幕。",
+  "details": "名称\n  screen - 保存屏幕上显示的内容\n\n用法\n  screen [-o <file>]\n\n说明\n  截取设备屏幕上正在显示的内容，并保存为设备存储中的文件。其他终端都做不到这一点：它们没有可拍的屏幕。\n\n选项\n  -o <file>\n    保存位置（默认为 /data/screen.bmp）。\n\n设备开销\n  一次 GET /api/screen，然后向设备的存储写入一次文件。\n\n注意\n  只适用于有自己屏幕的设备（device.display 权限）。设备不提供截屏时会回答 \"not available on this build\"（404）；\"panel size unavailable\"（503）表示屏幕还没有准备好：请打开屏幕后再试。\n\n另请参阅\n  display(1), open(1)\n\n示例\n  screen\n  screen -o /data/shot.bmp"
  }
 }

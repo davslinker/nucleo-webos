@@ -292,7 +292,7 @@
   "systemLogs": "Systemprotokolle",
   "logsHint": "RAM-Ring ~2&nbsp;KB · funktioniert auch ohne SD/Seriell.",
   "privacy": "Datenschutz",
-  "privacyHint": "Einige Diagnose-Endpoints (<code>/api/status</code>, <code>/api/heap</code>, <code>/api/cpu</code>, <code>/api/logs</code>) sind im lokalen Netzwerk <b>öffentlich</b> und zeigen SSID/IP, Speicher und Neustartursachen. Behalte das in gemeinsam genutzten Netzwerken im Hinterkopf.",
+  "privacyHint": "Nur <code>/api/status</code> (Erkennung) bleibt im lokalen Netzwerk <b>öffentlich</b> und zeigt SSID/IP. Protokolle und Diagnose (<code>/api/logs</code>, <code>/api/diag</code>, <code>/api/heap</code>, <code>/api/cpu</code>) <b>erfordern jetzt die Kopplung</b>. In nicht vertrauenswürdigen Netzwerken nutze den WPA2-Hotspot des Geräts.",
   "heapInternalFree": "Internal frei",
   "heapMaxBlock": "Größter Block",
   "heapDmaFree": "DMA frei",

@@ -30,5 +30,11 @@
   "synopsis": "seq [first] last",
   "description": "Gibt eine ganze Zahl pro Zeile aus, auf- oder abwärts zählend. Es ist der einzige Generator, den eine Pipeline hat.",
   "details": "NAME\n  seq - Einen Bereich ganzer Zahlen ausgeben\n\nÜBERSICHT\n  seq [first] last\n\nBESCHREIBUNG\n  Gibt eine ganze Zahl pro Zeile aus, auf- oder abwärts zählend. Es ist der einzige Generator, den eine Pipeline hat.\n\nOPTIONEN\n  first\n    Wo begonnen wird (standardmäßig 1).\n  last\n    Wo aufgehört wird; zählt abwärts, wenn es kleiner als first ist.\n\nGERÄTEKOSTEN\n  Keine. Vollständig browserseitig.\n\nSIEHE AUCH\n  sort(1), uniq(1)\n\nBEISPIELE\n  seq 5\n  seq 10 1"
+ },
+ "zh": {
+  "title": "seq - 输出一串整数",
+  "synopsis": "seq [first] last",
+  "description": "每行输出一个整数，递增或递减计数。管道中只有它能凭空产生数据。",
+  "details": "名称\n  seq - 输出一串整数\n\n用法\n  seq [first] last\n\n说明\n  每行输出一个整数，递增或递减计数。管道中只有它能凭空产生数据。\n\n选项\n  first\n    起始值（默认为 1）。\n  last\n    结束值；比 first 小时倒着计数。\n\n设备开销\n  无。完全在浏览器端运行。\n\n另请参阅\n  sort(1), uniq(1)\n\n示例\n  seq 5\n  seq 10 1"
  }
 }

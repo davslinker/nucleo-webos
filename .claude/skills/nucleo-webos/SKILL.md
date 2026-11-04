@@ -41,7 +41,9 @@ must keep working and keep updating. Every rule below exists because of that.
 8. **The disk through one layer.** System apps and the shell use `import fs from '/nucleo-fs.js'`, store apps
    `NucleoApp.files`; never `fetch('/api/fs/…')` by hand (atomic replace, space check, resumable writes and
    one error vocabulary live there, `docs/files.md`). `tests/files-layer.test.mjs` refuses new direct calls.
-9. **Five languages** (it, en, es, fr, de) for every user-facing string, same keys in all five files.
+9. **Six languages** (it, en, es, fr, de, zh) for every user-facing string, same keys in every file — catalogs,
+   tables in code (`tests/i18n-inline-langs.test.mjs`) and the manual. zh is a browser-only language over the device's
+   English: post `I18N.deviceLang()` to the device, read it through `I18N.fromDevice()` (`docs/languages.md`).
    Text shown to the user or sent to a model says **"the device"** (il dispositivo, el dispositivo,
    l'appareil, das Gerät), never an edition's name or its hardware (no "Cardputer", no "512 KB"): the same
    text runs on every edition (`tests/neutral-wording.test.mjs`). Only a format named after a screen

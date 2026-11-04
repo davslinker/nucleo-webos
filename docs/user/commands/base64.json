@@ -30,5 +30,11 @@
   "synopsis": "base64 [-d] [file]",
   "description": "Kodiert eine Datei oder die Standardeingabe nach Base64, oder dekodiert sie mit -d zurück. Dies ist der einzige Weg, auf dem ein Binär-Blob eine Text-Pipeline oder die OS-Zwischenablage passiert.",
   "details": "NAME\n  base64 - Base64 kodieren oder dekodieren\n\nÜBERSICHT\n  base64 [-d] [file]\n\nBESCHREIBUNG\n  Kodiert eine Datei oder die Standardeingabe nach Base64, oder dekodiert sie mit -d zurück. Dies ist der einzige Weg, auf dem ein Binär-Blob eine Text-Pipeline oder die OS-Zwischenablage passiert.\n\nOPTIONEN\n  -d\n    Dekodieren statt kodieren.\n  [file]\n    Diese Datei lesen; ohne sie die Standardeingabe lesen.\n\nGERÄTEKOSTEN\n  Ein GET /api/fs/read, wenn eine Datei genannt wird, und gar nichts in einer Pipeline.\n\nANMERKUNGEN\n  Der Kodierer arbeitet auf Bytes, nicht auf Zeichen: Das im Browser eingebaute btoa ist nur latin1-fähig und würde jedes Byte über 0x7F beschädigen.\n\nSIEHE AUCH\n  hexdump(1), clip(1), tee(1)\n\nBEISPIELE\n  base64 /data/logo.png\n  base64 /data/logo.b64 | base64 -d | tee /data/logo.png"
+ },
+ "zh": {
+  "title": "base64 - 进行 base64 编码或解码",
+  "synopsis": "base64 [-d] [file]",
+  "description": "将文件或标准输入编码为 base64，使用 -d 则解码回原样。这是让二进制数据通过文本管道或系统剪贴板的唯一方式。",
+  "details": "名称\n  base64 - 进行 base64 编码或解码\n\n用法\n  base64 [-d] [file]\n\n说明\n  将文件或标准输入编码为 base64，使用 -d 则解码回原样。这是让二进制数据通过文本管道或系统剪贴板的唯一方式。\n\n选项\n  -d\n    解码，而不是编码。\n  [file]\n    读取此文件；省略时读取标准输入。\n\n设备开销\n  指定文件时执行一次 GET /api/fs/read；在管道中则完全没有开销。\n\n注意\n  编码器按字节而不是按字符处理：浏览器内置的 btoa 只支持 latin1，会损坏所有大于 0x7F 的字节。\n\n另请参阅\n  hexdump(1), clip(1), tee(1)\n\n示例\n  base64 /data/logo.png\n  base64 /data/logo.b64 | base64 -d | tee /data/logo.png"
  }
 }

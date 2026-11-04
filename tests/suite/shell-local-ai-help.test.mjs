@@ -48,14 +48,14 @@ test('other servers: LM Studio --cors, anything else a generic CORS step', () =>
   assert.deepEqual(originsFix({ os: 'mac', origin: ORIGIN, server: { id: 'jan', kind: 'openai', name: 'Jan' } }).steps.map((x) => x.k), ['lai_generic']);
 });
 
-test('every string the wizard can show exists in all five languages, placeholders intact', () => {
+test('every string the wizard can show exists in every language, placeholders intact', () => {
   const keys = new Set(['lai_why', 'cap_verify', 'cap_copy', 'lai_ok', 'lai_still', 'lai_down', 'lai_hint', 'lai_how', 'lai_title']);
   for (const os of ['windows', 'mac', 'linux', 'android', 'other']) for (const server of [OLLAMA, { id: 'lmstudio', kind: 'openai' }, { id: 'jan', kind: 'openai' }]) {
     const f = originsFix({ os, origin: ORIGIN, server });
     for (const x of [...f.steps, ...f.notes]) keys.add(x.k);
   }
   const en = core('en');
-  for (const l of ['it', 'en', 'es', 'fr', 'de']) {
+  for (const l of ['it', 'en', 'es', 'fr', 'de', 'zh']) {
     const c = core(l);
     for (const k of keys) {
       assert.ok(typeof c[k] === 'string' && c[k].trim(), `${l}: ${k}`);

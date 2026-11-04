@@ -30,5 +30,11 @@
   "synopsis": "theme [dark|light]",
   "description": "Das grafische Systemthema (dunkel oder hell) anzeigen oder umschalten.",
   "details": "NAME\n  theme - Grafisches Systemthema.\n\nÜBERSICHT\n  theme [dark|light]\n\nBESCHREIBUNG\n  Ohne Argument oder mit einem anderen Wert als dark oder light gibt der Befehl das aktuelle Thema und die Syntax aus. Mit dark oder light wendet er das Thema sofort auf das Terminal an und speichert es in den Systemeinstellungen.\n\nOPTIONEN\n  [dark|light]\n    Der Name des anzuwendenden Themas.\n\nSYSTEMARCHITEKTUR\n  Setzt das Attribut 'data-theme' der Seite, liest dann '/system/config/settings.json', aktualisiert den Eintrag ui.theme und schreibt die Datei über '/api/fs/write' zurück. Schlägt das Speichern fehl, bleibt das Thema nur in diesem Fenster aktiv und der Befehl zeigt eine Warnung.\n\nEXIT-CODES\n  0\n    Erfolg, auch wenn das Thema nur lokal angewendet wurde (mit einer Warnung).\n\nKONFORM ZU\n  Proprietäre NucleoOS-Erweiterung.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  status(1)\n\nERWEITERTE BEISPIELE\n  theme            # Aktuelles Thema lesen\n  theme light      # Zum hellen Thema wechseln\n  theme dark       # Zum dunklen Thema wechseln"
+ },
+ "zh": {
+  "title": "theme - 更改系统颜色主题",
+  "synopsis": "theme [dark|light]",
+  "description": "显示或切换系统主题（深色或浅色）。",
+  "details": "名称\n  theme - 系统主题。\n\n用法\n  theme [dark|light]\n\n说明\n  不带参数，或参数既不是 dark 也不是 light 时，输出当前主题和用法。参数为 dark 或 light 时，立即将该主题应用到「终端」，并保存到系统设置中。\n\n选项\n  [dark|light]\n    要应用的主题名称。\n\n架构与底层\n  设置页面的 'data-theme' 属性，然后读取 '/system/config/settings.json'，更新 ui.theme 项，再通过 '/api/fs/write' 写回该文件。如果保存失败，主题只在当前窗口中生效，命令会显示警告。\n\n返回码\n  0\n    成功；主题只在本地应用（并显示警告）时也是如此。\n\n遵循标准\n  NucleoOS 专有扩展。\n\n作者\n  NucleoOS Core Devs.\n\n另请参阅\n  status(1)\n\n进阶示例\n  theme            # 查看当前主题\n  theme light      # 切换到浅色主题\n  theme dark       # 切换到深色主题"
  }
 }

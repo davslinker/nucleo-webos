@@ -33,5 +33,11 @@
   "synopsis": "diag [key-prefix]",
   "description": "Flacht alles, was /api/diag meldet, in Zeilen 'Schlüssel Wert' ab; verschachtelte Schlüssel werden mit einem Punkt verbunden (zum Beispiel mem.free), Ja/Nein-Werte werden zu 1/0 und Listen zu kommagetrennten Werten. Was erscheint, hängt vom Gerät ab: meist Speicher, CPU, Netzwerk, Laufzeit und Systemzähler. Es ist der am besten durch Pipes verarbeitbare Befehl im Satz und das Beste, was man an anima übergeben kann.",
   "details": "NAME\n  diag - Die gesamte Diagnosetabelle, ein Schlüssel pro Zeile\n\nÜBERSICHT\n  diag [key-prefix]\n\nBESCHREIBUNG\n  Flacht alles, was /api/diag meldet, in Zeilen 'Schlüssel Wert' ab; verschachtelte Schlüssel werden mit einem Punkt verbunden (zum Beispiel mem.free), Ja/Nein-Werte werden zu 1/0 und Listen zu kommagetrennten Werten. Was erscheint, hängt vom Gerät ab: meist Speicher, CPU, Netzwerk, Laufzeit und Systemzähler. Es ist der am besten durch Pipes verarbeitbare Befehl im Satz und das Beste, was man an anima übergeben kann.\n\nOPTIONEN\n  [key-prefix]\n    Nur Schlüssel anzeigen, die hiermit beginnen, z. B. mem oder cpu. Passt kein Schlüssel, wird 'diag: no key starts with ...' ausgegeben.\n\nGERÄTEKOSTEN\n  Ein GET /api/diag statt einer eigenen Anfrage für jeden Teil.\n\nSIEHE AUCH\n  heap(1), cpu(1), status(1), anima(1)\n\nBEISPIELE\n  diag\n  diag mem\n  diag | anima \"ist der Speicher in Ordnung?\"\n  diag | tee /data/diag.txt"
+ },
+ "zh": {
+  "title": "diag - 完整的诊断表，每行一个键",
+  "synopsis": "diag [key-prefix]",
+  "description": "把 /api/diag 报告的所有内容展开成 '键 值' 行，嵌套的键用点连接（例如 mem.free）；是/否值变为 1/0，列表变为逗号分隔的值。显示哪些内容取决于设备：通常包括内存、CPU、网络、运行时间和系统计数器。它是这组命令中最适合用管道处理的一个，也最适合交给 anima。",
+  "details": "名称\n  diag - 完整的诊断表，每行一个键\n\n用法\n  diag [key-prefix]\n\n说明\n  把 /api/diag 报告的所有内容展开成 '键 值' 行，嵌套的键用点连接（例如 mem.free）；是/否值变为 1/0，列表变为逗号分隔的值。显示哪些内容取决于设备：通常包括内存、CPU、网络、运行时间和系统计数器。它是这组命令中最适合用管道处理的一个，也最适合交给 anima。\n\n选项\n  [key-prefix]\n    只显示以此开头的键，例如 mem 或 cpu。如果没有匹配的键，会输出 'diag: no key starts with ...'。\n\n设备开销\n  一次 GET /api/diag，而不是为每个部分分别发送请求。\n\n另请参阅\n  heap(1), cpu(1), status(1), anima(1)\n\n示例\n  diag\n  diag mem\n  diag | anima \"is the memory ok?\"\n  diag | tee /data/diag.txt"
  }
 }

@@ -44,10 +44,22 @@ window.EJS_defaultOptions = { webgl2Enabled: 'enabled' };
 // once we know, since EJS_language must be set before the loader runs.
 //   Packs are named "it-IT.json" etc, not the bare "it" the auto-detect derives ->
 //   404 (harmless, caught, but the language is silently dropped). Map the real
-//   filenames. This release ships no French pack, so fr falls through to
-//   EmulatorJS's own English default rather than to a 404.
+//   filenames. This release ships no French or Chinese pack, so fr and zh fall
+//   through to EmulatorJS's own English default rather than to a 404.
 var EJS_LANG = { it:'it-IT', en:'en-US', es:'es-ES', de:'de-GER' };
+// The display language for the language the device reports: the browser-only one
+// (zh) chosen in this browser while the device holds the English it was put over
+// (NucleoI18N.fromDevice, the shell's engine), else the device's own.
+function displayLang(code) {
+  try {
+    var I = window.NucleoI18N || (window.parent !== window && window.parent.NucleoI18N);
+    if (I && I.fromDevice) return I.fromDevice(code) || code;
+  } catch (e) {}
+  try { if (code === 'en' && localStorage.getItem('anima.lang') === 'zh') return 'zh'; } catch (e) {}
+  return code;
+}
 function bootEmulator(lang) {
+  lang = lang && displayLang(lang);
   window.NUC_LANG = lang || 'it';        // the save-sync messages speak it too
   if (EJS_LANG[lang]) window.EJS_language = EJS_LANG[lang];
   var s = document.createElement('script');
@@ -178,7 +190,7 @@ async function savePush(force) {
   SAVE.busy = false;
 }
 
-// Same five languages as the rest of the OS. Read lazily through a proxy: the
+// Same six languages as the rest of the OS. Read lazily through a proxy: the
 // device answers /api/lang only after this file has parsed, and a message shown
 // in the wrong language is worse than one shown a beat later.
 var TXT_ALL = {
@@ -201,7 +213,11 @@ var TXT_ALL = {
   de: { pulled:'Spielstand vom Gerät geladen', pushed:'Spielstand ans Gerät gesendet',
         needPair:'Browser nicht gekoppelt: Spielstand nicht gesendet',
         stateSave:'STATUS 1 gespeichert (nur in diesem Browser)', stateLoad:'STATUS 1 geladen (nur in diesem Browser)',
-        conflict:'Auf dem Gerät liegt ein neuerer Spielstand (%s).\n\nMit dem dieser Sitzung überschreiben?' }
+        conflict:'Auf dem Gerät liegt ein neuerer Spielstand (%s).\n\nMit dem dieser Sitzung überschreiben?' },
+  zh: { pulled:'已从设备载入存档', pushed:'存档已发送到设备',
+        needPair:'浏览器未配对：存档未发送',
+        stateSave:'状态 1 已保存（仅限此浏览器）', stateLoad:'状态 1 已载入（仅限此浏览器）',
+        conflict:'设备上有更新的存档（%s）。\n\n要用这次游戏的存档覆盖它吗？' }
 };
 var TXT = new Proxy({}, { get: function (_, k) {
   var L = TXT_ALL[window.NUC_LANG] || TXT_ALL.it;

@@ -30,5 +30,11 @@
   "synopsis": "apps [-a]   |   apps open <id>",
   "description": "Gibt eine tabulatorgetrennte Zeile pro installierter App aus: id, Name, ob sie aktiviert ist, und ihre Route. Mit open wird die Shell gebeten, eine zu starten.",
   "details": "NAME\n  apps - Installierte Apps auflisten oder eine öffnen\n\nÜBERSICHT\n  apps [-a]   |   apps open <id>\n\nBESCHREIBUNG\n  Gibt eine tabulatorgetrennte Zeile pro installierter App aus: id, Name, ob sie aktiviert ist, und ihre Route. Mit open wird die Shell gebeten, eine zu starten.\n\nOPTIONEN\n  -a\n    Deaktivierte Apps einbeziehen.\n  open <id>\n    Diese App in der Shell öffnen.\n\nGERÄTEKOSTEN\n  Ein GET /api/apps, für 30 s zwischengespeichert. Das Öffnen einer App ist eine Shell-Nachricht, kein Geräteaufruf.\n\nANMERKUNGEN\n  Dies ist bewusst KEINE Prozessliste. Nichts auf dem Gerät weiß, welche Fenster geöffnet sind, sodass ein auf diesem Endpunkt aufgebautes ps alle installierten Apps ausgeben würde, als liefen sie.\n\nSIEHE AUCH\n  which(1), assoc(1), open(1)\n\nBEISPIELE\n  apps\n  apps -a | grep off\n  apps open notepad"
+ },
+ "zh": {
+  "title": "apps - 列出已安装的应用，或打开其中一个",
+  "synopsis": "apps [-a]   |   apps open <id>",
+  "description": "每个已安装的应用输出一行，字段以制表符分隔：id、名称、是否已启用以及路由。使用 open 时，请求 shell 启动一个应用。",
+  "details": "名称\n  apps - 列出已安装的应用，或打开其中一个\n\n用法\n  apps [-a]   |   apps open <id>\n\n说明\n  每个已安装的应用输出一行，字段以制表符分隔：id、名称、是否已启用以及路由。使用 open 时，请求 shell 启动一个应用。\n\n选项\n  -a\n    包括已停用的应用。\n  open <id>\n    在 shell 中打开该应用。\n\n设备开销\n  一次 GET /api/apps，结果缓存 30 秒。打开应用是发给 shell 的消息，不会调用设备。\n\n注意\n  这里刻意不是进程列表。设备上没有任何部分知道哪些窗口是打开的，所以基于这个接口做出的 ps 会把所有已安装的应用都显示为正在运行。\n\n另请参阅\n  which(1), assoc(1), open(1)\n\n示例\n  apps\n  apps -a | grep off\n  apps open notepad"
  }
 }

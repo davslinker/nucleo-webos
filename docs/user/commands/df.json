@@ -30,5 +30,11 @@
   "synopsis": "df",
   "description": "Gesamten, belegten und freien Speicherplatz des Geräts anzeigen.",
   "details": "NAME\n  df - Speicherplatznutzung.\n\nÜBERSICHT\n  df\n\nBESCHREIBUNG\n  Zeigt die Größe des Gerätespeichers, wie viel belegt und wie viel frei ist, in einer Tabelle mit den Spalten Filesystem, Size, Used, Avail, Use% und Mounted on. Der Speicher erscheint unter /data eingehängt.\n\nSYSTEMARCHITEKTUR\n  Liest GET '/api/status' (storage.total_bytes und storage.free_bytes); belegt ist gesamt minus frei. Meldet das Gerät keinen eingehängten Speicher oder antwortet es nicht, wird 'df: storage not mounted or unreachable' ausgegeben.\n\nEXIT-CODES\n  0\n    Erfolg. Statistiken ausgegeben.\n  1\n    Speicher nicht eingehängt oder Gerät nicht erreichbar.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  status(1), free(1)\n\nERWEITERTE BEISPIELE\n  df"
+ },
+ "zh": {
+  "title": "df - 磁盘空间使用情况",
+  "synopsis": "df",
+  "description": "显示设备存储的总空间、已用空间和可用空间。",
+  "details": "名称\n  df - 磁盘空间使用情况。\n\n用法\n  df\n\n说明\n  以表格显示设备存储的大小、已用多少、还剩多少，各列依次为 Filesystem、Size、Used、Avail、Use% 和 Mounted on。存储显示为挂载在 /data 上。\n\n架构与底层\n  读取 GET '/api/status'（storage.total_bytes 和 storage.free_bytes）；已用空间等于总空间减去可用空间。如果设备报告没有已挂载的存储，或者没有响应，会输出 'df: storage not mounted or unreachable'。\n\n返回码\n  0\n    成功。已输出统计信息。\n  1\n    存储未挂载或设备无法连接。\n\n遵循标准\n  与 POSIX 兼容的 NucleoOS 扩展。\n\n作者\n  NucleoOS Core Devs.\n\n另请参阅\n  status(1), free(1)\n\n进阶示例\n  df"
  }
 }

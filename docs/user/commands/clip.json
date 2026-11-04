@@ -30,5 +30,11 @@
   "synopsis": "clip   |   clip -o",
   "description": "Ohne Argumente legt es die Standardeingabe in die Zwischenablage; mit -o gibt es aus, was darin liegt. Dies ist der Ausgang der Pipeline zum restlichen OS und ihr Eingang.",
   "details": "NAME\n  clip - In die OS-Zwischenablage schreiben oder daraus lesen\n\nÜBERSICHT\n  clip   |   clip -o\n\nBESCHREIBUNG\n  Ohne Argumente legt es die Standardeingabe in die Zwischenablage; mit -o gibt es aus, was darin liegt. Dies ist der Ausgang der Pipeline zum restlichen OS und ihr Eingang.\n\nOPTIONEN\n  -o\n    Die Zwischenablage lesen statt schreiben.\n\nGERÄTEKOSTEN\n  Keine auf dem Gerät: Die Zwischenablage ist ein Shell-Dienst, den das OS behält.\n\nANMERKUNGEN\n  Benötigt die Berechtigung system.clipboard.\n\nSIEHE AUCH\n  tee(1), base64(1), say(1)\n\nBEISPIELE\n  stat /data/notes.txt | clip\n  clip -o | wc"
+ },
+ "zh": {
+  "title": "clip - 写入或读取系统剪贴板",
+  "synopsis": "clip   |   clip -o",
+  "description": "不带参数时，把标准输入放到剪贴板上；使用 -o 时，输出剪贴板上的内容。这是管道通往系统其他部分的出口，也是入口。",
+  "details": "名称\n  clip - 写入或读取系统剪贴板\n\n用法\n  clip   |   clip -o\n\n说明\n  不带参数时，把标准输入放到剪贴板上；使用 -o 时，输出剪贴板上的内容。这是管道通往系统其他部分的出口，也是入口。\n\n选项\n  -o\n    读取剪贴板，而不是写入。\n\n设备开销\n  设备上没有开销：剪贴板是 shell 的一项服务，由系统记住。\n\n注意\n  需要 system.clipboard 权限。\n\n另请参阅\n  tee(1), base64(1), say(1)\n\n示例\n  stat /data/notes.txt | clip\n  clip -o | wc"
  }
 }

@@ -30,5 +30,11 @@
   "synopsis": "man <command>",
   "description": "Die Handbuchseite eines Terminal-Befehls anzeigen.",
   "details": "NAME\n  man - Online-Handbuchseiten.\n\nÜBERSICHT\n  man <command>\n\nBESCHREIBUNG\n  Zeigt die Handbuchseite eines Terminal-Befehls im UNIX-Stil: eine Zeile mit Name und Übersicht, danach Beschreibung und Details.\n  Die Seite stammt aus dem Handbuch, das mit dem System ausgeliefert wird, demselben, das die App Hilfe zeigt, in der eingestellten Systemsprache (Italienisch, Englisch, Spanisch, Französisch oder Deutsch). Ein Befehl, den dieses Handbuch nicht behandelt, wird unter den eigenen Seiten des Geräts in /system/registry/manual gesucht. Ohne Argument fragt man, welche Seite gewünscht ist.\n\nOPTIONEN\n  <command>\n    Der Name des Befehls, dessen Seite angezeigt werden soll.\n\nSYSTEMARCHITEKTUR\n  Sucht zuerst im Handbuch, das in die Web-OS eingebaut ist, und liest dann vom Gerät die Datei /system/registry/manual/<command>.info. Hat keine der beiden Quellen die Seite, gibt man \"No manual entry for <command>\" aus.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  help(1), clear(1)\n\nERWEITERTE BEISPIELE\n  man ls\n  man cd"
+ },
+ "zh": {
+  "title": "man - 在线命令手册",
+  "synopsis": "man <command>",
+  "description": "显示终端命令的手册页。",
+  "details": "名称\n  man - 在线手册页。\n\n用法\n  man <command>\n\n说明\n  显示终端命令的 UNIX 风格手册页：先是一行名称和用法，然后是说明和详细信息。\n  手册页来自系统自带的手册，与「帮助」应用显示的相同，使用系统所设的语言（意大利语、英语、西班牙语、法语、德语或简体中文）。该手册没有收录的命令，会到设备自己的手册页中查找，位置是 /system/registry/manual。不带参数时，man 会询问你要查看哪一页。\n\n选项\n  <command>\n    要显示其手册页的命令名称。\n\n架构与底层\n  先在 web OS 内置的手册中查找，然后从设备读取文件 /system/registry/manual/<command>.info。两处都没有该页时，man 输出 \"No manual entry for <command>\"。\n\n遵循标准\n  兼容 POSIX 的 NucleoOS 扩展。\n\n作者\n  NucleoOS Core Devs.\n\n另请参阅\n  help(1), clear(1)\n\n进阶示例\n  man ls\n  man cd"
  }
 }

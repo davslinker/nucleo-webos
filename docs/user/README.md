@@ -6,10 +6,10 @@ manual of the version it runs, so the text always matches the system in front of
 - `topics.json`: the order of the topics and when each applies — `requires` (every capability),
   `any` (at least one), `app` (the app it is about is installed). The Help app hides a topic that does
   not apply to the device: no page about accounts on a single-user device, no Terminal page without `pty`.
-- `<lang>/<id>.md`: the text, in it, en, es, fr, de. First line `# Title`; then `## headings`, `- lists`,
+- `<lang>/<id>.md`: the text, in it, en, es, fr, de, zh. First line `# Title`; then `## headings`, `- lists`,
   paragraphs, `**bold**` and `` `keys` ``. Nothing else is rendered (no HTML, no links).
 - `commands/<id>.json`: the page of one Terminal command (`man <id>` in the Terminal, "Terminal commands" in
-  Help), the five languages in one file (`title`, `synopsis`, `description`, `details`), with `requires`/`any`
+  Help), the six languages in one file (`title`, `synopsis`, `description`, `details`), with `requires`/`any`
   set to the capability the Terminal checks before it calls the device (its `CAP_OF` table): no `wifi` page
   where the device cannot manage Wi-Fi. The id must be a command of `apps/terminal`.
 - `python tools/gen_help.py` writes `shell/help/<lang>.json`; `--check` (CI) fails on a stale file, a

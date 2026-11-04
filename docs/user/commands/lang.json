@@ -30,5 +30,11 @@
   "synopsis": "lang [it|en|fr|es|de]",
   "description": "Ohne Argument gibt es die aktive Sprache und ihren Generationszähler aus. Mit einem setzt es die Sprache für das ganze OS, einschließlich der nativen Panel-Oberfläche.",
   "details": "NAME\n  lang - Anzeigesprache des OS lesen oder setzen\n\nÜBERSICHT\n  lang [it|en|fr|es|de]\n\nBESCHREIBUNG\n  Ohne Argument gibt es die aktive Sprache und ihren Generationszähler aus. Mit einem setzt es die Sprache für das ganze OS, einschließlich der nativen Panel-Oberfläche.\n\nOPTIONEN\n  [code]\n    Eines von it, en, fr, es, de.\n\nGERÄTEKOSTEN\n  Ein GET oder ein POST /api/lang.\n\nSIEHE AUCH\n  status(1), theme(1)\n\nBEISPIELE\n  lang\n  lang it"
+ },
+ "zh": {
+  "title": "lang - 读取或设置系统显示语言",
+  "synopsis": "lang [it|en|fr|es|de]",
+  "description": "不带参数时，输出当前语言及其变更计数器（gen）。带参数时，为整个系统设置语言，包括设备屏幕上的原生界面。",
+  "details": "名称\n  lang - 读取或设置系统显示语言\n\n用法\n  lang [it|en|fr|es|de]\n\n说明\n  不带参数时，输出当前语言及其变更计数器（gen）。带参数时，为整个系统设置语言，包括设备屏幕上的原生界面。\n\n选项\n  [code]\n    it、en、fr、es、de 之一。\n\n设备开销\n  一次 GET 或一次 POST /api/lang。\n\n另请参阅\n  status(1), theme(1)\n\n示例\n  lang\n  lang it"
  }
 }

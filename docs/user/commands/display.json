@@ -33,5 +33,11 @@
   "synopsis": "display on | display off",
   "description": "Schaltet das physische Display und gibt die Helligkeit aus, die das Gerät danach meldet.",
   "details": "NAME\n  display - Das Panel ein- oder ausschalten\n\nÜBERSICHT\n  display on | display off\n\nBESCHREIBUNG\n  Schaltet das physische Display und gibt die Helligkeit aus, die das Gerät danach meldet.\n\nOPTIONEN\n  on\n    Panel ein.\n  off\n    Panel aus.\n\nGERÄTEKOSTEN\n  Ein POST /api/display.\n\nANMERKUNGEN\n  Benötigt die Berechtigung device.display. Auf einem Gerät mit Akku ist dies der größte Hebel für die Laufzeit überhaupt, und bislang war er nur über die Einstellungen erreichbar.\n\nSIEHE AUCH\n  screen(1), status(1)\n\nBEISPIELE\n  display off\n  display on"
+ },
+ "zh": {
+  "title": "display - 打开或关闭屏幕",
+  "synopsis": "display on | display off",
+  "description": "切换实体显示屏的开关，然后输出设备随后报告的亮度。",
+  "details": "名称\n  display - 打开或关闭屏幕\n\n用法\n  display on | display off\n\n说明\n  切换实体显示屏的开关，然后输出设备随后报告的亮度。\n\n选项\n  on\n    打开屏幕。\n  off\n    关闭屏幕。\n\n设备开销\n  一次 POST /api/display。\n\n注意\n  需要 device.display 权限。在电量有限的设备上，这是最有效的省电手段，而在此之前只能通过「设置」来操作。\n\n另请参阅\n  screen(1), status(1)\n\n示例\n  display off\n  display on"
  }
 }

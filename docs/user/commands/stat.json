@@ -30,5 +30,11 @@
   "synopsis": "stat <path>",
   "description": "Meldet, was eine einzelne Datei oder ein Verzeichnis ist, ohne den ganzen Ordner aufzulisten, in dem es liegt.",
   "details": "NAME\n  stat - Typ, Größe und Sperrstatus eines Eintrags anzeigen\n\nÜBERSICHT\n  stat <path>\n\nBESCHREIBUNG\n  Meldet, was eine einzelne Datei oder ein Verzeichnis ist, ohne den ganzen Ordner aufzulisten, in dem es liegt. Gibt den Pfad, den Typ (file oder dir), die Größe in Bytes und in lesbarer Form (\"-\" bei einem Verzeichnis) aus und ob der Eintrag geschützt ist.\n\nOPTIONEN\n  <path>\n    Die zu beschreibende Datei oder das Verzeichnis.\n\nGERÄTEKOSTEN\n  Ein GET /api/fs/stat auf Geräten, die es anbieten; auf den anderen ein GET /api/fs/list auf dem ÜBERGEORDNETEN Verzeichnis, aus dem stat den Eintrag nimmt.\n\nANMERKUNGEN\n  stat zeigt keine Änderungszeit: Die Zeile \"modified\" sagt, dass das Gerät keine meldet, statt eine zu erfinden.\n\nSIEHE AUCH\n  ls(1), du(1), tree(1)\n\nBEISPIELE\n  stat /data/notes.txt\n  stat /apps/terminal"
+ },
+ "zh": {
+  "title": "stat - 显示单个条目的类型、大小和锁定状态",
+  "synopsis": "stat <path>",
+  "description": "说明单个文件或文件夹是什么，而不必列出它所在的整个文件夹。",
+  "details": "名称\n  stat - 显示单个条目的类型、大小和锁定状态\n\n用法\n  stat <path>\n\n说明\n  说明单个文件或文件夹是什么，而不必列出它所在的整个文件夹。输出路径、类型（file 或 dir）、以字节数和易读形式表示的大小（文件夹显示 \"-\"），以及该条目是否受保护。\n\n选项\n  <path>\n    要查看的文件或文件夹。\n\n设备开销\n  在提供该接口的设备上，发送一次 GET /api/fs/stat；在其他设备上，对上级文件夹（而不是条目本身）发送一次 GET /api/fs/list，stat 再从中取出该条目。\n\n注意\n  stat 不显示修改时间：\"modified\" 一行会说明设备没有提供修改时间，而不是编造一个。\n\n另请参阅\n  ls(1), du(1), tree(1)\n\n示例\n  stat /data/notes.txt\n  stat /apps/terminal"
  }
 }

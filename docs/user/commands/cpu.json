@@ -33,5 +33,11 @@
   "synopsis": "cpu",
   "description": "Gibt aus, was das Gerät über seinen Prozessor meldet, eine Zeile 'Schlüssel Wert' pro Feld: meist die Anzahl der Kerne, die Taktfrequenz, die laufenden Tasks oder Prozesse und die Last. Die Felder hängen vom Gerät ab.",
   "details": "NAME\n  cpu - Kerne, Frequenz, Task-Anzahl und Last\n\nÜBERSICHT\n  cpu\n\nBESCHREIBUNG\n  Gibt aus, was das Gerät über seinen Prozessor meldet, eine Zeile 'Schlüssel Wert' pro Feld: meist die Anzahl der Kerne, die Taktfrequenz, die laufenden Tasks oder Prozesse und die Last. Die Felder hängen vom Gerät ab.\n\nOPTIONEN\n  Dieser Befehl akzeptiert keine Optionen.\n\nGERÄTEKOSTEN\n  Ein GET /api/cpu.\n\nSIEHE AUCH\n  heap(1), diag(1), uptime(1)\n\nBEISPIELE\n  cpu\n  watch -n 5 cpu"
+ },
+ "zh": {
+  "title": "cpu - 核心数、频率、任务数和负载",
+  "synopsis": "cpu",
+  "description": "输出设备报告的处理器信息，每个字段一行 '键 值'：通常包括核心数、时钟频率、正在运行的任务或进程以及负载。具体字段取决于设备。",
+  "details": "名称\n  cpu - 核心数、频率、任务数和负载\n\n用法\n  cpu\n\n说明\n  输出设备报告的处理器信息，每个字段一行 '键 值'：通常包括核心数、时钟频率、正在运行的任务或进程以及负载。具体字段取决于设备。\n\n选项\n  此命令没有选项。\n\n设备开销\n  一次 GET /api/cpu。\n\n另请参阅\n  heap(1), diag(1), uptime(1)\n\n示例\n  cpu\n  watch -n 5 cpu"
  }
 }

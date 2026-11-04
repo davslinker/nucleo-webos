@@ -35,5 +35,11 @@
   "synopsis": "ota [status]",
   "description": "Das, was man vor und nach einem Update liest: welche installierte Kopie des Systems (Slot) läuft, auf welche das nächste Update käme, der Zustand der aktuellen Kopie und ob die automatische Rückkehr zur vorherigen Version (Rollback) eingeschaltet ist.",
   "details": "NAME\n  ota - Den laufenden Slot, den nächsten Slot und den Rollback-Status anzeigen\n\nÜBERSICHT\n  ota [status]\n\nBESCHREIBUNG\n  Das, was man vor und nach einem Update liest: welche installierte Kopie des Systems (Slot) läuft, auf welche das nächste Update käme, der Zustand der aktuellen Kopie und ob die automatische Rückkehr zur vorherigen Version (Rollback) eingeschaltet ist.\n  Gibt eine einzige Zeile aus: running <Slot>  next <Slot>  state <Zustand>  rollback on|off. Ein Feld, das das Gerät nicht meldet, erscheint als '?'.\n\nOPTIONEN\n  status\n    Das einzige akzeptierte Argument; es ist zugleich die Vorgabe. Jedes andere Argument wird mit einem Fehler abgelehnt.\n\nGERÄTEKOSTEN\n  Ein GET /api/status.\n\nANMERKUNGEN\n  Ein Update zu installieren ist hier bewusst NICHT möglich: Das Gerät startet neu, sobald ein Update geschrieben ist, sodass ein vertippter Pfad aus dem Verlauf ein unumkehrbares Update einen Tastendruck weit entfernt wäre. Updates laufen über das systemeigene Update-Verfahren.\n\nSIEHE AUCH\n  status(1), reboot(1), diag(1)\n\nBEISPIELE\n  ota"
+ },
+ "zh": {
+  "title": "ota - 显示正在运行的槽位、下一个槽位和回滚状态",
+  "synopsis": "ota [status]",
+  "description": "更新前后都该看一看：正在运行的是系统的哪一份已安装副本（槽位），下一次更新会写入哪一个，当前副本的状态，以及是否开启了自动退回上一版本（回滚）。",
+  "details": "名称\n  ota - 显示正在运行的槽位、下一个槽位和回滚状态\n\n用法\n  ota [status]\n\n说明\n  更新前后都该看一看：正在运行的是系统的哪一份已安装副本（槽位），下一次更新会写入哪一个，当前副本的状态，以及是否开启了自动退回上一版本（回滚）。\n  只输出一行：running <slot>  next <slot>  state <state>  rollback on|off。设备没有报告的字段显示为 '?'。\n\n选项\n  status\n    唯一接受的参数，也是默认值。任何其他参数都会被拒绝并报错。\n\n设备开销\n  一次 GET /api/status。\n\n注意\n  这里刻意不支持安装更新：更新一写入，设备就会重启，所以从历史记录中调出一个输错的路径，只差一次按键就会变成无法撤回的更新。更新请通过系统自身的更新流程进行。\n\n另请参阅\n  status(1), reboot(1), diag(1)\n\n示例\n  ota"
  }
 }

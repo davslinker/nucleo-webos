@@ -30,5 +30,11 @@
   "synopsis": "find [path] -name <pattern>",
   "description": "Rekursiv nach Dateien suchen, die unter einem Pfad einem Muster entsprechen.",
   "details": "NAME\n  find - Dateien rekursiv finden.\n\nÜBERSICHT\n  find [path] -name <pattern>\n  find <pattern>\n\nBESCHREIBUNG\n  Durchläuft den Verzeichnisbaum ausgehend vom Zielverzeichnis. Gleicht Namen mit einer Suche ohne Berücksichtigung der Groß-/Kleinschreibung ab.\n\nOPTIONEN\n  [path]\n    Der Startordner (standardmäßig das aktive CWD).\n  -name <pattern>\n    Die abzugleichende Dateinamensuche.\n\nSYSTEMARCHITEKTUR\n  Sendet rekursive asynchrone HTTP-Anfragen an '/api/fs/list'. Löst tiefes Scannen von Unterordnern aus und gibt Pfade dynamisch zurück.\n\nEXIT-CODES\n  0\n    Erfolg. Durchlauf abgeschlossen.\n  1\n    Fehler beim Dateisystem-Scan.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  ls(1), grep(1)\n\nERWEITERTE BEISPIELE\n  find .txt\n  find /data -name song.mp3"
+ },
+ "zh": {
+  "title": "find - 递归查找文件",
+  "synopsis": "find [path] -name <pattern>",
+  "description": "在某个路径下递归搜索与模式匹配的文件。",
+  "details": "名称\n  find - 递归查找文件。\n\n用法\n  find [path] -name <pattern>\n  find <pattern>\n\n说明\n  从目标目录开始遍历目录树，按名称匹配，不区分大小写。\n\n选项\n  [path]\n    起始文件夹（默认为当前 CWD）。\n  -name <pattern>\n    要匹配的文件名。\n\n架构与底层\n  向 '/api/fs/list' 递归发送异步 HTTP 请求，深入扫描子文件夹，找到路径后随即输出。\n\n返回码\n  0\n    成功。遍历已完成。\n  1\n    文件系统扫描错误。\n\n遵循标准\n  与 POSIX 兼容的 NucleoOS 扩展。\n\n作者\n  NucleoOS Core Devs.\n\n另请参阅\n  ls(1), grep(1)\n\n进阶示例\n  find .txt\n  find /data -name song.mp3"
  }
 }

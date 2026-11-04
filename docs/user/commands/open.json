@@ -30,5 +30,11 @@
   "synopsis": "open <file>",
   "description": "Eine Datei mit der zugeordneten grafischen Anwendung öffnen.",
   "details": "NAME\n  open - Datei mit der Standardanwendung öffnen.\n\nÜBERSICHT\n  open <file>\n\nBESCHREIBUNG\n  Öffnet die angegebene Ressource. Die Desktop-Shell löst die Dateierweiterung auf und startet das standardmäßig zugeordnete Fenster.\n\nOPTIONEN\n  <file>\n    Der Pfad der zu öffnenden Datei.\n\nSYSTEMARCHITEKTUR\n  Verwendet 'postMessage'-Aufrufe des Browser-iframes. Das Terminal sendet '{ type: \"open-file\", path: file }' an das übergeordnete Fenster. Die Shell parst die Erweiterung, liest '/system/config/file-associations.json' und öffnet die App (z. B. 'notepad', 'photo-viewer').\n\nEXIT-CODES\n  0\n    Erfolg. Nachricht an die Shell versendet.\n  1\n    Shell-Host nicht erreichbar oder ungültige Dateizuordnung.\n\nKONFORM ZU\n  Proprietäre NucleoOS-Erweiterung.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  echo(1)\n\nERWEITERTE BEISPIELE\n  open /data/Pictures/wallpaper.png\n  open /data/document.txt"
+ },
+ "zh": {
+  "title": "open - 用默认应用打开文件",
+  "synopsis": "open <file>",
+  "description": "用关联的图形应用打开文件。",
+  "details": "名称\n  open - 用默认应用打开文件。\n\n用法\n  open <file>\n\n说明\n  打开指定的资源。桌面 shell 根据文件扩展名找到默认关联的应用，并在窗口中启动它。\n\n选项\n  <file>\n    要打开的文件路径。\n\n架构与底层\n  使用浏览器 iframe 的 'postMessage' 调用。终端向父窗口发送 '{ type: \"open-file\", path: file }'。shell 解析扩展名，读取 '/system/config/file-associations.json'，然后打开对应的应用（例如 'notepad'、'photo-viewer'）。\n\n返回码\n  0\n    成功。消息已发送给 shell。\n  1\n    无法连接 shell 宿主，或文件关联无效。\n\n遵循标准\n  NucleoOS 专有扩展。\n\n作者\n  NucleoOS Core Devs.\n\n另请参阅\n  echo(1)\n\n进阶示例\n  open /data/Pictures/wallpaper.png\n  open /data/document.txt"
  }
 }

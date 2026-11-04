@@ -30,5 +30,11 @@
   "synopsis": "grep <pattern> <file>",
   "description": "In einer Datei nach einem Muster suchen und passende Zeilen mit Zeilennummern ausgeben.",
   "details": "NAME\n  grep - Zeilen suchen, die einem Muster entsprechen.\n\nÜBERSICHT\n  grep <pattern> <file>\n\nBESCHREIBUNG\n  Durchsucht die Datei Zeile für Zeile nach exakten (Groß-/Kleinschreibung beachtenden) Teilzeichenketten-Übereinstimmungen.\n\nOPTIONEN\n  <pattern>\n    Die zu suchende Zeichenkette.\n  <file>\n    Der Pfad der zu durchsuchenden Zieldatei.\n\nSYSTEMARCHITEKTUR\n  Der Client ruft die Zielnutzlast per GET '/api/fs/read' ab. Er parst die Nutzlast im lokalen Speicher, trennt Zeilen mit einem regulären Ausdruck '\\r?\\n' und wendet 'String.prototype.includes()' an, um Übereinstimmungen zu isolieren. Gibt die Ergebnisse mit vorangestellten Zeilennummern aus.\n\nEXIT-CODES\n  0\n    Erfolg. Scan abgeschlossen.\n  1\n    Fehler beim Lesen der Datei oder Parser-Ausnahme.\n  404\n    Die angegebene Datei wurde nicht gefunden.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  cat(1), find(1)\n\nERWEITERTE BEISPIELE\n  grep SSID /system/config/settings.json\n  grep ERROR /data/logs.txt"
+ },
+ "zh": {
+  "title": "grep - 按模式筛选行",
+  "synopsis": "grep <pattern> <file>",
+  "description": "在文件中搜索某个模式，并输出带行号的匹配行。",
+  "details": "名称\n  grep - 搜索与模式匹配的行。\n\n用法\n  grep <pattern> <file>\n\n说明\n  逐行扫描文件，查找完全一致（区分大小写）的子字符串。\n\n选项\n  <pattern>\n    要搜索的字符串。\n  <file>\n    要扫描的目标文件路径。\n\n架构与底层\n  客户端通过 GET '/api/fs/read' 获取目标内容，在本地内存中解析，用正则表达式 '\\r?\\n' 拆分行，再用 'String.prototype.includes()' 找出匹配项。输出的结果前面带有行号。\n\n返回码\n  0\n    成功。扫描已完成。\n  1\n    文件读取失败或解析异常。\n  404\n    找不到指定的文件。\n\n遵循标准\n  与 POSIX 兼容的 NucleoOS 扩展。\n\n作者\n  NucleoOS Core Devs.\n\n另请参阅\n  cat(1), find(1)\n\n进阶示例\n  grep SSID /system/config/settings.json\n  grep ERROR /data/logs.txt"
  }
 }

@@ -30,5 +30,11 @@
   "synopsis": "alias [name=command]",
   "description": "Ohne Argumente listet er die Aliasse auf. Mit name=command definiert er einen, gespeichert auf dem Gerät, sodass er ein Neuladen übersteht. Auf einer kleinen Tastatur ist das Tippen der Aufwand, und genau das macht dies seine Bytes wert.",
   "details": "NAME\n  alias - Einem langen Befehl einen kurzen Namen geben\n\nÜBERSICHT\n  alias [name=command]\n\nBESCHREIBUNG\n  Ohne Argumente listet er die Aliasse auf. Mit name=command definiert er einen, gespeichert auf dem Gerät, sodass er ein Neuladen übersteht. Auf einer kleinen Tastatur ist das Tippen der Aufwand, und genau das macht dies seine Bytes wert.\n\nOPTIONEN\n  name=command\n    Einen Alias definieren.\n  name\n    Einen Alias anzeigen.\n\nGERÄTEKOSTEN\n  Ein POST /api/fs/write, wenn sich ein Alias ändert, in den eigenen Ordner der App. Gar nichts, wenn ein Befehl läuft.\n\nANMERKUNGEN\n  Ein Alias wird einmal expandiert, nur auf dem Befehlswort, und ein Alias-Rumpf, der eine Pipe, eine Umleitung oder ; && || enthält, wird abgelehnt: Eine gespeicherte Zeichenkette darf keinen Operator einschleusen können, den der Benutzer nie getippt hat.\n\nSIEHE AUCH\n  unalias(1), which(1), export(1)\n\nBEISPIELE\n  alias ll='ls /data'\n  alias errs='dmesg -l E'\n  alias"
+ },
+ "zh": {
+  "title": "alias - 为长命令起一个短名称",
+  "synopsis": "alias [name=command]",
+  "description": "不带参数时列出所有别名。使用 name=command 可以定义一个别名，它保存在设备存储中，重新加载后依然有效。在按键不多的小键盘上，打字本身就是成本，这正是这个命令值得占用这几个字节的原因。",
+  "details": "名称\n  alias - 为长命令起一个短名称\n\n用法\n  alias [name=command]\n\n说明\n  不带参数时列出所有别名。使用 name=command 可以定义一个别名，它保存在设备存储中，重新加载后依然有效。在按键不多的小键盘上，打字本身就是成本，这正是这个命令值得占用这几个字节的原因。\n\n选项\n  name=command\n    定义一个别名。\n  name\n    显示一个别名。\n\n设备开销\n  别名改变时执行一次 POST /api/fs/write，写入应用自己的文件夹。运行命令时完全没有开销。\n\n注意\n  别名只展开一次，而且只作用于命令词；别名内容如果包含管道、重定向或 ; && ||，会被拒绝：保存的字符串不能偷偷带入用户从未输入过的运算符。\n\n另请参阅\n  unalias(1), which(1), export(1)\n\n示例\n  alias ll='ls /data'\n  alias errs='dmesg -l E'\n  alias"
  }
 }

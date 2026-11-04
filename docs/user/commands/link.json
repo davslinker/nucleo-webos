@@ -33,5 +33,11 @@
   "synopsis": "link peers | link status",
   "description": "peers listet die Geräte auf, die dieses über Direktfunk zwischen Geräten sehen kann, mit dem lokalen Namen und dem Kanal; status zeigt, ob eine Übertragung läuft und wie weit sie fortgeschritten ist.",
   "details": "NAME\n  link - Geräte in der Nähe und den Übertragungsstatus anzeigen\n\nÜBERSICHT\n  link peers | link status\n\nBESCHREIBUNG\n  peers listet die Geräte auf, die dieses über Direktfunk zwischen Geräten sehen kann, mit dem lokalen Namen und dem Kanal; status zeigt, ob eine Übertragung läuft und wie weit sie fortgeschritten ist.\n\nOPTIONEN\n  peers\n    Die Nachbarn auflisten (die Vorgabe).\n  status\n    Den Übertragungsstatus anzeigen.\n\nGERÄTEKOSTEN\n  Je ein GET.\n\nANMERKUNGEN\n  Benötigt die Berechtigung mesh.peer. Absichtlich nur lesend: Einen Befehl an ein anderes Gerät zu senden würde einen Tippfehler zum Problem eines anderen machen, und der Bestätigungsschritt dafür liegt in der App Vicino.\n\nSIEHE AUCH\n  wifi(1), status(1)\n\nBEISPIELE\n  link peers\n  link status"
+ },
+ "zh": {
+  "title": "link - 显示附近的直连设备和传输状态",
+  "synopsis": "link peers | link status",
+  "description": "peers 列出这台设备通过设备间直连无线能看到的其他设备，以及本机名称和信道；status 显示是否有传输正在进行，以及进度如何。",
+  "details": "名称\n  link - 显示附近的直连设备和传输状态\n\n用法\n  link peers | link status\n\n说明\n  peers 列出这台设备通过设备间直连无线能看到的其他设备，以及本机名称和信道；status 显示是否有传输正在进行，以及进度如何。\n\n选项\n  peers\n    列出附近的设备（默认）。\n  status\n    显示传输状态。\n\n设备开销\n  每项一次 GET。\n\n注意\n  需要 mesh.peer 权限。刻意设为只读：向另一台设备发送命令时，一个输入错误就会变成别人的麻烦，而这类操作的确认步骤在「附近」应用中。\n\n另请参阅\n  wifi(1), status(1)\n\n示例\n  link peers\n  link status"
  }
 }

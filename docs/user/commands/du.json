@@ -30,5 +30,11 @@
   "synopsis": "du [-d N] [path]",
   "description": "Durchläuft einen Teilbaum und summiert die Größe der Dateien in jedem Verzeichnis, wobei Kinder in ihre Eltern eingerechnet werden. Die Ausgabe ist nach Größe sortiert, sodass die Antwort auf \"was den Speicher auffrisst\" die erste Zeile ist.",
   "details": "NAME\n  du - Speichernutzung pro Verzeichnis, größte zuerst\n\nÜBERSICHT\n  du [-d N] [path]\n\nBESCHREIBUNG\n  Durchläuft einen Teilbaum und summiert die Größe der Dateien in jedem Verzeichnis, wobei Kinder in ihre Eltern eingerechnet werden. Die Ausgabe ist nach Größe sortiert, sodass die Antwort auf \"was den Speicher auffrisst\" die erste Zeile ist.\n\nOPTIONEN\n  -d N\n    Höchstens N Ebenen absteigen (Standard 2, hartes Maximum 6).\n  [path]\n    Wo begonnen wird; standardmäßig das Arbeitsverzeichnis.\n\nGERÄTEKOSTEN\n  Ein GET /api/fs/list pro Verzeichnis, strikt sequenziell, und nie mehr als 60 pro Aufruf. Ctrl+C stoppt es.\n\nANMERKUNGEN\n  Eine Auflistung kostet das Gerät ein stat() pro Eintrag, daher ist der Durchlauf budgetiert statt vollständig: Wenn er stoppt, sagt er es.\n\nSIEHE AUCH\n  df(1), tree(1), stat(1)\n\nBEISPIELE\n  du\n  du -d 1 /data\n  du /data | sort -n -r | head -n 5"
+ },
+ "zh": {
+  "title": "du - 按目录统计占用空间，从大到小",
+  "synopsis": "du [-d N] [path]",
+  "description": "遍历一个子树，累加每个目录中文件的大小，并把子目录计入其上级目录。输出按大小排序，所以“是什么占满了存储空间”的答案就在第一行。",
+  "details": "名称\n  du - 按目录统计占用空间，从大到小\n\n用法\n  du [-d N] [path]\n\n说明\n  遍历一个子树，累加每个目录中文件的大小，并把子目录计入其上级目录。输出按大小排序，所以“是什么占满了存储空间”的答案就在第一行。\n\n选项\n  -d N\n    最多向下 N 层（默认 2，上限 6）。\n  [path]\n    从哪里开始；默认为工作目录。\n\n设备开销\n  每个目录一次 GET /api/fs/list，严格按顺序进行，每次运行最多 60 次。按 Ctrl+C 可以停止。\n\n注意\n  列出目录时，设备要对每个条目执行一次 stat()，因此遍历有预算限制，不一定完整：中途停止时会明确告诉你。\n\n另请参阅\n  df(1), tree(1), stat(1)\n\n示例\n  du\n  du -d 1 /data\n  du /data | sort -n -r | head -n 5"
  }
 }

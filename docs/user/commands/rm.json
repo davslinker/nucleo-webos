@@ -30,5 +30,11 @@
   "synopsis": "rm <path>",
   "description": "Eine Datei oder einen leeren Ordner dauerhaft löschen, ohne Umweg über den Papierkorb.",
   "details": "NAME\n  rm - Datei oder Verzeichnis entfernen.\n\nÜBERSICHT\n  rm <path>\n\nBESCHREIBUNG\n  Löscht eine Datei oder einen leeren Ordner dauerhaft aus dem Speicher des Geräts. Der Eintrag landet nicht im Papierkorb und lässt sich nicht wiederherstellen. Bei Erfolg wird \"removed <Pfad>\" ausgegeben. Der Ordner /data selbst kann nicht entfernt werden.\n\nOPTIONEN\n  <path>\n    Die zu löschende Datei oder der zu löschende leere Ordner.\n\nSYSTEMARCHITEKTUR\n  Läuft über die Dateischicht des Systems, die POST /api/fs/delete?path=<path> sendet. Einen Ordner, der noch etwas enthält, lehnt das Gerät ab.\n\nEXIT-CODES\n  0\n    Erfolg. Eintrag gelöscht.\n  1\n    Löschen fehlgeschlagen: Der Eintrag existiert nicht, der Ordner ist nicht leer, Zugriff verweigert, Gerät nicht gekoppelt oder Datei-API nicht erreichbar.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  cp(1), mv(1), mkdir(1)\n\nERWEITERTE BEISPIELE\n  rm /data/temp_log.txt\n  rm /data/empty_dir"
+ },
+ "zh": {
+  "title": "rm - 删除文件或文件夹",
+  "synopsis": "rm <path>",
+  "description": "永久删除文件或空文件夹，不经过「回收站」。",
+  "details": "名称\n  rm - 删除文件或文件夹。\n\n用法\n  rm <path>\n\n说明\n  从设备的存储中永久删除文件或空文件夹。删除的项目不会进入「回收站」，无法恢复。成功时输出 \"removed <path>\"。/data 文件夹本身不能删除。\n\n选项\n  <path>\n    要删除的文件或空文件夹。\n\n架构与底层\n  通过系统的文件层完成，它会发送 POST /api/fs/delete?path=<path>。仍有内容的文件夹会被设备拒绝删除。\n\n返回码\n  0\n    成功。项目已删除。\n  1\n    删除失败：项目不存在、文件夹不为空、权限被拒绝、设备未配对，或无法访问文件 API。\n\n遵循标准\n  兼容 POSIX 的 NucleoOS 扩展。\n\n作者\n  NucleoOS Core Devs.\n\n另请参阅\n  cp(1), mv(1), mkdir(1)\n\n进阶示例\n  rm /data/temp_log.txt\n  rm /data/empty_dir"
  }
 }

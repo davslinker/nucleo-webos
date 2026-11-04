@@ -30,5 +30,11 @@
   "synopsis": "wc <file>",
   "description": "Wort-, Zeilen- und Byte-Anzahl einer Datei ausgeben.",
   "details": "NAME\n  wc - Wort-, Zeilen- und Byte-Zählung.\n\nÜBERSICHT\n  wc <file>\n\nBESCHREIBUNG\n  Führt eine Kennzahlenanalyse der Zieldatei durch und gibt die Anzahl der Zeilen, Wörter und Bytes aus.\n\nOPTIONEN\n  <file>\n    Die zu parsende Zieldatei.\n\nSYSTEMARCHITEKTUR\n  Holt Daten über den Dateisystem-Leseendpunkt. Zeilen werden mit einer '\\n'-Aufteilung ermittelt, Wörter mit einem '\\s+'-Regex-Filter und Bytes mit einer JavaScript-'Blob'-Größenprüfung.\n\nEXIT-CODES\n  0\n    Erfolg. Zählungen ausgegeben.\n  1\n    Lesefehler im Dateisystem.\n  404\n    Datei wurde nicht gefunden.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  cat(1), head(1), tail(1)\n\nERWEITERTE BEISPIELE\n  wc /data/notes.txt"
+ },
+ "zh": {
+  "title": "wc - 统计单词数、行数和字节数",
+  "synopsis": "wc <file>",
+  "description": "输出文件的单词数、行数和字节数。",
+  "details": "名称\n  wc - 统计单词数、行数和字节数。\n\n用法\n  wc <file>\n\n说明\n  分析目标文件，输出行数、单词数和字节数。\n\n选项\n  <file>\n    要分析的目标文件。\n\n架构与底层\n  通过文件系统的读取接口获取数据。行数按 '\\n' 拆分得出，单词数用正则 '\\s+' 过滤得出，字节数由 JavaScript 'Blob' 的大小得出。\n\n返回码\n  0\n    成功。已输出统计结果。\n  1\n    文件系统读取错误。\n  404\n    未找到文件。\n\n遵循标准\n  兼容 POSIX 的 NucleoOS 扩展。\n\n作者\n  NucleoOS Core Devs.\n\n另请参阅\n  cat(1), head(1), tail(1)\n\n进阶示例\n  wc /data/notes.txt"
  }
 }

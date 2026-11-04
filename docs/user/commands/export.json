@@ -30,5 +30,11 @@
   "synopsis": "export [NAME=value]",
   "description": "Globale Umgebungsvariablen setzen oder aktualisieren.",
   "details": "NAME\n  export - Umgebungsvariable setzen.\n\nÜBERSICHT\n  export [VAR=value]\n\nBESCHREIBUNG\n  Definiert eine Umgebungsvariable. Ist sie leer, werden alle aktiven Variablen im Format 'declare -x' ausgegeben.\n\nOPTIONEN\n  [VAR=value]\n    Das zu registrierende Schlüssel-Wert-Paar (z. B. 'LANG=it').\n\nSYSTEMARCHITEKTUR\n  Speichert Schlüssel und Werte in die lokale Speicherzuordnung 'envVars'. Mit '$' präfixierte Ausdrücke werden vom Parser ausgewertet.\n\nEXIT-CODES\n  0\n    Erfolg.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  env(1)\n\nERWEITERTE BEISPIELE\n  export LANG=it\n  export PATH=/apps/bin:/system/bin\n  export"
+ },
+ "zh": {
+  "title": "export - 设置环境变量",
+  "synopsis": "export [NAME=value]",
+  "description": "设置或更新全局环境变量。",
+  "details": "名称\n  export - 设置环境变量。\n\n用法\n  export [VAR=value]\n\n说明\n  定义一个环境变量。不带参数时，以 'declare -x' 格式输出所有生效的变量。\n\n选项\n  [VAR=value]\n    要登记的键值对（例如 'LANG=it'）。\n\n架构与底层\n  将键和值保存到本地内存映射 'envVars' 中。以 '$' 开头的部分会由解析器求值。\n\n返回码\n  0\n    成功。\n\n遵循标准\n  与 POSIX 兼容的 NucleoOS 扩展。\n\n作者\n  NucleoOS Core Devs.\n\n另请参阅\n  env(1)\n\n进阶示例\n  export LANG=it\n  export PATH=/apps/bin:/system/bin\n  export"
  }
 }

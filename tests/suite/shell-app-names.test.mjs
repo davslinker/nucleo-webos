@@ -17,7 +17,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const LANGS = ['it', 'en', 'es', 'fr', 'de'];
+const LANGS = ['it', 'en', 'es', 'fr', 'de', 'zh'];
 const readJSON = (p) => JSON.parse(readFileSync(p, 'utf8').replace(/^﻿/, ''));
 const cat = Object.fromEntries(LANGS.map((l) => [l, readJSON(join(ROOT, 'shell', 'i18n', `shell.${l}.json`))]));
 const appKeys = (o) => Object.keys(o).filter((k) => k.startsWith('app_'));

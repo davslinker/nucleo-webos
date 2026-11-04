@@ -13,7 +13,7 @@ the Help app and the Terminal's `man` show only what applies to the device they 
 import json, os, re, sys
 
 WEBOS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-LANGS = ("it", "en", "es", "fr", "de")
+LANGS = ("it", "en", "es", "fr", "de", "zh")
 SRC = os.path.join(WEBOS, "docs", "user")
 OUT = os.path.join(WEBOS, "shell", "help")
 ID = re.compile(r"^[a-z][a-z0-9-]{0,40}$")

@@ -30,5 +30,11 @@
   "synopsis": "status",
   "description": "Systemversion, Betriebszeit, freien Speicher, Datenspeicher, installierte Apps und Netzwerkstatus ausgeben.",
   "details": "NAME\n  status - Diagnosestatus.\n\nÜBERSICHT\n  status\n\nBESCHREIBUNG\n  Zeigt eine Übersicht des Geräts, ein Punkt pro Zeile: Systemname und -version mit den Sekunden Betriebszeit, freier Arbeitsspeicher (Heap), Datenspeicher (Typ, freier und gesamter Platz), Anzahl installierter Apps und Netzwerk (Uhr per NTP synchronisiert oder nicht und, falls vorhanden, der Netzwerkname). Punkte, die das Gerät nicht meldet, werden weggelassen.\n\nSYSTEMARCHITEKTUR\n  Ein GET an '/api/status'; der Befehl formatiert die Felder der Antwort ohne weitere Anfragen.\n\nEXIT-CODES\n  0\n    Erfolg.\n  1\n    Gerät nicht erreichbar.\n\nKONFORM ZU\n  Proprietäre NucleoOS-Erweiterung.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  uptime(1), free(1)\n\nERWEITERTE BEISPIELE\n  status"
+ },
+ "zh": {
+  "title": "status - 系统整体诊断",
+  "synopsis": "status",
+  "description": "输出系统版本、运行时间、可用内存、存储、已安装的应用和网络状态。",
+  "details": "名称\n  status - 诊断状态。\n\n用法\n  status\n\n说明\n  显示设备概况，每行一项：系统名称和版本以及已运行的秒数、可用内存（heap）、存储（类型、可用空间和总空间）、已安装应用的数量，以及网络（时钟是否已通过 NTP 同步；如有连接，还有网络名称）。设备没有报告的项目不显示。\n\n架构与底层\n  向 '/api/status' 发送一次 GET；命令整理应答中的字段，不再发出其他请求。\n\n返回码\n  0\n    成功。\n  1\n    无法连接设备。\n\n遵循标准\n  NucleoOS 专有扩展。\n\n作者\n  NucleoOS Core Devs.\n\n另请参阅\n  uptime(1), free(1)\n\n进阶示例\n  status"
  }
 }

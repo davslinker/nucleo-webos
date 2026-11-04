@@ -30,5 +30,11 @@
   "synopsis": "ps",
   "description": "Zeigt die installierten, aktivierten Apps mit einem Laufstatus. Auf einem Gerät, das eine Vordergrund-App plus die Shell ausführt, ist das die nächste Entsprechung zu einer Prozessliste.",
   "details": "NAME\n  ps - Apps als Prozesstabelle auflisten\n\nÜBERSICHT\n  ps\n\nBESCHREIBUNG\n  Zeigt die installierten, aktivierten Apps mit einem Laufstatus. Auf einem Gerät, das eine Vordergrund-App plus die Shell ausführt, ist das die nächste Entsprechung zu einer Prozessliste.\n\nOPTIONEN\n  Keine Optionen. Die angezeigte PID ist synthetisch und wird bei jeder Auflistung neu vergeben: um auf eine App zu wirken, nutze ihre id mit kill(1).\n\nGERÄTEKOSTEN\n  ein Lesen der App-Tabelle, 30 s zwischengespeichert\n\nSIEHE AUCH\n  kill(1), apps(1)\n\nBEISPIELE\n  ps\n  ps | grep run"
+ },
+ "zh": {
+  "title": "ps - 以进程表的形式列出应用",
+  "synopsis": "ps",
+  "description": "显示已安装并启用的应用及其运行状态。设备只运行一个前台应用和 shell，所以这就是最接近进程列表的东西。",
+  "details": "名称\n  ps - 以进程表的形式列出应用\n\n用法\n  ps\n\n说明\n  显示已安装并启用的应用及其运行状态。设备只运行一个前台应用和 shell，所以这就是最接近进程列表的东西。\n\n选项\n  没有选项。显示的 PID 是合成的，每次列出都会重新编号：要对某个应用操作，请用它的 id 配合 kill(1)。\n\n设备开销\n  读取一次应用表，缓存 30 s\n\n另请参阅\n  kill(1), apps(1)\n\n示例\n  ps\n  ps | grep run"
  }
 }

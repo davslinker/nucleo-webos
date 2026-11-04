@@ -105,7 +105,7 @@ test('static Claude list: Sonnet 5.5 default, Opus 5.5, Haiku 5.5 as the fast ti
   assert.deepEqual(ids, ['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-haiku-5-5', 'claude-fable-5-1']);
   assert.equal(AI.PROVIDERS.anthropic.def, 'claude-sonnet-5-5');
   assert.equal(AI.TIERS.anthropic.fast, 'claude-haiku-5-5');
-  assert.ok(AI.PROVIDERS.anthropic.models.every((m) => m.length === 6 && !/\d{8}/.test(m[0])), 'five languages, no date suffix');
+  assert.ok(AI.PROVIDERS.anthropic.models.every((m) => m.length === 7 && !/\d{8}/.test(m[0])), 'six languages, no date suffix');
   assert.equal(AI.modelName('anthropic', 'claude-haiku-4-5').name, 'Haiku 4.5');
   assert.equal(AI.modelName('anthropic', 'claude-fable-5-1').name, 'Fable 5.1');
   assert.notEqual(AI.rankModels(['claude-fable-5-1', 'claude-opus-5-5', 'claude-sonnet-5-5'], 'max')[0], 'claude-fable-5-1', 'never picked on its own: it is the expensive one');

@@ -90,13 +90,13 @@ test('the per-conversation pick wins over Settings for the effort shown', () => 
   assert.equal(it.effort, 'low');
 });
 
-test('every picker string exists in the five ANIMA catalogs', () => {
+test('every picker string exists in the six ANIMA catalogs', () => {
   const src = readFileSync(new URL('../../apps/anima/www/model-pick.js', import.meta.url), 'utf8')
     + readFileSync(new URL('../../apps/anima/www/index.html', import.meta.url), 'utf8');
   const keys = new Set([...src.matchAll(/\b[TL]\('((?:mp|cmd)[A-Za-z]+|mode(?:Auto|Private)|engPrivDesc)'/g)].map((m) => m[1]));
   assert.ok(keys.size >= 18, 'found the call sites: ' + keys.size);
   const missing = [];
-  for (const l of ['it', 'en', 'es', 'fr', 'de']) {
+  for (const l of ['it', 'en', 'es', 'fr', 'de', 'zh']) {
     const c = JSON.parse(readFileSync(new URL(`../../apps/anima/www/i18n.${l}.json`, import.meta.url), 'utf8'));
     for (const k of keys) if (typeof c[k] !== 'string' || !c[k]) missing.push(l + ':' + k);
   }

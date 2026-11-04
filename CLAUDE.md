@@ -15,7 +15,8 @@ le correzioni alla web OS si fanno **qui**, mai nelle copie dei prodotti.
   in `profiles/`. File diversi solo in `overlays/<profilo>/`, ultima scelta.
 - **Contratto prima**: un endpoint `/api` nuovo o cambiato parte da `contract/` con i test in `tests/conformance/`,
   e ha il suo ruolo in `contract/roles.json` (pubblico/utente/admin; `python tools/contract/check_roles.py`).
-- **Cinque lingue** (it, en, es, fr, de) per tutto ciò che legge l'utente.
+- **Sei lingue** (it, en, es, fr, de, zh) per tutto ciò che legge l'utente: catalogo, tabelle nel codice, manuale.
+  zh vive solo nel browser sopra l'inglese del dispositivo (`DEVICE_LANGS`): regole in `docs/languages.md`.
 - Codice, commenti e commit in inglese.
 - **Licenze e marchio** (LICENSE, COMMERCIAL.md, CLA.md, TRADEMARKS.md): non modificarle senza
   una richiesta esplicita dell'utente.

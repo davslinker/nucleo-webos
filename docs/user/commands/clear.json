@@ -30,5 +30,11 @@
   "synopsis": "clear",
   "description": "Den Ausgabepuffer des Terminalbildschirms leeren.",
   "details": "NAME\n  clear - Terminalbildschirm leeren.\n\nÜBERSICHT\n  clear\n\nBESCHREIBUNG\n  Löscht den aktiven Textausgabepuffer. Verschiebt die Eingabeaufforderung nach oben.\n\nSYSTEMARCHITEKTUR\n  Setzt 'out.innerHTML = \"\"', um den Browser-DOM-Baum zu beschneiden.\n\nEXIT-CODES\n  0\n    Erfolg.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  history(1)\n\nERWEITERTE BEISPIELE\n  clear"
+ },
+ "zh": {
+  "title": "clear - 清空屏幕缓冲区",
+  "synopsis": "clear",
+  "description": "清空终端屏幕的输出缓冲区。",
+  "details": "名称\n  clear - 清空终端屏幕。\n\n用法\n  clear\n\n说明\n  清除当前的文本输出缓冲区，并将命令提示符移回顶部。\n\n架构与底层\n  设置 'out.innerHTML = \"\"'，清理浏览器的 DOM 树。\n\n返回码\n  0\n    成功。\n\n遵循标准\n  与 POSIX 兼容的 NucleoOS 扩展。\n\n作者\n  NucleoOS Core Devs.\n\n另请参阅\n  history(1)\n\n进阶示例\n  clear"
  }
 }

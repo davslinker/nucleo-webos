@@ -30,5 +30,11 @@
   "synopsis": "echo [text] [> file]",
   "description": "Text auf stdout ausgeben oder ihn umleiten, um eine Datei zu schreiben.",
   "details": "NAME\n  echo - Nachrichten ausgeben und umleiten.\n\nÜBERSICHT\n  echo <text>\n  echo <text> > <file>\n\nBESCHREIBUNG\n  Gibt eine Textzeichenkette aus. Folgt der Umleitungsoperator '>', wird der Text in eine Datei geschrieben.\n\nOPTIONEN\n  <text>\n    Die auszugebende oder zu speichernde Zeichenkette.\n  > <file>\n    Der Pfad, in den die Ausgabezeichenkette geschrieben wird.\n\nSYSTEMARCHITEKTUR\n  Der Kommandozeilen-Parser erkennt das Umleitungstoken '>'. In solchen Fällen entfernt er äußere Anführungszeichen und versendet eine POST-Anfrage an '/api/fs/write?path=<file>'.\n\nEXIT-CODES\n  0\n    Erfolg. Ausgabe oder Schreibvorgang abgeschlossen.\n  1\n    Schreibfehler im Dateisystem.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  cat(1), open(1)\n\nERWEITERTE BEISPIELE\n  echo Hello user\n  echo \"THEME=dark\" > /data/theme.cfg"
+ },
+ "zh": {
+  "title": "echo - 输出或写入文本",
+  "synopsis": "echo [text] [> file]",
+  "description": "将文本输出到标准输出，或通过重定向写入文件。",
+  "details": "名称\n  echo - 输出并重定向消息。\n\n用法\n  echo <text>\n  echo <text> > <file>\n\n说明\n  输出一段文本。如果后面跟着重定向运算符 '>'，则把文本写入文件。\n\n选项\n  <text>\n    要输出或保存的字符串。\n  > <file>\n    输出字符串要写入的路径。\n\n架构与底层\n  命令行解析器会识别重定向符号 '>'。遇到这种情况时，会去掉外层引号，并向 '/api/fs/write?path=<file>' 发送 POST 请求。\n\n返回码\n  0\n    成功。输出或写入已完成。\n  1\n    文件系统写入错误。\n\n遵循标准\n  与 POSIX 兼容的 NucleoOS 扩展。\n\n作者\n  NucleoOS Core Devs.\n\n另请参阅\n  cat(1), open(1)\n\n进阶示例\n  echo Hello user\n  echo \"THEME=dark\" > /data/theme.cfg"
  }
 }

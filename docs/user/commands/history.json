@@ -30,5 +30,11 @@
   "synopsis": "history",
   "description": "Frühere in der aktuellen Sitzung eingegebene Befehle auflisten.",
   "details": "NAME\n  history - Liste des Befehlsverlaufs.\n\nÜBERSICHT\n  history\n\nBESCHREIBUNG\n  Zeigt die Liste der in der aktuellen Terminal-Sitzung eingegebenen Befehle an.\n\nSYSTEMARCHITEKTUR\n  Liest aus dem globalen Array 'hist', das im RAM gespeichert ist. Die Warteschlange ist auf höchstens 100 Befehle begrenzt.\n\nEXIT-CODES\n  0\n    Erfolg.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  clear(1)\n\nERWEITERTE BEISPIELE\n  history"
+ },
+ "zh": {
+  "title": "history - 命令历史记录",
+  "synopsis": "history",
+  "description": "列出当前会话中输入过的命令。",
+  "details": "名称\n  history - 命令历史记录。\n\n用法\n  history\n\n说明\n  显示当前终端会话中输入过的命令列表。\n\n架构与底层\n  从存放在 RAM 中的全局数组 'hist' 读取。队列最多保存 100 条命令。\n\n返回码\n  0\n    成功。\n\n遵循标准\n  与 POSIX 兼容的 NucleoOS 扩展。\n\n作者\n  NucleoOS Core Devs.\n\n另请参阅\n  clear(1)\n\n进阶示例\n  history"
  }
 }

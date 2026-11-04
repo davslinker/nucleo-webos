@@ -30,5 +30,11 @@
   "synopsis": "mv <source> <dest>",
   "description": "Eine Datei von der Quelle zum Ziel verschieben oder umbenennen.",
   "details": "NAME\n  mv - Datei verschieben oder umbenennen.\n\nÜBERSICHT\n  mv <source> <dest>\n\nBESCHREIBUNG\n  Verschiebt eine Datei vom Quellpfad zum Zielpfad. Benennt die Datei um, wenn das übergeordnete Verzeichnis dasselbe bleibt.\n\nOPTIONEN\n  <source>\n    Die zu verschiebende Zieldatei.\n  <dest>\n    Der Zielpfad.\n\nSYSTEMARCHITEKTUR\n  Führt eine transaktionale Sequenz aus:\n  1. Holt die Quelldaten per GET '/api/fs/read' in den RAM.\n  2. Schreibt die Daten per POST '/api/fs/write' an das Ziel.\n  3. Gibt der Schreibvorgang HTTP 200 zurück, sendet er ein POST an '/api/fs/delete' auf die Quelldatei.\n  Diese Sequenz verhindert Datenverlust bei Schreibfehlern.\n\nEXIT-CODES\n  0\n    Erfolg. Datei erfolgreich verschoben.\n  1\n    Schreib- oder Löschfehler.\n  404\n    Quelldatei wurde nicht gefunden.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  cp(1), rm(1)\n\nERWEITERTE BEISPIELE\n  mv old.txt new.txt\n  mv /data/temp.txt /system/config/saved.txt"
+ },
+ "zh": {
+  "title": "mv - 移动或重命名文件",
+  "synopsis": "mv <source> <dest>",
+  "description": "把文件从源位置移动到目标位置，或重命名文件。",
+  "details": "名称\n  mv - 移动或重命名文件。\n\n用法\n  mv <source> <dest>\n\n说明\n  把文件从源路径移动到目标路径。如果上级文件夹不变，就相当于重命名文件。\n\n选项\n  <source>\n    要移动的文件。\n  <dest>\n    目标路径。\n\n架构与底层\n  按事务顺序执行：\n  1. 通过 GET '/api/fs/read' 把源文件内容读入 RAM。\n  2. 通过 POST '/api/fs/write' 把内容写入目标位置。\n  3. 写入返回 HTTP 200 后，才向 '/api/fs/delete' 发送 POST，删除源文件。\n  这样即使写入出错，也不会丢失数据。\n\n返回码\n  0\n    成功。文件已移动。\n  1\n    写入或删除失败。\n  404\n    未找到源文件。\n\n遵循标准\n  兼容 POSIX 的 NucleoOS 扩展。\n\n作者\n  NucleoOS Core Devs.\n\n另请参阅\n  cp(1), rm(1)\n\n进阶示例\n  mv old.txt new.txt\n  mv /data/temp.txt /system/config/saved.txt"
  }
 }

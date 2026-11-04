@@ -30,5 +30,11 @@
   "synopsis": "curl <url>",
   "description": "Eine HTTP-GET-Anfrage an eine URL ausführen und den Inhalt der Antwort ausgeben.",
   "details": "NAME\n  curl - HTTP-Web-Ressource abrufen.\n\nÜBERSICHT\n  curl <url>\n\nBESCHREIBUNG\n  Führt eine HTTP-GET-Anfrage aus und gibt die Antwortnutzlast auf stdout des Terminals aus.\n\nOPTIONEN\n  <url>\n    Die Ziel-Webadresse.\n\nSYSTEMARCHITEKTUR\n  Versendet eine GET-Anfrage. In simulierten Umgebungen den CORS-Beschränkungen unterworfen. Läuft auf einem physischen Gerät direkt über dessen eigenen Netzwerk-Stack.\n\nEXIT-CODES\n  0\n    Erfolg.\n  1\n    Netzwerk offline, CORS-Blockade oder Host-Zeitüberschreitung.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  wget(1), ping(1)\n\nERWEITERTE BEISPIELE\n  curl ipify.org\n  curl http://example.com"
+ },
+ "zh": {
+  "title": "curl - HTTP 网络请求",
+  "synopsis": "curl <url>",
+  "description": "向某个 URL 发送 HTTP GET 请求，并输出响应内容。",
+  "details": "名称\n  curl - 获取 HTTP 网络资源。\n\n用法\n  curl <url>\n\n说明\n  发送 HTTP GET 请求，并把响应内容输出到终端的标准输出（stdout）。\n\n选项\n  <url>\n    目标网址。\n\n架构与底层\n  发送 GET 请求。在模拟环境中受 CORS 限制；在实体设备上，请求直接通过设备自身的 Wi-Fi 网络协议栈发出。\n\n返回码\n  0\n    成功。\n  1\n    网络离线、被 CORS 阻止或主机超时。\n\n遵循标准\n  与 POSIX 兼容的 NucleoOS 扩展。\n\n作者\n  NucleoOS Core Devs.\n\n另请参阅\n  wget(1), ping(1)\n\n进阶示例\n  curl ipify.org\n  curl http://example.com"
  }
 }

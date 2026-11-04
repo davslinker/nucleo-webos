@@ -30,5 +30,11 @@
   "synopsis": "free",
   "description": "Anzeigen, wie viel freien Speicher das Gerät meldet.",
   "details": "NAME\n  free - Freier Speicher.\n\nÜBERSICHT\n  free\n\nBESCHREIBUNG\n  Gibt eine Zeile 'free heap: <Größe>' mit dem freien Speicher aus, den das Gerät für sein System meldet. Es ist eine einzige Zahl: Für Details und Fragmentierung dient heap(1), auf Geräten, die es unterstützen. Meldet das Gerät den Wert nicht, wird 'free: status unavailable' ausgegeben.\n\nSYSTEMARCHITEKTUR\n  Liest das Feld free_heap aus GET '/api/status'.\n\nEXIT-CODES\n  0\n    Erfolg.\n  1\n    Gerät nicht erreichbar oder Wert nicht gemeldet.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  status(1), uptime(1), heap(1)\n\nERWEITERTE BEISPIELE\n  free"
+ },
+ "zh": {
+  "title": "free - 可用内存",
+  "synopsis": "free",
+  "description": "显示设备报告的可用内存。",
+  "details": "名称\n  free - 可用内存。\n\n用法\n  free\n\n说明\n  输出一行 'free heap: <size>'，即设备为其系统报告的可用内存。这只是一个数字：要查看详情和碎片情况，请在支持的设备上使用 heap(1)。如果设备没有报告该值，会输出 'free: status unavailable'。\n\n架构与底层\n  读取 GET '/api/status' 的 free_heap 字段。\n\n返回码\n  0\n    成功。\n  1\n    设备无法连接或未报告该值。\n\n遵循标准\n  与 POSIX 兼容的 NucleoOS 扩展。\n\n作者\n  NucleoOS Core Devs.\n\n另请参阅\n  status(1), uptime(1), heap(1)\n\n进阶示例\n  free"
  }
 }

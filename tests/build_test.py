@@ -214,7 +214,7 @@ class Builds(unittest.TestCase):
                 self.assertTrue(set(cov["namespaces"]) - {"core", "shell"} <= shipped)
                 self.assertIn("shell", cov["namespaces"])
                 self.assertEqual(cov["totalKeys"], sum(cov["namespaces"].values()))
-                self.assertEqual(set(cov["extraCoverage"]), {"es", "fr", "de"})
+                self.assertEqual(set(cov["extraCoverage"]), {"es", "fr", "de", "zh"})
                 self.assertEqual(cov["generated"], "tools/build.py")
 
     def test_text_files_have_lf(self):

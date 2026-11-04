@@ -56,5 +56,5 @@ the cloud server. The firmware editions implement the same contract in C, checke
 ## Code that reads as written by someone who cares
 
 Comments say why, not what happened (history goes in the commit). No emoji in code or interface text; icons are SVG.
-Code and comments in English, everything a user reads in five languages. `tools/hygiene.mjs` holds the line: no file
+Code and comments in English, everything a user reads in six languages ([languages.md](languages.md)). `tools/hygiene.mjs` holds the line: no file
 may get worse, new files start clean.

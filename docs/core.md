@@ -18,7 +18,7 @@ edition — and it will drift from the others.
 | Archives in every format (ZIP, 7z, RAR, tar.*, ISO…): list, extract, create, passwords | `import pack from '/nucleo-pack.js'` | — | [files.md](files.md) |
 | Context menus (submenus, keyboard, touch) | `import menu from '/nucleo-menu.js'` | — | [shell-services.md](shell-services.md) |
 | Theme, device status, open an app or a file, window title, dialogs, toasts, clipboard | `import os from '/nucleo-shell.js'` | `NucleoApp.onTheme`, `NucleoApp.caps` | [shell-services.md](shell-services.md) |
-| Strings in five languages | `import I18N from '/nucleo-i18n.js'` | `NucleoApp.t` | [sandboxed-apps.md](sandboxed-apps.md) |
+| Strings in six languages ([languages.md](languages.md)) | `import I18N from '/nucleo-i18n.js'` | `NucleoApp.t` | [sandboxed-apps.md](sandboxed-apps.md) |
 | Does this device have X (mic, joypad, IR, terminal…)? | `import Caps from '/nucleo-caps.js'` | `NucleoApp.caps.has` | [capabilities.md](capabilities.md) |
 | Who is using it (accounts, role), on every edition | `import User from '/nucleo-user.js'` | — (a store app never learns who the person is) | [multiuser.md](multiuser.md) |
 | Behind a hosting server's sign-in: real lock (passkey), sign out that clears this browser (`host.session`) | `import Host from '/nucleo-host.js'` | — | the module header, [capabilities.md](capabilities.md) |

@@ -30,5 +30,11 @@
   "synopsis": "touch <file>",
   "description": "Eine leere Datei am angegebenen Pfad erstellen, falls sie nicht existiert.",
   "details": "NAME\n  touch - Leere Datei initialisieren.\n\nÜBERSICHT\n  touch <file>\n\nBESCHREIBUNG\n  Erstellt eine Datei mit null Bytes; fehlende Ordner im Pfad werden angelegt. Existiert die Datei bereits, bleibt sie unberührt (Inhalt und Datum ändern sich nicht), und der Befehl meldet das.\n\nOPTIONEN\n  <file>\n    Der Pfad der zu initialisierenden Datei.\n\nSYSTEMARCHITEKTUR\n  Prüft zuerst, ob die Datei vorhanden ist (mit '/api/fs/stat' oder der Ordnerliste). Nur wenn sie fehlt, sendet er ein POST an '/api/fs/write' mit leerem Inhalt und überschreibt nie. Lässt sich der Ordner nicht lesen, meldet er den Fehler und schreibt nichts.\n\nEXIT-CODES\n  0\n    Erfolg. Datei erstellt oder bereits vorhanden.\n  1\n    Lese- oder Schreibfehler im Speicher des Geräts.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  mkdir(1), rm(1)\n\nERWEITERTE BEISPIELE\n  touch /data/empty.txt"
+ },
+ "zh": {
+  "title": "touch - 创建空文件",
+  "synopsis": "touch <file>",
+  "description": "如果指定路径上还没有文件，就在那里新建一个空文件。",
+  "details": "名称\n  touch - 初始化空文件。\n\n用法\n  touch <file>\n\n说明\n  创建一个 0 字节的文件；路径上缺少的文件夹会一并创建。文件已存在时保持原样（内容和日期都不变），命令会说明这一点。\n\n选项\n  <file>\n    要初始化的文件路径。\n\n架构与底层\n  先检查文件是否存在（通过 '/api/fs/stat' 或文件夹列表）。只有文件不存在时，才向 '/api/fs/write' 发送内容为空的 POST，绝不覆盖。如果无法读取文件夹，它会报告错误，不写入任何内容。\n\n返回码\n  0\n    成功。文件已创建或已存在。\n  1\n    设备存储读写错误。\n\n遵循标准\n  兼容 POSIX 的 NucleoOS 扩展。\n\n作者\n  NucleoOS Core Devs.\n\n另请参阅\n  mkdir(1), rm(1)\n\n进阶示例\n  touch /data/empty.txt"
  }
 }

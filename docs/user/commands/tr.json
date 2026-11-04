@@ -30,5 +30,11 @@
   "synopsis": "tr <Satz1> <Satz2>   |   tr -d <Satz>",
   "description": "Ersetzt jedes Zeichen aus Satz1 durch das entsprechende in Satz2, oder löscht sie mit -d. Sätze sind wörtlich: keine Bereiche oder Klassen, um Bytes auf dem Gerät zu sparen.",
   "details": "NAME\n  tr - Zeichen übersetzen oder löschen\n\nÜBERSICHT\n  tr <Satz1> <Satz2>   |   tr -d <Satz>\n\nBESCHREIBUNG\n  Ersetzt jedes Zeichen aus Satz1 durch das entsprechende in Satz2, oder löscht sie mit -d. Sätze sind wörtlich: keine Bereiche oder Klassen, um Bytes auf dem Gerät zu sparen.\n\nOPTIONEN\n  -d SATZ\n    Löscht jedes Zeichen des Satzes, statt es zu übersetzen.\n  Ist Satz2 kürzer als Satz1, füllt sein letztes Zeichen den Rest.\n\nGERÄTEKOSTEN\n  keine\n\nSIEHE AUCH\n  cut(1), sort(1)\n\nBEISPIELE\n  echo hallo | tr aeiou _\n  cat /data/f | tr -d \\r"
+ },
+ "zh": {
+  "title": "tr - 替换或删除字符",
+  "synopsis": "tr <set1> <set2>   |   tr -d <set>",
+  "description": "把 set1 中的每个字符替换为 set2 中对应的字符，或用 -d 删除这些字符。字符集按字面处理：不支持范围和字符类，以节省设备上的字节。",
+  "details": "名称\n  tr - 替换或删除字符\n\n用法\n  tr <set1> <set2>   |   tr -d <set>\n\n说明\n  把 set1 中的每个字符替换为 set2 中对应的字符，或用 -d 删除这些字符。字符集按字面处理：不支持范围和字符类，以节省设备上的字节。\n\n选项\n  -d SET\n    删除集合中的每个字符，而不是替换。\n  如果 set2 比 set1 短，就用 set2 的最后一个字符补足其余部分。\n\n设备开销\n  无\n\n另请参阅\n  cut(1), sort(1)\n\n示例\n  echo hello | tr aeiou _\n  cat /data/f | tr -d \\r"
  }
 }

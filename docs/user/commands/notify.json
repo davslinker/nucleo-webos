@@ -30,5 +30,11 @@
   "synopsis": "notify <text>",
   "description": "Wie ein langes watch dir mitteilt, dass es fertig ist, nachdem du zu einem anderen Fenster gewechselt bist.",
   "details": "NAME\n  notify - Eine Benachrichtigung an das OS-Benachrichtigungscenter senden\n\nÜBERSICHT\n  notify <text>\n\nBESCHREIBUNG\n  Wie ein langes watch dir mitteilt, dass es fertig ist, nachdem du zu einem anderen Fenster gewechselt bist.\n\nOPTIONEN\n  <text>\n    Die Nachricht; ohne sie die Standardeingabe lesen.\n\nGERÄTEKOSTEN\n  Keine auf dem Gerät: Es geht über den Fähigkeiten-Broker der Shell.\n\nANMERKUNGEN\n  Benötigt die Berechtigung system.notify.\n\nSIEHE AUCH\n  watch(1), say(1)\n\nBEISPIELE\n  notify \"the copy is done\""
+ },
+ "zh": {
+  "title": "notify - 向系统「通知中心」发送通知",
+  "synopsis": "notify <text>",
+  "description": "让长时间运行的 watch 在你切换到其他窗口后，也能告诉你它已经结束。",
+  "details": "名称\n  notify - 向系统「通知中心」发送通知\n\n用法\n  notify <text>\n\n说明\n  让长时间运行的 watch 在你切换到其他窗口后，也能告诉你它已经结束。\n\n选项\n  <text>\n    通知内容；省略时从标准输入读取。\n\n设备开销\n  设备上没有开销：通过 shell 的能力代理完成。\n\n注意\n  需要 system.notify 权限。\n\n另请参阅\n  watch(1), say(1)\n\n示例\n  notify \"the copy is done\""
  }
 }

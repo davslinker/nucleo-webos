@@ -30,5 +30,11 @@
   "synopsis": "which <name>",
   "description": "Beantwortet die Frage \"ist das ein Befehl oder eine App\" in einer Zeile.",
   "details": "NAME\n  which - Sagen, ob ein Name ein Builtin, ein Alias oder eine App ist\n\nÜBERSICHT\n  which <name>\n\nBESCHREIBUNG\n  Beantwortet die Frage \"ist das ein Befehl oder eine App\" in einer Zeile.\n\nOPTIONEN\n  <name>\n    Der nachzuschlagende Name.\n\nGERÄTEKOSTEN\n  Ein GET /api/apps, für 30 s zwischengespeichert und mit dem Befehl apps geteilt.\n\nSIEHE AUCH\n  apps(1), alias(1), man(1)\n\nBEISPIELE\n  which ls\n  which notepad"
+ },
+ "zh": {
+  "title": "which - 判断一个名称是内置命令、别名还是应用",
+  "synopsis": "which <name>",
+  "description": "用一行回答「这是命令还是应用」这个问题。",
+  "details": "名称\n  which - 判断一个名称是内置命令、别名还是应用\n\n用法\n  which <name>\n\n说明\n  用一行回答「这是命令还是应用」这个问题。\n\n选项\n  <name>\n    要查找的名称。\n\n设备开销\n  一次 GET /api/apps，结果缓存 30 s，并与 apps 命令共用。\n\n另请参阅\n  apps(1), alias(1), man(1)\n\n示例\n  which ls\n  which notepad"
  }
 }

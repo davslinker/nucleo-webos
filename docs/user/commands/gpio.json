@@ -33,5 +33,11 @@
   "synopsis": "gpio read <Pin>   |   gpio write <Pin> <0|1>",
   "description": "Roh-E/A an den Pins, innerhalb der Pins, die das Gerät freigibt. Ein Pin außerhalb dieser Menge wird vom Gerät mit einem Fehler abgelehnt, wörtlich weitergegeben. Welche Pins freigegeben sind, hängt vom Gerät ab.",
   "details": "NAME\n  gpio - Einen Pin lesen oder schreiben\n\nÜBERSICHT\n  gpio read <Pin>   |   gpio write <Pin> <0|1>\n\nBESCHREIBUNG\n  Roh-E/A an den Pins, innerhalb der Pins, die das Gerät freigibt. Ein Pin außerhalb dieser Menge wird vom Gerät mit einem Fehler abgelehnt, wörtlich weitergegeben. Welche Pins freigegeben sind, hängt vom Gerät ab.\n\nOPTIONEN\n  read PIN\n    Liest den Pin-Pegel und gibt 'pin PIN = WERT' aus. 'get' tut dasselbe.\n  write PIN 0|1\n    Setzt den Pegel: 1 oder high setzt ihn auf high, jeder andere Wert auf low. 'set' tut dasselbe.\n\nGERÄTEKOSTEN\n  Eine Anfrage an /api/gpio pro Aufruf (GET zum Lesen, POST zum Schreiben). Wo es Benutzerkonten gibt, ist ein Administrator nötig.\n\nSIEHE AUCH\n  ir(1), display(1)\n\nBEISPIELE\n  gpio read 1\n  gpio write 2 1"
+ },
+ "zh": {
+  "title": "gpio - 读取或写入引脚",
+  "synopsis": "gpio read <pin>   |   gpio write <pin> <0|1>",
+  "description": "原始的引脚输入/输出，仅限设备允许的引脚。超出范围的引脚会被设备拒绝并返回错误，错误信息原样显示。允许哪些引脚取决于设备。",
+  "details": "名称\n  gpio - 读取或写入引脚\n\n用法\n  gpio read <pin>   |   gpio write <pin> <0|1>\n\n说明\n  原始的引脚输入/输出，仅限设备允许的引脚。超出范围的引脚会被设备拒绝并返回错误，错误信息原样显示。允许哪些引脚取决于设备。\n\n选项\n  read PIN\n    读取引脚电平并输出 'pin PIN = VALUE'。'get' 的作用相同。\n  write PIN 0|1\n    设置电平：1 或 high 设为高电平，其他任何值都设为低电平。'set' 的作用相同。\n\n设备开销\n  每次调用向 /api/gpio 发送一个请求（读取用 GET，写入用 POST）。在有用户账户的设备上，需要管理员权限。\n\n另请参阅\n  ir(1), display(1)\n\n示例\n  gpio read 1\n  gpio write 2 1"
  }
 }

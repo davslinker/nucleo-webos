@@ -30,5 +30,11 @@
   "synopsis": "tee <file>",
   "description": "Speichert alles, was durch es fließt, und reicht denselben Text an die nächste Stufe weiter, was eine Pipeline dauerhaft macht.",
   "details": "NAME\n  tee - Standardeingabe in eine Datei schreiben und weiterreichen\n\nÜBERSICHT\n  tee <file>\n\nBESCHREIBUNG\n  Speichert alles, was durch es fließt, und reicht denselben Text an die nächste Stufe weiter, was eine Pipeline dauerhaft macht.\n\nOPTIONEN\n  <file>\n    Wohin geschrieben wird.\n\nGERÄTEKOSTEN\n  Genau ein POST /api/fs/write.\n\nSIEHE AUCH\n  cat(1), clip(1), base64(1)\n\nBEISPIELE\n  diag | tee /data/diag.txt\n  dmesg -l E | tee /data/errors.txt | wc"
+ },
+ "zh": {
+  "title": "tee - 把标准输入写入文件并继续传递",
+  "synopsis": "tee <file>",
+  "description": "保存流经它的所有内容，再把同样的文字交给下一步，管道的结果因此能够留存下来。",
+  "details": "名称\n  tee - 把标准输入写入文件并继续传递\n\n用法\n  tee <file>\n\n说明\n  保存流经它的所有内容，再把同样的文字交给下一步，管道的结果因此能够留存下来。\n\n选项\n  <file>\n    写入的位置。\n\n设备开销\n  恰好一次 POST /api/fs/write。\n\n另请参阅\n  cat(1), clip(1), base64(1)\n\n示例\n  diag | tee /data/diag.txt\n  dmesg -l E | tee /data/errors.txt | wc"
  }
 }

@@ -292,7 +292,7 @@
   "systemLogs": "Registros del sistema",
   "logsHint": "Anillo en RAM ~2&nbsp;KB · funciona incluso sin SD/serie.",
   "privacy": "Privacidad",
-  "privacyHint": "Algunos endpoints de diagnóstico (<code>/api/status</code>, <code>/api/heap</code>, <code>/api/cpu</code>, <code>/api/logs</code>) son <b>públicos</b> en la red local y muestran SSID/IP, memoria y causas de reinicio. Tenlo en cuenta en redes compartidas.",
+  "privacyHint": "Solo <code>/api/status</code> (descubrimiento) sigue siendo <b>público</b> en la red local y muestra SSID/IP. Los registros y el diagnóstico (<code>/api/logs</code>, <code>/api/diag</code>, <code>/api/heap</code>, <code>/api/cpu</code>) ahora <b>requieren vinculación</b>. En redes no fiables usa el punto de acceso WPA2 del dispositivo.",
   "heapInternalFree": "Internal libre",
   "heapMaxBlock": "Bloque máximo",
   "heapDmaFree": "DMA libre",

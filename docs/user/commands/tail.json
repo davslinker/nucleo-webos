@@ -30,5 +30,11 @@
   "synopsis": "tail [-n lines] <file>",
   "description": "Den letzten Teil (standardmäßig 10 Zeilen) einer Datei ausgeben.",
   "details": "NAME\n  tail - Letzte Zeilen einer Datei ausgeben.\n\nÜBERSICHT\n  tail [-n <lines>] <file>\n\nBESCHREIBUNG\n  Gibt den Endabschnitt einer Datei aus (standardmäßig 10 Zeilen).\n\nOPTIONEN\n  -n <lines>\n    Die genaue Anzahl der auszugebenden Zeilen angeben (z. B. '-n 5').\n  <file>\n    Der Zieldateipfad.\n\nSYSTEMARCHITEKTUR\n  Lädt den Dateiinhalt per GET '/api/fs/read' herunter. Parst die Zeilen im Speicher und isoliert die untersten Elemente durch Array-Slicing ('slice(allLines.length - n)').\n\nEXIT-CODES\n  0\n    Erfolg.\n  1\n    Lesefehler oder ungültige Parameterformatierung.\n  404\n    Zieldatei nicht gefunden.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  head(1), cat(1)\n\nERWEITERTE BEISPIELE\n  tail logs.txt\n  tail -n 3 /data/net.cfg"
+ },
+ "zh": {
+  "title": "tail - 显示文件的最后几行",
+  "synopsis": "tail [-n lines] <file>",
+  "description": "输出文件的末尾部分（默认 10 行）。",
+  "details": "名称\n  tail - 输出文件的最后几行。\n\n用法\n  tail [-n <lines>] <file>\n\n说明\n  输出文件的末尾部分（默认 10 行）。\n\n选项\n  -n <lines>\n    指定要输出的确切行数（例如 '-n 5'）。\n  <file>\n    目标文件的路径。\n\n架构与底层\n  通过 GET '/api/fs/read' 下载文件内容。在内存中按行解析，并用数组切片（'slice(allLines.length - n)'）取出末尾的几行。\n\n返回码\n  0\n    成功。\n  1\n    读取错误或参数格式无效。\n  404\n    未找到目标文件。\n\n遵循标准\n  兼容 POSIX 的 NucleoOS 扩展。\n\n作者\n  NucleoOS Core Devs.\n\n另请参阅\n  head(1), cat(1)\n\n进阶示例\n  tail logs.txt\n  tail -n 3 /data/net.cfg"
  }
 }

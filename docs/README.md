@@ -13,7 +13,8 @@ The rules that keep it that way: **[architecture.md](architecture.md)**.
 | [sandboxed-apps.md](sandboxed-apps.md) | store apps without an origin: `/nucleo-app.js`, the broker's methods and limits |
 | [myapps.md](myapps.md) | the person's own apps: "write me an app" in ANIMA, the review, the install in their folder, how such an app runs |
 | [capabilities.md](capabilities.md) | GENERATED: the capability vocabulary and which edition has what |
-| [user/README.md](user/README.md) | the user manual the Help app shows: written here in five languages, filtered by what the device can do |
+| [languages.md](languages.md) | the six languages: where the words are, what the device stores (`DEVICE_LANGS`), the guards, adding one |
+| [user/README.md](user/README.md) | the user manual the Help app shows: written here in six languages, filtered by what the device can do |
 
 ## Shipping
 
@@ -36,5 +37,5 @@ The rules that keep it that way: **[architecture.md](architecture.md)**.
 | [migration/shell.md](migration/shell.md) | phase 1: how the three shells were merged |
 | [migration/apps.md](migration/apps.md) | phase 2: how the 55 apps were merged |
 
-Rules for changes (licence, five languages, no secrets, tests to run): `../CONTRIBUTING.md` and
+Rules for changes (licence, six languages, no secrets, tests to run): `../CONTRIBUTING.md` and
 `../.claude/skills/nucleo-webos/SKILL.md`.

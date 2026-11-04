@@ -30,5 +30,11 @@
   "synopsis": "uniq [-c]",
   "description": "Verwandelt eine Wand identischer Log-Zeilen in eine Zeile, optional mit Zähler. Dies ist der Schritt, der zwei Kilobyte dmesg klein genug macht, um sie an anima zu übergeben.",
   "details": "NAME\n  uniq - Wiederholte benachbarte Zeilen zusammenfassen\n\nÜBERSICHT\n  uniq [-c]\n\nBESCHREIBUNG\n  Verwandelt eine Wand identischer Log-Zeilen in eine Zeile, optional mit Zähler. Dies ist der Schritt, der zwei Kilobyte dmesg klein genug macht, um sie an anima zu übergeben.\n\nOPTIONEN\n  -c\n    Jeder Zeile voranstellen, wie oft sie sich wiederholt hat.\n\nGERÄTEKOSTEN\n  Keine. Vollständig browserseitig.\n\nSIEHE AUCH\n  sort(1), grep(1), anima(1)\n\nBEISPIELE\n  dmesg | sort | uniq -c | sort -n -r"
+ },
+ "zh": {
+  "title": "uniq - 合并相邻的重复行",
+  "synopsis": "uniq [-c]",
+  "description": "把一大片相同的日志行合并成一行，可选附带计数。正是这一步让 2 KB 的 dmesg 输出缩小到可以交给 anima。",
+  "details": "名称\n  uniq - 合并相邻的重复行\n\n用法\n  uniq [-c]\n\n说明\n  把一大片相同的日志行合并成一行，可选附带计数。正是这一步让 2 KB 的 dmesg 输出缩小到可以交给 anima。\n\n选项\n  -c\n    在每行前加上它重复的次数。\n\n设备开销\n  无。完全在浏览器端运行。\n\n另请参阅\n  sort(1), grep(1), anima(1)\n\n示例\n  dmesg | sort | uniq -c | sort -n -r"
  }
 }

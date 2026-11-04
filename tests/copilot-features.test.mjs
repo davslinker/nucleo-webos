@@ -13,7 +13,7 @@ import { capsForVersion } from '../shell/nucleo-caps.js';
 const TABLE = JSON.parse(readFileSync(new URL('../shell/caps-fallback.json', import.meta.url), 'utf8'));
 const VOCAB = JSON.parse(readFileSync(new URL('../contract/capabilities.json', import.meta.url), 'utf8')).caps;
 const newest = (ed) => { const rows = TABLE.editions[ed]; return rows[rows.length - 1].caps; };
-const LANGS = ['it', 'en', 'es', 'fr', 'de'];
+const LANGS = ['it', 'en', 'es', 'fr', 'de', 'zh'];
 
 test('no capability: nothing switches on, only the commands every backend can run', () => {
   const f = featuresFrom([]);
@@ -45,7 +45,7 @@ test('P4 firmware older than the conversation store gets no drawer', () => {
   assert.equal(since.conv, true); assert.equal(since.memory, true);
 });
 
-test('the new strings exist in all five languages with the same shape', () => {
+test('the new strings exist in every language with the same shape', () => {
   const shape = (o) => Object.keys(o).sort().map((k) => (o[k] && typeof o[k] === 'object' && !Array.isArray(o[k]) ? k + '{' + shape(o[k]) + '}' : k)).join(',');
   for (const l of LANGS) assert.equal(shape(STR[l]), shape(STR.en), l);
   for (const l of LANGS) {

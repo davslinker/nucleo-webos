@@ -33,5 +33,11 @@
   "synopsis": "reboot",
   "description": "Das Gerät auffordern, neu zu starten.",
   "details": "NAME\n  reboot - Das System neu starten.\n\nÜBERSICHT\n  reboot\n\nBESCHREIBUNG\n  Fordert das Gerät auf, neu zu starten. Das Terminal gibt \"rebooting device ...\" und danach \"Reboot command sent.\" aus; die Verbindung bricht ab, bis das Gerät wieder läuft. Nur auf Geräten verfügbar, die sich von hier aus neu starten lassen.\n\nSYSTEMARCHITEKTUR\n  Sendet eine POST-Anfrage an '/api/reboot'; danach startet das Gerät von selbst neu.\n\nEXIT-CODES\n  0\n    Erfolg. Befehl gesendet.\n  1\n    Das Gerät hat die Anfrage abgelehnt oder ist nicht erreichbar.\n\nKONFORM ZU\n  NucleoOS-Erweiterung, kompatibel mit POSIX.\n\nAUTOR\n  NucleoOS Core Devs.\n\nSIEHE AUCH\n  dmesg(1), uptime(1), status(1)\n\nERWEITERTE BEISPIELE\n  reboot"
+ },
+ "zh": {
+  "title": "reboot - 重启设备",
+  "synopsis": "reboot",
+  "description": "请求设备重新启动。",
+  "details": "名称\n  reboot - 重启系统。\n\n用法\n  reboot\n\n说明\n  请求设备重新启动。终端先输出 \"rebooting device ...\"，再输出 \"Reboot command sent.\"；在设备重新启动完成之前，连接会中断。只在可以从这里重启的设备上可用。\n\n架构与底层\n  向 '/api/reboot' 发送 POST 请求，随后设备自行重启。\n\n返回码\n  0\n    成功。命令已发送。\n  1\n    设备拒绝了请求，或无法连接设备。\n\n遵循标准\n  兼容 POSIX 的 NucleoOS 扩展。\n\n作者\n  NucleoOS Core Devs.\n\n另请参阅\n  dmesg(1), uptime(1), status(1)\n\n进阶示例\n  reboot"
  }
 }

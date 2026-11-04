@@ -181,7 +181,7 @@ footer .glyph{background:#ffffff1c;color:var(--text)}
 </footer>
 <script>
 'use strict';
-// --- testi, 5 lingue ----------------------------------------------------------
+// --- strings, 6 languages -------------------------------------------------------
 const STR = {
   it:{tabPlay:'Gioca',tabSystems:'Console',search:'Cerca un gioco…',kPlay:'Gioca',kSheet:'Scheda',kBack:'Indietro',kShelf:'Scaffale',
       cont:'Continua',recent:'Recenti',systems:'Le tue console',games:'giochi',playOn:'Gioca sulla console',playHere:'Gioca qui',
@@ -208,6 +208,11 @@ const STR = {
       sheet:'Spieldetails',played:'Gespielt',times:'Sitzungen',last:'Zuletzt',all:'Alle zeigen',ok:'Konsole bereit',busy:'Spiel läuft',
       sent:'Auf der Konsole gestartet',fail:'Die Konsole hat das Spiel nicht gestartet',running:'Auf der Konsole läuft schon ein Spiel',pad:'Controller verbunden',
       none:'Noch keine Partien: wähle unten ein Spiel.',nolib:'Die Spielebibliothek ist auf diesem Gerät nicht verfügbar.',today:'heute',yday:'gestern',daysago:'vor {n} Tagen',results:'Ergebnisse'},
+  zh:{tabPlay:'玩',tabSystems:'游戏机',search:'搜索游戏…',kPlay:'玩',kSheet:'详情',kBack:'返回',kShelf:'游戏架',
+      cont:'继续',recent:'最近',systems:'你的游戏机',games:'个游戏',playOn:'在主机上玩',playHere:'在这里玩',
+      sheet:'游戏详情',played:'已玩',times:'次',last:'上次',all:'查看全部',ok:'主机已就绪',busy:'游戏进行中',
+      sent:'已在主机上启动',fail:'主机未能启动游戏',running:'主机上已有游戏在运行',pad:'手柄已连接',
+      none:'还没有玩过游戏：在下方选一个吧。',nolib:'此设备上没有游戏库。',today:'今天',yday:'昨天',daysago:'{n} 天前',results:'结果'},
 };
 // The OS language is 'anima.lang' (nucleo-i18n.js); 'nucleo.lang' was never written by any edition.
 const LANG = (() => { try { const l = (localStorage.getItem('anima.lang') || navigator.language || 'it').slice(0, 2); return STR[l] ? l : 'en'; } catch { return 'it'; } })();
