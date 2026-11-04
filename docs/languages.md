@@ -3,6 +3,22 @@
 The web OS shows six languages: Italian, English, Spanish, French, German and Simplified Chinese. English is the
 base: every string exists in English first, and a string missing in a language shows the English one, never a key.
 
+## One table of the languages
+
+`shell/nucleo-langs.js` (pure: no DOM, no storage) is the only list of the OS languages: code, native label, flag,
+direction, locale, English name, and whether the device stores it. Code that needs a language imports it instead of
+writing its own list:
+
+| Need | Call |
+|---|---|
+| the language to show among the ones a table has | `pick(code, ['it', 'en', …])` — itself, else English |
+| what to send the device (`/api/lang`, `settings.json`, the device's ANIMA) | `deviceLang(code)` |
+| how to name it to a model ("Always reply in …") | `languageName(code)` |
+| the locale for `Intl` | `localeOf(code)` |
+
+`nucleo-i18n.js` re-exports `LANGS` and `DEVICE_LANGS`; apps that already import the engine use `I18N.LANGS`,
+`I18N.deviceLang()`, `I18N.meta(code)`.
+
 ## Where the words are
 
 | What | Where | Who picks the language |
@@ -51,11 +67,12 @@ answers stay in English; online models answer in Chinese (`ai.js` `replyRule`).
 
 ## Adding a language
 
-1. A row in `LANGS` (`shell/nucleo-i18n.js`): code, native label, flag, direction, locale. Not in `DEVICE_LANGS`.
+1. A row in `LANGS` (`shell/nucleo-langs.js`): code, native label, flag, direction, locale, English name,
+   `device: false` (until a capability says the device stores it).
 2. The catalogs: `<ns>.<code>.json` next to every `.en.json` (shell and apps), `_lang` first, same keys.
 3. The tables in code: `tests/i18n-inline-langs.test.mjs` lists every one that lacks it.
 4. The manual: `docs/user/<code>/`, a `<code>` object in every `docs/user/commands/*.json`, `LANGS` in
    `tools/gen_help.py`, then `python tools/gen_help.py`.
-5. `COVERAGE_EXTRA` in `tools/build.py`, locales in `shell/ai.js` (`CLOCK_LOCALE`, `REPLY_LANG`) and
-   `shell/nucleo-app.js` (`LOCALES`), and the language lists of the tests above.
+5. `COVERAGE_EXTRA` in `tools/build.py`, `LOCALES` in `shell/nucleo-app.js` (a classic script for sandboxed apps:
+   it cannot import the table), and the language lists of the tests above.
 6. Roll the shell cache (`docs/shell-cache-log.md`) and run the checks of the `nucleo-webos` skill.

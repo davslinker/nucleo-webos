@@ -31,6 +31,9 @@ point here for the web OS. Format: newest first; an entry names the edition when
   `deviceLang()`. Apps with their own five-language tables keep English for zh and must not write it back over the OS.
 - `tests/i18n-safety.test.mjs`: every translation has the English string's HTML tags and placeholders, and no invisible
   characters.
+- `shell/nucleo-langs.js`: the one table of the OS languages (code, label, locale, English name, stored by the device)
+  with `pick()`, `deviceLang()`, `languageName()`, `localeOf()`; the i18n engine, the AI layer, the broker and the
+  shell read it instead of their own copies (core level 4).
 - `tests/i18n-inline-langs.test.mjs`: every five-language table in code (157 today) has zh too; grammars (offline
   parsers, sentences for the device) are listed with the reason. Guide: `docs/languages.md`.
 - Calls to the device's ANIMA (`/api/anima?lang=`) send a device language, never zh (broker `ai.ask`, Settings, the

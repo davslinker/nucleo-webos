@@ -233,7 +233,7 @@
   },
   "4": {
    "date": "2026-10-29",
-   "what": "The person's own apps (nucleo-myapps): a request to make an app, a model's page reviewed and installed in the person's private folder, run without an origin through /local-app.html (broker method app.doc), removed to the bin. Browser-only display languages over the device's own (nucleo-i18n DEVICE_LANGS, deviceLang, fromDevice).",
+   "what": "The person's own apps (nucleo-myapps): a request to make an app, a model's page reviewed and installed in the person's private folder, run without an origin through /local-app.html (broker method app.doc), removed to the bin. Browser-only display languages over the device's own (nucleo-i18n DEVICE_LANGS, deviceLang, fromDevice), and the one table of the OS languages (nucleo-langs).",
    "adds": {
     "nucleo-myapps": [
      "CATEGORIES",
@@ -275,6 +275,18 @@
      "default.DEVICE_LANGS",
      "default.deviceLang",
      "default.fromDevice"
+    ],
+    "nucleo-langs": [
+     "BASE",
+     "CODES",
+     "DEVICE_LANGS",
+     "LANGS",
+     "deviceLang",
+     "languageName",
+     "localeOf",
+     "meta",
+     "normalize",
+     "pick"
     ]
    }
   }
