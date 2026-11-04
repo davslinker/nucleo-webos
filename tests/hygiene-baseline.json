@@ -12,13 +12,13 @@
    "italian": 0
   },
   "shell/ai.js": {
-   "history": 5,
+   "history": 4,
    "emoji": 0,
    "italian": 3
   },
   "shell/copilot.js": {
    "history": 1,
-   "emoji": 7,
+   "emoji": 9,
    "italian": 0
   },
   "shell/filedialog.js": {
@@ -97,9 +97,9 @@
    "italian": 0
   },
   "shell/shell.js": {
-   "history": 47,
-   "emoji": 0,
-   "italian": 23
+   "history": 18,
+   "emoji": 103,
+   "italian": 10
   },
   "shell/style.css": {
    "history": 1,
@@ -192,9 +192,9 @@
    "italian": 0
   },
   "apps/anima/www/index.html": {
-   "history": 18,
-   "emoji": 77,
-   "italian": 23
+   "history": 8,
+   "emoji": 97,
+   "italian": 17
   },
   "apps/anima/www/local/console-i18n.js": {
    "history": 0,
@@ -205,11 +205,6 @@
    "history": 0,
    "emoji": 2,
    "italian": 22
-  },
-  "apps/anima/www/local/engine.js": {
-   "history": 1,
-   "emoji": 0,
-   "italian": 1
   },
   "apps/anima/www/local/game-kb.js": {
    "history": 1,
@@ -336,11 +331,6 @@
    "emoji": 6,
    "italian": 0
   },
-  "apps/file-commander/www/index.html": {
-   "history": 2,
-   "emoji": 47,
-   "italian": 0
-  },
   "apps/games/www/games/constellations-ui.js": {
    "history": 0,
    "emoji": 1,
@@ -407,8 +397,13 @@
    "italian": 0
   },
   "apps/games/www/nucleo-play.js": {
-   "history": 2,
-   "emoji": 3,
+   "history": 1,
+   "emoji": 4,
+   "italian": 0
+  },
+  "apps/games/www/profile.js": {
+   "history": 0,
+   "emoji": 1,
    "italian": 0
   },
   "apps/groq-chat/www/index.html": {
@@ -455,11 +450,6 @@
    "history": 0,
    "emoji": 3,
    "italian": 0
-  },
-  "apps/nearby/www/nearby-skill.js": {
-   "history": 1,
-   "emoji": 0,
-   "italian": 1
   },
   "apps/paint/www/diffusion/model-cache.js": {
    "history": 1,
@@ -517,8 +507,8 @@
    "italian": 0
   },
   "apps/settings/www/index.html": {
-   "history": 12,
-   "emoji": 35,
+   "history": 10,
+   "emoji": 58,
    "italian": 0
   },
   "apps/settings/www/preset-engine.js": {
@@ -543,8 +533,8 @@
   },
   "apps/spreadsheet/www/index.html": {
    "history": 2,
-   "emoji": 59,
-   "italian": 6
+   "emoji": 61,
+   "italian": 0
   },
   "apps/ssh/www/app.js": {
    "history": 0,

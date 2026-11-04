@@ -37,8 +37,10 @@ function* files(dir) {
   }
 }
 
+const LINE_COMMENT = /(^|[^:'"`\\])\/\/(?![^'"`]*['"`])/;
+
 // [comment text, code text] for each line; good enough for counting (strings that contain // are rare here).
-function split(text, json) {
+export function split(text, json) {
   const out = [];
   let inBlock = false;
   for (const line of text.split('\n')) {
@@ -51,14 +53,15 @@ function split(text, json) {
     }
     const html = l.match(/<!--(.*?)(-->|$)/);
     if (html) { com += html[1]; l = l.replace(/<!--.*?(-->|$)/, ''); }
-    const b = l.indexOf('/*');
-    if (b >= 0 && !/['"`][^'"`]*\/\*/.test(l.slice(0, b + 2))) {
+    // A "/*" after a "//" on the same line is text of the line comment and opens nothing.
+    const b = l.indexOf('/*'), lc = l.search(LINE_COMMENT);
+    if (b >= 0 && !(lc >= 0 && lc < b) && !/['"`][^'"`]*\/\*/.test(l.slice(0, b + 2))) {
       const e = l.indexOf('*/', b + 2);
       com += e >= 0 ? l.slice(b + 2, e) : l.slice(b + 2);
       if (e < 0) inBlock = true;
       l = l.slice(0, b) + (e >= 0 ? l.slice(e + 2) : '');
     }
-    const c = l.search(/(^|[^:'"`\\])\/\/(?![^'"`]*['"`])/);
+    const c = l.search(LINE_COMMENT);
     if (c >= 0) { com += l.slice(c); l = l.slice(0, c); }
     code = l;
     out.push([com, code]);
