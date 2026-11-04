@@ -22,7 +22,8 @@ CMD_FIELDS = ("title", "synopsis", "description")
 # commands are not there: every command page carries unless: [pty].
 CMD_UNLESS = ["pty"]
 # What only one board has: the pages are read on every edition (tests/neutral-wording.test.mjs says the same for UI text).
-ONE_DEVICE = re.compile(r"cardputer|esp32|xtensa|psram|spiffs|littlefs|freertos|\bM5\b", re.I)
+ONE_DEVICE = re.compile(r"cardputer|esp32|esp-?now|esp-?idf|lwip|xtensa|psram|spiffs|littlefs|freertos|\bM5\b"
+                        r"|\b\d+\s?mAh\b|\bchips?\b|\bpuces?\b|\b\d+[- ](?:key|tasti|teclas|touches|tasten)\b", re.I)
 
 
 def terminal_commands():
