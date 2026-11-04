@@ -4,6 +4,10 @@
 // Cardputer" and ANIMA described a 512 KB ESP32 to a model running on a console. Comments, code values and
 // the user's own words recognised by ANIMA are not text shown to the user and are not checked.
 //
+// The same goes for one edition's hardware stack, the words tools/gen_help.py (ONE_DEVICE) already keeps out
+// of the man pages: ESP-NOW, ESP-IDF, lwIP, a battery's "120 mAh". "chip" is left out: in the UI it is also a
+// button shape (the AI provider chips, the spreadsheet's chips) and CSS class names say it everywhere.
+//
 // Allowed: a FORMAT named after the Cardputer's screen (Video Studio's "Cardputer 240×135" target), which
 // is a target, not "this device".
 import test from 'node:test';
@@ -15,7 +19,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const acorn = await import(pathToFileURL(path.join(ROOT, 'apps/code-runner/www/vendor/acorn.mjs')).href);
 const SKIP_DIRS = new Set(['vendor', 'emulatorjs', 'vosk', 'node_modules', 'tests', 'tools']);
-const NAME = /\bCardputer\b/;
+const EDITION = /\bCardputer\b/;
+const HARDWARE = /\besp-?now\b|\besp-?idf\b|\blwip\b|\b\d+\s?mAh\b/i;
+const NAME = { test: (s) => EDITION.test(s) || HARDWARE.test(s) };
 const ALLOWED = /240×135|320×240/;
 
 function files(dir, out = []) {
@@ -64,7 +70,7 @@ function shownText(file) {
   return [];
 }
 
-test('user-visible text says "the device", not an edition name', () => {
+test('user-visible text says "the device", not an edition name or its hardware', () => {
   const bad = [];
   for (const top of ['shell', 'apps']) {
     for (const f of files(path.join(ROOT, top))) {

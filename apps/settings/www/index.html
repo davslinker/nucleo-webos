@@ -508,11 +508,11 @@
         <div class="sect" id="sect-net-fw" hidden><h2><span data-i18n="connectivity">Connettività</span> <span class="badge fw">Firmware</span></h2>
           <div class="row"><label>Wi-Fi</label><div class="ctl"><span class="sw"><input type="checkbox" id="net-wifi"><span></span></span></div></div>
           <div class="row"><label>Bluetooth LE</label><div class="ctl"><span class="sw"><input type="checkbox" id="net-ble"><span></span></span></div></div>
-          <div class="row"><label>Swarm (ESP-NOW)</label><div class="ctl"><span class="sw"><input type="checkbox" id="net-swarm"><span></span></span></div></div>
+          <div class="row"><label data-i18n="swarmLabel">Swarm (radio diretta)</label><div class="ctl"><span class="sw"><input type="checkbox" id="net-swarm"><span></span></span></div></div>
           <div class="hint" style="margin-top:6px" data-i18n="changesNextBoot">Le modifiche si salvano e si applicano al prossimo avvio.</div></div>
         <div class="sect" id="sect-ipv6" hidden><h2>IPv6 <span class="badge fw">Firmware</span></h2>
           <div class="row"><label data-i18n="enableIpv6">Abilita IPv6</label><div class="ctl"><span class="sw"><input type="checkbox" id="net-ipv6"><span></span></span></div></div>
-          <div class="hint" style="margin-top:6px" data-i18n-html="ipv6Hint">IPv6 è <b>disabilitato</b> nel firmware per liberare SRAM: tutta la rete viaggia su IPv4. Le tabelle IPv6 di lwIP si allocano a compilazione — questo controllo registra solo la preferenza; per riattivarlo davvero ricompila con <code>CONFIG_LWIP_IPV6=y</code>.</div></div>
+          <div class="hint" style="margin-top:6px" data-i18n-html="ipv6Hint">Nel firmware di questo dispositivo IPv6 è <b>disabilitato</b> per risparmiare memoria: tutta la rete viaggia su IPv4. Questo controllo registra solo la preferenza: ha effetto solo con un firmware costruito con IPv6.</div></div>
         <div class="sect" id="sect-peers" hidden><h2 data-i18n="peersTitle">Le altre console NucleoOS</h2>
           <div class="row" style="border-bottom:none;padding-top:0"><div class="ctl" style="flex-wrap:wrap"><button id="peers-scan">🔎 <span data-i18n="peersScan">Cerca sulla rete</span></button><span class="hint" id="peers-stat" role="status" aria-live="polite"></span></div></div>
           <div id="peers-list"></div>
