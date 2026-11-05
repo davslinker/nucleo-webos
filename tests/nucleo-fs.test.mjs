@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createFs, normPath } from '../shell/nucleo-fs.js';
 
-function device({ dialect = 'p4', free = 1e9, caps = [], limits = {}, failWriteAt = -1 } = {}) {
+function device({ dialect = 'p4', free = 1e9, caps = [], limits = {}, failWriteAt = -1, halfAppends = false } = {}) {
   const files = new Map();             // path -> Uint8Array
   const dirs = new Set(['/data']);
   const log = [];
@@ -45,7 +45,13 @@ function device({ dialect = 'p4', free = 1e9, caps = [], limits = {}, failWriteA
           if (q.get('append') === '1' && caps.includes('fs.append')) {
             const at = Number(q.get('at')), cur = files.get(p) || new Uint8Array(0);
             if (cur.byteLength !== at) return res(409, { size: cur.byteLength });
-            const n = new Uint8Array(at + body.byteLength); n.set(cur); n.set(body, at); files.set(p, n);
+            // halfAppends: the card fails halfway through every appended piece; the bytes before stay (the
+            // Cardputer's answer to an SD write error: 500 "write failed", the file keeps what landed).
+            // (A short tail goes through, or halving would never reach the end.)
+            const cut = halfAppends && body.byteLength > 4096;
+            const keep = cut ? body.subarray(0, body.byteLength >> 1) : body;
+            const n = new Uint8Array(at + keep.byteLength); n.set(cur); n.set(keep, at); files.set(p, n);
+            if (cut) return res(500, 'write failed');
           } else files.set(p, body);
           return res(200);
         }
@@ -105,6 +111,19 @@ test('fs.append: a big file goes in resumable pieces of fs_write_max', async () 
   assert.deepEqual(new Uint8Array(await fs.read('/data/Videos/clip.bin')), big);
   assert.equal(d.log.filter((l) => l === 'POST /api/fs/write').length, 4);
   assert.deepEqual(seen.at(-1), [big.byteLength, big.byteLength]);
+});
+
+test('fs.append: pieces that fail halfway still finish the file (what lands is progress, not a miss)', async () => {
+  // Every appended piece fails after half its bytes: 500, then 409 with the new size. Before, each 500 and each 409
+  // counted as a miss, and 9 in a row with no clean answer gave up a file that was moving all along.
+  const d = device({ dialect: 'cardputer', caps: ['fs.append'], limits: { fs_write_max: 16 * 1024 }, halfAppends: true });
+  const fs = createFs({ fetchFn: d.fetchFn, caps: d.caps });
+  const big = new Uint8Array(64 * 1024).map((_, i) => (i * 7) & 255);
+  const seen = [];
+  await fs.write('/data/uploads/big.bin', big, { atomic: false, onProgress: (a) => seen.push(a) });
+  assert.deepEqual(new Uint8Array(await fs.read('/data/uploads/big.bin')), big);
+  assert.ok(d.log.filter((l) => l === 'POST /api/fs/write').length > 12, 'more failed pieces than the old 8-miss limit');
+  assert.ok(seen.every((v, i) => i === 0 || v >= seen[i - 1]), 'progress never goes back');
 });
 
 test('requests never exceed max_inflight', async () => {

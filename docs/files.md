@@ -17,6 +17,8 @@ whichever edition runs it. Nobody writes `fetch('/api/fs/…')` by hand any more
 - **Space first**: a write over 64 KB that cannot fit is refused before a byte is sent (`no-space`).
 - **Resumable big writes** where the device appends by offset (`fs.append`, the Cardputer), in pieces of
   `limits.fs_write_max`; upload progress byte by byte elsewhere.
+  A piece that fails after some bytes landed (the 409 that follows says the new size) counts as progress,
+  not as one of the 8 misses that end a write.
 - **Gentle**: at most `limits.max_inflight` requests at once per page; reads retried once on a busy device.
 - **Same move on every edition**: without `overwrite` an existing target is `exists`; with it the target is
   replaced only once the move is sure (the Cardputer refuses, the P4 replaces, the Handheld answers 400:
