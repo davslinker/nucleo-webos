@@ -1184,6 +1184,18 @@ export function normalizeBase(raw) {
   return { base };
 }
 
+// The device keeps each teacher field in a fixed buffer (the firmware's teacher_cfg_t: 160-byte base and key, 64-byte
+// model, the terminator included): a longer value would be cut there and every call the device makes would fail.
+// Counted in UTF-8 bytes, as the firmware counts them. A saved key the page never sees (VAULT_KEY) is not checked.
+export const DEVICE_FIELD_MAX = { base: 159, key: 159, model: 63 };
+export function deviceFieldTooLong(cfg) {
+  for (const f of ['base', 'key', 'model']) {
+    const v = cfg && cfg[f];
+    if (v && !isVaultKey(v) && new TextEncoder().encode(String(v)).length > DEVICE_FIELD_MAX[f]) return { field: f, max: DEVICE_FIELD_MAX[f] };
+  }
+  return null;
+}
+
 // Test an OpenAI-compatible endpoint before it is saved: can it be reached, does the key work, which models does it
 // serve, does the chosen model answer. Called from the browser first; when the browser cannot reach it at all (the
 // host refuses browser calls — CORS — or blocks this origin), again through the device relay. Resolves

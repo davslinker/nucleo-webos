@@ -161,6 +161,7 @@ const L10N = {
     'Connect ': 'Conecta ',
     'Your key stays on the device': 'Tu clave permanece en el dispositivo',
     'Model': 'Modelo',
+    '{F}: too long for the device (at most {N} characters).': '{F}: demasiado largo para el dispositivo (como máximo {N} caracteres).',
     'Key rejected by {H}: check you copied all of it.': 'Clave rechazada por {H}: comprueba que la copiaste entera.',
     '{H} doesn’t know the model “{M}”: pick one from the list (Test fills it) or check the name.': '{H} no conoce el modelo «{M}»: elige uno de la lista (Probar la llena) o revisa el nombre.',
     'OpenAI-compatible': 'Compatible con OpenAI',
@@ -243,6 +244,7 @@ const L10N = {
     'Connect ': 'Connecter ',
     'Your key stays on the device': 'Votre clé reste sur l’appareil',
     'Model': 'Modèle',
+    '{F}: too long for the device (at most {N} characters).': '{F} : trop long pour l’appareil ({N} caractères au maximum).',
     'Key rejected by {H}: check you copied all of it.': 'Clé refusée par {H} : vérifiez qu’elle est copiée en entier.',
     '{H} doesn’t know the model “{M}”: pick one from the list (Test fills it) or check the name.': '{H} ne connaît pas le modèle « {M} » : choisissez-en un dans la liste (Tester la remplit) ou vérifiez le nom.',
     'OpenAI-compatible': 'Compatible OpenAI',
@@ -325,6 +327,7 @@ const L10N = {
     'Connect ': 'Verbinde ',
     'Your key stays on the device': 'Dein Schlüssel bleibt auf dem Gerät',
     'Model': 'Modell',
+    '{F}: too long for the device (at most {N} characters).': '{F}: zu lang für das Gerät (höchstens {N} Zeichen).',
     'Key rejected by {H}: check you copied all of it.': 'Schlüssel von {H} abgelehnt: prüfe, ob du ihn vollständig kopiert hast.',
     '{H} doesn’t know the model “{M}”: pick one from the list (Test fills it) or check the name.': '{H} kennt das Modell „{M}“ nicht: wähle eins aus der Liste (Testen füllt sie) oder prüfe den Namen.',
     'OpenAI-compatible': 'OpenAI-kompatibel',
@@ -407,6 +410,7 @@ const L10N = {
     'Connect ': '连接 ',
     'Your key stays on the device': '你的密钥保存在设备上',
     'Model': '模型',
+    '{F}: too long for the device (at most {N} characters).': '{F}：对设备来说太长（最多 {N} 个字符）。',
     'Key rejected by {H}: check you copied all of it.': '{H} 拒绝了该密钥：请检查是否完整复制。',
     '{H} doesn’t know the model “{M}”: pick one from the list (Test fills it) or check the name.': '{H} 不认识模型“{M}”：请从列表中选择（点击“测试”会填充列表）或检查名称。',
     'OpenAI-compatible': 'OpenAI 兼容',
@@ -795,6 +799,12 @@ function runWizard(acc = null, accountOnly = false) {
       const saveBtn = h('button', { class: 'nob-btn pri', on: { click: async () => {
         const b = checkBase(); if (!b) return;
         const k = input.value.trim(); if (!k) { setStat(TR('Incolla la tua chiave.', 'Paste your key.'), 'err'); return; }
+        const long = AI.deviceFieldTooLong({ base: b, key: k, model: model.value.trim() });
+        if (long) {
+          const F = { base: TR('Indirizzo', 'Address'), key: 'API key', model: TR('Modello', 'Model') }[long.field];
+          setStat(TR('{F}: troppo lungo per il dispositivo (al massimo {N} caratteri).', '{F}: too long for the device (at most {N} characters).').replace('{F}', F).replace('{N}', String(long.max)), 'err');
+          return;
+        }
         saveBtn.disabled = true;
         try {
           let r = probed && probed.base === b && probed.ok ? probed : await probe();

@@ -54,6 +54,7 @@ const STR = {
     okrelay: (m) => '✓ Funziona — ' + m + ' · tramite il dispositivo (il servizio non accetta chiamate dal browser)', notok: 'Prova non riuscita: ', saveanyway2: ' Salvo lo stesso?',
     badkey: (h) => 'Chiave rifiutata da ' + h + ': controlla di averla copiata intera.', nomodel: (h, m) => h + ' non conosce il modello «' + m + '»: sceglilo dall’elenco (Prova lo riempie) o controlla il nome.',
     execRelay: 'Questo servizio non accetta chiamate dal browser: le richieste passano dal dispositivo, che le inoltra.',
+    toolong: (f, n) => f + ': troppo lungo per il dispositivo (al massimo ' + n + ' caratteri).',
     localnote: 'Server locale: il dispositivo fa da ponte (il browser non può parlare direttamente con Ollama). La chiave serve solo se il server la richiede. Su Ollama, sul PC: OLLAMA_HOST=0.0.0.0 ollama serve.',
     netmode: 'Modalità', nets: [['offline', 'Offline', 'Solo il dispositivo, niente rete'], ['local', 'Locale', 'Dispositivo + server LLM nella tua rete, niente internet'],
            ['hybrid', 'Ibrida', 'Dispositivo, poi Wikipedia, poi il modello'], ['llm', 'LLM', 'Prima il modello, il dispositivo come riserva']],
@@ -115,6 +116,7 @@ const STR = {
     okrelay: (m) => '✓ Works — ' + m + ' · through the device (the service refuses browser calls)', notok: 'Test failed: ', saveanyway2: ' Save anyway?',
     badkey: (h) => 'Key rejected by ' + h + ': check you copied all of it.', nomodel: (h, m) => h + ' doesn’t know the model “' + m + '”: pick one from the list (Test fills it) or check the name.',
     execRelay: 'This service refuses browser calls: requests go through the device, which forwards them.',
+    toolong: (f, n) => f + ': too long for the device (at most ' + n + ' characters).',
     localnote: 'Local server: the device bridges it (a browser cannot talk to Ollama directly). A key only if the server wants one. For Ollama, on the PC: OLLAMA_HOST=0.0.0.0 ollama serve.',
     netmode: 'Mode', nets: [['offline', 'Offline', 'The device only, no network'], ['local', 'Local', 'Device + an LLM server on your network, no internet'],
            ['hybrid', 'Hybrid', 'Device, then Wikipedia, then the model'], ['llm', 'LLM', 'The model first, the device as fallback']],
@@ -176,6 +178,7 @@ const STR = {
     okrelay: (m) => '✓ Funciona — ' + m + ' · a través del dispositivo (el servicio no acepta llamadas del navegador)', notok: 'La prueba falló: ', saveanyway2: ' ¿Guardo igualmente?',
     badkey: (h) => 'Clave rechazada por ' + h + ': comprueba que la copiaste entera.', nomodel: (h, m) => h + ' no conoce el modelo «' + m + '»: elige uno de la lista (Probar la llena) o revisa el nombre.',
     execRelay: 'Este servicio no acepta llamadas del navegador: las peticiones pasan por el dispositivo, que las reenvía.',
+    toolong: (f, n) => f + ': demasiado largo para el dispositivo (como máximo ' + n + ' caracteres).',
     localnote: 'Servidor local: el dispositivo hace de puente (un navegador no puede hablar directamente con Ollama). La clave solo si el servidor la pide. Con Ollama, en el PC: OLLAMA_HOST=0.0.0.0 ollama serve.',
     netmode: 'Modo', nets: [['offline', 'Sin red', 'Solo el dispositivo, sin red'], ['local', 'Local', 'Dispositivo + un servidor LLM en tu red, sin internet'],
            ['hybrid', 'Híbrido', 'Dispositivo, luego Wikipedia, luego el modelo'], ['llm', 'LLM', 'Primero el modelo, el dispositivo como respaldo']],
@@ -237,6 +240,7 @@ const STR = {
     okrelay: (m) => '✓ Ça marche — ' + m + ' · via l’appareil (le service refuse les appels du navigateur)', notok: 'Échec du test : ', saveanyway2: ' Enregistrer quand même ?',
     badkey: (h) => 'Clé refusée par ' + h + ' : vérifiez qu’elle est copiée en entier.', nomodel: (h, m) => h + ' ne connaît pas le modèle « ' + m + ' » : choisissez-en un dans la liste (Tester la remplit) ou vérifiez le nom.',
     execRelay: 'Ce service refuse les appels du navigateur : les requêtes passent par l’appareil, qui les transmet.',
+    toolong: (f, n) => f + ' : trop long pour l’appareil (' + n + ' caractères au maximum).',
     localnote: 'Serveur local : l’appareil sert de pont (un navigateur ne peut pas parler directement à Ollama). Une clé seulement si le serveur en demande une. Pour Ollama, sur le PC : OLLAMA_HOST=0.0.0.0 ollama serve.',
     netmode: 'Mode', nets: [['offline', 'Hors ligne', 'L’appareil seul, sans réseau'], ['local', 'Local', 'Appareil + un serveur LLM sur votre réseau, sans internet'],
            ['hybrid', 'Hybride', 'L’appareil, puis Wikipédia, puis le modèle'], ['llm', 'LLM', 'Le modèle d’abord, l’appareil en secours']],
@@ -298,6 +302,7 @@ const STR = {
     okrelay: (m) => '✓ Funktioniert — ' + m + ' · über das Gerät (der Dienst lehnt Browser-Aufrufe ab)', notok: 'Test fehlgeschlagen: ', saveanyway2: ' Trotzdem speichern?',
     badkey: (h) => 'Schlüssel von ' + h + ' abgelehnt: prüfe, ob du ihn vollständig kopiert hast.', nomodel: (h, m) => h + ' kennt das Modell „' + m + '“ nicht: wähle eins aus der Liste (Testen füllt sie) oder prüfe den Namen.',
     execRelay: 'Dieser Dienst lehnt Browser-Aufrufe ab: Anfragen laufen über das Gerät, das sie weiterleitet.',
+    toolong: (f, n) => f + ': zu lang für das Gerät (höchstens ' + n + ' Zeichen).',
     localnote: 'Lokaler Server: das Gerät dient als Brücke (ein Browser kann nicht direkt mit Ollama sprechen). Ein Schlüssel nur, wenn der Server einen verlangt. Für Ollama auf dem PC: OLLAMA_HOST=0.0.0.0 ollama serve.',
     netmode: 'Modus', nets: [['offline', 'Offline', 'Nur das Gerät, kein Netz'], ['local', 'Lokal', 'Gerät + ein LLM-Server in deinem Netz, kein Internet'],
            ['hybrid', 'Hybrid', 'Gerät, dann Wikipedia, dann das Modell'], ['llm', 'LLM', 'Zuerst das Modell, das Gerät als Reserve']],
@@ -359,6 +364,7 @@ const STR = {
     okrelay: (m) => '✓ 可用 — ' + m + ' · 通过设备（该服务不接受浏览器调用）', notok: '测试失败：', saveanyway2: ' 仍要保存吗？',
     badkey: (h) => h + ' 拒绝了该密钥：请检查是否完整复制。', nomodel: (h, m) => h + ' 不认识模型“' + m + '”：请从列表中选择（点击“测试”会填充列表）或检查名称。',
     execRelay: '该服务不接受浏览器调用：请求通过设备转发。',
+    toolong: (f, n) => f + '：对设备来说太长（最多 ' + n + ' 个字符）。',
     localnote: '本地服务器：由设备中转（浏览器无法直接与 Ollama 通信）。只有服务器要求时才需要密钥。使用 Ollama 时，在电脑上运行：OLLAMA_HOST=0.0.0.0 ollama serve。',
     netmode: '模式', nets: [['offline', '离线', '仅使用设备，不联网'], ['local', '本地', '设备 + 你网络中的 LLM 服务器，不连接互联网'],
            ['hybrid', '混合', '先用设备，再查维基百科，最后用模型'], ['llm', 'LLM', '先用模型，设备作为备用']],
@@ -701,6 +707,8 @@ export function mountKeyManager(container, opts = {}) {
       if (!v && !cfg.key) { setStat(t().typefirst); return; }
       const model = pickedModel();
       if (!model) { setStat(t().needmodel); return; }
+      const long = AI.deviceFieldTooLong({ base: b, key: v, model });
+      if (long) { setStat(esc(t().toolong({ base: t().base, key: t().key, model: t().model }[long.field], long.max))); return; }
       // How the browser reaches it (directly, or through the device) is known only by trying: the last test of this
       // same address, or a test now. A failed test asks before saving (the service may just be down right now).
       let how = probed && probed.base === b && probed.ok ? probed : null;
