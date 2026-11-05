@@ -6,6 +6,13 @@ point here for the web OS. Format: newest first; an entry names the edition when
 ## Unreleased
 
 ### For users
+- **PDF Editor 1.1.0** (Store): Save as, a zoom menu (fit width, whole page, 50-400%), Home/End/Page Up/Page Down
+  between pages, an unsaved-changes mark, Chinese; and 14 fixes — a broken PDF no longer closes the open one, a PDF
+  without pages or with a page the writer cannot reach is refused or opened read-only, Enter in the password and
+  stamp dialogs does what it says, no double Save/Print/Open, a failed Save offers Save as, Undo after a deletion undoes
+  that deletion, long PDFs no longer keep every page in memory.
+- **Scoreboard 1.1.1** (Store): the sandboxed version, in six languages.
+- ANIMA: "PC models" (what its own hint says to type) now answers with the models on the PC.
 - **Simplified Chinese** (简体中文) in Settings › Language and in the first-run wizard: the shell and every app. It is a
   browser language: the device itself (its screen, its voice, ANIMA's offline answers) stays in English, and another
   browser shows the device's language until Chinese is chosen there too. Online models answer in Chinese. Translation

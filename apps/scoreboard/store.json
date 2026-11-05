@@ -1,8 +1,8 @@
 {
   "id": "scoreboard",
   "kind": "web",
-  "version": "1.1.0",
-  "version_code": 5,
+  "version": "1.1.1",
+  "version_code": 6,
   "editions": {
     "cardputer": "0.9.0"
   },

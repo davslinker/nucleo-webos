@@ -8,7 +8,6 @@
   "bar.redo": "重做（Ctrl+Y）",
   "bar.zoomOut": "缩小",
   "bar.zoomIn": "放大",
-  "bar.zoomFit": "适合宽度（0）",
   "bar.page": "页码",
   "bar.save": "保存签名版",
   "panel.new": "新建签名或印章",
@@ -57,7 +56,7 @@
   "common.close": "关闭",
   "common.cancel": "取消",
   "open.discardTitle": "打开另一个 PDF？",
-  "open.discardText": "此文档中放置的签名尚未保存，将会丢失。",
+  "open.discardText": "此文档的更改尚未保存，将会丢失。",
   "open.discardOk": "仍然打开",
   "err.tooBig": "文件过大（最大 200 MB）。",
   "err.notPdf": "此文件不是 PDF。",
@@ -137,5 +136,14 @@
   "img.pick": "在图片上取色",
   "img.softness": "柔化边缘",
   "img.specks": "清除杂点",
-  "img.darken": "加深墨迹"
+  "img.darken": "加深墨迹",
+  "common.ok": "确定",
+  "err.noPages": "此 PDF 没有页面。",
+  "bar.saveAs": "另存为…",
+  "bar.saveTip": "保存（Ctrl+S）",
+  "bar.saveAsTip": "保存为新文件（Ctrl+Shift+S）",
+  "bar.openTip": "打开 PDF（Ctrl+O）",
+  "bar.zoom": "缩放（Ctrl+加号、Ctrl+减号；Ctrl+0：100%）",
+  "bar.pageTip": "跳转到页面（Home、End、Page Up、Page Down）",
+  "doc.unsaved": "有未保存的更改"
 }
