@@ -39,6 +39,7 @@ test('resolveModel returns only ids present in the registry, never invents', () 
   for (const id of Object.keys(REG.providers)) {
     for (const tier of ['max', 'mid', 'fast']) {
       const m = resolveModel(id, tier, REG, true);
+      if (!REG.providers[id].models.length) { assert.equal(m, null, `${id}: no model table, the user's own model stays`); continue; }
       assert.ok((REG.providers[id].models).some((x) => x[0] === m), `${id}.${tier} → ${m} not in registry`);
     }
   }
