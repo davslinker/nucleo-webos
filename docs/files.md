@@ -57,7 +57,11 @@ fs.onChange(fn)                // after every change this page made
 A delete the person can regret goes through `fs.trash`, not `fs.remove`: the entry is written before the file moves,
 a move across two disks becomes copy-then-remove, any failure leaves the file where it was, and the 20 newest stay
 (`/system/.trash`; with accounts each person's own `/system/config/.trash`; the device's own bin where `fs.stat`
-reports `trash`). Folders and the user's own top folders are refused (`denied`). Tests: `tests/trash.test.mjs`.
+reports `trash`). A firmware that protects `/system` (the Cardputer's refuses every move or delete there) answers the
+move into `/system/.trash` with 403: the user's file then goes to `/system/config/.trash`, and the session keeps using
+it. A refused move is never turned into a copy, which would leave bytes where nothing may delete them; items already
+in either bin stay restorable and are pruned from either. Folders and the user's own top folders are refused (`denied`). Tests:
+`tests/trash.test.mjs`.
 
 Not through this layer, on purpose: the key vault (`/data/anima/teacher.json`, `shell/ai.js`, `ai-keys.js`:
 it has its own endpoint and rules), the service worker, and code with a test-injected `fetchFn`

@@ -51,6 +51,7 @@ export class Device {
     this.temps = new Set();              // the core's temporary files written and not yet swapped in
     this.parked = new Map();             // temporary name → the path whose previous version was moved there
     this.restored = [];                  // paths whose previous version cleanup() put back
+    this.stuck = [];                     // temporaries cleanup() could not delete (the device refused or did not answer)
     this._caps = null;
     this.fs = fsCore.createFs({ fetchFn: (u, o) => this.fetch(u, o), caps: () => this.caps(), timeoutMs });
   }
@@ -143,8 +144,16 @@ export class Device {
         } else if (at) left.push(tmp);
       } catch {}
     }
-    for (const p of left) { try { await post('/api/fs/delete?path=' + encodeURIComponent(p)); } catch {} }
-    return left.length;
+    // Counted only when the device confirms: a refused delete (a protected folder) leaves the file, and says so.
+    let removed = 0;
+    for (const p of left) {
+      try {
+        const r = await post('/api/fs/delete?path=' + encodeURIComponent(p));
+        if (r.ok) removed++;
+        else if (r.status !== 404) this.stuck.push(p);
+      } catch { this.stuck.push(p); }
+    }
+    return removed;
   }
 
   log(method, url, status, t0, extra = '') {

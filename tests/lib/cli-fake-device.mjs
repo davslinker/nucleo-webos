@@ -9,7 +9,9 @@ import { randomBytes } from 'node:crypto';
 // Names fold case as on a FAT card; caseSensitive: true makes a device whose storage tells "a" and "A" apart.
 // writeDelayMs / moveDelayMs: each /api/fs/write or /api/fs/move waits this long before answering (to stop an upload
 // halfway, or an atomic replace between its two moves, in a test).
-export async function fakeDevice({ dialect = 'cardputer', pin = '123456', free = 1e9, writeDelayMs = 0, moveDelayMs = 0, caseSensitive = false } = {}) {
+// protectSystem: the Cardputer firmware's rule — every move or delete under /system is refused (403) except in its
+// state folder /system/config; a write there is let through.
+export async function fakeDevice({ dialect = 'cardputer', pin = '123456', free = 1e9, writeDelayMs = 0, moveDelayMs = 0, caseSensitive = false, protectSystem = false } = {}) {
   const files = new Map();                       // path -> Buffer
   const dirs = new Set(['/', '/data', '/system', '/system/config', '/system/core']);
   files.set('/system/core/kernel.bin', Buffer.from('core'));
@@ -31,7 +33,8 @@ export async function fakeDevice({ dialect = 'cardputer', pin = '123456', free =
     }
     return cur || '/';
   };
-  const isProtected = (p) => p === '/system/core' || p.startsWith('/system/core/');
+  const isProtected = (p) => p === '/system/core' || p.startsWith('/system/core/') ||
+    (protectSystem && p.startsWith('/system/') && p !== '/system/config' && !p.startsWith('/system/config/'));
 
   const server = createServer(async (req, res) => {
     const u = new URL(req.url, 'http://d');

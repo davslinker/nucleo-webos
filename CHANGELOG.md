@@ -6,6 +6,9 @@ point here for the web OS. Format: newest first; an entry names the edition when
 ## Unreleased
 
 ### For users
+- Cardputer: deleting to the Recycle Bin works (File Commander, the desktop, `nucleo rm`). The firmware
+  protects `/system`, where the bin was kept, so a delete was refused and left a hidden file behind; the bin now goes
+  to `/system/config/.trash` on such a device. Found by testing `nucleo` on a real device.
 - **PDF Editor 1.1.0** (Store): Save as, a zoom menu (fit width, whole page, 50-400%), Home/End/Page Up/Page Down
   between pages, an unsaved-changes mark, Chinese; and 14 fixes — a broken PDF no longer closes the open one, a PDF
   without pages or with a page the writer cannot reach is refused or opened read-only, Enter in the password and

@@ -135,7 +135,7 @@ function policyOf(values, ui) {
 
 // A whole number for an option (--limit 50): anything else is a usage error, not NaN quietly matching nothing.
 function count(s, flag) {
-  if (!/^d+$/.test(String(s).trim())) throw usage(`${flag} takes a whole number`);
+  if (!/^\d+$/.test(String(s).trim())) throw usage(`${flag} takes a whole number`);
   return Number(s);
 }
 
@@ -786,7 +786,9 @@ FS.find = {
   async run(ctx, args) {
     const { values, ui } = ctx;
     let [p, glob] = args;
-    if (args.length === 1 && /[*?[{]/.test(p) && !values.name) { glob = p; p = undefined; }
+    const wild = (s) => /[*?[{]/.test(s);
+    if (args.length === 1 && wild(p) && !values.name) { glob = p; p = undefined; }
+    else if (args.length === 2 && wild(p) && !wild(glob)) [p, glob] = [glob, p];     // find '*.jpg' Pictures
     if (glob != null && values.name) throw usage('give the name pattern once: as an argument or with --name');
     const dev = ctx.device();
     const type = values.type == null ? null : { f: 'file', file: 'file', d: 'dir', dir: 'dir' }[values.type];
@@ -1368,6 +1370,7 @@ export async function main(argv, { env = process.env, stdout = process.stdout, s
       if (partial && partial.transferred) stderr.write(pre.c.dim(`  ${partial.transferred} file(s) (${human(partial.bytes)}) had been transferred before it stopped\n`));
       if (cleaned) stderr.write(pre.c.dim(`  removed ${cleaned} unfinished temporary file(s) from the device\n`));
       if (ctx) for (const d of ctx.opened) for (const p of d.restored) stderr.write(pre.c.dim(`  ${p}: the replace was cut halfway; its previous version is back in place\n`));
+      if (ctx) for (const d of ctx.opened) for (const p of d.stuck) pre.warn(`${p}: a hidden temporary file the device would not delete`);
     }
     if (env.NUCLEO_DEBUG && e && e.stack) stderr.write(e.stack + '\n');
     return err.exit;

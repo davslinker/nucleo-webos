@@ -5,12 +5,20 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createFs } from '../shell/nucleo-fs.js';
 
-function device({ caps = [], moveFails = false, deleteFails = new Set(), serverBin = false } = {}) {
+function device({ caps = [], moveFails = false, deleteFails = new Set(), serverBin = false, protectOldBin = false } = {}) {
   const files = new Map();
   const dirs = new Set(['/data', '/system', '/system/config']);
   const json = (o, status = 200) => new Response(JSON.stringify(o), { status });
+  const calls = [];
+  // the Cardputer's firmware: /system is protected except its state folders; a write is let through, a move or a
+  // delete touching a protected path answers 403
+  const isProt = (x) => protectOldBin && !!x && x.startsWith('/system/') && !x.startsWith('/system/config/');
   const fetchFn = async (url, o = {}) => {
     const u = new URL(url, 'http://d'), p = u.searchParams.get('path'), op = u.pathname.replace('/api/fs/', '');
+    calls.push(op + ' ' + (p || u.searchParams.get('from') + ' -> ' + u.searchParams.get('to')));
+    if ((op === 'move' && (isProt(u.searchParams.get('from')) || isProt(u.searchParams.get('to')))) || (op === 'delete' && isProt(p))) {
+      return new Response('protected system file', { status: 403 });
+    }
     const body = async () => new Uint8Array(await new Response(o.body).arrayBuffer());
     if (op === 'read') return files.has(p) ? new Response(files.get(p)) : new Response('', { status: 404 });
     if (op === 'write') { files.set(p, await body()); return json({ ok: true }); }
@@ -46,7 +54,7 @@ function device({ caps = [], moveFails = false, deleteFails = new Set(), serverB
   };
   const fs = createFs({ fetchFn, caps: async () => ({ caps, limits: {} }) });
   const index = () => JSON.parse(new TextDecoder().decode(files.get('/system/config/trash.json')));
-  return { fs, files, index };
+  return { fs, files, index, calls };
 }
 const put = (d, p, text) => d.files.set(p, new TextEncoder().encode(text));
 
@@ -66,6 +74,52 @@ test('with accounts the bin is the user\'s own', async () => {
   const d = device({ caps: ['users.multi'] });
   put(d, '/data/a.txt', 'x');
   assert.match((await d.fs.trash('/data/a.txt')).trash, /^\/system\/config\/\.trash\//);
+});
+
+test('a firmware that protects /system/.trash gets the bin in /system/config/.trash: nothing left behind, restorable', async () => {
+  const d = device({ protectOldBin: true });
+  put(d, '/data/a.txt', 'alpha');
+  put(d, '/data/b.txt', 'beta');
+  const a = await d.fs.trash('/data/a.txt');
+  assert.match(a.trash, /^\/system\/config\/\.trash\/\d+_\d+_a\.txt$/);
+  assert.equal(d.files.has('/data/a.txt'), false);
+  assert.equal(new TextDecoder().decode(d.files.get(a.trash)), 'alpha');
+  assert.equal([...d.files.keys()].filter((k) => k.startsWith('/system/.trash')).length, 0, 'not a byte in the refused bin');
+  assert.deepEqual(d.index().items.map((i) => i.trash), [a.trash], 'one entry, the refused attempt unlisted');
+  d.calls.length = 0;
+  const b = await d.fs.trash('/data/b.txt');
+  assert.match(b.trash, /^\/system\/config\/\.trash\//);
+  assert.equal(d.calls.filter((c) => c.includes('/system/.trash')).length, 0, 'the refusal is remembered: no second try');
+  await d.fs.move(a.trash, a.orig);                       // the Recycle Bin app's restore
+  assert.equal(new TextDecoder().decode(d.files.get('/data/a.txt')), 'alpha');
+  await d.fs.remove(b.trash);                             // and its "delete for good"
+  assert.equal(d.files.has(b.trash), false);
+});
+
+test('a refused bin never becomes a way to move a protected file: it stays, nothing is listed', async () => {
+  const d = device({ protectOldBin: true });
+  put(d, '/system/registry/apps.json', '{}');
+  await assert.rejects(d.fs.trash('/system/registry/apps.json'));
+  assert.equal(new TextDecoder().decode(d.files.get('/system/registry/apps.json')), '{}');
+  assert.equal(d.index().items.length, 0);
+  assert.equal([...d.files.keys()].filter((k) => /\.trash\//.test(k)).length, 0, 'no copy left in any bin');
+});
+
+test('the oldest items go from whichever bin holds them', async () => {
+  const d = device({ protectOldBin: false });
+  const items = [];
+  for (let i = 0; i < 20; i++) {
+    const t = `/system/.trash/${i}_1_old${i}.txt`;
+    put(d, t, String(i));
+    items.push({ orig: `/data/old${i}.txt`, trash: t, name: `old${i}.txt`, ts: i });
+  }
+  items.push({ orig: '/data/x', trash: '/data/keep.txt', name: 'x', ts: 0 });   // an edited index: outside every bin
+  put(d, '/data/keep.txt', 'mine');
+  put(d, '/system/config/trash.json', JSON.stringify({ items }));
+  put(d, '/data/new.txt', 'n');
+  await d.fs.trash('/data/new.txt');
+  assert.equal(d.index().items.length, 20);
+  assert.equal(new TextDecoder().decode(d.files.get('/data/keep.txt')), 'mine', 'only what lies inside a bin is erased');
 });
 
 test('across two disks the bytes are copied, and the original goes only once the copy is there', async () => {

@@ -53,6 +53,26 @@ test('rm never lets a full Recycle Bin erase its oldest item unannounced', async
   dev.files.delete('/system/config/trash.json');
 });
 
+test('a firmware that protects /system: rm still goes to a Recycle Bin, restorable, nothing stranded', async () => {
+  const prot = await fakeDevice({ dialect: 'cardputer', pin: '424242', protectSystem: true });
+  try {
+    assert.equal((await run(['connect', prot.url, '--pin', '424242', '--name', 'prot', '--no-default'])).code, 0);
+    await run(['write', 'Docs/note.txt', '-d', 'prot'], { stdin: 'keep me' });
+    const r = await run(['rm', 'Docs/note.txt', '-d', 'prot']);
+    assert.equal(r.code, 0, r.err);
+    assert.doesNotMatch(r.err, /temporary/);
+    assert.equal(prot.files.has('/data/Docs/note.txt'), false);
+    const bin = [...prot.files.keys()].filter((k) => /\.trash\//.test(k));
+    assert.equal(bin.length, 1);
+    assert.match(bin[0], /^\/system\/config\/\.trash\//);
+    assert.equal(tmpNames(prot).length, 0, 'no hidden file left in the refused bin');
+    const ls = await run(['trash', 'ls', '--json', '-d', 'prot']);
+    assert.equal(ls.json().length ?? ls.json().items.length, 1);
+    assert.equal((await run(['trash', 'restore', 'note.txt', '-d', 'prot'])).code, 0);
+    assert.equal(prot.files.get('/data/Docs/note.txt').toString(), 'keep me');
+  } finally { await prot.close(); }
+});
+
 test('sync push: copies, replaces by size, leaves equal files, skips OS junk and --exclude', async () => {
   const src = join(work, 'music');
   mkdirSync(join(src, 'Album'), { recursive: true });
@@ -338,6 +358,11 @@ test('"-" streams: get to stdout, put from stdin; find takes a glob as an argume
   assert.equal((await run(['find', '--limit', 'ten'])).code, 2);
   assert.equal((await run(['tree', '--depth', 'x'])).code, 2);
   assert.equal((await run(['mkdir', '-p', 'Dash/a/b'])).code, 0);
+  // and a whole number is taken: every numeric option, as a separate word and with "="
+  assert.deepEqual((await run(['find', 'Dash', '--max-depth', '1', '--json'])).json().results.map((h) => h.path).sort(), ['/data/Dash/a', '/data/Dash/in.txt']);
+  assert.equal((await run(['find', '--limit=1', '--json'])).json().results.length, 1);
+  assert.equal((await run(['tree', 'Dash', '--depth', '2'])).code, 0);
+  assert.deepEqual((await run(['find', '*.txt', 'Dash', '--json'])).json().results.map((h) => h.path), ['/data/Dash/in.txt'], 'pattern first works too');
 });
 
 test('device reasons are said in words; a refused copy says how to choose', async () => {
