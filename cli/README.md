@@ -25,12 +25,16 @@ nucleo doctor                         # is everything working? (address, access,
 Node.js 20.10 or newer (22+ for `nucleo watch` and the event check of `nucleo doctor`). No other dependency.
 
 ```sh
-npm install -g nucleoos-cli-0.1.0.tgz   # the package attached to a release
+npm install -g @nucleoos/cli
+nucleo --version
 ```
 
-From a checkout of this repository: `cd cli && npm pack` makes that file (the web OS core is copied in while
-packing), or run it in place with `node cli/bin/nucleo.mjs` (in place it needs Node.js 22.7+ or 20.19+, which read the
-web OS core's files as modules).
+Updates: `npm update -g @nucleoos/cli`. Removal: `npm uninstall -g @nucleoos/cli` (the saved devices stay in the
+config folder below; delete it too to forget them).
+
+From a checkout of this repository: `cd cli && npm pack` makes the same package as a file (the web OS core is copied
+in while packing), or run it in place with `node cli/bin/nucleo.mjs` (in place it needs Node.js 22.7+ or 20.19+, which
+read the web OS core's files as modules).
 
 Tab completion — commands, options, saved devices, and **device paths, live** (`nucleo ls Doc<Tab>` →
 `Documents/`):

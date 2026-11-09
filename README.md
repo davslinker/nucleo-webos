@@ -31,7 +31,7 @@ OS services, strings, capabilities) carry every difference between the devices; 
 - **`anima/`**: reserved for the intents and test phrases every ANIMA implementation will share
   (`../PIANO-BASE-COMUNE.md`). Empty for now.
 - **`cli/`**: `nucleo`, the command line and MCP server for a device's files, built on the same `nucleo-fs.js`
-  ([cli/README.md](cli/README.md)). Installed on its own (`npm pack`), never part of a device build.
+  ([cli/README.md](cli/README.md)). Installed on its own (`npm install -g @nucleoos/cli`), never part of a device build.
 - **`tools/`**: build and checks; **`tests/`**: unit, suite, conformance, compatibility (`docs/testing.md`).
 
 Each edition pins a version of this repository in `webos.lock` and never edits its copy by hand.

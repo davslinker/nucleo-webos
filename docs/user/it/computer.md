@@ -4,7 +4,7 @@
 
 ## Cosa serve
 
-- Node.js 20.10 o più recente sul computer, poi il pacchetto nucleo: `npm install -g nucleoos-cli-<versione>.tgz`.
+- Node.js 20.10 o più recente sul computer, poi il pacchetto nucleo: `npm install -g @nucleoos/cli`.
 - Il computer e il dispositivo sulla stessa rete.
 
 ## Collegarsi una volta

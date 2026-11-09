@@ -4,7 +4,7 @@
 
 ## Was du brauchst
 
-- Node.js 20.10 oder neuer auf dem Computer, dann das Paket nucleo: `npm install -g nucleoos-cli-<version>.tgz`.
+- Node.js 20.10 oder neuer auf dem Computer, dann das Paket nucleo: `npm install -g @nucleoos/cli`.
 - Computer und Gerät im selben Netzwerk.
 
 ## Einmal verbinden

@@ -4,7 +4,7 @@
 
 ## 需要准备
 
-- 电脑上安装 Node.js 20.10 或更高版本，然后安装 nucleo 软件包：`npm install -g nucleoos-cli-<版本>.tgz`。
+- 电脑上安装 Node.js 20.10 或更高版本，然后安装 nucleo 软件包：`npm install -g @nucleoos/cli`。
 - 电脑和设备连接在同一个网络中。
 
 ## 只需连接一次

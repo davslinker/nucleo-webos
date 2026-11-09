@@ -1,8 +1,9 @@
 {
-  "name": "nucleoos-cli",
+  "name": "@nucleoos/cli",
   "version": "0.1.0",
   "description": "Manage the files of a NucleoOS device from a terminal or a script, and give AI assistants safe access to them over MCP.",
   "license": "AGPL-3.0-or-later",
+  "author": "indecenti",
   "type": "module",
   "bin": {
     "nucleo": "bin/nucleo.mjs"
@@ -30,9 +31,11 @@
     "esp32",
     "cardputer"
   ],
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/indecenti/nucleo-webos.git",
-    "directory": "cli"
+  "homepage": "https://github.com/indecenti/NucleoOs#readme",
+  "bugs": {
+    "url": "https://github.com/indecenti/NucleoOs/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

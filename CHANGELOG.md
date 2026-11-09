@@ -41,7 +41,7 @@ point here for the web OS. Format: newest first; an entry names the edition when
   live device paths in bash, zsh, fish and PowerShell, `--json` and stable exit codes for scripts. A replace cut by
   Ctrl+C puts the previous version back; a resumed download is checked against the file on the device; the system's
   own files need `--system`. Every edition except the browser-only one; Help has a page about it ("From a computer")
-  in the six languages.
+  in the six languages. Install: `npm install -g @nucleoos/cli` (Node.js 20.10 or newer).
 - **`nucleo mcp`**: the same files for AI assistants over the Model Context Protocol, confined to `/data` by default,
   read-only on request, with no access to the computer's own files unless one folder is named, and unable to lose
   anything for good unless allowed: deletions and replaced files go to the Recycle Bin, and a full bin is refused
