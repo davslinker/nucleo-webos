@@ -204,7 +204,7 @@ test('errors in --json are one object with a stable code', async () => {
 
 const python = ['python3', 'python'].find((p) => spawnSync(p, ['--version']).status === 0);
 test('accounts (users.multi): sign in, work in one\'s own space, sign out revokes', { skip: !python && 'no python on PATH', timeout: 60000 }, async () => {
-  const proc = spawn(python, [fileURLToPath(new URL('./conformance/users_ref_server.py', import.meta.url))], { stdio: ['ignore', 'pipe', 'inherit'] });
+  const proc = spawn(python, [fileURLToPath(new URL('./conformance/users_ref_server.py', import.meta.url)), '--until-stdin-closes'], { stdio: ['pipe', 'pipe', 'inherit'] });
   try {
     const info = await new Promise((resolve, reject) => {
       let buf = '';
@@ -222,7 +222,10 @@ test('accounts (users.multi): sign in, work in one\'s own space, sign out revoke
     assert.equal((await run(['cat', 'Docs/mine.txt', '-d', 'acct'])).out, 'mine');
     assert.equal((await run(['logout', 'acct', '--json'])).json().revoked, true);
     assert.equal((await run(['ls', '-d', 'acct'])).code, 4);
-  } finally { proc.kill(); }
+  } finally {
+    // closing stdin stops the server cleanly, and it removes its temporary tree (a kill would leave it behind)
+    await new Promise((done) => { if (proc.exitCode !== null) return done(); const t = setTimeout(() => { proc.kill(); done(); }, 5000); proc.once('exit', () => { clearTimeout(t); done(); }); proc.stdin.end(); });
+  }
 });
 
 test('NUCLEO_SESSION hands a session in without saving it', async () => {

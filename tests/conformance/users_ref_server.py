@@ -240,9 +240,24 @@ if not port:
 srv = ThreadingHTTPServer(("127.0.0.1", port), H)
 print(json.dumps({"url": "http://127.0.0.1:%d" % port, "admin": None if FRESH else "admin", "password": None if FRESH else PASSWORD,
                   "pin": PIN}), flush=True)
+if "--until-stdin-closes" in args:
+    # Started by a test: when the test closes our stdin (or dies, which closes it too) the server stops and its
+    # temporary tree goes. A kill would skip the cleanup below and leave a folder in the temp directory every run.
+    import threading
+
+    def _watch_stdin():
+        try:
+            sys.stdin.buffer.read()
+        except Exception:
+            pass
+        srv.shutdown()
+
+    threading.Thread(target=_watch_stdin, daemon=True).start()
 try:
     srv.serve_forever()
 except KeyboardInterrupt:
     pass
 finally:
+    srv.server_close()
+    USERS.close()                     # its lock file stays open otherwise, and Windows will not delete an open file
     shutil.rmtree(root, ignore_errors=True)

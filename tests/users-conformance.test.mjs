@@ -12,7 +12,7 @@ const server = fileURLToPath(new URL('./conformance/users_ref_server.py', import
 const python = ['python3', 'python'].find((p) => spawnSync(p, ['--version']).status === 0);
 
 test('accounts: isolation, roles, sign-out (reference backend)', { skip: !python && 'no python on PATH', timeout: 60000 }, async () => {
-  const proc = spawn(python, [server], { stdio: ['ignore', 'pipe', 'inherit'] });
+  const proc = spawn(python, [server, '--until-stdin-closes'], { stdio: ['pipe', 'pipe', 'inherit'] });
   try {
     const info = await new Promise((resolve, reject) => {
       let buf = '';
@@ -24,6 +24,7 @@ test('accounts: isolation, roles, sign-out (reference backend)', { skip: !python
     assert.deepEqual(failed, []);
     assert.ok(out.results.length >= 18, 'every check ran: ' + out.results.length);
   } finally {
-    proc.kill();
+    // closing stdin stops the server cleanly, and it removes its temporary tree (a kill would leave it behind)
+    await new Promise((done) => { if (proc.exitCode !== null) return done(); const t = setTimeout(() => { proc.kill(); done(); }, 5000); proc.once('exit', () => { clearTimeout(t); done(); }); proc.stdin.end(); });
   }
 });
