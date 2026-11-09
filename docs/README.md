@@ -16,6 +16,12 @@ The rules that keep it that way: **[architecture.md](architecture.md)**.
 | [languages.md](languages.md) | the six languages: where the words are, what the device stores (`DEVICE_LANGS`), the guards, adding one |
 | [user/README.md](user/README.md) | the user manual the Help app shows: written here in six languages, filtered by what the device can do |
 
+## Tools
+
+| Document | What's in it |
+|---|---|
+| [../cli/README.md](../cli/README.md) | `nucleo`: the device's files from a terminal or a script, and `nucleo mcp` for AI assistants — on the same core file layer as the shell |
+
 ## Shipping
 
 | Document | What's in it |

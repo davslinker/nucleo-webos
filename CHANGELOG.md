@@ -30,6 +30,19 @@ point here for the web OS. Format: newest first; an entry names the edition when
   server's model too), or the basic Hello World when there is none. You see it with its code first; "Install and open"
   puts it in your folder and in Start under its category, where it runs isolated (no network, none of your files);
   "remove the app …" sends it to the Recycle Bin.
+- **`nucleo`, a command line for the device's files** (`cli/`, indecenti/NucleoOs issue 11, asked for by Jonathan
+  (`Zhanweelee`)): find the device on the network (`discover`), pair once, then list, copy both ways (folders, resumed
+  downloads, atomic uploads, filters, globs on device paths, stdin and stdout), keep a folder in sync either way
+  (`sync`, removals set aside, never erased unasked, nothing removed while anything is in conflict), move, delete to the
+  Recycle Bin and restore, search, watch changes live, check the whole link end to end (`doctor`), tab completion with
+  live device paths in bash, zsh, fish and PowerShell, `--json` and stable exit codes for scripts. A replace cut by
+  Ctrl+C puts the previous version back; a resumed download is checked against the file on the device; the system's
+  own files need `--system`. Every edition except the browser-only one; Help has a page about it ("From a computer")
+  in the six languages.
+- **`nucleo mcp`**: the same files for AI assistants over the Model Context Protocol, confined to `/data` by default,
+  read-only on request, with no access to the computer's own files unless one folder is named, and unable to lose
+  anything for good unless allowed: deletions and replaced files go to the Recycle Bin, and a full bin is refused
+  rather than emptied. Progress for long operations; a cancelled request stops at once.
 
 ### For developers
 - `nucleo-i18n.js`: `DEVICE_LANGS` (what a device stores), `deviceLang(code)` (what to send it) and `fromDevice(code)` (what

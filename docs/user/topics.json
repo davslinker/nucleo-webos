@@ -11,6 +11,7 @@
   {"id": "anima", "icon": "✨", "app": "anima"},
   {"id": "updates", "icon": "⬆️", "any": ["ota", "ota.firmware", "ota.package"]},
   {"id": "games", "icon": "🎮", "requires": ["games.library"]},
-  {"id": "terminal", "icon": "⌨", "app": "terminal"}
+  {"id": "terminal", "icon": "⌨", "app": "terminal"},
+  {"id": "computer", "icon": "💻", "unless": ["host.session"]}
  ]
 }

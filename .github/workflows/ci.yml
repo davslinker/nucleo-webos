@@ -36,6 +36,15 @@ jobs:
       - name: Every node test - core, edition models, guards, and the app suite (docs/testing.md)
         # all of them, by glob: a list by name left every new test file out of CI
         run: node --test tests/*.test.mjs tests/suite/*.test.mjs
+      - name: The nucleo CLI installs on its own, from its packed package, on the oldest Node it supports (cli/)
+        run: |
+          cd cli && npm pack --pack-destination "$RUNNER_TEMP" && cd ..
+          test ! -e cli/core && test ! -e cli/LICENSE          # the packing copies are gone again
+          npm install -g "$RUNNER_TEMP"/nucleoos-cli-*.tgz
+          cd "$RUNNER_TEMP"                                     # away from the repository: only the package
+          nucleo --version && nucleo --help >/dev/null && nucleo completion bash >/dev/null
+          node -e "process.exit(require('fs').existsSync(require('path').join(require('child_process').execSync('npm root -g').toString().trim(),'nucleoos-cli','core','nucleo-fs.js'))?0:1)"
+          npx -y node@20.10.0 "$(npm root -g)/nucleoos-cli/bin/nucleo.mjs" --help >/dev/null
       - name: Capability table and docs are current, apps name known capabilities
         run: python tools/contract/gen_caps.py --check
       - name: The Help manual is built from docs/user, every topic in all five languages

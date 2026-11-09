@@ -1,0 +1,4 @@
+# made by scripts/bundle-core.mjs while packing, removed after
+core/
+LICENSE
+*.tgz
