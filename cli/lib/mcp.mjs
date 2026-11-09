@@ -14,7 +14,7 @@
 import { createInterface } from 'node:readline';
 import { openAsBlob, realpathSync, statSync, existsSync, mkdirSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
-import { CliError, toCliError } from './errors.mjs';
+import { CliError, httpError, toCliError } from './errors.mjs';
 import * as ops from './ops.mjs';
 import { downloadFile, localSafe } from './transfer.mjs';
 import { human } from './ui.mjs';
@@ -109,13 +109,33 @@ function check(schema, v, at = 'arguments') {
 const ok = (text, data) => ({ content: [{ type: 'text', text }], ...(data !== undefined ? { structuredContent: data } : {}) });
 const fail = (err) => ({ content: [{ type: 'text', text: `Error (${err.code}): ${err.message}${err.hint ? `\nHint: ${err.hint}` : ''}` }], structuredContent: { error: err.toJSON() }, isError: true });
 
-// A whole file, refused as soon as it is longer than `max`: what a device announces is not trusted. (The core reads
-// in one piece; its size check comes first, and the body is cut off here if the device sends more.)
-async function readCapped(fs, p, max) {
-  const b = await fs.read(p).catch((e) => { throw toCliError(e, p); });
-  if (b == null) throw new CliError('not-found', `${p}: no such file`);
-  if (b.length > max) throw new CliError('too-large', `${p}: larger than the ${human(max)} this tool returns`);
-  return b;
+// A file, or bytes [start, end) of it, read as a stream and never held past what was asked: what a device announces
+// is not trusted, and one that sends more (a whole file for a Range, gigabytes for a small file) is cut off here,
+// before it can fill the memory.
+async function readCapped(dev, p, max, { start = 0, end = null } = {}) {
+  const ctl = new AbortController();
+  let r;
+  try {
+    r = await dev.fetch('/api/fs/read?path=' + encodeURIComponent(p), { headers: end != null ? { Range: `bytes=${start}-${end - 1}` } : {}, signal: ctl.signal });
+  } catch (e) { throw toCliError(e, p); }
+  if (r.status === 404) { await r.body?.cancel().catch(() => {}); throw new CliError('not-found', `${p}: no such file`); }
+  if (!r.ok) throw await httpError(r, p);
+  const want = end != null ? end - start : null;
+  let skip = end != null && r.status !== 206 ? start : 0;      // the Range was ignored: the bytes before it are dropped
+  const parts = [];
+  let kept = 0;
+  try {
+    for await (const chunk of r.body || []) {
+      let c = chunk;
+      if (skip) { const d = Math.min(skip, c.length); skip -= d; c = c.subarray(d); }
+      if (want != null && kept + c.length > want) c = c.subarray(0, want - kept);
+      kept += c.length;
+      if (kept > max) throw new CliError('too-large', `${p}: larger than the ${human(max)} this tool returns`);
+      parts.push(c);
+      if (want != null && kept >= want) break;
+    }
+  } finally { ctl.abort(); }
+  return new Uint8Array(Buffer.concat(parts));
 }
 
 function renderEntries(entries) {
@@ -124,6 +144,9 @@ function renderEntries(entries) {
 
 export function createMcpServer({ deviceFactory, root = ops.HOME, readOnly = false, allowPermanentDelete = false, localRoot = null, notify = null, log = (m) => process.stderr.write(`[nucleo mcp] ${m}\n`) } = {}) {
   const ROOT = ops.normPath(root);
+  // Recycle Bin items this server shows and restores: deleted from inside the root, and kept inside a bin (the bin
+  // is shared with everything else on the device, and its index is a file anyone on the device can edit)
+  const mineInBin = (i) => { try { return ops.within(ops.normPath(i.orig || '/'), ROOT) && ops.inBin(i.trash); } catch { return false; } };
   const tools = toolDefs({ readOnly, allowPermanentDelete, localRoot });
   const byName = new Map(tools.map((t) => [t.name, t]));
   let dev = null;
@@ -245,18 +268,16 @@ export function createMcpServer({ deviceFactory, root = ops.HOME, readOnly = fal
       const mime = mimeOf(p);
       if (encoding === 'auto' && IMAGE_TYPES.has(mime) && offset === 0) {
         if (size > IMAGE_MAX) throw new CliError('too-large', `${p}: image of ${human(size)} is over the ${human(IMAGE_MAX)} the server returns`, { hint: localRoot ? 'use download_to_computer' : 'read it with encoding "base64" in pages' });
-        const b = await readCapped(fs, p, IMAGE_MAX);
+        const b = await readCapped(device(), p, IMAGE_MAX);
         return { content: [{ type: 'image', data: Buffer.from(b).toString('base64'), mimeType: mime }, { type: 'text', text: `${p} (${mime}, ${human(size)})` }], structuredContent: { path: p, size, mime, encoding: 'image' } };
       }
       if (offset > size) throw new CliError('usage', `offset ${offset} is past the end of the file (${size} bytes)`);
       const end = Math.min(size, offset + length);
       let bytes;
       if (size === 0 || offset === end) bytes = new Uint8Array(0);
-      else if (offset === 0 && end === size) bytes = await readCapped(fs, p, end);
+      else if (offset === 0 && end === size) bytes = await readCapped(device(), p, end);
       else {
-        bytes = await fs.readRange(p, offset, end - 1).catch((e) => { throw toCliError(e, p); });
-        if (bytes == null) throw new CliError('not-found', `${p}: no such file`);
-        if (bytes.length > end - offset) throw new CliError('failed', `${p}: the device sent more than asked for`);
+        bytes = await readCapped(device(), p, end - offset, { start: offset, end });
       }
       let enc = encoding, text;
       if (enc !== 'base64') {
@@ -296,7 +317,8 @@ export function createMcpServer({ deviceFactory, root = ops.HOME, readOnly = fal
       return ok(text, data);
     },
     async list_trash() {
-      const items = (await ops.trashList(device().fs)).filter((i) => ops.within(i.orig || '', ROOT)).map((i, n) => ({ ...i, id: n + 1 }));
+      // the same items, in the same order, that restore_from_trash numbers
+      const items = (await ops.trashList(device().fs)).filter(mineInBin).map((i, n) => ({ ...i, id: n + 1 }));
       return ok(items.length ? items.map((i) => `${i.id}. ${i.orig}  (deleted ${String(i.deleted || '').slice(0, 16).replace('T', ' ')})`).join('\n') : 'The Recycle Bin is empty.', { items });
     },
     async write_file({ path, content, encoding = 'text', overwrite = false }) {
@@ -317,7 +339,7 @@ export function createMcpServer({ deviceFactory, root = ops.HOME, readOnly = fal
       const st = await ops.statOrThrow(fs, p);
       if (st.type !== 'file') throw new CliError('usage', `${p} is a folder`);
       if (st.size > 2 * 1024 * 1024) throw new CliError('too-large', `${p} is too large to edit here (${human(st.size)})`);
-      const raw = await readCapped(fs, p, 2 * 1024 * 1024);
+      const raw = await readCapped(device(), p, 2 * 1024 * 1024);
       let text;
       try { text = new TextDecoder('utf-8', { fatal: true }).decode(raw); } catch { throw new CliError('usage', `${p} is not a UTF-8 text file`); }
       let out = text;
@@ -392,8 +414,7 @@ export function createMcpServer({ deviceFactory, root = ops.HOME, readOnly = fal
       const fs = device().fs;
       const items = await ops.trashList(fs);
       const key = /^\d+$/.test(item) ? item : item.startsWith('/') ? P(item) : item;
-      // only items that came from inside the root: the bin is shared with everything else on the device
-      const mine = (i) => ops.within(ops.normPath(i.orig || '/'), ROOT);
+      const mine = mineInBin;
       const shown = items.filter(mine);
       const target = /^\d+$/.test(key) ? shown[Number(key) - 1] : shown.find((i) => (key.startsWith('/') ? i.orig === key : i.name === key));
       if (!target || !mine(target) || !target.trash) throw new CliError('not-found', `nothing in the Recycle Bin matches "${item}"`, { hint: 'see list_trash' });
@@ -450,7 +471,7 @@ export function createMcpServer({ deviceFactory, root = ops.HOME, readOnly = fal
     const st = await ops.statOrThrow(device().fs, p);
     if (st.type !== 'file') throw new CliError('usage', `${p} is a folder`);
     if (st.size > RESOURCE_MAX) throw new CliError('too-large', `${p} is over ${human(RESOURCE_MAX)}`);
-    const b = await readCapped(device().fs, p, RESOURCE_MAX);
+    const b = await readCapped(device(), p, RESOURCE_MAX);
     const mime = mimeOf(p);
     try { const text = new TextDecoder('utf-8', { fatal: true }).decode(b); if (!text.includes('\0')) return { contents: [{ uri, mimeType: mime === 'application/octet-stream' ? 'text/plain' : mime, text }] }; } catch {}
     return { contents: [{ uri, mimeType: mime, blob: Buffer.from(b).toString('base64') }] };

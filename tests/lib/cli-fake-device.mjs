@@ -17,6 +17,7 @@ export async function fakeDevice({ dialect = 'cardputer', pin = '123456', free =
   files.set('/system/core/kernel.bin', Buffer.from('core'));
   const tokens = new Set();
   const lies = new Map();                        // path -> the size the device CLAIMS (a misbehaving device, in tests)
+  const quirks = { ignoreRange: false };         // a device that answers a Range with the whole file (tests)
   const log = [];
   const parent = (p) => p.replace(/\/[^/]*$/, '') || '/';
   const plain = (p) => '/' + String(p || '').split('/').filter((s) => s && s !== '.').join('/');
@@ -89,7 +90,7 @@ export async function fakeDevice({ dialect = 'cardputer', pin = '123456', free =
           const b = files.get(p);
           if (!b) return send(404, 'no file', 'text/plain');
           const m = /bytes=(\d+)-(\d*)/.exec(req.headers.range || '');
-          if (m) {
+          if (m && !quirks.ignoreRange) {
             const s = Number(m[1]), e = m[2] ? Math.min(Number(m[2]), b.length - 1) : b.length - 1;
             if (s >= b.length) return send(416, '', 'text/plain', { 'content-range': `bytes */${b.length}` });
             return send(206, b.subarray(s, e + 1), 'application/octet-stream', { 'content-range': `bytes ${s}-${e}/${b.length}` });
@@ -154,5 +155,5 @@ export async function fakeDevice({ dialect = 'cardputer', pin = '123456', free =
     }
     files.set('/system/config/trash.json', Buffer.from(JSON.stringify({ items })));
   };
-  return { url, files, dirs, tokens, log, lies, fillTrash, close: () => new Promise((ok) => { server.closeAllConnections?.(); server.close(ok); }) };
+  return { url, files, dirs, tokens, log, lies, quirks, fillTrash, close: () => new Promise((ok) => { server.closeAllConnections?.(); server.close(ok); }) };
 }

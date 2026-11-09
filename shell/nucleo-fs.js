@@ -528,13 +528,14 @@ export function createFs({ fetchFn, caps = () => Caps.info(), onChange = null,
     const unlist = async () => { db.items = db.items.filter((i) => i !== entry); await write(TRASH_DB, JSON.stringify(db)).catch(() => {}); };
     // A move is one rename on the device: files and folders alike, no bytes through the browser. Across two disks it
     // cannot be one, so the bytes are copied and the original removed only once the copy is there.
-    let moved = false, refusal = null;
+    const where = (x) => stat(x).catch(() => undefined);   // an entry, null (not there), undefined (unknown)
+    let moved = false, refusal = null, lost = null;
     for (bin of bins) {
       entry = { orig: p, trash: joinPath(bin, Date.now() + '_' + Math.floor(Math.random() * 9999) + '_' + name), name, ts: Date.now() };
       db.items.unshift(entry);
       await write(TRASH_DB, JSON.stringify(db));    // the entry first: a file in the bin is never unlisted
-      refusal = null;
-      try { await move(p, entry.trash); moved = true; } catch (e) { if (e && e.code === 'denied') refusal = e; }
+      refusal = null; lost = null;
+      try { await move(p, entry.trash); moved = true; } catch (e) { if (e && e.code === 'denied') refusal = e; else lost = e; }
       if (moved || !refusal) break;
       // A refusal is no second disk: no copy is tried (its bytes would land where nothing may remove them).
       // The old bin refused a file of the user's: the next bin. Anything else refused stays where it is.
@@ -544,10 +545,27 @@ export function createFs({ fetchFn, caps = () => Caps.info(), onChange = null,
     }
     if (refusal) throw refusal;
     if (!moved) {
-      try { await copy(p, entry.trash); } catch (e) { await remove(entry.trash).catch(() => {}); await unlist(); throw e; }
+      // A move whose answer never came (weak Wi-Fi, a timeout) may still have happened on the device: look first, and
+      // never delete what may be the only copy. Unknown: the entry stays listed and nothing is touched.
+      const src = await where(p), dst = await where(entry.trash);
+      if (src === null && dst) moved = true;
+      else if (src === undefined || dst !== null) throw lost || new FsError('failed', p, 0, 'trash_failed');
+    }
+    if (!moved) {
+      try { await copy(p, entry.trash); } catch (e) {
+        if (!e || e.code !== 'exists') await remove(entry.trash).catch(() => {});   // only what this call wrote
+        await unlist(); throw e;
+      }
       let gone = false;
       try { gone = await remove(p); } catch {}
-      if (!gone) { await remove(entry.trash).catch(() => {}); await unlist(); throw new FsError('failed', p, 0, 'trash_failed'); }
+      if (!gone) {
+        // the answer to the remove may be the thing lost: the original already gone means the copy is the file now
+        const left = await where(p);
+        if (left !== null) {
+          if (left) { await remove(entry.trash).catch(() => {}); await unlist(); }
+          throw new FsError('failed', p, 0, 'trash_failed');
+        }
+      }
     }
     if (db.items.length > TRASH_CAP) {              // the oldest go only once this one is safely in
       // only what lies inside the bin: an edited index cannot make this delete anything else

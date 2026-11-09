@@ -57,7 +57,8 @@ Register-ArgumentCompleter -Native -CommandName nucleo, nucleo.cmd, nucleo.ps1 -
   $out = @(& nucleo __complete --shell powershell -- @words 2>$null)
   if ($out.Count -eq 0 -or $out[0] -eq '${FILES}') { return }
   foreach ($c in $out) {
-    $text = if ($c -match "[\\s'\`$;,(){}@&|<>#]") { "'" + $c.Replace("'", "''") + "'" } else { $c }
+    # PowerShell reads ' and the typographic quotes \\u2018-\\u201B alike: every one is doubled inside the quotes
+    $text = if ($c -match '[\\s''\\u2018-\\u201B\`"$;,(){}@&|<>#\\[\\]]') { "'" + ($c -replace '[''\\u2018-\\u201B]', '$0$0') + "'" } else { $c }
     [System.Management.Automation.CompletionResult]::new($text, $c, 'ParameterValue', $c)
   }
 }

@@ -174,6 +174,49 @@ test('MCP restore_from_trash with overwrite restores the item asked for, never a
   dev.files.delete('/system/config/trash.json');
 });
 
+test('an edited Recycle Bin index cannot turn a restore into a move of any file of the device', async () => {
+  dev.files.set('/system/config/secret.cfg', Buffer.from('OS SECRET'));
+  dev.files.set('/system/config/trash.json', Buffer.from(JSON.stringify({ items: [
+    { orig: '/data/stolen.cfg', trash: '/system/config/secret.cfg', name: 'stolen.cfg', ts: 2 },
+    { orig: '/data/sneaky.cfg', trash: '/system/.trash/../config/secret.cfg', name: 'sneaky.cfg', ts: 1 },
+  ] })));
+  for (const name of ['stolen.cfg', 'sneaky.cfg']) {
+    const r = await run(['trash', 'restore', name]);
+    assert.notEqual(r.code, 0, name);
+    assert.match(r.err, /outside the Recycle Bin/);
+  }
+  const s = createMcpServer({ deviceFactory: () => new Device({ url: dev.url }), log: () => {} });
+  const call = async (name, args) => (await s.handle({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } })).result;
+  assert.equal((await call('list_trash', {})).structuredContent.items.length, 0, 'not even listed to the assistant');
+  assert.ok((await call('restore_from_trash', { item: '1' })).isError);
+  assert.ok((await call('restore_from_trash', { item: '/data/stolen.cfg' })).isError);
+  assert.equal(dev.files.get('/system/config/secret.cfg').toString(), 'OS SECRET');
+  assert.ok(!dev.files.has('/data/stolen.cfg') && !dev.files.has('/data/sneaky.cfg'));
+  dev.files.delete('/system/config/trash.json');
+  dev.files.delete('/system/config/secret.cfg');
+});
+
+test('MCP ranged reads keep only the bytes asked for; completion never offers a name with a control character', async () => {
+  dev.dirs.add('/data/Rg');
+  dev.files.set('/data/Rg/abc.txt', Buffer.from('0123456789'));
+  dev.files.set('/data/Rg/two\nlines.txt', Buffer.from('x'));
+  const s = createMcpServer({ deviceFactory: () => new Device({ url: dev.url }), log: () => {} });
+  const r = (await s.handle({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'read_file', arguments: { path: 'Rg/abc.txt', offset: 3, length: 4 } } })).result;
+  assert.ok(!r.isError, r.content[0].text);
+  assert.match(r.content[0].text, /3456/);
+  assert.doesNotMatch(r.content[0].text, /2345|4567/);
+  dev.quirks.ignoreRange = true;                 // a device that sends the whole file for a Range: still those bytes
+  try {
+    const w = (await s.handle({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'read_file', arguments: { path: 'Rg/abc.txt', offset: 3, length: 4 } } })).result;
+    assert.ok(!w.isError, w.content[0].text);
+    assert.match(w.content[0].text, /3456/);
+    assert.doesNotMatch(w.content[0].text, /2345|4567/);
+  } finally { dev.quirks.ignoreRange = false; }
+  const c = await run(['__complete', '--shell', 'bash', '--', 'ls', 'Rg/']);
+  assert.match(c.out, /abc\.txt/);
+  assert.doesNotMatch(c.out, /lines/);
+});
+
 test('MCP local paths: network paths refused at once, reserved names refused, read-only has no download', async () => {
   const root = join(work, 'lr');
   mkdirSync(root, { recursive: true });

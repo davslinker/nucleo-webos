@@ -275,10 +275,22 @@ export async function trashRestore(fs, key, { to = null, overwrite = false, acce
     if ((st && st.type === 'dir') || /\/$/.test(String(to))) dest = joinPath(dest, item.name);
   }
   if (!item.trash) throw new CliError('failed', `${item.name}: this entry was removed by the device itself and cannot be restored from here`);
-  try { await fs.move(item.trash, dest, { overwrite }); } catch (e) { throw toCliError(e, dest); }
+  // an edited index cannot turn a restore into a move of any file of the device: only what lies in a bin comes back
+  if (!inBin(item.trash)) throw new CliError('denied', `${item.name}: its Recycle Bin entry points outside the Recycle Bin (${item.trash})`);
+  try { await fs.move(normPath(item.trash), dest, { overwrite }); } catch (e) { throw toCliError(e, dest); }
   db.items = db.items.filter((i) => i !== item);
   try { await fs.write(TRASH_DB, JSON.stringify(db)); } catch (e) { throw toCliError(e, TRASH_DB); }
   return { restored: dest, name: item.name };
+}
+
+// A path inside one of the Recycle Bins: the web OS's two (/system/.trash, with accounts or a protected /system the
+// one in /system/config/.trash) or a device's own (".nucleos-trash" at the top of a card, the Handheld's).
+export function inBin(p) {
+  if (typeof p !== 'string' || !p) return false;
+  let n;
+  try { n = normPath(p); } catch { return false; }
+  const d = dirOf(n);
+  return d === '/system/.trash' || d === '/system/config/.trash' || /^\/[^/]+\/\.nucleos-trash$/.test(d);
 }
 
 export async function trashEmpty(fs) {

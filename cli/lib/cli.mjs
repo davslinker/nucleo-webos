@@ -1219,7 +1219,7 @@ const POS = {
   du: 'device', watch: 'device', write: 'device', get: 'get', put: 'mixed', cp: 'mixed', sync: 'mixed',
   use: 'alias', forget: 'alias', logout: 'alias', completion: 'shell', help: 'command',
 };
-const VALUES = { sort: ['name', 'size'], type: ['f', 'd'] };
+const VALUES = { sort: ['name', 'size', 'time'], type: ['f', 'd'] };
 
 async function complete(argv, { env, stdout }) {
   let shell = 'bash', words;
@@ -1240,6 +1240,9 @@ async function complete(argv, { env, stdout }) {
   const say = (list) => {
     // bash breaks words at ":": it only replaces what follows the last ":" of the word being typed
     const cut = shell === 'bash' && cur.includes(':') ? cur.lastIndexOf(':') + 1 : 0;
+    // A name from the device with a control or direction character (a newline splits one name into two candidates,
+    // an escape draws on the terminal) is never offered: it is typed by hand or not at all.
+    list = list.filter((x) => !/[\x00-\x1f\x7f-\x9f\u2028\u2029\u202a-\u202e\u2066-\u2069]/.test(x));
     stdout.write(list.map((x) => x.slice(cut)).join('\n') + (list.length ? '\n' : ''));
   };
   const commands = [...Object.keys(C).filter((k) => !C[k].hidden), ...SHORT];

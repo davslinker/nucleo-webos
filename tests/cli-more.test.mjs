@@ -275,7 +275,7 @@ test('tab completion: commands, options, values, device paths, files', async () 
   const c = async (...words) => (await run(['__complete', '--shell', 'zsh', '--', ...words])).out.trim().split('\n').filter(Boolean);
   assert.deepEqual((await c('lo')).sort(), ['login', 'logout']);
   assert.ok((await c('ls', '--s')).includes('--sort'));
-  assert.deepEqual(await c('ls', '--sort', ''), ['name', 'size']);
+  assert.deepEqual(await c('ls', '--sort', ''), ['name', 'size', 'time']);
   assert.ok((await c('ls', '-d', '')).includes('cardputer'));
   assert.deepEqual(await c('ls', 'Ca'), ['Case/']);
   assert.ok((await c('ls', 'Case/P')).includes('Case/Photo.JPG'));

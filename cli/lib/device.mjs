@@ -205,7 +205,7 @@ export class Device {
     this.log(method, url, r.status, t0);
     if (r.status >= 300 && r.status < 400) {
       // A device never redirects its API; a proxy or captive portal in the way does. Say so instead of a parse error.
-      throw new CliError('failed', `${this.host} redirected the request (HTTP ${r.status}${r.headers.get('location') ? ` to ${r.headers.get('location')}` : ''})`, { status: r.status, hint: r.headers.get('location') ? `connect to the address it points to, e.g. nucleo connect ${new URL(r.headers.get('location'), url).origin}` : 'check the address' });
+      throw new CliError('failed', `${this.host} redirected the request (HTTP ${r.status}${r.headers.get('location') ? ` to ${r.headers.get('location')}` : ''})`, { status: r.status, hint: 'check the address; a captive portal or proxy in the way answers like this. Never follow it with a PIN or password unless you know where it points' });
     }
     this.takeCookies(r.headers.getSetCookie ? r.headers.getSetCookie() : []);
     this.noteTemps(url, method, r.status);

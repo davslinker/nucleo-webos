@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createFs } from '../shell/nucleo-fs.js';
 
-function device({ caps = [], moveFails = false, deleteFails = new Set(), serverBin = false, protectOldBin = false } = {}) {
+function device({ caps = [], moveFails = false, deleteFails = new Set(), serverBin = false, protectOldBin = false, loseAnswer = null } = {}) {
   const files = new Map();
   const dirs = new Set(['/data', '/system', '/system/config']);
   const json = (o, status = 200) => new Response(JSON.stringify(o), { status });
@@ -37,12 +37,16 @@ function device({ caps = [], moveFails = false, deleteFails = new Set(), serverB
       // two disks: the move into the bin cannot be a rename (the atomic saves inside one folder still are)
       if (moveFails && t.startsWith('/system/.trash/') && !f.startsWith('/system/.trash/')) return json({ ok: false, error: 'cross_device' }, 500);
       if (!files.has(f)) return new Response('', { status: 404 });
-      files.set(t, files.get(f)); files.delete(f); return json({ ok: true });
+      files.set(t, files.get(f)); files.delete(f);
+      // the device did it, the answer never arrived (weak Wi-Fi)
+      if (loseAnswer === 'move' && /\.trash\//.test(t)) throw new TypeError('fetch failed');
+      return json({ ok: true });
     }
     if (op === 'delete') {
       if (deleteFails.has(p)) return json({ ok: false }, 500);
       if (!files.has(p)) return new Response('', { status: 404 });
       files.delete(p);
+      if (loseAnswer === 'delete' && p.startsWith('/data/')) throw new TypeError('fetch failed');
       if (serverBin) {               // the Handheld: the device itself moves it and writes the entry
         const db = JSON.parse(new TextDecoder().decode(files.get('/system/config/trash.json') || new TextEncoder().encode('{"items":[]}')));
         db.items.unshift({ orig: p, trash: '/media/.nucleos-trash/x', name: p.split('/').pop(), ts: 1 });
@@ -120,6 +124,24 @@ test('the oldest items go from whichever bin holds them', async () => {
   await d.fs.trash('/data/new.txt');
   assert.equal(d.index().items.length, 20);
   assert.equal(new TextDecoder().decode(d.files.get('/data/keep.txt')), 'mine', 'only what lies inside a bin is erased');
+});
+
+test('a move into the bin whose answer is lost is recognised as done: the file is in the bin, listed, never erased', async () => {
+  const d = device({ loseAnswer: 'move' });
+  put(d, '/data/doc.txt', 'only copy');
+  const e = await d.fs.trash('/data/doc.txt');
+  assert.equal(d.files.has('/data/doc.txt'), false);
+  assert.equal(new TextDecoder().decode(d.files.get(e.trash)), 'only copy');
+  assert.deepEqual(d.index().items.map((i) => i.trash), [e.trash]);
+});
+
+test('across two disks, a remove whose answer is lost keeps the copy in the bin', async () => {
+  const d = device({ moveFails: true, loseAnswer: 'delete' });
+  put(d, '/data/Music/song.mp3', 'abc');
+  const e = await d.fs.trash('/data/Music/song.mp3');
+  assert.equal(d.files.has('/data/Music/song.mp3'), false);
+  assert.equal(new TextDecoder().decode(d.files.get(e.trash)), 'abc');
+  assert.equal(d.index().items.length, 1);
 });
 
 test('across two disks the bytes are copied, and the original goes only once the copy is there', async () => {

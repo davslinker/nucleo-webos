@@ -65,7 +65,9 @@ protected by that account's permissions.
 
 On a device reached over plain `http://` — the usual case on a home network — the PIN, a password, the session and
 the files travel unencrypted, exactly as they do with the browser. Use it on a network you trust, or over `https://`
-where the device offers it. The session gives the same access as the browser that paired: `nucleo logout` drops it.
+where the device offers it. A `<name>.local` answer can be faked by anything on the same network, so on a network
+you share, connect by the device's IP address. The session gives the same access as the browser that paired:
+`nucleo logout` drops it.
 
 ## Files
 
