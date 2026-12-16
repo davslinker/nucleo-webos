@@ -11,8 +11,9 @@ something here once and every edition gets it.
 1. Open an issue first for anything non-trivial, so we can agree on the approach.
 2. Fork, branch, keep changes focused, match the surrounding code style. Code, comments and
    commit messages are in **English**.
-3. Anything a user reads ships in **all five languages**: Italian, English, Spanish, French,
-   German.
+3. Anything a user reads ships in **all five device languages**: Italian, English, Spanish, French,
+   German. Simplified Chinese (`zh`) is optional: a missing string falls back to English
+   (see `docs/languages.md`).
 4. A change to an `/api` endpoint starts in `contract/` and comes with conformance tests.
 5. Platform differences go through capabilities (`/api/system/caps`), the app manifest
    (`platforms`, `requires`) or a build profile, never through copies of a file.
