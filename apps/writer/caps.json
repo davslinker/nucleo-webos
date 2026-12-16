@@ -1,0 +1,5 @@
+{
+  "requires": [],
+  "uses": [],
+  "notes": "Fully offline. Documents are saved as .nwriter files in /data/Documents through /api/fs/* (needs the paired session for writes) and fall back to browser storage when the device API is unreachable. The spell-check dictionary is fetched from www/dict-en.json; extra word lists load from /data/Dictionaries and fonts from /data/Fonts."
+}
