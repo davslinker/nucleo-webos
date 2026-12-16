@@ -24,6 +24,7 @@ checked against the exact version shipped before any public release.
 | DOSBox / js-dos | `apps/dosbox/www/vendor/` (README, checksums) | GPL-2.0-or-later (**to verify**) | binaries fetched at runtime |
 | libarchive 3.8.10 and its codecs | `shell/vendor/libarchive/` (`libarchive.wasm`, `libarchive.mjs`), built from source by `tools/libarchive-wasm/build.py` (pinned versions and SHA-256) | libarchive BSD-2-Clause; zlib 1.3.2 zlib license; bzip2 1.0.8 bzip2 license (BSD-style); liblzma (xz 5.8.4) 0BSD; zstd 1.5.7 BSD-3-Clause; lz4 1.10.0 BSD-2-Clause; Mbed TLS 3.6.7 Apache-2.0; Emscripten runtime MIT | every text in `shell/vendor/libarchive/licenses/`. The prebuilt libarchive.js on npm was not used: it links OpenSSL 1.0.2 (end of life, license not AGPL-compatible). The RAR reader is libarchive's own (BSD), not unRAR |
 | pdf.js 5.4.296 | `apps/pdf-editor/www/vendor/pdfjs/` | Apache-2.0 | Mozilla; `LICENSE` next to the files. Rebuilt as classic scripts by `tools/vendor/pdfjs.mjs`, with the eval paths (`isEvalSupported`, `new Function`) cut out |
+| SCOWL / Hunspell en_US word list (spell-check dictionary) | `apps/writer/www/dict-en.json` | SCOWL licence (permissive, MIT/HPND-style; Ispell part under BSD) | |
 
 Rule: a new third-party file gets a row here, its license text next to it, and a license compatible
 with the AGPL-3.0-or-later (CONTRIBUTING.md).
