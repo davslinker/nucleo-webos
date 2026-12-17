@@ -183,8 +183,10 @@ test('manifest, store.json and the page agree', () => {
   const m = JSON.parse(readFileSync(join(APP, 'manifest.json'), 'utf8')), s = JSON.parse(readFileSync(join(APP, 'store.json'), 'utf8'));
   assert.equal(m.version, s.version);
   assert.equal(m.version_code, s.version_code);
-  assert.deepEqual(m.permissions, s.permissions);
+  // the signed manifest carries the broker permission (the shell grants ai.cloud from it); store.json's permissions are
+  // the channel's DEVICE vocabulary (net, mic, ...), of which Writer needs none
   assert.deepEqual(m.permissions, ['ai.cloud'], 'only the ANIMA menu needs a permission');
+  assert.deepEqual(s.permissions, []);
   assert.ok(m.handles.extensions.includes('docx'));
   const html = readFileSync(join(WWW, 'index.html'), 'utf8');
   assert.match(html, /Content-Security-Policy/);
