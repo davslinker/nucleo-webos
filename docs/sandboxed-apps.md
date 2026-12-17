@@ -47,11 +47,22 @@ So such an app reaches the OS only through the shell's broker (`shell/appbroker.
 | `app.i18n` `{lang?}` | the merged flat strings: core, then the app's own, English under the language | own catalogs only; a malformed `lang` falls back to the OS language; cached per app and language |
 | `kv.get` `{key}` / `kv.set` `{key, value}` / `kv.remove` `{key}` / `kv.all` | the app's own state, in `/data/apps/<id>/kv.json` on the device | 64 KB, 256 keys, keys `[A-Za-z0-9][A-Za-z0-9._-]{0,63}`, JSON values; writes coalesced, one device request at a time |
 | `file.open` `{types, multiple}` | the files the user picked in the shell's **Open sheet**: `[{name, data, where}]` (`where`: `device` or `local`), never a path | types: up to 16 extensions; 64 MB per file, 32 files; one sheet at a time (`busy`); `cancelled` when the user closes it |
-| `file.save` `{name, data}` | the shell's **Save sheet**: the user picks a folder of the device or the download; `{name, where}` | name: no path, extension pdf/png/jpg/jpeg/webp/txt/csv/json/md; data: bytes or text, 64 MB. A shell from before the sheet downloads at once (one save every 1.5 s); one from before `file.save` answers `denied: file.save`: say so, do not fail silently |
+| `file.save` `{name, data}` | the shell's **Save sheet**: the user picks a folder of the device or the download; `{name, where}` | name: no path, extension pdf/png/jpg/jpeg/webp/txt/csv/json/md/docx (docx from this shell on: an older one answers `bad name`); data: bytes or text, 64 MB. A shell from before the sheet downloads at once (one save every 1.5 s); one from before `file.save` answers `denied: file.save`: say so, do not fail silently |
 | `file.launch` | the file the user opened the app WITH (desktop, File Commander, Recent: `openFile` in the shell), `{name, data}` or `null` | only while the app's frame still shows that file; an app-supplied path is ignored |
 | `file.write` `{handle, data}` | "Save": rewrites the file a handle stands for (from `file.open`, `file.save` to the device or `file.launch`), no sheet | handles are per app and per shell session; another app's handle, or a path, is `bad handle`; 64 MB |
+| `clipboard.pick` `{types?}` | the OS **clipboard history**, drawn by the shell; only the entry the user clicks comes back: `{kind:'text', text}`, `{kind:'image', files:[{name, data, mime}]}` or `{kind:'files', files:[{name, data, where, handle}]}` | core 5. Text up to 1 MB; an image only as PNG, JPEG, WebP or GIF bytes (never SVG); files only from the shared area (as `file.launch`), of the `types` asked, 64 MB each, 128 MB in all, each with a handle for `file.write`; `cancelled` when the menu closes; one sheet at a time (`busy`) |
+| `file.dropTarget` `{types}` | the app takes these files when the user drops them from **File Commander** on its window: the shell covers the window while such a drag is in flight and sends the event `files` `{via:'drop', files:[{name, data, where, handle}]}` | core 5. Same reach and limits as `clipboard.pick` files; `[]` stops it. A frame without an origin cannot read that drag itself; files from the computer arrive as an ordinary `drop` event |
 | `appfs.read|write|list|remove` `{name, data}` | the app's own binary files in `/data/apps/<id>/files/` | flat names `[A-Za-z0-9][A-Za-z0-9._-]*`, 16 MB per file, 512 files, 64 MB in all |
 | `app.doc` `{bridge}` | the page of one of the person's own apps, for `/local-app.html` to write (`docs/myapps.md`) | only for a record the shell built from the person's index (`local`); `bridge` must be a path ending in `/nucleo-app.js` |
+
+### Methods that need a declaration
+
+| Method | Permission | Gives | Limits |
+|---|---|---|---|
+| `sys.status` | `system.events` | the device telemetry of `/api/status` | read-only |
+| `notify` `{text}` | `system.notify` | a toast in the shell | — |
+| `ai.ask` `{q}` | `ai.anima` | the device's own deterministic brain: `{reply, intent}`, never an action | 256 characters asked, 8000 back |
+| `ai.complete` `{prompt, maxTokens?}` | `ai.cloud` | the model the person chose for ANIMA, run by the SHELL (the key never enters the frame): `{text, maxTokens}` | one request at a time (`busy`), 2 s between two (`rate-limited`), `no-ai` without a model; prompt 8192 characters (4096 before core 5); `maxTokens` 16-1024, default 256 (before core 5 always 256, and the reply has no `maxTokens`); reply cut at 8000 characters |
 
 ### Files, the same on every edition
 

@@ -77,7 +77,7 @@ test('a forged app id cannot widen the root', () => {
 test('the method vocabulary is a closed set, gated by declaration', () => {
   assert.deepEqual(METHODS, ['fs.read', 'fs.write', 'fs.list', 'notify', 'sys.info', 'sys.status', 'ai.ask', 'ai.complete',
     'app.i18n', 'kv.get', 'kv.set', 'kv.remove', 'kv.all', 'sys.caps', 'file.save', 'file.open', 'file.launch', 'file.write',
-    'appfs.read', 'appfs.write', 'appfs.list', 'appfs.remove', 'app.doc']);
+    'appfs.read', 'appfs.write', 'appfs.list', 'appfs.remove', 'app.doc', 'clipboard.pick', 'file.dropTarget']);
   assert.equal(methodAllowed('fs.read', APP), true);
   assert.equal(methodAllowed('notify', APP), false, 'notify needs system.notify');
   assert.equal(methodAllowed('notify', ['system.notify']), true);
@@ -280,9 +280,9 @@ test('ai.complete needs ai.cloud, a configured brain, and returns only text', as
   assert.equal((await noBrain.call('ai.complete', { prompt: 'hi' })).error, 'no-ai');
   const h = aiHarness(['ai.cloud'], { aiComplete: async (p) => 'echo:' + p, aiCooldownMs: 0 });
   const r = await h.call('ai.complete', { prompt: 'hello' });
-  assert.deepEqual(r, { type: 'nucleo.broker.reply', id: 1, ok: true, text: 'echo:hello' });
+  assert.deepEqual(r, { type: 'nucleo.broker.reply', id: 1, ok: true, text: 'echo:hello', maxTokens: 256 });
   assert.equal((await h.call('ai.complete', { prompt: '' })).ok, false);
-  assert.equal((await h.call('ai.complete', { prompt: 'x'.repeat(5000) })).ok, false, 'prompt over 4 KB must be refused');
+  assert.equal((await h.call('ai.complete', { prompt: 'x'.repeat(9000) })).ok, false, 'prompt over 8 KB must be refused');
 });
 
 test('ai.complete spends the user\'s key: single-flight AND cooled down, refusals immediate', async () => {
@@ -311,7 +311,18 @@ test('a huge completion is truncated before it re-enters the sandbox', async () 
   const h = aiHarness(['ai.cloud'], { aiComplete: async () => 'y'.repeat(50000), aiCooldownMs: 0 });
   const r = await h.call('ai.complete', { prompt: 'go' });
   assert.equal(r.ok, true);
-  assert.equal(r.text.length, 4000);
+  assert.equal(r.text.length, 8000);
+});
+
+test('ai.complete: 256 tokens unless asked, never above 1024, and the reply says which', async () => {
+  const seen = [];
+  const h = aiHarness(['ai.cloud'], { aiComplete: async (p, o) => { seen.push(o.maxTokens); return 'ok'; }, aiCooldownMs: 0 });
+  assert.equal((await h.call('ai.complete', { prompt: 'a' })).maxTokens, 256);
+  assert.equal((await h.call('ai.complete', { prompt: 'a', maxTokens: 700 })).maxTokens, 700);
+  assert.equal((await h.call('ai.complete', { prompt: 'a', maxTokens: 1e9 })).maxTokens, 1024, 'an app cannot buy a novel on the user\'s key');
+  assert.equal((await h.call('ai.complete', { prompt: 'a', maxTokens: 'lots' })).maxTokens, 256);
+  assert.equal((await h.call('ai.complete', { prompt: 'a', maxTokens: 1 })).maxTokens, 16);
+  assert.deepEqual(seen, [256, 700, 1024, 256, 16]);
 });
 
 // ── app record policy: a hostile manifest must be inert before the shell renders it ──────────────
@@ -362,7 +373,8 @@ test('file.save names: no path, no reserved characters, only inert types', () =>
   assert.equal(saveName('../../etc/x.pdf'), 'x.pdf');
   assert.equal(saveName('C:\\Users\\a\\b.png'), 'b.png');
   assert.equal(saveName('a<b>:"c|?*.txt'), 'abc.txt');
-  for (const bad of ['x.html', 'x.svg', 'x.exe', 'x.js', 'noext', '.pdf', '', null]) {
+  assert.equal(saveName('Lettera.docx'), 'Lettera.docx', 'Writer saves Word documents');
+  for (const bad of ['x.html', 'x.svg', 'x.exe', 'x.js', 'x.docm', 'noext', '.pdf', '', null]) {
     assert.equal(saveName(bad), null, 'must refuse: ' + bad);
   }
 });
@@ -459,4 +471,84 @@ test('file.launch: the file the shell opened the app with, or nothing', async ()
   sent.length = 0;
   await none({ data: { type: 'nucleo.broker', id: 1, method: 'file.launch', args: {} }, source, origin: 'null' });
   assert.deepEqual([sent[0].ok, sent[0].file], [true, null]);
+});
+
+// ── clipboard.pick and File Commander drops: the user's click (or drop) in the SHELL is the only grant ──────────
+function memFs(files) {
+  return { read: async (p) => (p in files ? new Uint8Array(files[p]) : null), readText: async () => null, list: async () => [] };
+}
+const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0];
+function clipHarness(item, files, extra = {}) {
+  const sent = [];
+  const source = { postMessage: (m) => sent.push(m) };
+  let asked = 0;
+  const handler = createBroker({ fs: memFs(files), findApp: (s) => (s === source ? { id: 'writer', permissions: [] } : null),
+    pickClip: async () => { asked++; return item; }, ...extra });
+  const call = async (method, args) => {
+    sent.length = 0;
+    await handler({ data: { type: 'nucleo.broker', id: 1, method, args }, source, origin: 'null' });
+    return sent[0];
+  };
+  return { call, handler, asked: () => asked };
+}
+
+test('clipboard.pick needs no declaration, and gives only the entry the user picked', async () => {
+  assert.equal(methodAllowed('clipboard.pick', []), true);
+  const h = clipHarness({ kind: 'text', data: 'ciao' }, {});
+  const r = await h.call('clipboard.pick', {});
+  assert.deepEqual([r.ok, r.kind, r.text], [true, 'text', 'ciao']);
+  assert.equal(h.asked(), 1, 'the shell drew the chooser');
+  assert.equal((await clipHarness(null, {}).call('clipboard.pick', {})).error, 'cancelled');
+  assert.equal((await clipHarness({ kind: 'text', data: 'x'.repeat(2e6) }, {}).call('clipboard.pick', {})).text.length, 1024 * 1024);
+  const none = createBroker({ findApp: () => ({ id: 'x', permissions: [] }) });
+  const sent = [];
+  await none({ data: { type: 'nucleo.broker', id: 1, method: 'clipboard.pick', args: {} }, source: { postMessage: (m) => sent.push(m) }, origin: 'null' });
+  assert.equal(sent[0].error, 'unsupported', 'a shell without the chooser says so');
+});
+
+test('clipboard.pick images: real image bytes only, from a launchable path or the shell\'s own origin', async () => {
+  const r = await clipHarness({ kind: 'image', data: { path: '/data/Pictures/a.png' } }, { '/data/Pictures/a.png': PNG }).call('clipboard.pick', {});
+  assert.deepEqual([r.ok, r.kind, r.files[0].name, r.files[0].mime], [true, 'image', 'image.png', 'image/png']);
+  assert.equal(r.files[0].handle, undefined, 'a clipboard image is a copy: no handle onto the file');
+  const svg = await clipHarness({ kind: 'image', data: { path: '/data/Pictures/a.svg' } }, { '/data/Pictures/a.svg': [...new TextEncoder().encode('<svg onload=alert(1)>')] }).call('clipboard.pick', {});
+  assert.equal(svg.ok, false, 'SVG (or anything that is not a raster image) never goes through');
+  const priv = await clipHarness({ kind: 'image', data: { path: '/data/anima/x.png' } }, { '/data/anima/x.png': PNG }).call('clipboard.pick', {});
+  assert.equal(priv.ok, false, 'an OS private folder is never read for an app');
+  let fetched = null;
+  const viaUrl = clipHarness({ kind: 'image', data: { url: 'https://evil.example/x.png' } }, {}, { fetchFn: async (u) => { fetched = u; return new Response(new Uint8Array(PNG)); } });
+  assert.equal((await viaUrl.call('clipboard.pick', {})).ok, false);
+  assert.equal(fetched, null, 'another site is never fetched with the shell\'s session');
+  const dev = clipHarness({ kind: 'image', data: { url: '/api/clipboard/image?seq=3' } }, {}, { fetchFn: async (u) => { fetched = u; return new Response(new Uint8Array(PNG)); } });
+  assert.equal((await dev.call('clipboard.pick', {})).ok, true);
+  assert.equal(fetched, '/api/clipboard/image?seq=3');
+});
+
+test('clipboard.pick files: shared area only, of the types asked, each with a handle for file.write', async () => {
+  const files = { '/data/Documents/a.docx': [1, 2], '/data/Documents/b.txt': [3], '/data/anima/teacher.json': [4] };
+  const h = clipHarness({ kind: 'files', data: { op: 'copy', paths: ['/data/Documents/a.docx', '/data/Documents/b.txt', '/data/anima/teacher.json', '/data/Documents/../anima/teacher.json', '/data/Documents/gone.docx'] } }, files);
+  const r = await h.call('clipboard.pick', { types: ['docx'] });
+  assert.deepEqual(r.files.map((f) => f.name), ['a.docx']);
+  assert.match(r.files[0].handle, /^h[0-9a-f]{32}$/);
+  const all = await h.call('clipboard.pick', {});
+  assert.deepEqual(all.files.map((f) => f.name), ['a.docx', 'b.txt'], 'the key vault never, with or without types');
+});
+
+test('File Commander drops: only to an app that asked, only its types, delivered to its own frame', async () => {
+  const files = { '/data/Documents/a.docx': [1], '/data/Documents/c.png': [2], '/data/system/x.docx': [3] };
+  const h = clipHarness(null, files);
+  const items = [{ path: '/data/Documents/a.docx' }, { path: '/data/Documents/c.png' }, { path: '/data/Documents', isDir: true }, { path: '/system/x.docx' }];
+  const app = { id: 'writer', permissions: [] };
+  const got = [];
+  assert.equal(await h.handler.offerDrop(app, items, (m) => got.push(m)), 0, 'no dropTarget yet: nothing is read');
+  assert.equal(h.handler.dropTypes('writer'), null);
+  assert.deepEqual((await h.call('file.dropTarget', { types: ['.DOCX', 'odt', '../x'] })).types, ['docx', 'odt']);
+  assert.deepEqual(h.handler.dropTypes('writer'), ['docx', 'odt']);
+  assert.equal(await h.handler.offerDrop(app, items, (m) => got.push(m)), 1);
+  assert.equal(got.length, 1);
+  assert.equal(got[0].type, 'nucleo.broker.event');
+  assert.equal(got[0].event, 'files');
+  assert.deepEqual(got[0].files.map((f) => f.name), ['a.docx']);
+  assert.equal(await h.handler.offerDrop({ id: 'other', permissions: [] }, items, () => assert.fail('another app')), 0);
+  await h.call('file.dropTarget', { types: [] });
+  assert.equal(h.handler.dropTypes('writer'), null, '[] stops it');
 });

@@ -289,6 +289,15 @@
      "pick"
     ]
    }
+  },
+  "5": {
+   "date": "2026-12-17",
+   "what": "The OS clipboard history as a chooser (nucleo-shell os.pickClip; store apps: broker clipboard.pick, NucleoApp.clipboard.pick), File Commander drops for apps without an origin (broker file.dropTarget, NucleoApp.files.onDrop), longer ai.complete answers (maxTokens up to 1024).",
+   "adds": {
+    "nucleo-shell": [
+     "default.pickClip"
+    ]
+   }
   }
  }
 }
