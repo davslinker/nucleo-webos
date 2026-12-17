@@ -68,6 +68,10 @@
   {
    "glob": "apps/pdf-editor/**",
    "why": "a Store app (web channel, about 2 MB with pdf.js): installed from the Store, never built in"
+  },
+  {
+   "glob": "apps/writer/**",
+   "why": "a Store app (web channel, about 1 MB with the word list): installed from the Store, never built in"
   }
  ]
 }

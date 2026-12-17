@@ -1,0 +1,32 @@
+{
+  "id": "writer",
+  "kind": "web",
+  "version": "1.0.0",
+  "version_code": 1,
+  "editions": {
+    "cardputer": "0.7.5",
+    "handheld": "0.7.0",
+    "p4": "1.2.190",
+    "web": "0.1.0"
+  },
+  "category": "office",
+  "name": {
+    "it": "Writer",
+    "en": "Writer",
+    "es": "Writer",
+    "fr": "Writer",
+    "de": "Writer"
+  },
+  "description": {
+    "it": "Videoscrittura offline: stili, tabelle, immagini, indice, correttore. Salva file Word (.docx) e tiene una bozza di ogni modifica.",
+    "en": "Offline word processor: styles, tables, images, contents, spell check. Saves Word files (.docx) and keeps a draft of every change.",
+    "es": "Procesador de textos sin conexion: estilos, tablas, imagenes, indice, ortografia. Guarda archivos Word (.docx) y un borrador de cada cambio.",
+    "fr": "Traitement de texte hors ligne : styles, tableaux, images, sommaire, orthographe. Enregistre des fichiers Word (.docx) et un brouillon.",
+    "de": "Offline-Textverarbeitung: Formatvorlagen, Tabellen, Bilder, Inhaltsverzeichnis, Rechtschreibung. Speichert Word-Dateien (.docx) und Entwuerfe."
+  },
+  "author": "davslinker, indecenti",
+  "license": "AGPL-3.0-or-later",
+  "permissions": [
+    "ai.cloud"
+  ]
+}

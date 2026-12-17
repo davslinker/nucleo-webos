@@ -1,0 +1,5 @@
+{
+  "requires": [],
+  "uses": [],
+  "notes": "Browser-only. Documents through NucleoApp.files (the OS Open/Save sheets, a handle for Save); drafts, the personal dictionary and fonts in the app's own folder (NucleoApp.files.app), settings in NucleoApp.kv. Saving .docx needs a shell whose file.save knows docx (appbroker SAVE_TYPES); an older one keeps the draft and says so. Shells without NucleoApp.files: own file input, drafts in kv. Firmware without /nucleo-app.js: js/runtime-fallback.js. ANIMA menu: ai.complete (permission ai.cloud), run by the shell with the person's own model; an OS without it, or without a model, gets a message instead."
+}

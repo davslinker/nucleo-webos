@@ -13,7 +13,7 @@ import { join, relative, sep } from 'node:path';
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const SKIP_DIR = /(^|[\\/])(vendor|emulatorjs|vosk|node_modules|models|test)([\\/]|$)/;
 // Store apps run without an origin and use nucleo-app.js; nucleo-shell.js itself holds the fallbacks.
-const SKIP_APPS = new Set(['scoreboard', 'pdf-editor']);
+const SKIP_APPS = new Set(['scoreboard', 'pdf-editor', 'writer']);
 
 function* files(dir) {
   for (const name of readdirSync(dir)) {

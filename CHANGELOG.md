@@ -6,6 +6,10 @@ point here for the web OS. Format: newest first; an entry names the edition when
 ## Unreleased
 
 ### For users
+- **Writer 1.0.0** (Store, new): a word processor that opens and saves Word documents (.docx), and opens ODT, RTF,
+  Markdown, text, HTML and CSV; tables with header rows, merged cells, sorting and cell colours; zoom, ruler, page
+  setup, spell checking, an ANIMA menu (fix, rewrite, shorten, translate, summarise, continue, ask), pictures and
+  files from the NucleoOS clipboard and from File Commander. Six languages. From "Nwriter" by davslinker.
 - Cardputer: deleting to the Recycle Bin works (File Commander, the desktop, `nucleo rm`). The firmware
   protects `/system`, where the bin was kept, so a delete was refused and left a hidden file behind; the bin now goes
   to `/system/config/.trash` on such a device. Found by testing `nucleo` on a real device.
@@ -48,6 +52,11 @@ point here for the web OS. Format: newest first; an entry names the edition when
   rather than emptied. Progress for long operations; a cancelled request stops at once.
 
 ### For developers
+- Core level 5. Store apps without an origin can take an entry of the OS clipboard history the user picks in the shell
+  (`clipboard.pick`, `NucleoApp.clipboard.pick`: text, an image, device files with handles; system apps: `os.pickClip()`),
+  take files dropped from File Commander (`file.dropTarget`, `NucleoApp.files.onDrop`: the shell covers the window during
+  the drag and hands the files over), and ask `ai.complete` for longer answers (`maxTokens` up to 1024, prompts up to
+  8192 characters; the reply says the `maxTokens` used, so an app can tell an older OS that answered 256).
 - `nucleo-i18n.js`: `DEVICE_LANGS` (what a device stores), `deviceLang(code)` (what to send it) and `fromDevice(code)` (what
   to show when it reports a language). A display language outside `DEVICE_LANGS` lives in the browser over the device's
   English (`nucleo.lang.overlay`); code that writes `settings.json` `ui.language` or posts `/api/lang` passes
