@@ -18,11 +18,11 @@
     "de": "Writer"
   },
   "description": {
-    "it": "Videoscrittura offline: stili, tabelle, immagini, indice, correttore. Salva file Word (.docx) e tiene una bozza di ogni modifica.",
-    "en": "Offline word processor: styles, tables, images, contents, spell check. Saves Word files (.docx) and keeps a draft of every change.",
-    "es": "Procesador de textos sin conexion: estilos, tablas, imagenes, indice, ortografia. Guarda archivos Word (.docx) y un borrador de cada cambio.",
-    "fr": "Traitement de texte hors ligne : styles, tableaux, images, sommaire, orthographe. Enregistre des fichiers Word (.docx) et un brouillon.",
-    "de": "Offline-Textverarbeitung: Formatvorlagen, Tabellen, Bilder, Inhaltsverzeichnis, Rechtschreibung. Speichert Word-Dateien (.docx) und Entwuerfe."
+    "it": "Videoscrittura offline: apre e salva Word (.docx), apre ODT/RTF/MD; tabelle, immagini, correttore, ANIMA.",
+    "en": "Offline word processor: opens and saves Word (.docx), opens ODT/RTF/MD; tables, images, spell check, ANIMA.",
+    "es": "Procesador de textos sin conexion: abre y guarda Word (.docx), abre ODT/RTF/MD; tablas, imagenes, ANIMA.",
+    "fr": "Traitement de texte hors ligne : ouvre et enregistre Word (.docx), ouvre ODT/RTF/MD ; tableaux, ANIMA.",
+    "de": "Offline-Textverarbeitung: oeffnet und speichert Word (.docx), oeffnet ODT/RTF/MD; Tabellen, Bilder, ANIMA."
   },
   "author": "davslinker, indecenti",
   "license": "AGPL-3.0-or-later",
