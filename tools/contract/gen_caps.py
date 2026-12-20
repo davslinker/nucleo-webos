@@ -66,7 +66,17 @@ def build():
                     "contract/versions.json. Used by shell/nucleo-caps.js only when the device does not answer "
                     "/api/system/caps: it takes the last row whose `since` is not above the device's version "
                     "(an `after` row: only above that version).",
-            "api": 1, "format": 2, "editions": out}
+            "api": 1, "format": 2, "editions": out, "paths": fallback_paths(vocab)}
+
+
+def fallback_paths(vocab):
+    """Per edition, the paths.* a device that predates /api/system/caps uses (capabilities.json 'paths'): only
+    read with the capability that names them, which the rows above give only to firmware that has it."""
+    out = {}
+    for c in vocab.values():
+        for ed, p in sorted(c.get("paths", {}).items()):
+            out.setdefault(ed, {}).update(p)
+    return {ed: dict(sorted(p.items())) for ed, p in sorted(out.items())}
 
 
 def latest(table, ed):

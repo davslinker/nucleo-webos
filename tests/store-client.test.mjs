@@ -97,6 +97,9 @@ test('native sources only where their loader exists', () => {
   assert.deepEqual(ids(['apps.p4']), ['web', 'p4']);
   const web = makeStore({ dev: fakeDevice(), caps: [], appsDir: '' }).sources()[0];
   assert.equal(web.installable, false, 'shown, but not installable without apps.install');
+  assert.equal(web.deviceStore, false);
+  const cp = makeStore({ dev: fakeDevice(), caps: ['apps.nap'], appsDir: '' }).sources()[0];
+  assert.equal(cp.deviceStore, true, 'a device with its own store: the message says to install it there');
 });
 
 test('install: verified, written beside, swapped in; an update replaces it; uninstall removes it', async () => {

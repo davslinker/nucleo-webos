@@ -6,6 +6,13 @@ point here for the web OS. Format: newest first; an entry names the edition when
 ## Unreleased
 
 ### For users
+- **Store web apps install from the browser on the Cardputer and the P4 too** (with their next firmware): the Store in
+  the desktop verifies the app and writes it to `/data/store-apps`, where the device serves it. Before, only the
+  Handheld could, and the others said "This device does not install store apps yet: it needs an update" even when
+  everything was up to date. On older firmware the Store now says what to do: update the firmware or, on a Cardputer,
+  install the app from the Store on the device (Web app tab).
+- Security: a web app installed from the Cardputer's own Store opened with the desktop's origin, like a system app
+  (its registry entry had no author). An app the OS did not ship is now always opened sandboxed.
 - **Writer 1.0.0** (Store, new): a word processor that opens and saves Word documents (.docx), and opens ODT, RTF,
   Markdown, text, HTML and CSV; tables with header rows, merged cells, sorting and cell colours; zoom, ruler, page
   setup, spell checking, an ANIMA menu (fix, rewrite, shorten, translate, summarise, continue, ask), pictures and
@@ -52,6 +59,10 @@ point here for the web OS. Format: newest first; an entry names the edition when
   rather than emptied. Progress for long operations; a cancelled request stops at once.
 
 ### For developers
+- `apps.install` for devices without `/api/system/caps`: `contract/capabilities.json` gives it to the Cardputer and the
+  P4 from the firmware that has the code (markers `NUCLEO_STORE_APPS_DIR`, `kStoreAppsDir`), and a new `paths` field
+  names the install folder, copied by `gen_caps.py` into `caps-fallback.json` (`paths.<edition>`); `nucleo-caps.js`
+  hands it over only with the capability. `appbroker.js` `registryTrust()` is the rule for registry entries.
 - Core level 5. Store apps without an origin can take an entry of the OS clipboard history the user picks in the shell
   (`clipboard.pick`, `NucleoApp.clipboard.pick`: text, an image, device files with handles; system apps: `os.pickClip()`),
   take files dropped from File Commander (`file.dropTarget`, `NucleoApp.files.onDrop`: the shell covers the window during

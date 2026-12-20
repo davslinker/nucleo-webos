@@ -328,5 +328,13 @@
     ]
    }
   ]
+ },
+ "paths": {
+  "cardputer": {
+   "apps": "/data/store-apps"
+  },
+  "p4": {
+   "apps": "/data/store-apps"
+  }
  }
 }

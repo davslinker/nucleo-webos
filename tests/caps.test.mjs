@@ -171,3 +171,26 @@ test('end to end: a P4 still on 1.1.120 gets its own row, not the newest one', a
   assert.deepEqual(c.caps, capsForVersion(TABLE.editions.p4, '1.1.120'));
   assert.ok(!c.caps.includes('vault.sealed'));
 });
+
+test('apps.install from the fallback: the install folder only for firmware that has the capability', async () => {
+  const table = {
+    api: 1, format: 2, paths: { cardputer: { apps: '/data/store-apps' } },
+    editions: { cardputer: [{ since: '0.7.0', caps: ['device.mic'] }, { after: '0.8.10', caps: ['apps.install', 'device.mic'] }] },
+  };
+  const at = (version) => resolveCaps({ fetchFn: device({ status: { ...STATUS.cardputer, version }, table }).fetchFn });
+  const old = await at('0.8.10');
+  assert.ok(!old.caps.includes('apps.install'));
+  assert.deepEqual(old.paths, {}, 'old firmware gets no folder to write apps into');
+  const now = await at('0.8.11+0.gabc');
+  assert.ok(now.caps.includes('apps.install'));
+  assert.deepEqual(now.paths, { apps: '/data/store-apps' });
+});
+
+test('apps.install: every edition that claims it from code names its folder, outside the protected trees', () => {
+  const c = VOCAB['apps.install'];
+  for (const ed of c.only || []) {
+    assert.ok(c.code && c.code[ed], ed + ': a code marker, so older firmware never claims it');
+    assert.match(c.paths[ed].apps, /^\/data\/[a-z-]+$/, ed);
+  }
+  assert.deepEqual(TABLE.paths && Object.keys(TABLE.paths).sort(), (c.only || []).slice().sort(), 'caps-fallback.json carries them');
+});

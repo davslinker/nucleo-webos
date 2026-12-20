@@ -1,5 +1,5 @@
 {
-  "_doc": "The capability vocabulary (docs/capabilities.md). 'markers': present on a backend that registers ANY of these routes. 'not_on': editions where a marker route exists but does not provide it, with the reason. 'only': editions that have it without a route to show it. 'code': for such editions, a regex that must be found in that edition's backend source at a given version (tools/contract/versions.py checks every release), so a capability added later is never claimed for older firmware. tools/contract/gen_caps.py turns this, contract/routes.json and contract/versions.json into shell/caps-fallback.json.",
+  "_doc": "The capability vocabulary (docs/capabilities.md). 'markers': present on a backend that registers ANY of these routes. 'not_on': editions where a marker route exists but does not provide it, with the reason. 'only': editions that have it without a route to show it. 'code': for such editions, a regex that must be found in that edition's backend source at a given version (tools/contract/versions.py checks every release), so a capability added later is never claimed for older firmware. 'paths': per edition, the folders (paths.* of /api/system/caps) a device without that route uses for it, copied into the fallback table. tools/contract/gen_caps.py turns this, contract/routes.json and contract/versions.json into shell/caps-fallback.json.",
   "caps": {
     "ai.relay": {
       "what": "the device relays AI calls (and adds the key when it holds it)",
@@ -73,7 +73,10 @@
     },
     "apps.install": {
       "what": "the device serves /apps/<id>/ from <paths.apps>/<id>/www/ for apps the web OS store writes there through the file API, and lists them in /api/apps (they run sandboxed)",
-      "markers": []
+      "markers": [],
+      "only": ["cardputer", "p4"],
+      "code": {"cardputer": "NUCLEO_STORE_APPS_DIR", "p4": "kStoreAppsDir"},
+      "paths": {"cardputer": {"apps": "/data/store-apps"}, "p4": {"apps": "/data/store-apps"}}
     },
     "apps.nap": {
       "what": "native modules (.nap) from the Cardputer store's native channel run on the device",

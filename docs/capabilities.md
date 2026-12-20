@@ -30,7 +30,7 @@ The edition columns show the newest firmware; older releases are in `shell/caps-
 | `anima.net` | device network mode for ANIMA | `/api/anima/net` |  |  | x |  | - | - |
 | `anima.telegram` | ANIMA's Telegram channel | `/api/anima/telegram` |  |  | x |  | - | - |
 | `anima.wake` | hands-free wake word | `/api/anima/wake` |  |  | x |  | - | - |
-| `apps.install` | the device serves /apps/<id>/ from <paths.apps>/<id>/www/ for apps the web OS store writes there through the file API, and lists them in /api/apps (they run sandboxed) | ( only) |  |  |  |  | - | store |
+| `apps.install` | the device serves /apps/<id>/ from <paths.apps>/<id>/www/ for apps the web OS store writes there through the file API, and lists them in /api/apps (they run sandboxed) | (cardputer, p4 only) |  |  |  |  | - | store |
 | `apps.nap` | native modules (.nap) from the Cardputer store's native channel run on the device | (cardputer only) | x |  |  |  | - | store |
 | `apps.p4` | native apps from the P4 store (Lua / WASI engines, signed nucleoos-app-v1 packages) run on the device | (p4 only) |  |  | x |  | - | store |
 | `backup` | backup and restore | `/api/backup/restore` |  | x |  |  | - | settings |
