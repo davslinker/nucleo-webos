@@ -30,7 +30,7 @@ The edition columns show the newest firmware; older releases are in `shell/caps-
 | `anima.net` | device network mode for ANIMA | `/api/anima/net` |  |  | x |  | - | - |
 | `anima.telegram` | ANIMA's Telegram channel | `/api/anima/telegram` |  |  | x |  | - | - |
 | `anima.wake` | hands-free wake word | `/api/anima/wake` |  |  | x |  | - | - |
-| `apps.install` | the device serves /apps/<id>/ from <paths.apps>/<id>/www/ for apps the web OS store writes there through the file API, and lists them in /api/apps (they run sandboxed) | (cardputer, p4 only) |  |  |  |  | - | store |
+| `apps.install` | the device serves /apps/<id>/ from <paths.apps>/<id>/www/ for apps the web OS store writes there through the file API, and lists them in /api/apps (they run sandboxed) | (cardputer, p4 only) | x |  | x |  | - | store |
 | `apps.nap` | native modules (.nap) from the Cardputer store's native channel run on the device | (cardputer only) | x |  |  |  | - | store |
 | `apps.p4` | native apps from the P4 store (Lua / WASI engines, signed nucleoos-app-v1 packages) run on the device | (p4 only) |  |  | x |  | - | store |
 | `backup` | backup and restore | `/api/backup/restore` |  | x |  |  | - | settings |
@@ -56,7 +56,7 @@ The edition columns show the newest firmware; older releases are in `shell/caps-
 | `fs.stat` | file details, including the server trash flag | `/api/fs/stat` |  | x |  | x | - | file-commander |
 | `games.library` | game library, launch, saves, cheats | `/api/library` |  | x |  | x | console, library | agent, anima, settings |
 | `games.native-save` | saves shared with a native game | `/api/game/costellazioni/save` | x |  |  |  | - | games |
-| `games.play` | start a ROM on the device's own emulator (Solo boot) | `/api/play` |  |  |  |  | - | - |
+| `games.play` | start a ROM on the device's own emulator (Solo boot) | `/api/play` | x |  |  |  | - | - |
 | `games.roms` | ROM management | `/api/roms/systems`, `/api/roms/*` |  | x |  | x | roms | - |
 | `host.session` | the web OS runs behind a hosting server's own sign-in (a hosted edition: password + passkey): the power menu offers Sign out, which ends the server session and clears everything the site left in this browser, and Lock, a real lock the server enforces until the passkey signs again (/api/host/*) | `/api/host/session` |  |  |  | x | - | - |
 | `mail.smtp` | send e-mail from the device | `/api/mail/send` | x | x |  |  | mail | - |

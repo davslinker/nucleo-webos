@@ -134,6 +134,7 @@
     "GET /api/roms/systems": "user",
     "GET /api/roms/check": "user",
     "/api/game/*": "user",
+    "POST /api/play": "user",
     "GET /api/game/costellazioni/gentest": "admin",
     "/api/cast/*": "user",
     "GET /api/cast/file": "signed",

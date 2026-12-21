@@ -158,6 +158,9 @@
    "/api/pair": [
     "POST"
    ],
+   "/api/play": [
+    "POST"
+   ],
    "/api/proxy": [
     "GET"
    ],
@@ -1018,6 +1021,7 @@
  },
  "used_by": {
   "/api/ai/server": [
+   "anima",
    "settings"
   ],
   "/api/anima": [
@@ -1696,6 +1700,9 @@
   ],
   "/api/users/update": [
    "settings"
+  ],
+  "/api/v1": [
+   "shell"
   ],
   "/api/voice/always": [
    "settings"
