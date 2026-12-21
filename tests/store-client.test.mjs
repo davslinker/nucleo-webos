@@ -119,6 +119,17 @@ test('install: verified, written beside, swapped in; an update replaces it; unin
   assert.ok(![...dev.files.keys()].some((p) => p.startsWith('/apps/hello')), 'uninstall leaves nothing');
 });
 
+test('an app the device already has as its own is told apart from one installed from here', async () => {
+  const k = keypair();
+  const net = fakeStore(k);
+  const entry = async (apps, caps = ['apps.install']) => (await storeWith(k, net, { ...fakeDevice(), ...(apps ? { apps } : {}) }, caps).catalog('web')).apps[0].onDevice;
+  assert.equal(await entry(async () => [{ id: 'hello' }]), true, 'shipped with the OS, or from the native store');
+  assert.equal(await entry(async () => [{ id: 'hello', store: true }]), false, 'installed from here');
+  assert.equal(await entry(async () => [{ id: 'other' }]), false);
+  assert.equal(await entry(async () => { throw new Error('offline'); }), false, 'an unreadable list hides nothing');
+  assert.equal(await entry(null), false, 'a device layer without the list');
+});
+
 test('a changed file, a foreign key or an older catalog: refused, and the installed app is untouched', async () => {
   const k = keypair();
   // tampered file

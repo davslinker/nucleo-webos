@@ -11,6 +11,9 @@ point here for the web OS. Format: newest first; an entry names the edition when
   Handheld could, and the others said "This device does not install store apps yet: it needs an update" even when
   everything was up to date. On older firmware the Store now says what to do: update the firmware or, on a Cardputer,
   install the app from the Store on the device (Web app tab).
+- **The Store tells apart the apps the device already has**: an app shipped with the OS, or installed by the device's
+  native Store, says "Already on the device" and opens, instead of offering a second copy that would never be seen
+  (Metronome). The Cardputer build no longer ships the Scoreboard files, which hid the copy installed from the Store.
 - Security: a web app installed from the Cardputer's own Store opened with the desktop's origin, like a system app
   (its registry entry had no author). An app the OS did not ship is now always opened sandboxed.
 - **Writer 1.0.0** (Store, new): a word processor that opens and saves Word documents (.docx), and opens ODT, RTF,
