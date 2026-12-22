@@ -2855,10 +2855,58 @@
      ],
      "recognised": true,
      "core_missing": []
+    },
+    {
+     "version": "1.2.202",
+     "caps": [
+      "ai.relay",
+      "anima.conv",
+      "anima.device",
+      "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
+      "anima.net",
+      "anima.telegram",
+      "anima.wake",
+      "apps.install",
+      "apps.p4",
+      "clipboard.device",
+      "diag",
+      "power",
+      "time.set",
+      "vault.sealed",
+      "wifi.manage"
+     ],
+     "recognised": true,
+     "core_missing": []
+    },
+    {
+     "version": "1.2.203",
+     "caps": [
+      "ai.relay",
+      "anima.conv",
+      "anima.device",
+      "anima.heartbeat",
+      "anima.memory",
+      "anima.models",
+      "anima.net",
+      "anima.telegram",
+      "anima.wake",
+      "apps.install",
+      "apps.p4",
+      "clipboard.device",
+      "diag",
+      "power",
+      "time.set",
+      "vault.sealed",
+      "wifi.manage"
+     ],
+     "recognised": true,
+     "core_missing": []
     }
    ],
    "head": {
-    "commit": "a1530062",
+    "commit": "5b6b86d2",
     "caps": [
      "ai.relay",
      "anima.conv",
