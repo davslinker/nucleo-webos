@@ -11,6 +11,15 @@ point here for the web OS. Format: newest first; an entry names the edition when
   Handheld could, and the others said "This device does not install store apps yet: it needs an update" even when
   everything was up to date. On older firmware the Store now says what to do: update the firmware or, on a Cardputer,
   install the app from the Store on the device (Web app tab).
+- **The Store sees a device updated under an open page**: after the update of the SD content the same browser tab kept
+  saying "It cannot be installed from here", even after a reload, until it was closed. Every load of the desktop now asks
+  the device again, and when the SD content changes under an open page the desktop says so and offers to reload.
+- **A Store app that loses a file while it opens recovers by itself**: the window reloads once, as the system's apps
+  already did. Before, it went on without that file (seen with PDF Editor on a Cardputer, which serves four connections
+  at a time).
+- **Updates shows the SD card content** where the device updates it by itself (web OS, Store and apps live there): the
+  version on the card, the one this firmware wants, and a button to Settings ▸ Updates, instead of instructions for
+  developers. The Store names that second step too when an app cannot be installed.
 - **The Store tells apart the apps the device already has**: an app shipped with the OS, or installed by the device's
   native Store, says "Already on the device" and opens, instead of offering a second copy that would never be seen
   (Metronome). The Cardputer build no longer ships the Scoreboard files, which hid the copy installed from the Store.
@@ -28,7 +37,8 @@ point here for the web OS. Format: newest first; an entry names the edition when
   without pages or with a page the writer cannot reach is refused or opened read-only, Enter in the password and
   stamp dialogs does what it says, no double Save/Print/Open, a failed Save offers Save as, Undo after a deletion undoes
   that deletion, long PDFs no longer keep every page in memory.
-- **Scoreboard 1.1.1** (Store): the sandboxed version, in six languages.
+- **Scoreboard 1.1.1** (Store): the sandboxed version, in six languages, for NucleoOS 0.8.0 and later. The published
+  1.0.3 opens in the desktop but its buttons do nothing there: its code is a module, which a sandboxed window cannot load.
 - ANIMA: "PC models" (what its own hint says to type) now answers with the models on the PC.
 - **Simplified Chinese** (简体中文) in Settings › Language and in the first-run wizard: the shell and every app. It is a
   browser language: the device itself (its screen, its voice, ANIMA's offline answers) stays in English, and another

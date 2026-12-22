@@ -194,3 +194,22 @@ test('apps.install: every edition that claims it from code names its folder, out
   }
   assert.deepEqual(TABLE.paths && Object.keys(TABLE.paths).sort(), (c.only || []).slice().sort(), 'caps-fallback.json carries them');
 });
+
+// Seen on a real Cardputer: the SD content (and with it the fallback table) was updated under an open tab, the
+// firmware version did not move, and the tab kept its old answer through every reload: "cannot be installed from here".
+test('the cached answer lasts one page load of the desktop, not the life of the tab', async () => {
+  const saved = { window: globalThis.window, sessionStorage: globalThis.sessionStorage };
+  const set = (k, v) => Object.defineProperty(globalThis, k, { value: v, configurable: true, writable: true });
+  const load = async (n, win, removeItem) => {          // a page that imports the module afresh
+    const m = new Map([['nucleo.caps.v1', 'old'], ['nucleo.caps.v2', 'old'], ['other', 'kept']]);
+    set('window', win); set('sessionStorage', { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: removeItem || ((k) => m.delete(k)) });
+    await import('../shell/nucleo-caps.js?page=' + n);
+    return [...m.keys()];
+  };
+  const top = {}; top.parent = top;
+  try {
+    assert.deepEqual(await load(1, top), ['other'], 'the desktop asks the device again');
+    assert.equal((await load(2, { parent: top })).length, 3, 'an app window shares the answer of the desktop');
+    await load(3, top, () => { throw new Error('blocked'); });                 // storage blocked: the module still loads
+  } finally { set('window', saved.window); set('sessionStorage', saved.sessionStorage); }
+});
