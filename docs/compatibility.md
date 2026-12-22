@@ -24,8 +24,8 @@ that the shell recognises the edition from that version's `/api/status`, and tha
 
 | Edition | Releases | Recognised + core | Oldest supported |
 |---|---|---|---|
-| Cardputer | 24 (v0.2.0 – v0.7.5) | 24 | **v0.2.0** (every release) |
-| P4 | 79 (v1.1.55 – v1.2.189) | 79 | **v1.1.55** (every release) |
+| Cardputer | 37 (v0.2.0 – v0.8.12) | 37 | **v0.2.0** (every release) |
+| P4 | 88 (v1.1.55 – v1.2.201) | 88 | **v1.1.55** (every release) |
 | Handheld | no release tags | — | ships together with its web OS |
 
 Re-run it at every release of any edition; a release that drops out of "recognised + core" is a bug in

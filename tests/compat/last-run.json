@@ -3,29 +3,26 @@
   "edition": "cardputer",
   "rev": "v0.2.0",
   "base": "http://127.0.0.1:5599",
-  "core_ok": false,
-  "core_failed": [
-   "GET /api/fs/list of a missing folder \u00e2\u2020\u2019 404"
-  ],
-  "version": "0.1.0",
+  "core_ok": true,
+  "core_failed": [],
+  "version": "0.8.11+0.g816f6de*",
   "recognised": true,
   "source": "fallback",
-  "caps": 21,
+  "caps": 30,
   "claimed_but_missing": [
    "games.native-save:/api/game/costellazioni/save"
-  ],
-  "sim_log": "[auth] pairing PIN (shown on Cardputer screen): 256798\nNucleoOS device simulator on http://localhost:5599\n"
+  ]
  },
  {
   "edition": "cardputer",
   "rev": "v0.5.0",
-  "base": "http://127.0.0.1:58262",
+  "base": "http://127.0.0.1:60538",
   "core_ok": true,
   "core_failed": [],
   "version": "0.0.0+0.gnogit",
   "recognised": true,
   "source": "fallback",
-  "caps": 21,
+  "caps": 22,
   "claimed_but_missing": [
    "games.native-save:/api/game/costellazioni/save"
   ]
@@ -33,13 +30,13 @@
  {
   "edition": "cardputer",
   "rev": "v0.7.0",
-  "base": "http://127.0.0.1:49187",
+  "base": "http://127.0.0.1:60585",
   "core_ok": true,
   "core_failed": [],
   "version": "0.0.0+0.gnogit",
   "recognised": true,
   "source": "fallback",
-  "caps": 21,
+  "caps": 22,
   "claimed_but_missing": [
    "games.native-save:/api/game/costellazioni/save"
   ]
@@ -47,13 +44,13 @@
  {
   "edition": "cardputer",
   "rev": "v0.7.2",
-  "base": "http://127.0.0.1:56310",
+  "base": "http://127.0.0.1:51012",
   "core_ok": true,
   "core_failed": [],
   "version": "0.0.0+0.gnogit",
   "recognised": true,
   "source": "fallback",
-  "caps": 21,
+  "caps": 22,
   "claimed_but_missing": [
    "games.native-save:/api/game/costellazioni/save"
   ]
@@ -61,13 +58,13 @@
  {
   "edition": "cardputer",
   "rev": "v0.7.5",
-  "base": "http://127.0.0.1:52178",
+  "base": "http://127.0.0.1:51060",
   "core_ok": true,
   "core_failed": [],
   "version": "0.0.0+0.gnogit",
   "recognised": true,
   "source": "fallback",
-  "caps": 21,
+  "caps": 22,
   "claimed_but_missing": [
    "games.native-save:/api/game/costellazioni/save"
   ]
@@ -75,13 +72,13 @@
  {
   "edition": "cardputer",
   "rev": "v0.8.0",
-  "base": "http://127.0.0.1:63615",
+  "base": "http://127.0.0.1:51107",
   "core_ok": true,
   "core_failed": [],
   "version": "0.0.0+0.gnogit",
   "recognised": true,
   "source": "fallback",
-  "caps": 21,
+  "caps": 22,
   "claimed_but_missing": [
    "games.native-save:/api/game/costellazioni/save"
   ]
@@ -89,13 +86,13 @@
  {
   "edition": "cardputer",
   "rev": "v0.8.1",
-  "base": "http://127.0.0.1:52207",
+  "base": "http://127.0.0.1:51149",
   "core_ok": true,
   "core_failed": [],
   "version": "0.0.0+0.gnogit",
   "recognised": true,
   "source": "fallback",
-  "caps": 21,
+  "caps": 22,
   "claimed_but_missing": [
    "games.native-save:/api/game/costellazioni/save"
   ]
@@ -103,7 +100,7 @@
  {
   "edition": "handheld",
   "rev": "670fc59",
-  "base": "http://127.0.0.1:57359",
+  "base": "http://127.0.0.1:51184",
   "core_ok": true,
   "core_failed": [],
   "version": "3.1.0",
@@ -115,7 +112,7 @@
  {
   "edition": "handheld",
   "rev": "92ffb06",
-  "base": "http://127.0.0.1:53278",
+  "base": "http://127.0.0.1:51229",
   "core_ok": true,
   "core_failed": [],
   "version": "3.1.0",
@@ -129,7 +126,7 @@
  {
   "edition": "handheld",
   "rev": "ba869a5",
-  "base": "http://127.0.0.1:58159",
+  "base": "http://127.0.0.1:51273",
   "core_ok": true,
   "core_failed": [],
   "version": "3.1.0",
