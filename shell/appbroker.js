@@ -142,7 +142,9 @@ export const SAVE_MAX_BYTES = 64 * 1024 * 1024;
 export const SAVE_TYPES = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
   webp: 'image/webp', txt: 'text/plain', csv: 'text/csv', json: 'application/json', md: 'text/markdown',
   // Word documents (Writer): a ZIP of XML parts. Only .docx: the macro-enabled .docm stays out.
-  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' };
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  // PowerPoint presentations (Present): the same kind of ZIP of XML parts. Only .pptx: .pptm (macros) stays out.
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' };
 const SAVE_GAP_MS = 1500;           // one download at a time, never a burst
 export const OPEN_MAX_FILES = 32;
 // appfs.*: an app's own FILES (binary), next to its kv: /data/apps/<id>/files/<name>. What kv is for settings,

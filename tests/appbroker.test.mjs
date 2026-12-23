@@ -374,6 +374,8 @@ test('file.save names: no path, no reserved characters, only inert types', () =>
   assert.equal(saveName('C:\\Users\\a\\b.png'), 'b.png');
   assert.equal(saveName('a<b>:"c|?*.txt'), 'abc.txt');
   assert.equal(saveName('Lettera.docx'), 'Lettera.docx', 'Writer saves Word documents');
+  assert.equal(saveName('Talk.pptx'), 'Talk.pptx', 'Present saves PowerPoint presentations');
+  assert.equal(saveName('Talk.pptm'), null, 'the macro-enabled .pptm stays out');
   for (const bad of ['x.html', 'x.svg', 'x.exe', 'x.js', 'x.docm', 'noext', '.pdf', '', null]) {
     assert.equal(saveName(bad), null, 'must refuse: ' + bad);
   }

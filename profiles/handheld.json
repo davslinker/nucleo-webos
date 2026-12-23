@@ -72,6 +72,10 @@
   {
    "glob": "apps/writer/**",
    "why": "a Store app (web channel, about 1 MB with the word list): installed from the Store, never built in"
+  },
+  {
+   "glob": "apps/present/**",
+   "why": "a Store app (web channel): installed from the Store, never built in"
   }
  ]
 }

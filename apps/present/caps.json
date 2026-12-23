@@ -1,0 +1,5 @@
+{
+  "requires": [],
+  "uses": [],
+  "notes": "Browser-only. Presentations through NucleoApp.files (the OS Open/Save sheets, a handle for Save); drafts and fonts in the app's own folder (NucleoApp.files.app), settings in NucleoApp.kv. Saving .pptx needs a shell whose file.save knows pptx (appbroker SAVE_TYPES); an older one keeps the draft and says so. A saved file carries an exact copy of the presentation (nucleo/present.json) next to the PowerPoint parts, so reopening it in Present loses nothing; a file changed elsewhere is read by a basic importer (text, simple shapes, pictures, tables, notes, backgrounds, hidden slides; no animations or transitions). Legacy .npres files open but are not written. The standalone web-player export is not part of the Store app (html is not in SAVE_TYPES). Shells without NucleoApp.files: own file input, drafts in kv. Firmware without /nucleo-app.js: js/runtime-fallback.js."
+}

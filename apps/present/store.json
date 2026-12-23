@@ -1,0 +1,30 @@
+{
+  "id": "present",
+  "kind": "web",
+  "version": "1.0.0",
+  "version_code": 1,
+  "editions": {
+    "cardputer": "0.7.5",
+    "handheld": "0.7.0",
+    "p4": "1.2.190",
+    "web": "0.1.0"
+  },
+  "category": "office",
+  "name": {
+    "it": "Present",
+    "en": "Present",
+    "es": "Present",
+    "fr": "Present",
+    "de": "Present"
+  },
+  "description": {
+    "it": "Presentazioni offline: diapositive, forme, immagini, tabelle, grafici, animazioni e vista relatore. Salva in PowerPoint (.pptx) con le note.",
+    "en": "Offline presentation maker: slides, shapes, pictures, tables, charts, animations and a presenter view. Saves PowerPoint (.pptx) with speaker notes.",
+    "es": "Presentaciones sin conexion: diapositivas, formas, imagenes, tablas, graficos, animaciones y vista del presentador. Guarda en PowerPoint (.pptx) con notas.",
+    "fr": "Presentations hors ligne : diapositives, formes, images, tableaux, graphiques, animations et mode presentateur. Enregistre en PowerPoint (.pptx) avec les notes.",
+    "de": "Offline-Praesentationen: Folien, Formen, Bilder, Tabellen, Diagramme, Animationen und Referentenansicht. Speichert als PowerPoint (.pptx) mit Notizen."
+  },
+  "author": "davslinker",
+  "license": "AGPL-3.0-or-later",
+  "permissions": []
+}

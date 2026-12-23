@@ -1,0 +1,35 @@
+{
+  "id": "present",
+  "name": "Present",
+  "version": "1.0.0",
+  "version_code": 1,
+  "min_os": "0.7.5",
+  "platforms": [
+    "esp32s3"
+  ],
+  "description": "Presentation maker that works offline: slides, shapes, pictures, tables, charts, entrance/emphasis/exit animations, click-triggered interactions, transitions, speaker notes and a presenter view. Presentations are PowerPoint files (.pptx) on the device or this computer, with the speaker notes included; it also opens a basic version of PowerPoint files made elsewhere, and a draft keeps every change.",
+  "category": "productivity",
+  "runtime": "web",
+  "entry_service": "none",
+  "web_route": "/apps/present/",
+  "icon": "icon.svg",
+  "permissions": [],
+  "mounts": {},
+  "handles": {
+    "role": "editor",
+    "extensions": [
+      "pptx",
+      "npres"
+    ]
+  },
+  "subscribes": [],
+  "publishes": [],
+  "power": {
+    "budget_class": "low",
+    "wants_wakeup": []
+  },
+  "mesh": {
+    "exposes": [],
+    "consumes": []
+  }
+}
