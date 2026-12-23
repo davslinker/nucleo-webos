@@ -37,6 +37,7 @@
   "p_from_web": "desde la web",
   "p_dl_core": "Descargando el núcleo…",
   "p_busy": "El dispositivo está ocupado",
+  "p_chunked": "Transfiriendo en trozos pequeños…",
   "p_retrying": "Reintentando en breve… ({i}/{n})",
   "p_core_damaged": "El archivo del núcleo está dañado.",
   "p_no_response": "El dispositivo no responde.",

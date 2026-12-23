@@ -37,6 +37,7 @@
   "p_from_web": "aus dem Web",
   "p_dl_core": "Core wird heruntergeladen…",
   "p_busy": "Das Gerät ist beschäftigt",
+  "p_chunked": "Übertragung in kleinen Stücken…",
   "p_retrying": "Erneuter Versuch in Kürze… ({i}/{n})",
   "p_core_damaged": "Die Core-Datei ist beschädigt.",
   "p_no_response": "Das Gerät antwortet nicht.",

@@ -36,6 +36,7 @@
   "p_from_web": "来自网络",
   "p_dl_core": "正在下载模拟核心…",
   "p_busy": "设备正忙",
+  "p_chunked": "正在分小块传输…",
   "p_retrying": "稍后重试…（{i}/{n}）",
   "p_core_damaged": "模拟核心文件已损坏。",
   "p_no_response": "设备没有响应。",
