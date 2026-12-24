@@ -291,3 +291,12 @@ test('paper: B5 means two sheets, ISO 176 x 250 and JIS 182 x 257, and a Word fi
     for (const [id, w, h] of [['jb5', 182, 257], ['b5', 176, 250], ['jb4', 257, 364], ['jb6', 128, 182], ['a4', 210, 297], ['a5', 148, 210]]) assert.equal(nearest(w, h), id, `${f}: ${w} x ${h} mm is ${id}`);
   }
 });
+
+test('docx spacing: a line in the file is the height it has on screen, and neighbouring margins add up to the gap drawn', () => {
+  const src = readFileSync(join(WWW, 'js', 'docx.js'), 'utf8');
+  assert.doesNotMatch(src, /\*\s*240\)[^;]*lineRule="auto"/, 'a "multiple" line is lh x the font\'s own line height in Word, not lh x the font size as on screen');
+  assert.match(src, /lineAtLeast\(/);
+  assert.match(src, /w:lineRule="atLeast"/, 'the screen height is written as "at least", so a tall inline picture can still grow the line');
+  assert.match(src, /function edgeMar\(/, 'the margins as drawn (collapsed on screen, added up in Word) are written per paragraph');
+  assert.match(src, /getElementById\("pageFlow"\)[\s\S]{0,120}disabled=true/, "the sheet's own page-flow spacing is not measured as the document's margins");
+});

@@ -317,6 +317,14 @@ const NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 const RT="http://schemas.openxmlformats.org/officeDocument/2006/relationships",XH='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',PX=15,EMU=9525,
   // The page may be zoomed on screen (app.js applyZoom): a measured width is divided by the zoom to get CSS px.
   ZM=(()=>{const p=editor.closest(".page")||editor,w=p.offsetWidth;return w?p.getBoundingClientRect().width/w||1:1})(),bw=e=>e.getBoundingClientRect().width/ZM;
+// The margins a block really has on screen, in pt: its own, any it shares with its first or last container, and the
+// padding of a quote (Word has no vertical padding, so it becomes spacing).
+function edgeMar(el){const px=v=>(parseFloat(v)||0)*.75,cs=getComputedStyle(el);let t=px(cs.marginTop),b=px(cs.marginBottom);
+  const up=(side)=>{let n=el;while(n.parentElement&&n.parentElement!==editor){const par=n.parentElement;if(!/^(UL|OL|BLOCKQUOTE|DIV|LI)$/.test(par.tagName)||par.closest("td,th"))break;
+    const pc=getComputedStyle(par);if(side==="t"){if(par.firstElementChild!==n||px(pc.paddingTop)>0||px(pc.borderTopWidth)>0)break;t=Math.max(t,px(pc.marginTop))}
+    else{if(par.lastElementChild!==n||px(pc.paddingBottom)>0||px(pc.borderBottomWidth)>0)break;b=Math.max(b,px(pc.marginBottom))}n=par}};
+  up("t");up("b");return {t:t+px(cs.paddingTop),b:b+px(cs.paddingBottom)}}
+const lineAtLeast=(lh,size)=>' w:line="'+Math.round(lh*size*20)+'" w:lineRule="atLeast"';
 let DX=null;
 const newNum=()=>{const id=DX.nums.length+2;DX.nums.push(id);return id};
 function dataImg(src){const m=/^data:image\/(png|jpeg|jpg|gif);base64,(.*)$/i.exec(src||"");if(!m)return null;const bin=atob(m[2]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return{ext:m[1].toLowerCase()==="jpg"?"jpeg":m[1].toLowerCase(),u}}
@@ -350,7 +358,15 @@ function paraXml(nodes,el,x){x=x||{};nodes=[...nodes];while(nodes.length&&nodes[
   if(/^h[1-3]$/.test(tag))pp+='<w:pStyle w:val="Heading'+tag[1]+'"/>';
   if(x.num)pp+='<w:numPr><w:ilvl w:val="'+x.lvl+'"/><w:numId w:val="'+x.num+'"/></w:numPr>';
   if(tag==="blockquote")pp+='<w:pStyle w:val="Quote"/>';
-  const lh=parseFloat(st.lineHeight),sp=(x.cell?' w:after="0"':x.toc?' w:before="0" w:after="60"':"")+(lh&&!/px|pt|%/.test(st.lineHeight||"")?' w:line="'+Math.round(lh*240)+'" w:lineRule="auto"':"");if(sp)pp+="<w:spacing"+sp+"/>";
+  const inl=parseFloat(st.lineHeight),inlNum=inl&&!/px|pt|%/.test(st.lineHeight||""),baseO=({h1:STY.H1,h2:STY.H2,h3:STY.H3,blockquote:STY.Q})[tag]||STY.P,baseSz=baseO.size||11;
+  // On screen a line is lh x the font size; Word's "auto" is lh x the font's own line height (about 1.22 em), so every
+  // line came out taller in the file. "At least" with the screen's own height makes both the same, and still lets a tall inline picture grow the line.
+  let mx=baseSz;if(el&&el.querySelectorAll)for(const n of [el,...el.querySelectorAll('[style*="font-size"]')]){const m=/font-size:\s*(\d+(?:\.\d+)?)pt/i.exec((n.getAttribute&&n.getAttribute("style"))||"");if(m&&+m[1]>mx)mx=+m[1]}
+  // On screen the gap between two blocks is the larger of the two margins; Word adds them. The margins as drawn are
+  // written into each paragraph, the next block's "before" reduced by what the previous one already left.
+  let gap="";if(x.cell||x.toc||!el||el.nodeType!==1||!el.isConnected){DX.pm=0;if(!x.cell&&!x.toc)gap=' w:before="0" w:after="0"'}
+  else{const m=edgeMar(el);gap=' w:before="'+Math.round(Math.max(0,m.t-DX.pm)*20)+'" w:after="'+Math.round(m.b*20)+'"';DX.pm=m.b}
+  const sp=(x.cell?' w:after="0"':x.toc?' w:before="0" w:after="60"':gap)+((inlNum||mx>baseSz+.01)&&!x.cell?lineAtLeast(inlNum?inl:(baseO.lh||STY.P.lh||1.45),mx):"");if(sp)pp+="<w:spacing"+sp+"/>";
   const left=(parseFloat(st.marginLeft)||0)*PX;if(left>0&&!x.num)pp+='<w:ind w:left="'+Math.round(left)+'"/>';
   const jc=x.jc||{center:"center",right:"right",justify:"both"}[st.textAlign];if(jc)pp+='<w:jc w:val="'+jc+'"/>';
   const bid=el&&el.id?++DX.bm:0;return "<w:p>"+(pp?"<w:pPr>"+pp+"</w:pPr>":"")+(bid?`<w:bookmarkStart w:id="${bid}" w:name="${bmName(el.id)}"/>`:"")+nodes.map(n=>runXml(n,x.inh)).join("")+(bid?`<w:bookmarkEnd w:id="${bid}"/>`:"")+"</w:p>"}
@@ -365,8 +381,10 @@ function tableXml(t){const rows=[...t.rows];if(!rows.length)return "";const tw=M
   return out+"</w:tbl>"}
 function blockXml(n,ctx){const t=n.tagName.toLowerCase();
   if(t==="table")return tableXml(n);if(t==="ul"||t==="ol")return listXml(n,0,t==="ol"?newNum():1,ctx);
-  if(t==="hr")return '<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="8993A3"/></w:pBdr></w:pPr></w:p>';
-  if(n.classList.contains("pb"))return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+  if(t==="hr"){DX.pm=0;return '<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="8993A3"/></w:pBdr></w:pPr></w:p>'}
+  if(false)return '<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="8993A3"/></w:pBdr></w:pPr></w:p>';
+  if(n.classList.contains("pb")){DX.pm=0;return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>'}
+  if(false)return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
   if(/^(script|style)$/.test(t))return "";
   if([...n.children].some(c=>/^(P|DIV|H[1-6]|UL|OL|TABLE|BLOCKQUOTE|HR)$/.test(c.tagName)))return blocksXml(n,n.classList.contains("toc")?{...ctx,toc:1}:ctx);
   return paraXml(n.childNodes,n,ctx)}
@@ -381,7 +399,7 @@ function blocksXml(parent,ctx){ctx=ctx||{};let out="",grp=[],afterTbl=false;
     if(afterTbl&&isT)out+=SPACER;
     out+=blockXml(n,ctx);afterTbl=isT}
   flush();return out}
-function makeDocx(){DX={n:0,media:{},rels:[],ex:new Set(),nums:[],lnk:0,bm:0,names:new Map()};
+function makeDocx(){DX={pm:0,n:0,media:{},rels:[],ex:new Set(),nums:[],lnk:0,bm:0,names:new Map()};
   let body=blocksXml(editor,{});if(!body||body.endsWith("</w:tbl>"))body+=TINY;
   const [w0,h0]=SIZES[pg.size]||SIZES.letter,L=pg.orient==="landscape",PW=L?h0:w0,PH=L?w0:h0,T=n=>Math.round(n*1440),textW=T(PW-pg.ml-pg.mr);
   const hf='<w:rPr><w:color w:val="666666"/><w:sz w:val="18"/></w:rPr>',run=t=>t?"<w:r>"+hf+'<w:t xml:space="preserve">'+xml(t)+"</w:t></w:r>":"";
@@ -392,9 +410,9 @@ function makeDocx(){DX={n:0,media:{},rels:[],ex:new Set(),nums:[],lnk:0,bm:0,nam
   const numbering=XH+`<w:numbering ${NS}><w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="hybridMultilevel"/>${["\u2022","\u25e6","\u25aa","\u2022"].map((c,i)=>lv(i,"bullet",c)).join("")}</w:abstractNum><w:abstractNum w:abstractNumId="1"><w:multiLevelType w:val="hybridMultilevel"/>${[["decimal","%1."],["lowerLetter","%2."],["lowerRoman","%3."],["decimal","%4."]].map(([f,t],i)=>lv(i,f,t)).join("")}</w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>${DX.nums.map(n=>`<w:num w:numId="${n}"><w:abstractNumId w:val="1"/><w:lvlOverride w:ilvl="0"><w:startOverride w:val="1"/></w:lvlOverride></w:num>`).join("")}</w:numbering>`;
   const P=STY.P,tw=n=>Math.round(n*20),col=o=>hexOf(o.color)||"222222",
     rp=(o,full)=>`<w:rPr>${o.font||full?`<w:rFonts w:ascii="${xml(o.font||P.font)}" w:hAnsi="${xml(o.font||P.font)}" w:eastAsia="${xml(o.font||P.font)}" w:cs="${xml(o.font||P.font)}"/>`:""}${o.bold?"<w:b/>":'<w:b w:val="0"/>'}${o.italic?"<w:i/>":'<w:i w:val="0"/>'}<w:color w:val="${col(o)}"/><w:sz w:val="${Math.round(o.size*2)}"/><w:szCs w:val="${Math.round(o.size*2)}"/></w:rPr>`,
-    sp=o=>`<w:spacing w:before="${tw(o.before)}" w:after="${tw(o.after)}"${o.lh?` w:line="${Math.round(o.lh*240)}" w:lineRule="auto"`:""}/>`,
+    sp=o=>`<w:spacing w:before="${tw(o.before)}" w:after="${tw(o.after)}"${lineAtLeast(o.lh||P.lh||1.45,o.size)}/>`,
     ps=(id,name,o,extra,post)=>`<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr>${extra||""}${sp(o)}${post||""}</w:pPr>${rp(o)}</w:style>`;
-  const styles=XH+`<w:styles ${NS}><w:docDefaults><w:rPrDefault>${rp(P,1)}</w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:before="${tw(P.before)}" w:after="${tw(P.after)}" w:line="${Math.round((P.lh||1.45)*240)}" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>${ps("Heading1","heading 1",STY.H1,"<w:keepNext/>")}${ps("Heading2","heading 2",STY.H2,"<w:keepNext/>")}${ps("Heading3","heading 3",STY.H3,"<w:keepNext/>")}${ps("Quote","Quote",STY.Q,'<w:pBdr><w:left w:val="single" w:sz="18" w:space="8" w:color="7896C7"/></w:pBdr>','<w:ind w:left="360"/>')}</w:styles>`;
+  const styles=XH+`<w:styles ${NS}><w:docDefaults><w:rPrDefault>${rp(P,1)}</w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:before="${tw(P.before)}" w:after="${tw(P.after)}" ${lineAtLeast(P.lh||1.45,P.size)}/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>${ps("Heading1","heading 1",STY.H1,"<w:keepNext/>")}${ps("Heading2","heading 2",STY.H2,"<w:keepNext/>")}${ps("Heading3","heading 3",STY.H3,"<w:keepNext/>")}${ps("Quote","Quote",STY.Q,'<w:pBdr><w:left w:val="single" w:sz="18" w:space="8" w:color="7896C7"/></w:pBdr>','<w:ind w:left="360"/>')}</w:styles>`;
   const OV=(p,t)=>`<Override PartName="/word/${p}.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.${t}+xml"/>`;
   const ct=XH+`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${[...DX.ex].map(e=>`<Default Extension="${e}" ContentType="image/${e}"/>`).join("")}${OV("document","document.main")}${OV("styles","styles")}${OV("numbering","numbering")}${hdr?OV("header1","header"):""}${ftr?OV("footer1","footer"):""}</Types>`;
   const RL=(id,t,tg)=>`<Relationship Id="${id}" Type="${RT}/${t}" Target="${tg}"/>`,RS='<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">';
@@ -402,7 +420,9 @@ function makeDocx(){DX={n:0,media:{},rels:[],ex:new Set(),nums:[],lnk:0,bm:0,nam
     "word/_rels/document.xml.rels":XH+RS+RL("rId1","styles","styles.xml")+RL("rId2","numbering","numbering.xml")+(hdr?RL("rIdHdr","header","header1.xml"):"")+(ftr?RL("rIdFtr","footer","footer1.xml"):"")+DX.rels.join("")+"</Relationships>"};
   if(hdr)files["word/header1.xml"]=hdr;if(ftr)files["word/footer1.xml"]=ftr;for(const k in DX.media)files["word/"+k]=DX.media[k];
   return {files,names:DX.names}}
-  return makeDocx()}
+  // The sheet's page-flow spacing (app.js layoutPages) is screen-only and must not be measured as the document's own margins.
+  const flow=editor.ownerDocument&&editor.ownerDocument.getElementById("pageFlow");if(flow)flow.disabled=true;
+  try{return makeDocx()}finally{if(flow)flow.disabled=false}}
 
   // write({ editor, page, styles, sizes, doc }) → Uint8Array of the .docx, with Writer's own copy inside.
   async function writeDocx({ editor, page, styles, sizes, doc }) {
