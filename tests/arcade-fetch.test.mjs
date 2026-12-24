@@ -45,15 +45,15 @@ function device({ ignoreRange = false, dropEvery = 0, healthy = false } = {}) {
 
 function load(dev) {
   const msgs = [];
-  const ctx = vm.createContext({
+  const ctx = vm.createContext({ pauses: 0,
     fetch: dev.fetch, Uint8Array, ArrayBuffer, Date, Math, parseInt, Promise, Error, RegExp,
-    setTimeout: (f) => { f(); return 0; },           // no real waiting in a test
+    setTimeout: (f, ms) => { if (ms === 20) ctx.pauses++; f(); return 0; },           // no real waiting in a test
     CORE_TRIES: 6,
     t: (k, v) => k + (v ? JSON.stringify(v) : ''),
     say: (a, b) => msgs.push([a, b]), prog: () => {},
   });
   vm.runInContext(code + '\nthis.fetchBlob = fetchBlob;', ctx);
-  return { fetchBlob: ctx.fetchBlob, msgs };
+  return { fetchBlob: ctx.fetchBlob, msgs, ctx };
 }
 
 test('a healthy device is read in one request, as before', async () => {
@@ -90,4 +90,24 @@ test('a device that ignores Range and keeps saying 503 ends in the low-memory me
   const dev = device({ ignoreRange: true }); const { fetchBlob } = load(dev);
   const got = await fetchBlob('/core', 'core', () => true);
   assert.equal(got.error, 'p_low_mem');
+});
+
+test('a ROM is read in windows from its first request, with a rest between them, never as one stream', async () => {
+  const dev = device({ healthy: true }); const { fetchBlob, ctx } = load(dev);
+  const got = await fetchBlob('/rom', 'rom', () => true, { windows: 16384, pause: 20 });
+  assert.ok(!got.error, got.error);
+  assert.deepEqual([...new Uint8Array(got.data)], [...file]);
+  assert.equal(dev.log.whole, 0, 'no whole-file request');
+  assert.equal(dev.log.windows, Math.ceil(SIZE / 16384));
+  assert.equal(ctx.pauses, Math.ceil(SIZE / 16384) - 1, 'one rest between two windows');
+});
+
+test('a device that goes away for a while is waited for, and the transfer carries on from the same byte', async () => {
+  const dev = device({ healthy: true });
+  let n = 0; const inner = dev.fetch;
+  dev.fetch = async (u, o) => { if (++n >= 10 && n < 25) throw new Error('offline'); return inner(u, o); };
+  const { fetchBlob } = load(dev);
+  const got = await fetchBlob('/rom', 'rom', () => true, { windows: 16384, pause: 20 });
+  assert.ok(!got.error, got.error);
+  assert.deepEqual([...new Uint8Array(got.data)], [...file]);
 });

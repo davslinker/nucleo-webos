@@ -189,12 +189,17 @@ async function coreBuildStart(base, coreFile) {
 // bytes are pulled 4096 at a time: the guard and its limits stay as they are, a window that fails is asked
 // again from where it stopped (a drop costs one window, not the whole core), and the pieces are put
 // together here. One request at a time: the device serves one at a time.
-const WINDOW = 4096, WINDOW_TRIES = 12, BUSY_BEFORE_WINDOWS = 2;
-async function fetchWindows(url, label, validate) {
+const WINDOW = 4096, WINDOW_TRIES = 40, BUSY_BEFORE_WINDOWS = 2;
+// A big ROM goes the same way from its first request, in larger windows with a short rest between them: one
+// long stream keeps the device's single-task web server and its WiFi buffers busy for the whole transfer, and
+// the device has been seen dropping off the network in the middle of it. A window that fails, or a device
+// that goes away for a while and comes back, is asked again from the byte where it stopped.
+const ROM_WINDOW = 16384, ROM_PAUSE_MS = 20;
+async function fetchWindows(url, label, validate, win = WINDOW, pause = 0) {
   let total = 0, buf = null, at = 0, fails = 0, status = 0, done = false;
   while (!done) {
     let res = null;
-    try { res = await fetch(url, { cache: 'no-store', headers: { Range: 'bytes=' + at + '-' + (at + WINDOW - 1) } }); } catch (e) { res = null; }
+    try { res = await fetch(url, { cache: 'no-store', headers: { Range: 'bytes=' + at + '-' + (at + win - 1) } }); } catch (e) { res = null; }
     status = res ? res.status : 0;
     if (res && res.status === 200 && !at) {
       // The device ignored the Range header and sent the whole file: take it as it is.
@@ -204,19 +209,20 @@ async function fetchWindows(url, label, validate) {
       try { part = new Uint8Array(await res.arrayBuffer()); } catch (e) { part = null; }
       const m = /\/(\d+)\s*$/.exec(res.headers.get('Content-Range') || '');
       const size = m ? parseInt(m[1], 10) : 0;
-      if (part && size && (!total || size === total) && part.length === Math.min(WINDOW, size - at)) {
+      if (part && size && (!total || size === total) && part.length === Math.min(win, size - at)) {
         if (!total) { total = size; buf = new Uint8Array(total); }
         buf.set(part, at); at += part.length; fails = 0;
         const pct = Math.floor(at / total * 100);
         say(label, pct + '%'); prog(pct);
         done = at >= total;
+        if (!done && pause) await new Promise((r2) => setTimeout(r2, pause));
         continue;
       }
     } else if (res && res.status !== 503) { prog(null); return { error: 'HTTP ' + res.status }; }
     if (++fails > WINDOW_TRIES) { prog(null); return { error: status === 503 ? t('p_low_mem') : t('p_no_response') }; }
     const ra = res ? parseInt(res.headers.get('Retry-After') || '', 10) : 0;
     say(t('p_busy'), t('p_retrying', { i: fails, n: WINDOW_TRIES }));
-    await new Promise((r2) => setTimeout(r2, ra > 0 ? Math.min(ra, 3) * 1000 : 400 * fails));
+    await new Promise((r2) => setTimeout(r2, ra > 0 ? Math.min(ra, 3) * 1000 : Math.min(400 * fails, 4000)));
   }
   prog(null);
   const v = validate ? validate(buf.buffer) : true;
@@ -227,7 +233,8 @@ async function fetchWindows(url, label, validate) {
 // Shared retry-transfer: used for the core AND the ROM — both stream off the same busy-prone
 // device, so both deserve the 503 backoff, the mid-body-drop retry and the progress bar.
 // `validate` inspects the final bytes; returning false fails the run (retrying cannot fix content).
-async function fetchBlob(url, label, validate) {
+async function fetchBlob(url, label, validate, opts) {
+  if (opts && opts.windows) return fetchWindows(url, label, validate, opts.windows, opts.pause || 0);
   for (let i = 1; i <= CORE_TRIES; i++) {
     let res = null, err = '';
     try { res = await fetch(url, { cache: 'no-store' }); } catch (e) { err = 'network'; }
@@ -312,7 +319,7 @@ async function prepareRom(romUrl) {
     if (!buf.byteLength) return false;
     if (!zipIntact(buf)) return t('p_rom_corrupt');   // fail loudly HERE, not silently in the extractor
     return true;
-  });
+  }, { windows: ROM_WINDOW, pause: ROM_PAUSE_MS });
   if (got.error) throw new Error(got.error);
   return URL.createObjectURL(new Blob([got.data], { type: 'application/octet-stream' }));
 }
