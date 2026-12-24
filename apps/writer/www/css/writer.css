@@ -133,3 +133,5 @@ html:not(.ready) body{visibility:hidden}
    centred on the page edge, inside the margins, so no text is ever under it. --pgH: the page height, --pgN: how many. */
 .page.multi::before{content:"";position:absolute;left:0;right:0;top:calc(var(--pgH) - 7px);height:calc((var(--pgN) - 2) * var(--pgH) + 14px);
   pointer-events:none;background:repeating-linear-gradient(to bottom,var(--ws,#eef1f5) 0,var(--ws,#eef1f5) 14px,transparent 14px,transparent var(--pgH))}
+/* The margins are the sheet padding on screen; in print the page rule carries them, so the padding is 0 there. */
+@supports (zoom:2){.page{padding:var(--pad,96px)!important}@media print{.page{padding:0!important}}}

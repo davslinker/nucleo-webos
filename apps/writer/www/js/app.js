@@ -76,7 +76,7 @@ function drawRuler(w){const inch=/^en/.test(H.lang),u=inch?96:96/2.54,r=document
   for(let v=-Math.floor(ml/u);ml+v*u<=w+.5;v++){const x=ml+v*u;if(x>=0)h+=`<span style="left:${x.toFixed(1)}px">${Math.abs(v)}</span>`;if(x+u/2>=0&&x+u/2<w)h+=`<i style="left:${(x+u/2).toFixed(1)}px"></i>`}
   r.innerHTML=h+`<b class="rm" style="left:0;width:${ml}px"></b><b class="rm" style="right:0;width:${pg.mr*96}px"></b>`;r.title=TR(inch?"Ruler (inches)":"Ruler (centimetres)")}
 function applyPage(){const [w0,h0]=SIZES[pg.size]||SIZES.letter,land=pg.orient==="landscape",w=land?h0:w0,h=land?w0:h0;
-  document.documentElement.style.setProperty("--pw",w*96+"px");drawRuler(w*96);page.style.setProperty("padding",`${pg.mt}in ${pg.mr}in ${pg.mb}in ${pg.ml}in`,CAN_ZOOM?"important":"");
+  document.documentElement.style.setProperty("--pw",w*96+"px");drawRuler(w*96);{const pad=`${pg.mt}in ${pg.mr}in ${pg.mb}in ${pg.ml}in`;if(CAN_ZOOM)page.style.setProperty("--pad",pad);else page.style.padding=pad}
   const hd=$("pageHeader"),ft=$("pageFooter");hd.textContent=pg.header;ft.textContent=pg.footer;hd.style.display=pg.header?"block":"none";ft.style.display=pg.footer?"block":"none";
   hd.style.top=Math.max(6,pg.mt*48-10)+"px";ft.style.bottom=Math.max(6,pg.mb*48-10)+"px";hd.style.left=ft.style.left=pg.ml+"in";hd.style.right=ft.style.right=pg.mr+"in";
   $("pageInfo").textContent=(PAPER.find(p=>p[0]===pg.size)||PAPER[0])[1].split(" (")[0]+" · "+TR(land?"Landscape":"Portrait");

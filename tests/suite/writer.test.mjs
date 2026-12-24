@@ -268,7 +268,9 @@ test('pages: the sheet is sized by layoutPages from the paper, in whole pages, a
   const apply = app.slice(app.indexOf('function applyPage()'), app.indexOf('// ---------- pages ----------'));
   assert.doesNotMatch(apply, /minHeight/, 'applyPage never sets the sheet height itself: a landscape or small sheet came out too tall');
   assert.match(apply, /layoutPages\(\)/);
-  assert.match(apply, /CAN_ZOOM\?"important":""/, 'where the page is zoomed, the margins of Page setup beat the small-screen padding');
+  assert.match(apply, /setProperty\("--pad"/, 'where the page is zoomed, the margins of Page setup reach the sheet through --pad, which beats the small-screen padding');
+  assert.doesNotMatch(apply, /setProperty\("padding"/, 'an inline !important padding would beat the print rule and double the margins on paper');
+  assert.match(css, /@supports \(zoom:2\)\{\.page\{padding:var\(--pad,96px\)!important\}@media print\{\.page\{padding:0!important\}\}\}/, 'print: the page rule carries the margins, the sheet padding is 0');
   assert.match(app, /function applyZoom\(\)\{[^}]*flowSoon\(\)/, 'a zoom change lays the pages out again');
   assert.match(css, /\.editor\{outline:none;min-height:0;/, 'the editor has no fixed minimum height of its own');
   const print = css.match(/@media print\{body\{[^\n]*/)[0];
