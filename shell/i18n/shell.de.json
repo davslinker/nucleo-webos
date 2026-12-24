@@ -423,6 +423,8 @@
   "fd_open_title": "Öffnen",
   "fd_save_title": "Speichern unter",
   "fd_device": "Gerätespeicher",
+  "fd_desktop": "Schreibtisch",
+  "fd_places": "Orte",
   "fd_up": "Übergeordneter Ordner",
   "fd_new_folder": "Neuer Ordner",
   "fd_folder_name": "Ordnername",

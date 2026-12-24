@@ -13,6 +13,7 @@ import coreFs from './nucleo-fs.js';
 import { OS_PRIVATE } from './appbroker.js';
 
 const ROOT = '/data';
+export const DESKTOP = ROOT + '/Desktop';          // the OS desktop's own folder: where the sheet opens first
 // Folders of the OS itself, never offered (the same list the broker refuses to store apps).
 const HIDDEN = new Set(OS_PRIVATE);
 export const OPEN_MAX_BYTES = 64 * 1024 * 1024;
@@ -33,6 +34,12 @@ export function cleanName(n) {
   const s = String(n == null ? '' : n).replace(/[\u0000-\u001f\u007f<>:"|?*\\/]/g, '').replace(/^[.\s]+|[.\s]+$/g, '').slice(0, 120);
   return s;
 }
+const svg = (d) => `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const PLACE_ICON = {
+  desktop: svg('<rect x="1.8" y="2.5" width="12.4" height="8.2" rx="1.2"/><path d="M5.5 13.5h5M8 10.7v2.8"/>'),
+  device: svg('<path d="M3.5 2h7l2.5 2.5V14H3.5z"/><path d="M6 2v3M8.2 2v3"/>'),
+  folder: svg('<path d="M1.8 4.2c0-.7.5-1.2 1.2-1.2h3l1.3 1.5H13c.7 0 1.2.5 1.2 1.2v6.3c0 .7-.5 1.2-1.2 1.2H3c-.7 0-1.2-.5-1.2-1.2z"/>'),
+};
 const human = (n) => (n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(0) + ' KB' : (n / 1048576).toFixed(1) + ' MB');
 
 export function createFileDialog({ t, fs = coreFs, remember, recall } = {}) {
@@ -52,7 +59,7 @@ export function createFileDialog({ t, fs = coreFs, remember, recall } = {}) {
     // Where the app last saved, else where it last opened from (a signed copy lands next to the original).
     let dir = browsable(startDir) ? startDir : recall && recall(dirKey);
     if (!browsable(dir) && altKey) dir = recall && recall(altKey);
-    if (!browsable(dir)) dir = ROOT;
+    if (!browsable(dir)) dir = DESKTOP;
     return new Promise((resolve) => {
       const scrim = document.createElement('div');
       scrim.className = 'os-files-scrim';
@@ -66,7 +73,8 @@ export function createFileDialog({ t, fs = coreFs, remember, recall } = {}) {
           `<nav class="fd-crumbs"></nav>` +
           (mode === 'save' ? `<button class="fd-mk" type="button">${esc(tr('fd_new_folder'))}</button>` : '') +
         `</div>` +
-        `<div class="fd-list" role="listbox" tabindex="0" aria-label="${esc(tr('fd_device'))}"></div>` +
+        `<div class="fd-body"><nav class="fd-places" aria-label="${esc(tr('fd_places'))}"></nav>` +
+        `<div class="fd-list" role="listbox" tabindex="0" aria-label="${esc(tr('fd_device'))}"></div></div>` +
         (mode === 'save'
           ? `<label class="fd-name"><span>${esc(tr('fd_name'))}</span><input type="text" autocomplete="off" spellcheck="false"></label>`
           : (want.length ? `<div class="fd-types">${esc(tr('fd_types', { types: want.map((x) => '.' + x).join(' ') }))}</div>` : '')) +
@@ -83,7 +91,7 @@ export function createFileDialog({ t, fs = coreFs, remember, recall } = {}) {
       requestAnimationFrame(() => scrim.classList.add('show'));
 
       const $ = (s) => box.querySelector(s);
-      const listEl = $('.fd-list'), crumbs = $('.fd-crumbs'), msg = $('.fd-msg'), ok = $('[data-act="ok"]');
+      const listEl = $('.fd-list'), placesEl = $('.fd-places'), crumbs = $('.fd-crumbs'), msg = $('.fd-msg'), ok = $('[data-act="ok"]');
       const nameIn = $('.fd-name input');
       let entries = [], picked = new Set(), focusIdx = -1, busy = false, closed = false, deviceOk = true;
       if (nameIn) nameIn.value = name || '';
@@ -102,6 +110,23 @@ export function createFileDialog({ t, fs = coreFs, remember, recall } = {}) {
       function refreshOk() {
         if (mode === 'open') ok.disabled = busy || !deviceOk || ![...picked].some((n) => entries.find((e) => e.name === n && e.type === 'file'));
         else ok.disabled = busy || !deviceOk || !cleanName(nameIn.value);
+      }
+      // The sidebar: the desktop, the whole device storage, then the folders at its top level (the SD card's own).
+      let folders = [];
+      function paintPlaces() {
+        const at = (p) => dir === p || dir.startsWith(p + '/');
+        const item = (p, label, icon) => `<button type="button" class="fd-place${at(p) && (p !== ROOT || !folders.some((f) => at(f.path)) && !at(DESKTOP)) ? ' on' : ''}" data-p="${esc(p)}" title="${esc(label)}">` +
+          `<span class="fd-ic">${icon}</span><span class="fd-n">${esc(label)}</span></button>`;
+        placesEl.innerHTML = item(DESKTOP, tr('fd_desktop'), PLACE_ICON.desktop) + item(ROOT, tr('fd_device'), PLACE_ICON.device) +
+          (folders.length ? '<hr>' : '') + folders.map((f) => item(f.path, f.name, PLACE_ICON.folder)).join('');
+      }
+      async function loadPlaces() {
+        try {
+          folders = (await list(ROOT)).filter((e) => e.type === 'dir' && joinPath(ROOT, e.name) !== DESKTOP)
+            .map((e) => ({ name: e.name, path: joinPath(ROOT, e.name) }))
+            .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })).slice(0, 40);
+        } catch { folders = []; }
+        if (!closed) paintPlaces();
       }
       function paintCrumbs() {
         const parts = dir.slice(ROOT.length).split('/').filter(Boolean);
@@ -147,7 +172,7 @@ export function createFileDialog({ t, fs = coreFs, remember, recall } = {}) {
         }
         busy = false;
         listEl.removeAttribute('aria-busy');
-        paintCrumbs(); paintList(); refreshOk();
+        paintCrumbs(); paintPlaces(); paintList(); refreshOk();
       }
 
       async function readDevice(names) {
@@ -228,6 +253,7 @@ export function createFileDialog({ t, fs = coreFs, remember, recall } = {}) {
       listEl.addEventListener('dblclick', (ev) => {
         const it = ev.target.closest('.fd-item'); if (it && entries[+it.dataset.i] && entries[+it.dataset.i].type === 'file') activate(+it.dataset.i);
       });
+      placesEl.addEventListener('click', (ev) => { const b = ev.target.closest('button[data-p]'); if (b) go(b.dataset.p); });
       crumbs.addEventListener('click', (ev) => { const b = ev.target.closest('button[data-p]'); if (b) go(b.dataset.p); });
       $('.fd-up').addEventListener('click', () => { if (dir !== ROOT) go(parentOf(dir)); });
       $('[data-act="cancel"]').addEventListener('click', () => close(null));
@@ -317,6 +343,7 @@ export function createFileDialog({ t, fs = coreFs, remember, recall } = {}) {
       }
       document.addEventListener('keydown', onKey, true);
 
+      paintPlaces(); loadPlaces();
       go(dir).then(() => {
         if (nameIn) {
           nameIn.focus();

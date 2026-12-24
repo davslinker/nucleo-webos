@@ -419,6 +419,8 @@
   "fd_open_title": "打开",
   "fd_save_title": "另存为",
   "fd_device": "设备存储",
+  "fd_desktop": "桌面",
+  "fd_places": "位置",
   "fd_up": "上一级文件夹",
   "fd_new_folder": "新建文件夹",
   "fd_folder_name": "文件夹名称",

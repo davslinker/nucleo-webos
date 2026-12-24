@@ -423,6 +423,8 @@
   "fd_open_title": "Abrir",
   "fd_save_title": "Guardar como",
   "fd_device": "Memoria del dispositivo",
+  "fd_desktop": "Escritorio",
+  "fd_places": "Lugares",
   "fd_up": "Carpeta superior",
   "fd_new_folder": "Nueva carpeta",
   "fd_folder_name": "Nombre de la carpeta",

@@ -423,6 +423,8 @@
   "fd_open_title": "Apri",
   "fd_save_title": "Salva con nome",
   "fd_device": "Memoria del dispositivo",
+  "fd_desktop": "Desktop",
+  "fd_places": "Posizioni",
   "fd_up": "Cartella superiore",
   "fd_new_folder": "Nuova cartella",
   "fd_folder_name": "Nome della cartella",

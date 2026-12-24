@@ -423,6 +423,8 @@
   "fd_open_title": "Open",
   "fd_save_title": "Save as",
   "fd_device": "Device storage",
+  "fd_desktop": "Desktop",
+  "fd_places": "Places",
   "fd_up": "Up one folder",
   "fd_new_folder": "New folder",
   "fd_folder_name": "Folder name",
