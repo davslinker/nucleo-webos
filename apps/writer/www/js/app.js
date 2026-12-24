@@ -118,7 +118,7 @@ function pageDlg(){const b=html2el(`<div class="grid2"><label>Paper<select id="p
 <div class="grid2"><label>Top (in)<input class="txt" id="pT" type="number" step=".05"></label><label>Bottom (in)<input class="txt" id="pB" type="number" step=".05"></label><label>Left (in)<input class="txt" id="pL" type="number" step=".05"></label><label>Right (in)<input class="txt" id="pR" type="number" step=".05"></label></div>
 <label>Header text<input class="txt" id="pHead"></label><label>Footer text<input class="txt" id="pFoot"></label>
 <label class="chk"><input type="checkbox" id="pNum"><span>Page numbers when printing / saving as PDF<small>Header, footer and page numbers print on every page (Chrome/Edge). They are never mixed into the document text.</small></span></label>`);
-  dialog("Page setup",b,[["Cancel"],["Apply",()=>{const n=id=>Math.min(3,Math.max(.25,parseFloat($(id).value)||1));pg={size:$("pSize").value,orient:$("pOri").value,mt:n("pT"),mb:n("pB"),ml:n("pL"),mr:n("pR"),header:$("pHead").value,footer:$("pFoot").value,nums:$("pNum").checked};applyPage();markDirty()},true]]);
+  dialog("Page setup",b,[["Cancel"],["Apply",()=>{const n=id=>{const v=parseFloat($(id).value);return isFinite(v)?Math.min(3,Math.max(0,v)):1};pg={size:$("pSize").value,orient:$("pOri").value,mt:n("pT"),mb:n("pB"),ml:n("pL"),mr:n("pR"),header:$("pHead").value,footer:$("pFoot").value,nums:$("pNum").checked};applyPage();markDirty()},true]]);
   $("pSize").value=pg.size;$("pOri").value=pg.orient;$("pT").value=pg.mt;$("pB").value=pg.mb;$("pL").value=pg.ml;$("pR").value=pg.mr;$("pHead").value=pg.header;$("pFoot").value=pg.footer;$("pNum").checked=pg.nums;
   $("pPre").onchange=e=>{if(!e.target.value)return;const [t,r,bm,l]=e.target.value.split(",");$("pT").value=t;$("pR").value=r;$("pB").value=bm;$("pL").value=l}}
 function settingsDlg(){const b=html2el(`<label class="chk"><input type="checkbox" id="sAuto"><span><b>Autosave</b><small>Keeps a draft on the device a moment after you stop typing, so nothing is lost. Save (Ctrl+S) writes the Word file.</small></span></label>
@@ -701,7 +701,12 @@ function keyboardMenus(){const tops=()=>[...document.querySelectorAll("#menubar 
     else if(e.key==="Escape"){e.preventDefault();e.stopPropagation();closeMenus();top.focus()}
     else if(e.key==="Tab"){closeMenus()}},true);
   addEventListener("keyup",e=>{if(e.key==="Alt"&&altAlone){altAlone=false;e.preventDefault();const a=document.activeElement;if(a&&a.classList.contains("mtop")){closeMenus();editor.focus()}else{const t=tops()[0];if(t)t.focus()}}})}
-const ACT={new:newDoc,open:openDlg,save:()=>saveFile(false),saveas:()=>saveFile(true),rename:renameDlg,txt:exportTxt,md:exportMd,setup:pageDlg,print:()=>window.print(),del:removeDoc,
+// The browser's print dialog decides the paper, the margins and the scale; Writer can only say what to choose there.
+function printDlg(){if(S.printTip===false){window.print();return}
+  const [w0,h0]=SIZES[pg.size]||SIZES.letter,L=pg.orient==="landscape",mm=n=>Math.round(n*25.4),name=(PAPER.find(p=>p[0]===pg.size)||PAPER[0])[1].split(" (")[0];
+  const box=html2el(`<div><p>${esc(TR("In the print dialog choose paper {paper} ({w} × {h} mm), margins Default and scale 100%. A different paper moves and resizes the page.",{paper:name,w:mm(L?h0:w0),h:mm(L?w0:h0)}))}</p><label class="chk"><input type="checkbox" id="pTipOff"> ${esc(TR("Don't show this again"))}</label></div>`);
+  dialog(TR("Print"),box,[["Cancel"],["Print",()=>{if($("pTipOff").checked){S.printTip=false;applySettings()}setTimeout(()=>window.print(),80)},true]])}
+const ACT={new:newDoc,open:openDlg,save:()=>saveFile(false),saveas:()=>saveFile(true),rename:renameDlg,txt:exportTxt,md:exportMd,setup:pageDlg,print:printDlg,del:removeDoc,
  cut:()=>{restore();document.execCommand("cut")},copy:()=>{restore();document.execCommand("copy")},paste:()=>pasteIt(false),pastetxt:()=>pasteIt(true),ospaste:()=>osPaste(),find:findDlg,
  fullscreen:()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast("Full screen isn't available here")),
  tablepick:()=>setTimeout(()=>$("tablePick").classList.add("open"),0),image:()=>$("imageBtn").click(),link:()=>$("linkBtn").click(),hr:()=>exec("insertHTML","<hr><p><br></p>"),pb:()=>exec("insertHTML",'<div class="pb" contenteditable="false"></div><p><br></p>'),
@@ -712,7 +717,7 @@ $("docTitle").onclick=renameDlg;
 // Keys: Ctrl+S/Shift+S/O/F/H/K/P here; menus by keyboard (F10 or Alt, arrows, Enter, Esc) in keyboardMenus().
 addEventListener("keydown",e=>{if(e.key==="Escape"){if($("dlg").style.display==="flex"){closeDlg();return}closeMenus();hideCm();hideChip();if($("fpanel").style.display==="block"){closePanel();editor.focus();return}if(selObj){barHidden=selObj;drawOvl()}return}
   if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const k=e.key.toLowerCase();
-  if(k==="s"){e.preventDefault();saveFile(e.shiftKey)}else if(k==="o"){e.preventDefault();openDlg()}else if(k==="f"||k==="h"){e.preventDefault();findDlg()}else if(k==="k"){e.preventDefault();linkDlg()}else if(k==="p"){e.preventDefault();window.print()}else if(e.code==="Digit0"&&!e.shiftKey){e.preventDefault();setZoom("100")}
+  if(k==="s"){e.preventDefault();saveFile(e.shiftKey)}else if(k==="o"){e.preventDefault();openDlg()}else if(k==="f"||k==="h"){e.preventDefault();findDlg()}else if(k==="k"){e.preventDefault();linkDlg()}else if(k==="p"){e.preventDefault();printDlg()}else if(e.code==="Digit0"&&!e.shiftKey){e.preventDefault();setZoom("100")}
   else if(docKey(e)){e.preventDefault()}});
 editor.addEventListener("keydown",e=>{if(e.key!=="Tab"||e.ctrlKey||e.altKey||e.metaKey)return;const td=curCell();if(!td)return;e.preventDefault();
   const tb=td.closest("table"),cells=[...tb.querySelectorAll("td,th")].filter(c=>c.closest("table")===tb),i=cells.indexOf(td);let n=cells[i+(e.shiftKey?-1:1)];

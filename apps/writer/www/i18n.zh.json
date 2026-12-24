@@ -414,5 +414,7 @@
  "Word document (.docx)": "Word 文档 (.docx)",
  "Writer document (.nwriter)": "Writer 文档 (.nwriter)",
  "Markdown (.md)": "Markdown (.md)",
- "Plain text (.txt)": "纯文本 (.txt)"
+ "Plain text (.txt)": "纯文本 (.txt)",
+ "In the print dialog choose paper {paper} ({w} × {h} mm), margins Default and scale 100%. A different paper moves and resizes the page.": "在打印对话框中选择纸张 {paper}（{w} × {h} 毫米），页边距选“默认”，缩放 100%。纸张不同会使页面移位并改变大小。",
+ "Don't show this again": "不再显示"
 }

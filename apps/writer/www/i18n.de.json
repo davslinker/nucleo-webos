@@ -414,5 +414,7 @@
  "Word document (.docx)": "Word-Dokument (.docx)",
  "Writer document (.nwriter)": "Writer-Dokument (.nwriter)",
  "Markdown (.md)": "Markdown (.md)",
- "Plain text (.txt)": "Nur Text (.txt)"
+ "Plain text (.txt)": "Nur Text (.txt)",
+ "In the print dialog choose paper {paper} ({w} × {h} mm), margins Default and scale 100%. A different paper moves and resizes the page.": "Wähle im Druckdialog das Papier {paper} ({w} × {h} mm), Ränder Standard und Skalierung 100 %. Anderes Papier verschiebt und skaliert die Seite.",
+ "Don't show this again": "Nicht mehr anzeigen"
 }

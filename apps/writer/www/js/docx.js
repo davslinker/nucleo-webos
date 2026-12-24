@@ -291,7 +291,7 @@
         const land = att(sz, 'orient') === 'landscape' || w > h, a = Math.min(w, h), b = Math.max(w, h);
         let size = 'letter', best = 1e9;
         for (const [k, [pw, ph]] of Object.entries(PAPER)) { const d = Math.abs(pw - a) + Math.abs(ph - b); if (d < best) { best = d; size = k; } }
-        const m = (k) => { const v = +att(mar, k) / 1440; return v > 0 ? Math.min(3, Math.max(0.25, Math.round(v * 20) / 20)) : 1; };
+        const m = (k) => { const raw = att(mar, k), v = +raw / 1440; return raw !== '' && v >= 0 ? Math.min(3, Math.round(v * 20) / 20) : 1; };
         page = { size, orient: land ? 'landscape' : 'portrait', mt: m('top'), mr: m('right'), mb: m('bottom'), ml: m('left') };
       }
       const hf = async (type) => {
