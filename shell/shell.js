@@ -1933,7 +1933,7 @@ function wireMessages() {
     pickOpen: (app, o) => fileSheet().open({ appId: app.id, appName: appName(app), types: o.types, multiple: o.multiple }),
     // clipboard.pick: the history menu, in the shell; the broker turns the entry into text, image bytes or files.
     pickClip: () => pickClipItem(),
-    pickSave: (app, o) => fileSheet().save({ appId: app.id, appName: appName(app), name: o.name, bytes: o.bytes, mime: o.mime }),
+    pickSave: (app, o) => fileSheet().save({ appId: app.id, appName: appName(app), name: o.name, bytes: o.bytes, mime: o.mime, formats: o.formats }),
     // file.launch: the file the user opened the app WITH (desktop, File Commander, Recent) — only while the
     // app's frame still shows that file, so an app reopened from Start does not get yesterday's document.
     launchFile: async (app) => {

@@ -410,5 +410,9 @@
  "Paste from the NucleoOS clipboard…": "Paste from the NucleoOS clipboard…",
  "Writer cannot use this file: it takes documents and images": "Writer cannot use this file: it takes documents and images",
  "This NucleoOS has no clipboard for apps yet: update it.": "This NucleoOS has no clipboard for apps yet: update it.",
- "The clipboard entry could not be read": "The clipboard entry could not be read"
+ "The clipboard entry could not be read": "The clipboard entry could not be read",
+ "Word document (.docx)": "Word document (.docx)",
+ "Writer document (.nwriter)": "Writer document (.nwriter)",
+ "Markdown (.md)": "Markdown (.md)",
+ "Plain text (.txt)": "Plain text (.txt)"
 }

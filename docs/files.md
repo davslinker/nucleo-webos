@@ -73,6 +73,10 @@ it has its own endpoint and rules), the service worker, and code with a test-inj
 const [f] = await NucleoApp.files.open({ types: ['pdf'], multiple: false }) || [];  // { name, data, where, handle? }
 const r = await NucleoApp.files.save('a.pdf', bytes);        // Save as: the OS sheet. { name, where, handle? } | null
 await NucleoApp.files.save('a.pdf', bytes, { handle });       // Save: the same file again, no sheet
+// Save as type: the same document in more than one file type. The sheet shows a list; `format` says what was written
+// (null on an older shell, which saved the first one).
+const r2 = await NucleoApp.files.save('a.docx', docx, { formats: [
+  { ext: 'docx', label: 'Word document (.docx)', data: docx }, { ext: 'nwriter', label: 'Writer document (.nwriter)', data: json } ] });
 const f0 = await NucleoApp.files.launched();                   // the file the app was opened with (+ handle)
 await NucleoApp.files.app.write('firma-1.png', bytes);         // the app's own folder: /data/apps/<id>/files/
 await NucleoApp.files.app.read('firma-1.png');                 // ArrayBuffer | null

@@ -248,14 +248,14 @@
         throw fileErr(r);
       });
     },
-    // save(name, data) is "Save as" (the sheet); save(name, data, { handle }) writes the file the user already
+    // save(name, data) is "Save as" (the sheet); save(name, data, { formats }) adds a "Save as type" list; save(name, data, { handle }) writes the file the user already
     // chose, without asking again. A handle the shell no longer knows falls back to the sheet.
     save: function (name, data, opts) {
       var handle = opts && opts.handle;
       if (inShell && handle) {
         return call('file.write', { handle: handle, data: data }, SHEET_MS).then(function (r) {
           if (r && r.ok) return { name: r.name || name, where: 'device', handle: handle };
-          if (r && r.error === 'bad handle') return files.save(name, data);
+          if (r && r.error === 'bad handle') return files.save(name, data, opts && opts.formats ? { formats: opts.formats } : undefined);
           throw fileErr(r);
         });
       }
@@ -267,8 +267,12 @@
         setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
         return Promise.resolve({ name: name, where: 'download' });
       }
-      return call('file.save', { name: name, data: data }, SHEET_MS).then(function (r) {
-        if (r && r.ok) return { name: r.name || name, where: r.where || 'download', handle: r.handle || null };
+      // opts.formats: [{ ext, label, data }] the same document in other types: the sheet offers them in "Save as type"
+      // (data is the first). The answer's `format` is the type written; an older shell saves `data` and sends none.
+      var args = { name: name, data: data };
+      if (opts && Array.isArray(opts.formats) && opts.formats.length > 1) args.formats = opts.formats;
+      return call('file.save', args, SHEET_MS).then(function (r) {
+        if (r && r.ok) return { name: r.name || name, where: r.where || 'download', handle: r.handle || null, format: r.format || null };
         if (r && r.error === 'cancelled') return null;
         throw fileErr(r);
       });

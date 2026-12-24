@@ -34,3 +34,25 @@ test('the new strings exist in all six languages', () => {
     for (const k of ['fd_desktop', 'fd_places']) assert.ok(cat[k] && cat[k].length, `${l}: ${k}`);
   }
 });
+
+test('Back, Forward and Up are separate, and the sheet lists every folder of the device', () => {
+  for (const k of ['fd-back', 'fd-fwd', 'fd-up']) assert.match(src, new RegExp(`class="${k}"`), k);
+  assert.match(src, /hist\.splice\(hpos \+ 1\)/, 'a new folder drops the forward history, like a file manager');
+  assert.match(src, /Backspace[\s\S]{0,80}back\(\)/, 'Backspace goes back');
+  assert.match(src, /ArrowRight' && ev\.altKey[\s\S]{0,60}forward\(\)/);
+  assert.doesNotMatch(src, /\.slice\(0, 40\)/, 'no folder is left out of the sidebar');
+});
+
+test('Save as type: a list of formats, the typed extension picks the type, the bytes follow the type', () => {
+  assert.match(src, /class="fd-type"|fd-name fd-type/);
+  assert.match(src, /bytesFor\(fext\)/, 'the bytes written are those of the chosen type');
+  assert.match(src, /close\(\{ where: 'device', path, name: n, format: fext \}\)/, 'the answer names the type written');
+  assert.match(src, /fmts\.some\(\(f\) => f\.ext === te\)/, 'a typed .nwriter switches the type instead of becoming .nwriter.docx');
+});
+
+test('the new strings exist in all six languages (back, forward, type)', () => {
+  for (const l of ['it', 'en', 'es', 'fr', 'de', 'zh']) {
+    const cat = JSON.parse(readFileSync(join(ROOT, 'shell', 'i18n', `shell.${l}.json`), 'utf8'));
+    for (const k of ['fd_back', 'fd_forward', 'fd_save_type']) assert.ok(cat[k] && cat[k].length, `${l}: ${k}`);
+  }
+});

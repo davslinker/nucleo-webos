@@ -410,5 +410,9 @@
  "Paste from the NucleoOS clipboard…": "从 NucleoOS 剪贴板粘贴…",
  "Writer cannot use this file: it takes documents and images": "Writer 无法使用此文件：仅支持文档和图片",
  "This NucleoOS has no clipboard for apps yet: update it.": "此版本 NucleoOS 还没有供应用使用的剪贴板：请更新。",
- "The clipboard entry could not be read": "无法读取该剪贴板内容"
+ "The clipboard entry could not be read": "无法读取该剪贴板内容",
+ "Word document (.docx)": "Word 文档 (.docx)",
+ "Writer document (.nwriter)": "Writer 文档 (.nwriter)",
+ "Markdown (.md)": "Markdown (.md)",
+ "Plain text (.txt)": "纯文本 (.txt)"
 }

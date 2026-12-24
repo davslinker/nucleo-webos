@@ -151,14 +151,23 @@ const isUntitled=()=>new RegExp("^("+UNTITLED+"|"+TR(UNTITLED)+")( \\d+)?$","i")
 async function uniqueUntitled(){let max=-1;(await H.drafts.list()).forEach(d=>{const m=new RegExp("^(?:"+UNTITLED+"|"+TR(UNTITLED)+")(?: (\\d+))?$","i").exec(d.name);if(m)max=Math.max(max,m[1]?+m[1]:0)});const base=TR(UNTITLED);return max<0?base:base+" "+(max+1)}
 const buildDocx=()=>WriterDocx.writeDocx({editor,page:pg,styles:STY,sizes:SIZES,doc:{name:cleanName(nameEl.value),page:pg,styles:STY}});
 let saving=false;
+const NW_EXT=/\.nwriter$/i,KEEP_EXT=/\.(docx|nwriter)$/i;
+// Writer's own copy: the exact text, page and styles, so a document comes back as it was (a Word file keeps what Word can hold).
+const buildNwriter=()=>new TextEncoder().encode(JSON.stringify({...snapshot(),app:"writer"}));
+const buildAs=async ext=>ext==="nwriter"?buildNwriter():ext==="md"?new TextEncoder().encode(WriterFormats.toMarkdown(editor)):ext==="txt"?new TextEncoder().encode(editor.innerText):buildDocx();
 // as: "Save as" (the sheet). Otherwise the file this document came from, if the OS gave a handle for it.
 async function saveFile(as){if(saving)return;clearTimeout(saveTimer);
   if(isUntitled())nameEl.value=await uniqueUntitled();
   saving=true;setStatus("Saving…");
-  try{const bytes=await buildDocx(),useHandle=!as&&fileHandle;
-    const r=await H.files.save(useHandle?fileName:cleanName(nameEl.value)+".docx",bytes,useHandle?fileHandle:null);
+  try{const useHandle=!as&&fileHandle,cur=NW_EXT.test(fileName)?"nwriter":"docx",base=cleanName(nameEl.value);let r;
+    if(useHandle){r=await H.files.save(fileName,await buildAs(cur),fileHandle)}
+    else{const order=[cur,...["docx","nwriter","md","txt"].filter(e=>e!==cur)],label={docx:TR("Word document (.docx)"),nwriter:TR("Writer document (.nwriter)"),md:TR("Markdown (.md)"),txt:TR("Plain text (.txt)")},
+        formats=await Promise.all(order.map(async e=>({ext:e,label:label[e],data:await buildAs(e)})));
+      r=await H.files.save(base+"."+cur,formats[0].data,null,formats)}
     if(!r){setStatus(dirty?"Unsaved changes…":"Ready");return}
-    fileHandle=r.handle||null;fileName=r.name||cleanName(nameEl.value)+".docx";nameEl.value=cleanName(fileName.replace(/\.docx$/i,""));
+    const fmt=r.format||cur;
+    if(fmt==="md"||fmt==="txt"){const msg=r.where==="download"?"Downloaded {name}":"Saved as {name}";setStatus(dirty?"Unsaved changes…":"Ready");toast(msg,{name:r.name||base+"."+fmt});return}
+    fileHandle=r.handle||null;fileName=r.name||base+"."+fmt;nameEl.value=cleanName(fileName.replace(KEEP_EXT,""));
     dirty=false;draftSaved=false;await saveDraft();
     const msg=r.where==="download"?"Downloaded {name}":"Saved as {name}";setStatus(msg,{name:fileName});toast(msg,{name:fileName})}
   catch(e){console.warn("writer: save",e);
@@ -172,7 +181,7 @@ const openMsg=e=>OPEN_ERR[e&&e.code]?TR(OPEN_ERR[e.code]):TR("Couldn't open: {er
 async function leaveDoc(){if(!dirty)return true;if(S.autosave){draftSaved=false;await saveDraft();return draftSaved||confirm(TR("Discard unsaved changes?"))}return confirm(TR("Discard unsaved changes?"))}
 async function openFile(){let got;try{got=await H.files.open(OPEN_TYPES)}catch(e){toast(openMsg(e));return}if(!got||!got[0])return;closeDlg();await openBytes(got[0])}
 async function openBytes(f){if(!await leaveDoc())return;
-  try{const d=await importBuffer(f.name,f.data),docx=/\.docx$/i.test(f.name);
+  try{const d=await importBuffer(f.name,f.data),docx=KEEP_EXT.test(f.name);
     loadDoc(d);fileHandle=docx&&f.handle?f.handle:null;fileName=docx?f.name:"";dirty=false;draftSaved=false;await saveDraft();
     setStatus(docx?"Opened {name}":"Opened {name} · Save keeps it as a Word document",{name:f.name})}
   catch(e){console.warn("writer: open",e);toast(openMsg(e))}}
@@ -212,7 +221,7 @@ function mdToHtml(md){const inl=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").
     end();out.push("<p>"+inl(l)+"</p>")}
   end();return out.join("")}
 async function importBuffer(name,buf){const base=safeDecode(name).replace(/\.[^.]+$/,""),ext=((name.match(/\.([^.]+)$/)||[])[1]||"").toLowerCase(),mk=h=>({id:H.newId(),name:base,html:h||"<p><br></p>"});
-  if(ext==="nwriter"){const j=JSON.parse(decodeText(buf));return {...j,id:H.newId(),name:base}}
+  if(ext==="nwriter"){let j;try{j=JSON.parse(decodeText(buf))}catch{j=null}if(!j||typeof j.html!=="string")throw Object.assign(new Error("not a Writer document"),{code:"not-doc"});return {...j,id:H.newId(),name:base}}
   if(ext==="docx"){const r=await WriterDocx.readDocx(buf);return {id:H.newId(),name:base,html:r.html,page:r.page?{...DEFPAGE,...r.page}:undefined,styles:r.styles}}
   if(ext==="odt"){const r=await WriterFormats.readOdt(buf);return {id:H.newId(),name:base,html:r.html,page:r.page?{...DEFPAGE,...r.page}:undefined}}
   if(ext==="rtf")return mk(WriterFormats.readRtf(new TextDecoder("windows-1252").decode(buf)).html);

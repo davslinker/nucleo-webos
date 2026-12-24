@@ -410,5 +410,9 @@
  "Paste from the NucleoOS clipboard…": "Aus der NucleoOS-Zwischenablage einfügen…",
  "Writer cannot use this file: it takes documents and images": "Writer kann diese Datei nicht verwenden: es nimmt Dokumente und Bilder",
  "This NucleoOS has no clipboard for apps yet: update it.": "Dieses NucleoOS hat noch keine Zwischenablage für Apps: bitte aktualisieren.",
- "The clipboard entry could not be read": "Der Eintrag der Zwischenablage konnte nicht gelesen werden"
+ "The clipboard entry could not be read": "Der Eintrag der Zwischenablage konnte nicht gelesen werden",
+ "Word document (.docx)": "Word-Dokument (.docx)",
+ "Writer document (.nwriter)": "Writer-Dokument (.nwriter)",
+ "Markdown (.md)": "Markdown (.md)",
+ "Plain text (.txt)": "Nur Text (.txt)"
 }

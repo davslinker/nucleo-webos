@@ -142,7 +142,9 @@ export const SAVE_MAX_BYTES = 64 * 1024 * 1024;
 export const SAVE_TYPES = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
   webp: 'image/webp', txt: 'text/plain', csv: 'text/csv', json: 'application/json', md: 'text/markdown',
   // Word documents (Writer): a ZIP of XML parts. Only .docx: the macro-enabled .docm stays out.
-  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' };
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  // Writer's own copy of a document (JSON: the exact page, styles and text).
+  nwriter: 'application/json' };
 const SAVE_GAP_MS = 1500;           // one download at a time, never a burst
 export const OPEN_MAX_FILES = 32;
 // appfs.*: an app's own FILES (binary), next to its kv: /data/apps/<id>/files/<name>. What kv is for settings,
@@ -174,7 +176,7 @@ export function openTypes(types) {
 export function saveName(name) {
   const base = String(name == null ? '' : name).split(/[\\/]/).pop()
     .replace(/[\u0000-\u001f\u007f<>:"|?*]/g, '').replace(/^[.\s]+|[.\s]+$/g, '').slice(0, 120);
-  const m = base.match(/\.([A-Za-z0-9]{1,5})$/);
+  const m = base.match(/\.([A-Za-z0-9]{1,8})$/);
   if (!m || !Object.prototype.hasOwnProperty.call(SAVE_TYPES, m[1].toLowerCase()) || base.length <= m[0].length) return null;
   return base;
 }
@@ -552,15 +554,30 @@ export function createBroker({ fetchFn, fs: fsIn, findApp, notify, onFsChange, g
       if (!bytes) return { ok: false, error: 'bad data' };
       if (bytes.byteLength > SAVE_MAX_BYTES) return { ok: false, error: 'too large (max 64 MB)' };
       const mime = SAVE_TYPES[name.split('.').pop().toLowerCase()];
+      // formats [{ext, label, data}]: the same document in other file types, for the sheet's "Save as type" list. The first is
+      // the one in `data`. An older shell ignores the list and saves `data`; the answer's `format` says which one was written.
+      let formats = null;
+      if (args && Array.isArray(args.formats) && args.formats.length > 1 && args.formats.length <= 8) {
+        formats = [];
+        let total = 0;
+        for (const f of args.formats) {
+          const ext = String((f && f.ext) || '').toLowerCase();
+          const fb = f && (f.data instanceof ArrayBuffer ? new Uint8Array(f.data) : ArrayBuffer.isView(f.data) ? new Uint8Array(f.data.buffer, f.data.byteOffset, f.data.byteLength) : typeof f.data === 'string' ? new TextEncoder().encode(f.data) : null);
+          if (!Object.prototype.hasOwnProperty.call(SAVE_TYPES, ext) || !fb || formats.some((x) => x.ext === ext)) return { ok: false, error: 'bad data' };
+          total += fb.byteLength;
+          formats.push({ ext, label: String((f && f.label) || '').slice(0, 80), bytes: fb, mime: SAVE_TYPES[ext] });
+        }
+        if (total > SAVE_MAX_BYTES) return { ok: false, error: 'too large (max 64 MB)' };
+      }
       // The Save sheet: the user picks a folder on the device, or the download. Nothing is written until they do.
       if (pickSave) {
         if (sheetBusy) return { ok: false, error: 'busy' };
         sheetBusy = true;
         try {
-          const r = await pickSave(app, { name, mime, bytes });
+          const r = await pickSave(app, { name, mime, bytes, formats });
           if (!r) return { ok: false, error: 'cancelled' };
-          if (r.where === 'device') return { ok: true, name: r.name || name, where: 'device', handle: grant(app.id, r.path), bytes: bytes.byteLength };
-          return { ok: true, name: r.name || name, where: 'download', bytes: bytes.byteLength };
+          if (r.where === 'device') return { ok: true, name: r.name || name, where: 'device', handle: grant(app.id, r.path), bytes: bytes.byteLength, ...(r.format ? { format: r.format } : {}) };
+          return { ok: true, name: r.name || name, where: 'download', bytes: bytes.byteLength, ...(r.format ? { format: r.format } : {}) };
         } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
         finally { sheetBusy = false; }
       }

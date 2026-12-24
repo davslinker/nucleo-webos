@@ -410,5 +410,9 @@
  "Paste from the NucleoOS clipboard…": "Coller depuis le presse-papiers de NucleoOS…",
  "Writer cannot use this file: it takes documents and images": "Writer ne peut pas utiliser ce fichier : il accepte les documents et les images",
  "This NucleoOS has no clipboard for apps yet: update it.": "Ce NucleoOS n'a pas encore de presse-papiers pour les apps : mettez-le à jour.",
- "The clipboard entry could not be read": "L'élément du presse-papiers n'a pas pu être lu"
+ "The clipboard entry could not be read": "L'élément du presse-papiers n'a pas pu être lu",
+ "Word document (.docx)": "Document Word (.docx)",
+ "Writer document (.nwriter)": "Document Writer (.nwriter)",
+ "Markdown (.md)": "Markdown (.md)",
+ "Plain text (.txt)": "Texte brut (.txt)"
 }

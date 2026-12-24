@@ -153,9 +153,10 @@
     // → [{ name, data, where, handle? }] | null (cancelled)
     open: (types) => (N.files ? N.files.open({ types, multiple: false }) : pickHere(types)),
     // → { name, where, handle? } | null. Throws err.code 'unsupported' when this shell cannot save that type.
-    async save(name, bytes, handle) {
+    // formats [{ ext, label, data }]: the same document in other types, for the sheet's "Save as type" list.
+    async save(name, bytes, handle, formats) {
       if (N.files) {
-        try { return await N.files.save(name, bytes, handle ? { handle } : undefined); }
+        try { return await N.files.save(name, bytes, handle ? { handle } : (formats && formats.length > 1 ? { formats } : undefined)); }
         catch (e) {
           if (/bad name|unsupported|denied/.test(String(e && e.message))) { const err = new Error('unsupported'); err.code = 'unsupported'; throw err; }
           throw e;

@@ -6,6 +6,9 @@ point here for the web OS. Format: newest first; an entry names the edition when
 ## Unreleased
 
 ### For users
+- **The Open and Save sheet is a file browser**: it opens on the Desktop (then on the folder the app used last), has a
+  sidebar with the Desktop, the device storage and every folder at its top, Back, Forward and Up buttons, and "From this
+  computer or phone" at the bottom as before. Apps can offer a "Save as type" list.
 - **Store web apps install from the browser on the Cardputer and the P4 too** (with their next firmware): the Store in
   the desktop verifies the app and writes it to `/data/store-apps`, where the device serves it. Before, only the
   Handheld could, and the others said "This device does not install store apps yet: it needs an update" even when
@@ -28,9 +31,14 @@ point here for the web OS. Format: newest first; an entry names the edition when
 - **Writer 1.0.0** (Store, new): a word processor that opens and saves Word documents (.docx), and opens ODT, RTF,
   Markdown, text, HTML and CSV; tables with header rows, merged cells, sorting and cell colours; zoom, ruler, page
   setup, spell checking, an ANIMA menu (fix, rewrite, shorten, translate, summarise, continue, ask), pictures and
-  files from the NucleoOS clipboard and from File Commander. The sheet is a stack of whole pages of the paper chosen in
-  Page setup, with a band at each page edge: text flows onto the next page instead of stretching the sheet, in every
-  size, orientation, margin and zoom. Six languages. From "Nwriter" by davslinker.
+  files from the NucleoOS clipboard and from File Commander. Six languages. From "Nwriter" by davslinker.
+- **Writer 1.1.0** (Store, update): the page and the file are the same size everywhere. The sheet is a stack of whole
+  pages of the paper chosen in Page setup, so text flows onto the next page instead of stretching the sheet, at any size,
+  orientation, margin and zoom; margins can be 0, and Print says which paper to choose in the browser's print dialog.
+  A saved .docx has the lines and gaps it has on screen, so Word and LibreOffice break the pages at the same paragraphs.
+  B5 comes in ISO and JIS (and B3, B4, B6 likewise). Save as has a type list (Word, Writer's own .nwriter, Markdown,
+  plain text), and .nwriter is a lossless native format. Open and Save use the OS sheet, which now opens on the desktop
+  (see "For users" below).
 - Cardputer: deleting to the Recycle Bin works (File Commander, the desktop, `nucleo rm`). The firmware
   protects `/system`, where the bin was kept, so a delete was refused and left a hidden file behind; the bin now goes
   to `/system/config/.trash` on such a device. Found by testing `nucleo` on a real device.

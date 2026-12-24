@@ -13,7 +13,8 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normPath, resolveAppPath, methodAllowed, METHODS, createBroker, sanitizeApp, saveName, brokerToken, withToken } from '../shell/appbroker.js';
+import { normPath, resolveAppPath, methodAllowed, METHODS, createBroker, sanitizeApp, saveName, brokerToken, withToken, SAVE_TYPES } from '../shell/appbroker.js';
+const SAVE_DOCX = SAVE_TYPES.docx;
 
 const APP = ['storage.app'];
 const SHARED = ['storage.shared'];
@@ -551,4 +552,32 @@ test('File Commander drops: only to an app that asked, only its types, delivered
   assert.equal(await h.handler.offerDrop({ id: 'other', permissions: [] }, items, () => assert.fail('another app')), 0);
   await h.call('file.dropTarget', { types: [] });
   assert.equal(h.handler.dropTypes('writer'), null, '[] stops it');
+});
+
+// ── file.save formats: "Save as type" ──
+test('file.save accepts Writer\'s own .nwriter and still refuses everything runnable', () => {
+  assert.equal(saveName('Lettera.nwriter'), 'Lettera.nwriter');
+  for (const bad of ['x.nwriterx', 'x.nwriter.exe', 'x.nwriter.html', '.nwriter']) assert.equal(saveName(bad), null, bad);
+});
+
+test('file.save formats go to the sheet as validated bytes, and the answer says which one was written', async () => {
+  const sent = [];
+  const source = { postMessage: (m) => sent.push(m) };
+  let seen = null;
+  const handler = createBroker({ findApp: () => ({ id: 'x', permissions: [] }),
+    pickSave: async (app, o) => { seen = o; return { where: 'device', path: '/data/Documents/a.nwriter', name: 'a.nwriter', format: 'nwriter' }; } });
+  const call = async (args) => { sent.length = 0; await handler({ data: { type: 'nucleo.broker', id: 1, method: 'file.save', args }, source, origin: 'null' }); return sent[0]; };
+  const fm = [{ ext: 'docx', label: 'Word', data: new Uint8Array([1]) }, { ext: 'nwriter', label: 'Writer', data: new Uint8Array([2, 3]) }, { ext: 'txt', data: 'hi' }];
+  const r = await call({ name: 'a.docx', data: new Uint8Array([1]), formats: fm });
+  assert.equal(r.ok, true);
+  assert.equal(r.format, 'nwriter');
+  assert.deepEqual(seen.formats.map((f) => [f.ext, f.bytes.byteLength, f.mime]), [['docx', 1, SAVE_DOCX], ['nwriter', 2, 'application/json'], ['txt', 2, 'text/plain']]);
+  // one format is no choice: the sheet gets none
+  await call({ name: 'a.docx', data: new Uint8Array([1]), formats: [fm[0]] });
+  assert.equal(seen.formats, null);
+  // a type that is not on the inert list, a repeated type or a non-bytes payload is refused whole
+  for (const bad of [[fm[0], { ext: 'html', data: new Uint8Array(1) }], [fm[0], fm[0]], [fm[0], { ext: 'txt', data: 5 }]]) {
+    const x = await call({ name: 'a.docx', data: new Uint8Array([1]), formats: bad });
+    assert.equal(x.ok, false, JSON.stringify(bad.map((b) => b.ext)));
+  }
 });
