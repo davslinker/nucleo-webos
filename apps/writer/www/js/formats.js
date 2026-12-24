@@ -24,7 +24,7 @@
     const n = parseFloat(m[1]);
     return n * ({ cm: 96 / 2.54, mm: 96 / 25.4, in: 96, pt: 4 / 3, pc: 16, px: 1 }[m[2] || 'px']);
   }
-  const PAPER = { letter: [8.5, 11], legal: [8.5, 14], a3: [297 / 25.4, 420 / 25.4], a4: [210 / 25.4, 297 / 25.4], a5: [148 / 25.4, 210 / 25.4], b5: [176 / 25.4, 250 / 25.4] };
+  const PAPER = { letter: [8.5, 11], legal: [8.5, 14], a3: [297 / 25.4, 420 / 25.4], a4: [210 / 25.4, 297 / 25.4], a5: [148 / 25.4, 210 / 25.4], b5: [176 / 25.4, 250 / 25.4], b4: [250 / 25.4, 353 / 25.4], b6: [125 / 25.4, 176 / 25.4], jb4: [257 / 25.4, 364 / 25.4], jb5: [182 / 25.4, 257 / 25.4], jb6: [128 / 25.4, 182 / 25.4] };
   function nearestPaper(wIn, hIn) {
     const land = wIn > hIn, a = Math.min(wIn, hIn), b = Math.max(wIn, hIn);
     let best = 'letter', d = Infinity;

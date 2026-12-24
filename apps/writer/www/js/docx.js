@@ -94,7 +94,7 @@
   const on = (rpr, name) => { const e = kid(rpr, name); return !!e && !['0', 'false', 'off'].includes(att(e, 'val')); };
   const HL = { yellow: 'FFFF00', green: '00FF00', cyan: '00FFFF', magenta: 'FF00FF', blue: '0000FF', red: 'FF0000', darkBlue: '000080',
     darkCyan: '008080', darkGreen: '008000', darkMagenta: '800080', darkRed: '800000', darkYellow: '808000', darkGray: '808080', lightGray: 'C0C0C0', black: '000000' };
-  const PAPER = { letter: [8.5, 11], legal: [8.5, 14], a3: [297 / 25.4, 420 / 25.4], a4: [210 / 25.4, 297 / 25.4], a5: [148 / 25.4, 210 / 25.4], b5: [176 / 25.4, 250 / 25.4] };
+  const PAPER = { letter: [8.5, 11], legal: [8.5, 14], a3: [297 / 25.4, 420 / 25.4], a4: [210 / 25.4, 297 / 25.4], a5: [148 / 25.4, 210 / 25.4], b5: [176 / 25.4, 250 / 25.4], b4: [250 / 25.4, 353 / 25.4], b6: [125 / 25.4, 176 / 25.4], jb4: [257 / 25.4, 364 / 25.4], jb5: [182 / 25.4, 257 / 25.4], jb6: [128 / 25.4, 182 / 25.4] };
   const bookmarkId = (name) => (/^_/.test(name) ? 'h-' : 'bm-') + String(name).replace(/^_+/, '').replace(/[^A-Za-z0-9_-]/g, '-').slice(0, 48);
 
   function b64(bytes) {

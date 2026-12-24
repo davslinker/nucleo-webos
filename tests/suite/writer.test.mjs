@@ -277,3 +277,17 @@ test('pages: the sheet is sized by layoutPages from the paper, in whole pages, a
   assert.match(print, /\.editor\{min-height:0!important\}/, 'an inline min-height must not add blank pages when printing');
   assert.match(print, /\.page::before\{display:none!important\}/);
 });
+
+test('paper: B5 means two sheets, ISO 176 x 250 and JIS 182 x 257, and a Word file keeps the one it was made for', async () => {
+  const app = readFileSync(join(WWW, 'js', 'app.js'), 'utf8');
+  assert.match(app, /\["b5","B5 ISO \(176 × 250 mm\)",176\/25\.4,250\/25\.4\]/, 'B5 keeps its id and its size, so saved documents are unchanged');
+  assert.match(app, /\["jb5","B5 JIS \(182 × 257 mm\)",182\/25\.4,257\/25\.4\]/, 'the B5 of Windows, Word and Japanese printers');
+  for (const [id, w, h] of [['jb3', 364, 515], ['jb4', 257, 364], ['jb6', 128, 182]]) assert.match(app, new RegExp(`\\["${id}","B\\d JIS \\(${w} × ${h} mm\\)"`));
+  // The importers pick the nearest sheet from their own table: both tables must tell JIS and ISO B5 apart.
+  for (const f of ['docx.js', 'formats.js']) {
+    const src = readFileSync(join(WWW, 'js', f), 'utf8');
+    const table = new Function('return ' + /const PAPER = (\{[^\n]*\});/.exec(src)[1])();
+    const nearest = (wMm, hMm) => { let best = '', d = Infinity; for (const [k, [w, h]] of Object.entries(table)) { const e = Math.abs(w - wMm / 25.4) + Math.abs(h - hMm / 25.4); if (e < d) { d = e; best = k; } } return best; };
+    for (const [id, w, h] of [['jb5', 182, 257], ['b5', 176, 250], ['jb4', 257, 364], ['jb6', 128, 182], ['a4', 210, 297], ['a5', 148, 210]]) assert.equal(nearest(w, h), id, `${f}: ${w} x ${h} mm is ${id}`);
+  }
+});
