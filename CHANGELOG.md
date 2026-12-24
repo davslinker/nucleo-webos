@@ -38,7 +38,7 @@ point here for the web OS. Format: newest first; an entry names the edition when
   A saved .docx has the lines and gaps it has on screen, so Word and LibreOffice break the pages at the same paragraphs.
   B5 comes in ISO and JIS (and B3, B4, B6 likewise). Save as has a type list (Word, Writer's own .nwriter, Markdown,
   plain text), and .nwriter is a lossless native format. Open and Save use the OS sheet, which now opens on the desktop
-  (see "For users" below).
+  (see "For users" above).
 - Cardputer: deleting to the Recycle Bin works (File Commander, the desktop, `nucleo rm`). The firmware
   protects `/system`, where the bin was kept, so a delete was refused and left a hidden file behind; the bin now goes
   to `/system/config/.trash` on such a device. Found by testing `nucleo` on a real device.
