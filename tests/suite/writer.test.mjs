@@ -194,3 +194,12 @@ test('manifest, store.json and the page agree', () => {
   const order = [...html.matchAll(/<script src="([^"]+)"/g)].map((x) => x[1]);
   assert.deepEqual(order, ['/nucleo-app.js', 'js/runtime-fallback.js', 'js/sanitize.js', 'js/docx.js', 'js/formats.js', 'js/host.js', 'js/i18n.js', 'js/app.js']);
 });
+
+test('Insert image opens the OS Open sheet (device storage first, "from this computer" in the sheet), not a bare file input', () => {
+  const html = readFileSync(join(WWW, 'index.html'), 'utf8'), app = readFileSync(join(WWW, 'js', 'app.js'), 'utf8');
+  assert.doesNotMatch(html, /type="file"/, 'the browser picker is reached through the sheet, never opened first');
+  const fn = app.slice(app.indexOf('async function pickImage'), app.indexOf('async function insertImageFile'));
+  assert.match(fn, /H\.files\.open\(IMG_TYPES\)/);
+  assert.match(app, /\$\("imageBtn"\)\.onclick=pickImage/);
+  assert.match(app, /const IMG_TYPES=Object\.keys\(IMG_MIME\)/);
+});

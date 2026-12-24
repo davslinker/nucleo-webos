@@ -235,8 +235,12 @@ $("tpGrid").onclick=e=>{const t=e.target;if(!t.dataset.r)return;let h='<table id
 document.addEventListener("click",()=>{$("tablePick").classList.remove("open");closeMenus()});
 
 // ---------- images ----------
-$("imageBtn").onclick=()=>$("imageFile").click();
-$("imageFile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)insertImageFile(f)};
+// The OS Open sheet, images only: the device's storage first, "From this computer or phone…" at its bottom left.
+$("imageBtn").onclick=pickImage;
+async function pickImage(){syncLast();let got;try{got=await H.files.open(IMG_TYPES)}catch(e){toast(openMsg(e));return}
+  const f=got&&got[0];if(!f)return;const ext=(f.name.split(".").pop()||"").toLowerCase();
+  if(!IMG_MIME[ext]){toast("Only PNG, JPEG, GIF and WebP images can be inserted");return}
+  restore();await insertImageFile(new File([f.data],f.name,{type:IMG_MIME[ext]}))}
 async function insertImageFile(f){if(!/^image\/(png|jpe?g|gif|webp|bmp)$/.test(f.type)){toast("Only PNG, JPEG, GIF and WebP images can be inserted");return}
   const url=await new Promise(ok=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=1280,big=Math.max(im.width,im.height);if(big<=m||/gif/.test(f.type))return ok(r.result);const k=m/big,c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL(f.type==="image/png"?"image/png":"image/jpeg",.85))};im.onerror=()=>ok(r.result);im.src=r.result};r.readAsDataURL(f)});
   exec("insertHTML",'<img src="'+url+'" alt="'+esc(f.name)+'" style="max-width:100%;height:auto">');const im=[...editor.querySelectorAll("img")].find(i=>i.getAttribute("src")===url);if(im){selObj=im;const r=document.createRange(),sel=getSelection();r.selectNode(im);sel.removeAllRanges();sel.addRange(r);drawOvl()}}
@@ -493,6 +497,7 @@ function findDlg(){const sel=getSelection().toString();
 // Files the OS handed over (an entry of its clipboard, a drop from File Commander): images go into the text at the
 // cursor, a document opens (with its handle, so Save writes it back). Anything else is named and left alone.
 const IMG_EXT=/\.(png|jpe?g|gif|webp)$/i,IMG_MIME={png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",gif:"image/gif",webp:"image/webp"};
+const IMG_TYPES=Object.keys(IMG_MIME);
 async function takeFiles(list){const imgs=list.filter(f=>IMG_EXT.test(f.name)),docs=list.filter(f=>!IMG_EXT.test(f.name)&&OPEN_TYPES.includes((f.name.split(".").pop()||"").toLowerCase()));
   for(const f of imgs){const ext=f.name.split(".").pop().toLowerCase();restore();insertImageFile(new File([f.data],f.name,{type:f.mime||IMG_MIME[ext]}))}
   if(docs[0])await openBytes(docs[0]);
