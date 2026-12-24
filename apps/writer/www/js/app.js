@@ -47,7 +47,7 @@ const html2el=h=>{const d=document.createElement("div");d.innerHTML=h;return d};
 // ---------- settings & page ----------
 const WS_DEF="#eef1f5",WS_DARK="#1a2231",sysDark=()=>document.documentElement.dataset.theme==="dark";
 function applyWs(){const c=S.wsMode==="custom"?(/^#[0-9a-f]{6}$/i.test(S.wsColor)?S.wsColor:WS_DEF):S.wsMode==="system"?(sysDark()?WS_DARK:WS_DEF):WS_DEF;
-  const w=$("workspace");w.style.background=c;const n=parseInt(c.slice(1),16),lum=((n>>16)&255)*.299+((n>>8)&255)*.587+(n&255)*.114;
+  const w=$("workspace");w.style.background=c;document.documentElement.style.setProperty("--ws",c);const n=parseInt(c.slice(1),16),lum=((n>>16)&255)*.299+((n>>8)&255)*.587+(n&255)*.114;
   w.querySelector(".ruler").style.color=lum<110?"#9aa6bb":"#8b94a4";return c}
 H.onTheme(th=>{applyTheme(th);if(S.wsMode==="system")applyWs()});
 function applyTheme(th){if(!th)return;document.documentElement.dataset.theme=th.mode==="light"?"light":"dark";if(/^#[0-9a-f]{3,8}$/i.test(th.accent||""))document.documentElement.style.setProperty("--blue",th.accent)}
@@ -62,7 +62,7 @@ const zf=()=>{const w=page.offsetWidth;return w?page.getBoundingClientRect().wid
 function fitZoom(){const ws=$("workspace"),avail=ws.clientWidth-(innerWidth<760?16:48);return Math.max(.25,Math.min(2,avail/page.offsetWidth))}
 function curZoom(){if(!CAN_ZOOM)return 1;if(S.zoom==="fit")return fitZoom();if(S.zoom==="auto")return Math.min(1,fitZoom());const n=+S.zoom;return n>=.25&&n<=4?n:1}
 function applyZoom(){const z=curZoom();page.style.zoom=z===1?"":String(z);document.querySelector(".ruler").style.zoom=page.style.zoom;
-  $("zPct").textContent=Math.round(z*100)+"%";drawOvl()}
+  $("zPct").textContent=Math.round(z*100)+"%";drawOvl();flowSoon()}
 function setZoom(v){const z=curZoom(),STEPS=[.25,.33,.5,.67,.75,.8,.9,1,1.1,1.25,1.5,1.75,2,2.5,3];
   if(!CAN_ZOOM){toast("Zoom isn't available in this browser");return}
   if(v==="in")S.zoom=String(STEPS.find(s=>s>z+.01)||3);else if(v==="out")S.zoom=String([...STEPS].reverse().find(s=>s<z-.01)||.25);
@@ -76,14 +76,42 @@ function drawRuler(w){const inch=/^en/.test(H.lang),u=inch?96:96/2.54,r=document
   for(let v=-Math.floor(ml/u);ml+v*u<=w+.5;v++){const x=ml+v*u;if(x>=0)h+=`<span style="left:${x.toFixed(1)}px">${Math.abs(v)}</span>`;if(x+u/2>=0&&x+u/2<w)h+=`<i style="left:${(x+u/2).toFixed(1)}px"></i>`}
   r.innerHTML=h+`<b class="rm" style="left:0;width:${ml}px"></b><b class="rm" style="right:0;width:${pg.mr*96}px"></b>`;r.title=TR(inch?"Ruler (inches)":"Ruler (centimetres)")}
 function applyPage(){const [w0,h0]=SIZES[pg.size]||SIZES.letter,land=pg.orient==="landscape",w=land?h0:w0,h=land?w0:h0;
-  document.documentElement.style.setProperty("--pw",w*96+"px");drawRuler(w*96);page.style.minHeight=h*96+"px";page.style.padding=`${pg.mt}in ${pg.mr}in ${pg.mb}in ${pg.ml}in`;
+  document.documentElement.style.setProperty("--pw",w*96+"px");drawRuler(w*96);page.style.setProperty("padding",`${pg.mt}in ${pg.mr}in ${pg.mb}in ${pg.ml}in`,CAN_ZOOM?"important":"");
   const hd=$("pageHeader"),ft=$("pageFooter");hd.textContent=pg.header;ft.textContent=pg.footer;hd.style.display=pg.header?"block":"none";ft.style.display=pg.footer?"block":"none";
   hd.style.top=Math.max(6,pg.mt*48-10)+"px";ft.style.bottom=Math.max(6,pg.mb*48-10)+"px";hd.style.left=ft.style.left=pg.ml+"in";hd.style.right=ft.style.right=pg.mr+"in";
   $("pageInfo").textContent=(PAPER.find(p=>p[0]===pg.size)||PAPER[0])[1].split(" (")[0]+" · "+TR(land?"Landscape":"Portrait");
   const q=s=>s.replace(/\\/g,"\\\\").replace(/"/g,'\\"').replace(/\s+/g," "),f="font:9pt sans-serif;color:#666;";
   let r=`@page{size:${w}in ${h}in;margin:${pg.mt}in ${pg.mr}in ${pg.mb}in ${pg.ml}in;`;
   if(pg.header)r+=`@top-center{content:"${q(pg.header)}";${f}}`;if(pg.footer)r+=`@bottom-center{content:"${q(pg.footer)}";${f}}`;if(pg.nums)r+=`@bottom-right{content:"${q(TR("Page"))} " counter(page);${f}}`;
-  $("printStyle").textContent=r+"}";applyZoom()}
+  $("printStyle").textContent=r+"}";applyZoom();layoutPages()}
+// ---------- pages ----------
+// The sheet is a stack of whole pages of the chosen paper (js/paginate.js decides where they break). A block that
+// would straddle a page's bottom margin gets a screen-only top margin from the stylesheet below, so the document
+// is never touched; print and the exports paginate by themselves.
+const flowStyle=document.head.appendChild(Object.assign(document.createElement("style"),{id:"pageFlow"}));
+let flowTimer=0;
+const flowObs=new MutationObserver(()=>flowSoon());
+const flowWatch=()=>flowObs.observe(editor,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["style","class","src","width","height","colspan","rowspan"]});
+function flowSoon(){clearTimeout(flowTimer);flowTimer=setTimeout(layoutPages,60)}
+function layoutPages(){clearTimeout(flowTimer);flowObs.disconnect();
+  try{const [w0,h0]=SIZES[pg.size]||SIZES.letter,land=pg.orient==="landscape",P=(land?w0:h0)*96,mt=pg.mt*96,mb=pg.mb*96,I=P-mt-mb;
+    flowStyle.textContent="";page.classList.remove("multi");
+    const bw=page.offsetHeight-page.clientHeight;
+    // too little room for text on a page, or no CSS zoom (a narrow page that rewraps): one sheet of the paper's height
+    if(!CAN_ZOOM||I<96||editor.children.length>4000){page.style.minHeight=P+"px";editor.style.minHeight=Math.max(0,P-mt-mb-bw)+"px";return}
+    // Measured as drawn, in CSS px: a zoomed page rounds its lines a little differently from a 100% one, and what
+    // the person sees is what has to line up. s: how far this browser's rectangles are scaled (the sheet's width is known).
+    const sc=page.getBoundingClientRect().width/((land?h0:w0)*96),s=sc>.1&&sc<8?sc:1;
+    const top0=editor.getBoundingClientRect().top,kids=[...editor.children];
+    const blocks=kids.map(k=>{const r=k.getBoundingClientRect();return{top:(r.top-top0)/s,bottom:(r.bottom-top0)/s,pb:k.classList.contains("pb")}});
+    const r=WriterPaginate.plan(blocks,{pageH:P,inner:I,border:bw});
+    flowStyle.textContent="@media screen{"+r.pushes.map(x=>`#editor>:nth-child(${x.i+1}){margin-top:${x.mt.toFixed(2)}px!important}`).join("")+"#editor>:last-child{margin-bottom:0!important}}";
+    page.style.minHeight=r.pages*P+"px";editor.style.minHeight=Math.max(0,r.pages*P-mt-mb-bw)+"px";
+    page.style.setProperty("--pgH",P+"px");page.style.setProperty("--pgN",String(r.pages));page.classList.toggle("multi",r.pages>1);
+    drawOvl()}
+  finally{flowWatch()}}
+editor.addEventListener("load",flowSoon,true);addEventListener("resize",flowSoon);
+if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener("loadingdone",flowSoon);
 $("pageHeader").onclick=$("pageFooter").onclick=()=>pageDlg();
 function pageDlg(){const b=html2el(`<div class="grid2"><label>Paper<select id="pSize">${PAPER.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join("")}</select></label><label>Orientation<select id="pOri"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label></div>
 <label>Margin preset<select id="pPre"><option value="">Custom</option><option value="1,1,1,1">Normal (1 in)</option><option value=".5,.5,.5,.5">Narrow (0.5 in)</option><option value=".75,.75,.75,.75">Moderate (0.75 in)</option><option value="1,2,1,2">Wide</option></select></label>

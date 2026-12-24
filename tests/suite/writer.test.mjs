@@ -17,6 +17,7 @@ const require = createRequire(import.meta.url);
 const D = require(join(WWW, 'js', 'docx.js'));
 const S = require(join(WWW, 'js', 'sanitize.js'));
 const F = require(join(WWW, 'js', 'formats.js'));
+const PG = require(join(WWW, 'js', 'paginate.js'));
 const enc = new TextEncoder(), dec = new TextDecoder();
 
 // ── ZIP and the .docx copy ─────────────────────────────────────────────────────────────────────────────
@@ -192,5 +193,85 @@ test('manifest, store.json and the page agree', () => {
   assert.match(html, /Content-Security-Policy/);
   assert.doesNotMatch(html.match(/script-src[^;]*/)[0], /unsafe-inline|'self'/, 'inline handlers never run; no self in a frame without an origin');
   const order = [...html.matchAll(/<script src="([^"]+)"/g)].map((x) => x[1]);
-  assert.deepEqual(order, ['/nucleo-app.js', 'js/runtime-fallback.js', 'js/sanitize.js', 'js/docx.js', 'js/formats.js', 'js/host.js', 'js/i18n.js', 'js/app.js']);
+  assert.deepEqual(order, ['/nucleo-app.js', 'js/runtime-fallback.js', 'js/sanitize.js', 'js/docx.js', 'js/formats.js', 'js/paginate.js', 'js/host.js', 'js/i18n.js', 'js/app.js']);
+});
+
+// ── Pages: the sheet is a stack of whole pages (js/paginate.js, drawn by layoutPages in app.js) ────────────
+const P = 800, I = 600;                                   // a page 800 px tall with 100 px margins top and bottom
+const col = (hs, gap = 12) => { let y = 0; return hs.map((h) => { const b = { top: y, bottom: y + h }; y += h + gap; return b; }); };
+
+test('pages: text that fits on one page is left alone, and the sheet is one page', () => {
+  const r = PG.plan(col([20, 20, 300]), { pageH: P, inner: I, border: 2 });
+  assert.deepEqual(r.pushes, []);
+  assert.equal(r.pages, 1);
+  assert.equal(PG.plan([], { pageH: P, inner: I }).pages, 1, 'an empty document is one page');
+});
+
+test('pages: a block that would straddle the bottom margin starts the next page, with the margin that puts it there', () => {
+  const blocks = col(Array(40).fill(20));                  // 32 px a line: line 18 (top 576) ends at 596, line 19 (608) would end at 628 > 600
+  const r = PG.plan(blocks, { pageH: P, inner: I, border: 2 });
+  assert.equal(r.pushes[0].i, 19);
+  assert.equal(r.pushes[0].mt, P - blocks[18].bottom, 'margin-top = distance from the block before to the next page top');
+  assert.deepEqual(r.pushes.map((x) => x.i), [19, 38], 'a page holds 19 lines of this column');
+  assert.equal(r.pages, 3);
+});
+
+test('pages: a block that starts inside the bottom margin goes to the next page too', () => {
+  const r = PG.plan([{ top: 0, bottom: 20 }, { top: 640, bottom: 660 }], { pageH: P, inner: I });
+  assert.deepEqual(r.pushes, [{ i: 1, mt: P - 20 }]);
+});
+
+test('pages: a block taller than a page runs on; what follows is placed on a page, not in a margin', () => {
+  // the tall block (900) starts on page 1 and ends inside page 2's text area: the next line simply follows it
+  let r = PG.plan([{ top: 0, bottom: 20 }, { top: 32, bottom: 932 }, { top: 944, bottom: 964 }], { pageH: P, inner: I });
+  assert.deepEqual(r.pushes, []);
+  assert.equal(r.pages, 2);
+  // a taller one ends in page 2's bottom margin: the next line goes to page 3
+  r = PG.plan([{ top: 0, bottom: 20 }, { top: 32, bottom: 1420 }, { top: 1432, bottom: 1452 }], { pageH: P, inner: I });
+  assert.deepEqual(r.pushes, [{ i: 2, mt: 2 * P - 1420 }]);
+  assert.equal(r.pages, 3);
+});
+
+test('pages: a page break sends the next block to the next page; hidden blocks take no room', () => {
+  const r = PG.plan([{ top: 0, bottom: 20 }, { top: 32, bottom: 34, pb: true }, { top: 34, bottom: 34 }, { top: 46, bottom: 66 }], { pageH: P, inner: I });
+  assert.deepEqual(r.pushes.map((x) => x.i), [3]);
+  assert.equal(r.pages, 2);
+});
+
+test('pages: the sheet counts its own margins and border: a last line reaching the bottom margin still fits, one more pixel opens a page', () => {
+  assert.equal(PG.plan([{ top: 0, bottom: 598 }], { pageH: P, inner: I, border: 2 }).pages, 1);
+  assert.equal(PG.plan([{ top: 0, bottom: 599 }], { pageH: P, inner: I, border: 2 }).pages, 2);
+});
+
+test('pages: for any run of blocks, nothing that fits a page ends up across a page margin, and the pages are whole', () => {
+  let seed = 12345;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  for (let round = 0; round < 200; round++) {
+    const hs = Array.from({ length: 1 + Math.floor(rnd() * 80) }, () => 8 + Math.floor(rnd() * (rnd() < 0.05 ? 900 : 120)));
+    const blocks = col(hs, Math.floor(rnd() * 30));
+    const r = PG.plan(blocks, { pageH: P, inner: I, border: 2 });
+    const push = new Map(r.pushes.map((x) => [x.i, x.mt]));
+    let shift = 0, prev = 0, end = 0;
+    blocks.forEach((b, i) => {
+      if (push.has(i)) shift = prev + push.get(i) - b.top;  // where the margin actually puts the block
+      const top = b.top + shift, bottom = b.bottom + shift, h = bottom - top, k = Math.floor((top + 0.5) / P);
+      assert.ok(top - k * P <= I + 0.5, 'round ' + round + ' block ' + i + ' starts in a margin at ' + top);
+      if (h <= I) assert.ok(bottom - k * P <= I + 0.5, 'round ' + round + ' block ' + i + ' straddles a margin: ' + top + '..' + bottom);
+      prev = bottom; end = bottom;
+    });
+    assert.equal(r.pages, Math.max(1, Math.ceil((end + (P - I) + 2 - 0.5) / P)), 'round ' + round + ': pages cover the content and the sheet margins');
+  }
+});
+
+test('pages: the sheet is sized by layoutPages from the paper, in whole pages, and print is left to the browser', () => {
+  const app = readFileSync(join(WWW, 'js', 'app.js'), 'utf8'), css = readFileSync(join(WWW, 'css', 'writer.css'), 'utf8');
+  const apply = app.slice(app.indexOf('function applyPage()'), app.indexOf('// ---------- pages ----------'));
+  assert.doesNotMatch(apply, /minHeight/, 'applyPage never sets the sheet height itself: a landscape or small sheet came out too tall');
+  assert.match(apply, /layoutPages\(\)/);
+  assert.match(apply, /CAN_ZOOM\?"important":""/, 'where the page is zoomed, the margins of Page setup beat the small-screen padding');
+  assert.match(app, /function applyZoom\(\)\{[^}]*flowSoon\(\)/, 'a zoom change lays the pages out again');
+  assert.match(css, /\.editor\{outline:none;min-height:0;/, 'the editor has no fixed minimum height of its own');
+  const print = css.match(/@media print\{body\{[^\n]*/)[0];
+  assert.match(print, /\.editor\{min-height:0!important\}/, 'an inline min-height must not add blank pages when printing');
+  assert.match(print, /\.page::before\{display:none!important\}/);
 });
