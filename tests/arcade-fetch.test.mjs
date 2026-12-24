@@ -48,7 +48,7 @@ function load(dev) {
   const ctx = vm.createContext({ pauses: 0,
     fetch: dev.fetch, Uint8Array, ArrayBuffer, Date, Math, parseInt, Promise, Error, RegExp,
     setTimeout: (f, ms) => { if (ms === 20) ctx.pauses++; f(); return 0; },           // no real waiting in a test
-    CORE_TRIES: 6,
+    CORE_TRIES: 6, q: new URLSearchParams(''),
     t: (k, v) => k + (v ? JSON.stringify(v) : ''),
     say: (a, b) => msgs.push([a, b]), prog: () => {},
   });

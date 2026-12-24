@@ -183,21 +183,72 @@ async function coreBuildStart(base, coreFile) {
   } catch (e) { return null; }
 }
 
-// Small windows. The firmware's circuit breaker (nucleo_webfs) refuses a read of a file over 512 KB
-// while the largest free block is under 32 KB, whatever the length of the read, EXCEPT a ranged read of
-// 4096 bytes or less, which it never gates. When the whole-file transfer keeps answering 503, the same
-// bytes are pulled 4096 at a time: the guard and its limits stay as they are, a window that fails is asked
-// again from where it stopped (a drop costs one window, not the whole core), and the pieces are put
-// together here. One request at a time: the device serves one at a time.
+// How a transfer travels: "auto" (the default), "fast" or "safe", set in the library and handed over in the URL.
+//
+// The firmware's circuit breaker (nucleo_webfs) refuses a read of a file over 512 KB while the largest free block
+// is under 32 KB, whatever the length of the read, EXCEPT a ranged read of 4096 bytes or less, which it never gates;
+// and one long stream keeps the device's single-task web server busy for its whole length. So a transfer can go in
+// small windows, one request at a time. A window that fails is asked again from the byte where it stopped, and a
+// device that goes away for a while is waited for.
+//   safe  windows all the way.
+//   auto  windows first, timed. Then ONE larger piece is asked for and timed against them: if it is clearly faster
+//         the transfer goes on in larger pieces (growing), otherwise, or at the first refusal or drop, in windows
+//         from the byte reached. No speed is assumed: a window is slow mostly because of its per-request cost, so
+//         the link is compared with itself.
+//   fast  the whole file in one request first, as a device with memory to spare allows; windows (fetchBlob) only
+//         if the device keeps answering 503.
 const WINDOW = 4096, WINDOW_TRIES = 40, BUSY_BEFORE_WINDOWS = 2;
-// A big ROM goes the same way from its first request, in larger windows with a short rest between them: one
-// long stream keeps the device's single-task web server and its WiFi buffers busy for the whole transfer, and
-// the device has been seen dropping off the network in the middle of it. A window that fails, or a device
-// that goes away for a while and comes back, is asked again from the byte where it stopped.
 const ROM_WINDOW = 16384, ROM_PAUSE_MS = 20;
-async function fetchWindows(url, label, validate, win = WINDOW, pause = 0) {
-  let total = 0, buf = null, at = 0, fails = 0, status = 0, done = false;
+const PROBE_WINDOWS = 6;                                  // windows timed before the larger piece is tried
+const BURST_FIRST = 262144, BURST_MAX = 1048576;          // the trial piece, and the largest piece after it
+const BURST_GAIN = 1.5, BURST_KEEP = 1.2;                 // faster than the windows by this much to start, to go on
+const XFER = ['auto', 'fast', 'safe'].includes(q.get('xfer')) ? q.get('xfer') : 'auto';
+
+// Bytes `at` to `end` (inclusive) in one request, written into `buf` as they arrive, so what came before a drop is
+// kept. Returns the byte reached, or null when the device did not take the request. `total` is the file's size.
+async function getRange(url, at, end, total, buf, onBytes) {
+  let res = null;
+  try { res = await fetch(url, { cache: 'no-store', headers: { Range: 'bytes=' + at + '-' + end } }); } catch (e) { return null; }
+  const m = res ? /\/(\d+)\s*$/.exec(res.headers.get('Content-Range') || '') : null;
+  if (!res || res.status !== 206 || !m || parseInt(m[1], 10) !== total) {
+    try { if (res && res.body && res.body.cancel) res.body.cancel(); } catch (e) { /* nothing to release */ }
+    return null;
+  }
+  let pos = at;
+  const put = (u8) => { const n = Math.min(u8.length, end + 1 - pos); buf.set(u8.subarray(0, n), pos); pos += n; onBytes(pos); };
+  try {
+    if (res.body && res.body.getReader) {
+      const reader = res.body.getReader();
+      for (;;) {
+        const step = await reader.read();
+        if (step.done) break;
+        put(step.value);
+      }
+    } else put(new Uint8Array(await res.arrayBuffer()));
+  } catch (e) { /* what arrived is kept: the caller carries on from `pos` */ }
+  return pos;
+}
+
+async function fetchWindows(url, label, validate, o = {}) {
+  const win = o.windows || WINDOW, pause = o.pause || 0;
+  let buf = null, total = 0, at = 0, fails = 0, status = 0, done = false;
+  let probed = 0, probeBytes = 0, t0 = 0, windowRate = 0;     // windows timed, and what they achieved (bytes/ms)
+  let bursts = o.mode === 'auto', burst = BURST_FIRST, larger = false;
+  const show = () => { const pct = Math.floor(at / total * 100); say(label, pct + '%' + (larger ? ' \u00b7 ' + t('p_fast') : '')); prog(pct); };
   while (!done) {
+    if (bursts && probed >= PROBE_WINDOWS && !windowRate) windowRate = probeBytes / Math.max(Date.now() - t0, 1);
+    if (bursts && windowRate && total - at > 65536) {
+      // One larger piece, timed against the windows. Whatever happens it is asked once per size: a refusal, a
+      // drop or a piece that is not clearly faster ends the larger pieces for this file.
+      const t1 = Date.now(), from = at, len = Math.min(burst, total - at);
+      const got = await getRange(url, at, at + len - 1, total, buf, (pos) => { at = pos; show(); });
+      const rate = (at - from) / Math.max(Date.now() - t1, 1);
+      if (got == null || at - from < len || rate < windowRate * (larger ? BURST_KEEP : BURST_GAIN)) bursts = false;
+      else { larger = true; burst = Math.min(burst * 2, BURST_MAX); }
+      if (at >= total) { prog(null); done = true; }
+      continue;
+    }
+    const w0 = Date.now();
     let res = null;
     try { res = await fetch(url, { cache: 'no-store', headers: { Range: 'bytes=' + at + '-' + (at + win - 1) } }); } catch (e) { res = null; }
     status = res ? res.status : 0;
@@ -210,10 +261,11 @@ async function fetchWindows(url, label, validate, win = WINDOW, pause = 0) {
       const m = /\/(\d+)\s*$/.exec(res.headers.get('Content-Range') || '');
       const size = m ? parseInt(m[1], 10) : 0;
       if (part && size && (!total || size === total) && part.length === Math.min(win, size - at)) {
-        if (!total) { total = size; buf = new Uint8Array(total); }
+        if (!total) { total = size; buf = new Uint8Array(size); }
+        if (!probed) t0 = w0;
         buf.set(part, at); at += part.length; fails = 0;
-        const pct = Math.floor(at / total * 100);
-        say(label, pct + '%'); prog(pct);
+        if (probed < PROBE_WINDOWS) { probed++; probeBytes += part.length; }
+        show();
         done = at >= total;
         if (!done && pause) await new Promise((r2) => setTimeout(r2, pause));
         continue;
@@ -234,7 +286,8 @@ async function fetchWindows(url, label, validate, win = WINDOW, pause = 0) {
 // device, so both deserve the 503 backoff, the mid-body-drop retry and the progress bar.
 // `validate` inspects the final bytes; returning false fails the run (retrying cannot fix content).
 async function fetchBlob(url, label, validate, opts) {
-  if (opts && opts.windows) return fetchWindows(url, label, validate, opts.windows, opts.pause || 0);
+  const o = opts || {};
+  if (o.windows && o.mode !== 'fast') return fetchWindows(url, label, validate, o);
   for (let i = 1; i <= CORE_TRIES; i++) {
     let res = null, err = '';
     try { res = await fetch(url, { cache: 'no-store' }); } catch (e) { err = 'network'; }
@@ -258,7 +311,7 @@ async function fetchBlob(url, label, validate, opts) {
     // 503 is the device saying "not right now"; anything else is a real answer we must not paper over.
     if (!res) { if (i === CORE_TRIES) return { error: t('p_no_response') }; }
     else if (res.status !== 503) return { error: 'HTTP ' + res.status };
-    else if (i >= BUSY_BEFORE_WINDOWS) { say(t('p_chunked'), ''); return fetchWindows(url, label, validate); }
+    else if (i >= BUSY_BEFORE_WINDOWS) { say(t('p_chunked'), ''); return fetchWindows(url, label, validate, { windows: o.windows, pause: o.pause, mode: 'safe' }); }
     const ra = res ? parseInt(res.headers.get('Retry-After') || '', 10) : 0;
     const wait = ra > 0 ? ra * 1000 : 600 * i;
     say(t('p_busy'), t('p_retrying', { i, n: CORE_TRIES }) + (err ? ' · ' + err : ''));
@@ -301,7 +354,7 @@ async function prepareCore(pick, coreFile) {
   }
   const label = t('p_dl_core');
   say(label, '');
-  const got = await fetchBlob(pick.base + 'cores/' + file, label, looksLikeCore);
+  const got = await fetchBlob(pick.base + 'cores/' + file, label, looksLikeCore, { windows: WINDOW, mode: XFER });
   if (got.error) throw new Error(got.error);
   return URL.createObjectURL(new Blob([got.data], { type: 'application/octet-stream' }));
 }
@@ -319,7 +372,7 @@ async function prepareRom(romUrl) {
     if (!buf.byteLength) return false;
     if (!zipIntact(buf)) return t('p_rom_corrupt');   // fail loudly HERE, not silently in the extractor
     return true;
-  }, { windows: ROM_WINDOW, pause: ROM_PAUSE_MS });
+  }, { windows: ROM_WINDOW, pause: ROM_PAUSE_MS, mode: XFER });
   if (got.error) throw new Error(got.error);
   return URL.createObjectURL(new Blob([got.data], { type: 'application/octet-stream' }));
 }

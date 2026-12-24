@@ -29,6 +29,11 @@ point here for the web OS. Format: newest first; an entry names the edition when
   Markdown, text, HTML and CSV; tables with header rows, merged cells, sorting and cell colours; zoom, ruler, page
   setup, spell checking, an ANIMA menu (fix, rewrite, shorten, translate, summarise, continue, ask), pictures and
   files from the NucleoOS clipboard and from File Commander. Six languages. From "Nwriter" by davslinker.
+- **Arcade 1.1.0** (Store, update): big ROMs and cores reach the browser on a device that cannot serve them in one
+  piece. They travel in small windows, each asked again from where it stopped, and the app waits for a device that drops
+  off the network. A "Transfer" list (auto, fast, safe) is kept on the device's card, never in the browser: auto starts
+  in windows, tries a larger piece and keeps it only if it is clearly faster; fast asks for the whole file first; safe
+  uses windows all the way. Six languages. From "Darcade" by davslinker.
 - Cardputer: deleting to the Recycle Bin works (File Commander, the desktop, `nucleo rm`). The firmware
   protects `/system`, where the bin was kept, so a delete was refused and left a hidden file behind; the bin now goes
   to `/system/config/.trash` on such a device. Found by testing `nucleo` on a real device.

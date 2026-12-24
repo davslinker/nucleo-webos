@@ -143,6 +143,11 @@
       <option value="size" data-i18n="sort_size">Size</option>
       <option value="recent" data-i18n="sort_recent">Recent</option>
     </select>
+    <select class="sort" id="xfer" data-i18n-attr="aria-label:xfer_label" style="display:block">
+      <option value="auto" data-i18n="xfer_auto">Transfer: auto</option>
+      <option value="fast" data-i18n="xfer_fast">Transfer: fast</option>
+      <option value="safe" data-i18n="xfer_safe">Transfer: safe</option>
+    </select>
     <button class="hbtn" id="scrape" style="display:none"></button>
     <button class="hbtn" id="addroms" style="display:inline-flex"></button>
     <input type="file" id="pick" multiple hidden>
@@ -194,6 +199,15 @@ async function loadLib() {
     if (L.mergeLegacy(lib, store.get('arcade.favs', []), store.get('arcade.recent', []), ROM_DIR)) await saveLib();
     store.set('arcade.libmoved', true);
   }
+}
+// How files travel to the browser (auto / fast / safe, see player.html). Kept on the card, never in the browser, so a
+// borrowed PC keeps nothing. One line, "xfer=<mode>", in its own file so the Games gallery's library file is untouched.
+const XFER_FILE = '/data/GameShots/arcade.txt', XFER_MODES = ['auto', 'fast', 'safe'];
+let xferMode = 'auto';
+const parseXfer = (txt) => { const m = /^xfer=(\w+)\s*$/m.exec(txt || ''); return m && XFER_MODES.includes(m[1]) ? m[1] : 'auto'; };
+async function loadXfer() {
+  try { xferMode = parseXfer(await fs.readText(XFER_FILE)); } catch (e) { xferMode = 'auto'; }
+  $('xfer').value = xferMode;
 }
 let saving = Promise.resolve();
 function saveLib() {
@@ -557,6 +571,10 @@ async function addRoms(files) {
 }
 $('pick').onchange = () => { const f = [...$('pick').files]; $('pick').value = ''; if (f.length) addRoms(f); };
 $('addroms').onclick = () => $('pick').click();
+$('xfer').onchange = () => {
+  xferMode = XFER_MODES.includes($('xfer').value) ? $('xfer').value : 'auto';
+  saving = saving.then(() => fs.writeText(XFER_FILE, 'xfer=' + xferMode + '\n')).catch(() => toast(t('xfer_unsaved')));
+};
 let dragDepth = 0;
 addEventListener('dragenter', (e) => { if (playing || !e.dataTransfer || ![...e.dataTransfer.types].includes('Files')) return; dragDepth++; $('veil').style.display = 'grid'; });
 addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; $('veil').style.display = 'none'; } });
@@ -601,6 +619,7 @@ function launch(sys, g) {
     const b = fs.url(ROM_DIR + sys.id + '/' + sys.bios);
     url += '&bios=' + encodeURIComponent(b);
   }
+  url += '&xfer=' + encodeURIComponent(xferMode);
   rememberPlay(sys, g);
   $('search').blur();
   $('pframe').src = url;
@@ -676,7 +695,7 @@ function activate() { const c = cells(); if (c[sel]) c[sel].click(); }
 document.addEventListener('keydown', (e) => {
   if (playing) return;                       // the player owns the keyboard while a game runs
   const typing = document.activeElement === $('search');
-  if (document.activeElement === $('sort')) return;   // native select handles its own keys
+  if (document.activeElement === $('sort') || document.activeElement === $('xfer')) return;   // native select handles its own keys
   // While the caret is in the filter box, arrows/Home/End belong to TEXT EDITING — hijacking them
   // to move the hidden list cursor makes fixing a typo impossible.
   if (typing && e.key !== 'Enter' && e.key !== 'Escape') return;
@@ -762,6 +781,7 @@ I18N.onChange(() => {
   SYSTEMS = (cfg && Array.isArray(cfg.systems)) ? cfg.systems : [];
   if (!SYSTEMS.length) { main.innerHTML = `<div class="msg">${t('no_systems')}</div>`; return; }
   try { playOnDevice = await Caps.has('games.play'); } catch {}
+  await loadXfer();
   showSystems();
 })();
 </script>
